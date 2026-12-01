@@ -4,209 +4,410 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#063477">
-<title>Construa+ | Construção, Reformas e Orçamentos</title>
+<meta name="theme-color" content="#082e68">
+
+<title>Viana Construção | Inteligência em Obras</title>
+
+<meta name="description" content="Catálogo de construção, atendimento virtual e sistema inteligente de planejamento e orçamento de obras.">
 
 <style>
 :root {
-  --azul: #063477;
-  --azul2: #08275b;
-  --amarelo: #ffcc00;
-  --verde: #08a52a;
-  --fundo: #f3f7fc;
-  --texto: #102b60;
+  --navy: #082e68;
+  --blue: #0750a0;
+  --gold: #f5bd16;
+  --green: #079d2e;
+  --white: #fff;
+  --bg: #edf4fc;
+  --text: #102e60;
+  --shadow: 0 4px 13px rgba(8,46,104,.15);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
-  background: var(--fundo);
-  color: var(--texto);
+  color: var(--text);
+  background: var(--bg);
 }
 
 header {
-  background: linear-gradient(135deg, #06265a, #0750a0);
+  background: linear-gradient(125deg, #06285e, #0750a0);
   color: white;
-  padding: 30px 20px;
-  border-bottom: 7px solid var(--amarelo);
+  border-bottom: 7px solid var(--gold);
+  overflow: hidden;
 }
 
-.header-content {
-  max-width: 1100px;
+.header-inner {
+  max-width: 1150px;
   margin: auto;
+  padding: 25px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-.logo {
-  font-size: 38px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-symbol {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  font-size: 43px;
+  color: var(--gold);
+}
+
+.brand-name {
+  font-size: clamp(25px, 5vw, 42px);
   font-weight: 900;
-  letter-spacing: -1px;
+  line-height: 1;
 }
 
-.logo span {
-  color: var(--amarelo);
+.brand-name span {
+  color: var(--gold);
 }
 
-.slogan {
-  margin-top: 8px;
-  font-size: 17px;
+.brand-tagline {
+  margin-top: 9px;
+  font-size: clamp(12px, 2vw, 17px);
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+.header-message {
+  text-align: right;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 main {
-  max-width: 1100px;
+  width: min(1100px, 100%);
   margin: auto;
-  padding: 22px 16px;
+  padding: 22px 15px 30px;
 }
 
 .welcome {
-  margin-bottom: 24px;
+  margin: 5px 5px 20px;
 }
 
 .welcome h1 {
-  font-size: 30px;
-  margin-bottom: 8px;
+  font-size: clamp(25px, 4vw, 37px);
+  margin: 0 0 7px;
+  color: var(--navy);
 }
 
 .welcome p {
-  font-size: 18px;
-  margin-top: 0;
+  margin: 0;
+  font-size: 19px;
 }
 
-.card {
+.module {
   background: white;
-  border: 1px solid #c9d9ef;
+  border: 1px solid #cbd9ec;
   border-radius: 22px;
-  margin-bottom: 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 19px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(6, 52, 119, 0.12);
 }
 
-.card-content {
-  padding: 22px;
+.module-inner {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 22px;
+  padding: 17px;
+  align-items: center;
 }
 
-.card h2 {
-  margin: 0 0 12px;
-  font-size: 24px;
+.visual {
+  min-height: 175px;
+  border-radius: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  font-size: 90px;
 }
 
-.card p {
-  font-size: 16px;
-  line-height: 1.6;
+.visual.catalog {
+  background: linear-gradient(145deg, #ffe6a0, #e6a82b);
 }
 
-.tag {
-  display: inline-block;
-  background: #eaf7ed;
-  color: #07872a;
+.visual.attendant {
+  background: linear-gradient(145deg, #d5f7e0, #0b9c48);
+}
+
+.visual.system {
+  min-height: 235px;
+  background: linear-gradient(145deg, #d9eaff, #8bb7e9);
+}
+
+.visual::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border: 2px solid rgba(255,255,255,.5);
+  border-radius: 50%;
+}
+
+.visual span {
+  z-index: 1;
+  filter: drop-shadow(0 5px 4px rgba(0,0,0,.15));
+}
+
+.module-content {
+  min-width: 0;
+}
+
+.module-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.module-title h2 {
+  font-size: clamp(20px, 3vw, 29px);
+  margin: 0;
+  color: var(--navy);
+}
+
+.status {
+  background: var(--green);
+  color: white;
+  padding: 8px 13px;
   border-radius: 30px;
-  padding: 7px 12px;
-  font-size: 13px;
   font-weight: bold;
-  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.module-content p {
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 8px 0 15px;
 }
 
 .btn {
-  display: block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 55px;
+  padding: 13px 18px;
+  border-radius: 40px;
   text-decoration: none;
+  font-weight: bold;
+  font-size: 18px;
   text-align: center;
   color: white;
-  background: var(--azul);
-  padding: 17px;
-  margin-top: 18px;
-  border-radius: 50px;
-  font-weight: bold;
-  font-size: 17px;
-  transition: 0.2s;
+  background: var(--navy);
+  box-shadow: 0 4px 8px rgba(8,46,104,.2);
+  transition: transform .2s, opacity .2s;
 }
 
 .btn:hover {
-  opacity: 0.88;
-  transform: translateY(-1px);
+  opacity: .92;
+  transform: translateY(-2px);
 }
 
-.btn-verde {
-  background: #079b27;
+.btn-green {
+  background: var(--green);
 }
 
-.btn-amarelo {
-  background: #e4ad00;
-  color: #102b60;
+.system-module {
+  border: 3px solid var(--blue);
 }
 
-.obra {
-  border: 2px solid var(--azul);
+.system-module .module-inner {
+  grid-template-columns: 1fr;
+  padding: 20px;
 }
 
-.lista {
-  padding-left: 0;
+.system-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.system-heading h2 {
+  font-size: clamp(22px, 4vw, 32px);
+  margin: 0;
+}
+
+.system-subtitle {
+  font-size: 20px;
+  font-weight: bold;
+  font-style: italic;
+  color: var(--blue);
+  margin: 9px 0 17px;
+}
+
+.system-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, .9fr) 1.1fr;
+  gap: 23px;
+  align-items: center;
+}
+
+.system-features {
   list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
-.lista li {
-  padding: 10px 0;
-  border-bottom: 1px solid #e5edf7;
+.system-features li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 7px 0;
   font-size: 16px;
+  line-height: 1.35;
 }
 
-.lista li:last-child {
-  border-bottom: none;
-}
-
-.lista li::before {
-  content: "✔ ";
-  color: #e2ae00;
+.check {
+  background: var(--gold);
+  color: var(--navy);
+  min-width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
   font-weight: bold;
 }
 
-.admin {
-  font-size: 13px;
+.system-button {
+  max-width: 720px;
+  margin: 22px auto 0;
+  font-size: 20px;
+  min-height: 62px;
+}
+
+.admin-note {
   text-align: center;
-  margin-top: 15px;
-  color: #526783;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #425b7b;
 }
 
 footer {
-  background: var(--azul);
+  background: var(--navy);
   color: white;
-  text-align: center;
-  padding: 25px 15px;
-  border-top: 5px solid var(--amarelo);
+  border-top: 5px solid var(--gold);
+  padding: 22px 12px;
 }
 
-footer p {
-  margin: 7px 0;
-}
-
-.nav {
+.footer-inner {
+  max-width: 1100px;
+  margin: auto;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 15px;
-  background: white;
 }
 
-.nav a {
-  color: var(--azul);
+.footer-item {
+  color: white;
   text-decoration: none;
+  text-align: center;
   font-weight: bold;
+  padding: 8px;
 }
 
-@media (min-width: 760px) {
-  .card-content {
-    padding: 30px;
+.footer-item span {
+  display: block;
+  font-size: 25px;
+  margin-bottom: 5px;
+}
+
+.footer-brand {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--gold);
+  text-align: center;
+}
+
+@media(max-width:650px) {
+  .header-inner {
+    padding: 20px 13px;
   }
 
-  .welcome h1 {
-    font-size: 38px;
+  .header-message {
+    display: none;
   }
 
-  .logo {
-    font-size: 48px;
+  .brand-symbol {
+    width: 57px;
+    height: 57px;
+    font-size: 34px;
+  }
+
+  .module-inner {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 13px;
+  }
+
+  .visual {
+    min-height: 145px;
+    font-size: 75px;
+  }
+
+  .system-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .visual.system {
+    min-height: 165px;
+  }
+
+  .module-title h2 {
+    font-size: 22px;
+  }
+
+  .module-content p {
+    font-size: 15px;
+  }
+
+  .system-heading h2 {
+    font-size: 23px;
+  }
+
+  .system-button {
+    font-size: 17px;
+  }
+
+  .footer-inner {
+    justify-content: space-between;
+  }
+
+  .footer-item {
+    font-size: 12px;
   }
 }
 </style>
@@ -215,12 +416,18 @@ footer p {
 <body>
 
 <header>
-  <div class="header-content">
-    <div class="logo">🏠 Construa<span>+</span></div>
-    <div class="slogan">
-      Construção • Reformas • Orçamentos
-      <br>
-      Seu projeto em boas mãos!
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-symbol">🏠</div>
+      <div>
+        <div class="brand-name">VIANA <span>CONSTRUÇÃO</span></div>
+        <div class="brand-tagline">INTELIGÊNCIA EM OBRAS</div>
+      </div>
+    </div>
+
+    <div class="header-message">
+      Tecnologia e inteligência<br>
+      em cada etapa da sua obra.
     </div>
   </div>
 </header>
@@ -232,83 +439,106 @@ footer p {
     <p>Como podemos ajudar você hoje?</p>
   </section>
 
-  <!-- MÓDULO 01 -->
-  <section class="card">
-    <div class="card-content">
-      <span class="tag">🛒 30 anúncios</span>
+  <!-- MÓDULO 01: CATÁLOGO -->
+  <section class="module" id="catalogo">
+    <div class="module-inner">
 
-      <h2>01. Catálogo PicPay</h2>
+      <div class="visual catalog">
+        <span>👷</span>
+      </div>
 
-      <p>
-        Acesse nosso catálogo de produtos e serviços
-        de construção e reforma. Encontre soluções
-        para sua obra.
-      </p>
+      <div class="module-content">
+        <div class="module-title">
+          <h2>01. Catálogo PicPay</h2>
+          <span class="status">✓ 30 anúncios</span>
+        </div>
 
-      <a class="btn"
-         href="https://loja.picpay.com/profissional-para-sua-obra"
-         target="_blank"
-         rel="noopener noreferrer">
-        🛒 Acessar Catálogo →
-      </a>
+        <p>
+          Acesse nossos 30 produtos e serviços
+          de construção e reforma.
+        </p>
+
+        <a class="btn"
+           href="https://loja.picpay.com/profissional-para-sua-obra"
+           target="_blank"
+           rel="noopener noreferrer">
+          🛒 Acessar Catálogo →
+        </a>
+      </div>
+
     </div>
   </section>
 
-  <!-- MÓDULO 02 -->
-  <section class="card">
-    <div class="card-content">
-      <span class="tag">🤖 Atendimento inteligente</span>
+  <!-- MÓDULO 02: ATENDENTE -->
+  <section class="module" id="atendimento">
+    <div class="module-inner">
 
-      <h2>02. Atendente Virtual</h2>
+      <div class="visual attendant">
+        <span>🤖</span>
+      </div>
 
-      <p>
-        Tire suas dúvidas, solicite um orçamento
-        ou converse com nosso atendente virtual
-        pelo WhatsApp.
-      </p>
+      <div class="module-content">
+        <div class="module-title">
+          <h2>02. Atendente Virtual</h2>
+          <span class="status">✓ Atendimento Inteligente</span>
+        </div>
 
-      <a class="btn btn-verde"
-         href="https://wa.me/5511987651050?text=Ol%C3%A1%2C+gostaria+de+comprar+na+Profissional+para+sua+obra"
-         target="_blank"
-         rel="noopener noreferrer">
-        💬 Iniciar Atendimento →
-      </a>
+        <p>
+          Tire suas dúvidas, solicite um orçamento
+          ou fale com nosso atendimento pelo WhatsApp.
+        </p>
+
+        <a class="btn btn-green"
+           href="https://wa.me/5511987651050?text=Ol%C3%A1%2C+gostaria+de+comprar+na+Profissional+para+sua+obra"
+           target="_blank"
+           rel="noopener noreferrer">
+          <span>☏</span> Iniciar Atendimento →
+        </a>
+      </div>
+
     </div>
   </section>
 
-  <!-- MÓDULO 03 -->
-  <section class="card obra">
-    <div class="card-content">
+  <!-- MÓDULO 03: SISTEMA INTELIGENTE -->
+  <section class="module system-module" id="sistema">
+    <div class="module-inner">
 
-      <span class="tag">🏗️ Projeto próprio</span>
+      <div>
+        <div class="system-heading">
+          <h2>03. Sistema Inteligente de Obras</h2>
+          <span class="status">✓ Projeto Próprio</span>
+        </div>
 
-      <h2>03. Sistema Inteligente de Obras</h2>
+        <div class="system-subtitle">
+          Planeje, calcule e construa com segurança!
+        </div>
 
-      <p>
-        Planeje, calcule e organize sua obra
-        ou reforma com orientação passo a passo.
-      </p>
+        <div class="system-grid">
 
-      <ul class="lista">
-        <li>Planejamento de obras e reformas</li>
-        <li>Etapas detalhadas de execução</li>
-        <li>Materiais, ferramentas e equipamentos</li>
-        <li>Cálculo de quantidades e orçamento</li>
-        <li>Caderno digital da obra</li>
-        <li>Relatório profissional em PDF</li>
-        <li>Painel administrativo protegido</li>
-      </ul>
+          <div class="visual system">
+            <span>🏡</span>
+          </div>
 
-      <a class="btn"
-         href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+acessar+o+Sistema+Inteligente+de+Obras"
-         target="_blank"
-         rel="noopener noreferrer">
-        🏗️ Acessar Sistema de Obras →
-      </a>
+          <ul class="system-features">
+            <li><span class="check">✓</span> Planejamento de obras e reformas</li>
+            <li><span class="check">✓</span> Passo a passo detalhado da execução</li>
+            <li><span class="check">✓</span> Materiais: tábuas, pregos, arames, aço, cimento e muito mais</li>
+            <li><span class="check">✓</span> Cálculo de quantidades e orçamento</li>
+            <li><span class="check">✓</span> Caderno digital da obra</li>
+            <li><span class="check">✓</span> PDF profissional completo</li>
+            <li><span class="check">✓</span> Painel administrativo protegido</li>
+          </ul>
 
-      <div class="admin">
-        🔐 Área administrativa do sistema será integrada
-        na próxima etapa.
+        </div>
+
+        <a class="btn system-button"
+           href="/sistema-obras/">
+          ▦ Acessar Sistema de Obras →
+        </a>
+
+        <div class="admin-note">
+          🔒 Acesso administrativo protegido por login e senha.
+        </div>
       </div>
 
     </div>
@@ -316,23 +546,38 @@ footer p {
 
 </main>
 
-<nav class="nav">
-  <a href="#">🏠 Início</a>
-  <a href="https://wa.me/5586994969565"
-     target="_blank"
-     rel="noopener noreferrer">📋 Meus Pedidos</a>
-  <a href="https://wa.me/5586994969565"
-     target="_blank"
-     rel="noopener noreferrer">🔔 Atendimento</a>
-  <a href="https://wa.me/5586994969565"
-     target="_blank"
-     rel="noopener noreferrer">⚙️ Contato</a>
-</nav>
-
 <footer>
-  <p><strong>Construa+</strong></p>
-  <p>Construindo um futuro melhor!</p>
-  <p>Construção • Reformas • Orçamentos</p>
+  <div class="footer-inner">
+
+    <a class="footer-item" href="/">
+      <span>⌂</span> Início
+    </a>
+
+    <a class="footer-item"
+       href="https://wa.me/5586994969565"
+       target="_blank"
+       rel="noopener noreferrer">
+      <span>☷</span> Meus Pedidos
+    </a>
+
+    <a class="footer-item"
+       href="https://wa.me/5586994969565"
+       target="_blank"
+       rel="noopener noreferrer">
+      <span>♢</span> Atendimento
+    </a>
+
+    <a class="footer-item"
+       href="mailto:contato@vianaconstrucao.com.br">
+      <span>⚙</span> Contato
+    </a>
+
+    <div class="footer-brand">
+      VIANA CONSTRUÇÃO<br>
+      <small>Inteligência em Obras</small>
+    </div>
+
+  </div>
 </footer>
 
 </body>
