@@ -1,639 +1,582 @@
-
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#082E68">
-<link rel="manifest" href="/manifest.webmanifest">
-
-<title>Viana Construção | Inteligência em Obras</title>
-<meta name="description" content="Catálogo de construção, atendimento virtual e sistema inteligente de planejamento e orçamento de obras.">
-
-<style>
-:root {
-  --navy: #082E68;
-  --blue: #0750A0;
-  --light-blue: #B9DDFB;
-  --gold: #FFD000;
-  --green: #079B45;
-  --white: #FFFFFF;
-  --bg: #F1F7FD;
-  --text: #15345F;
-  --shadow: 0 8px 24px rgba(8,46,104,.12);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  color: var(--text);
-  background: var(--bg);
-}
-
-header {
-  background: linear-gradient(125deg, var(--navy), var(--blue));
-  color: var(--white);
-  border-bottom: 7px solid var(--gold);
-  overflow: hidden;
-}
-
-.header-inner {
-  max-width: 1150px;
-  margin: auto;
-  padding: 27px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.brand-symbol {
-  width: 72px;
-  height: 72px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--gold);
-  border-radius: 18px;
-  background: rgba(255,255,255,.10);
-  font-size: 43px;
-  color: var(--gold);
-}
-
-.brand-name {
-  font-size: clamp(25px, 5vw, 42px);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: .5px;
-}
-
-.brand-name span {
-  color: var(--gold);
-}
-
-.brand-tagline {
-  margin-top: 9px;
-  font-size: clamp(12px, 2vw, 17px);
-  font-weight: bold;
-  letter-spacing: 1.5px;
-  color: var(--light-blue);
-}
-
-.header-message {
-  text-align: right;
-  color: var(--white);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-main {
-  width: min(1100px, 100%);
-  margin: auto;
-  padding: 28px 15px 35px;
-}
-
-.welcome {
-  margin: 5px 5px 24px;
-  padding: 22px;
-  background: linear-gradient(120deg, #FFFFFF, #E4F2FF);
-  border-left: 6px solid var(--gold);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-}
-
-.welcome h1 {
-  font-size: clamp(25px, 4vw, 37px);
-  margin: 0 0 8px;
-  color: var(--navy);
-}
-
-.welcome p {
-  margin: 0;
-  font-size: 19px;
-  color: var(--blue);
-}
-
-.module {
-  background: var(--white);
-  border: 1px solid #D4E4F5;
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-  margin-bottom: 22px;
-  overflow: hidden;
-}
-
-.module-inner {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 22px;
-  padding: 19px;
-  align-items: center;
-}
-
-.visual {
-  min-height: 175px;
-  border-radius: 17px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-  font-size: 90px;
-}
-
-.visual.catalog {
-  background: linear-gradient(145deg, #FFF1B8, var(--gold));
-}
-
-.visual.attendant {
-  background: linear-gradient(145deg, #D8F6E5, var(--green));
-}
-
-.visual.system {
-  min-height: 235px;
-  background: linear-gradient(145deg, var(--light-blue), #72A9E0);
-}
-
-.visual::after {
-  content: "";
-  position: absolute;
-  width: 180px;
-  height: 180px;
-  border: 2px solid rgba(255,255,255,.55);
-  border-radius: 50%;
-}
-
-.visual span {
-  z-index: 1;
-  filter: drop-shadow(0 5px 4px rgba(0,0,0,.15));
-}
-
-.module-content {
-  min-width: 0;
-}
-
-.module-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.module-title h2 {
-  font-size: clamp(20px, 3vw, 29px);
-  margin: 0;
-  color: var(--navy);
-}
-
-.status {
-  background: var(--green);
-  color: var(--white);
-  padding: 8px 13px;
-  border-radius: 30px;
-  font-weight: bold;
-  font-size: 13px;
-}
-
-.module-content p {
-  font-size: 17px;
-  line-height: 1.6;
-  margin: 8px 0 17px;
-}
-
-.btn {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 55px;
-  padding: 13px 18px;
-  border-radius: 40px;
-  text-decoration: none;
-  font-weight: bold;
-  font-size: 18px;
-  text-align: center;
-  color: var(--white);
-  background: var(--navy);
-  box-shadow: 0 5px 12px rgba(8,46,104,.20);
-  transition: transform .2s, opacity .2s;
-}
-
-.btn:hover {
-  opacity: .92;
-  transform: translateY(-2px);
-}
-
-.btn-green {
-  background: var(--green);
-}
-
-.system-module {
-  border: 3px solid var(--blue);
-  background: linear-gradient(145deg, #FFFFFF, #F0F7FF);
-}
-
-.system-module .module-inner {
-  grid-template-columns: 1fr;
-  padding: 22px;
-}
-
-.system-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.system-heading h2 {
-  font-size: clamp(22px, 4vw, 32px);
-  margin: 0;
-  color: var(--navy);
-}
-
-.system-subtitle {
-  font-size: 20px;
-  font-weight: bold;
-  font-style: italic;
-  color: var(--blue);
-  margin: 10px 0 19px;
-}
-
-.system-grid {
-  display: grid;
-  grid-template-columns: minmax(180px, .9fr) 1.1fr;
-  gap: 23px;
-  align-items: center;
-}
-
-.system-features {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.system-features li {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 8px 0;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.check {
-  background: var(--gold);
-  color: var(--navy);
-  min-width: 25px;
-  height: 25px;
-  border-radius: 50%;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-}
-
-.system-button {
-  max-width: 720px;
-  margin: 22px auto 0;
-  font-size: 20px;
-  min-height: 62px;
-  background: var(--blue);
-}
-
-.admin-note {
-  text-align: center;
-  margin: 12px 0 0;
-  font-size: 13px;
-  color: #425B7B;
-}
-
-.obra-assistente {
-  width: 100%;
-  margin-top: 22px;
-}
-
-.obra-assistente iframe {
-  display: block;
-  width: 100%;
-  height: 780px;
-  border: 1px solid #C8DDF3;
-  border-radius: 16px;
-  background: #FFFFFF;
-}
-
-footer {
-  background: linear-gradient(120deg, var(--navy), var(--blue));
-  color: var(--white);
-  border-top: 6px solid var(--gold);
-  padding: 24px 12px;
-}
-
-.footer-inner {
-  max-width: 1100px;
-  margin: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.footer-item {
-  color: var(--white);
-  text-decoration: none;
-  text-align: center;
-  font-weight: bold;
-  padding: 8px;
-  transition: color .2s;
-}
-
-.footer-item:hover {
-  color: var(--gold);
-}
-
-.footer-item span {
-  display: block;
-  font-size: 25px;
-  margin-bottom: 5px;
-}
-
-.footer-brand {
-  font-size: 18px;
-  font-weight: bold;
-  color: var(--gold);
-  text-align: center;
-}
-
-@media(max-width:650px) {
-  .header-inner {
-    padding: 20px 13px;
-  }
-
-  .header-message {
-    display: none;
-  }
-
-  .brand-symbol {
-    width: 57px;
-    height: 57px;
-    font-size: 34px;
-  }
-
-  .module-inner {
-    grid-template-columns: 1fr;
-    gap: 13px;
-    padding: 13px;
-  }
-
-  .visual {
-    min-height: 145px;
-    font-size: 75px;
-  }
-
-  .system-grid {
-    grid-template-columns: 1fr;
-    gap: 15px;
-  }
-
-  .visual.system {
-    min-height: 165px;
-  }
-
-  .module-title h2 {
-    font-size: 22px;
-  }
-
-  .module-content p {
-    font-size: 15px;
-  }
-
-  .system-heading h2 {
-    font-size: 23px;
-  }
-
-  .system-button {
-    font-size: 17px;
-  }
-
-  .footer-inner {
-    justify-content: space-between;
-  }
-
-  .footer-item {
-    font-size: 12px;
-  }
-
-  .obra-assistente iframe {
-    height: 820px;
-    border-radius: 12px;
-  }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React Artifact</title>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.18 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.-right-1{right:-.25rem}.-top-1{top:-.25rem}.-top-1\.5{top:-.375rem}.bottom-0{bottom:0}.bottom-\[78px\]{bottom:78px}.left-0{left:0}.right-0{right:0}.right-3{right:.75rem}.top-0{top:0}.z-0{z-index:0}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.col-span-12{grid-column:span 12/span 12}.mx-auto{margin-left:auto;margin-right:auto}.-mt-0\.5{margin-top:-.125rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-0\.5{margin-left:.125rem}.ml-auto{margin-left:auto}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.inline-block{display:inline-block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-2{height:.5rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.h-\[148px\]{height:148px}.h-\[72px\]{height:72px}.max-h-\[260px\]{max-height:260px}.max-h-\[320px\]{max-height:320px}.min-h-screen{min-height:100vh}.w-1\.5{width:.375rem}.w-10{width:2.5rem}.w-2{width:.5rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.w-\[min\(92vw\2c 380px\)\]{width:min(92vw,380px)}.w-full{width:100%}.w-px{width:1px}.min-w-5{min-width:1.25rem}.min-w-\[760px\]{min-width:760px}.max-w-\[1480px\]{max-width:1480px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%,to{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0,0,.2,1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-x-hidden{overflow-x:hidden}.rounded-\[14px\]{border-radius:14px}.rounded-\[16px\]{border-radius:16px}.rounded-\[18px\]{border-radius:18px}.rounded-\[22px\]{border-radius:22px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[\#00C851\]{--tw-border-opacity:1;border-color:rgb(0 200 81/var(--tw-border-opacity,1))}.border-\[\#00C851\]\/20{border-color:rgba(0,200,81,.2)}.border-\[\#00C851\]\/30{border-color:rgba(0,200,81,.3)}.border-\[\#7ec8ff\]\/20{border-color:rgba(126,200,255,.2)}.border-\[\#FF4444\]\/30{border-color:rgba(255,68,68,.3)}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.border-white\/15{border-color:hsla(0,0%,100%,.15)}.border-white\/\[0\.06\]{border-color:hsla(0,0%,100%,.06)}.bg-\[\#00C851\]{--tw-bg-opacity:1;background-color:rgb(0 200 81/var(--tw-bg-opacity,1))}.bg-\[\#00C851\]\/10{background-color:rgba(0,200,81,.1)}.bg-\[\#00C851\]\/15{background-color:rgba(0,200,81,.15)}.bg-\[\#00C851\]\/20{background-color:rgba(0,200,81,.2)}.bg-\[\#0a0e14\]{--tw-bg-opacity:1;background-color:rgb(10 14 20/var(--tw-bg-opacity,1))}.bg-\[\#0a0e14\]\/90{background-color:rgba(10,14,20,.9)}.bg-\[\#7ec8ff\]\/15{background-color:rgba(126,200,255,.15)}.bg-\[\#FF4444\]{--tw-bg-opacity:1;background-color:rgb(255 68 68/var(--tw-bg-opacity,1))}.bg-\[\#FF4444\]\/10{background-color:rgba(255,68,68,.1)}.bg-\[\#FF4444\]\/15{background-color:rgba(255,68,68,.15)}.bg-\[\#FF4444\]\/20{background-color:rgba(255,68,68,.2)}.bg-black\/30{background-color:rgba(0,0,0,.3)}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/5{background-color:hsla(0,0%,100%,.05)}.bg-white\/\[0\.02\]{background-color:hsla(0,0%,100%,.02)}.bg-white\/\[0\.03\]{background-color:hsla(0,0%,100%,.03)}.bg-white\/\[0\.04\]{background-color:hsla(0,0%,100%,.04)}.bg-white\/\[0\.06\]{background-color:hsla(0,0%,100%,.06)}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1{padding-bottom:.25rem}.pb-3{padding-bottom:.75rem}.pr-1{padding-right:.25rem}.pt-2{padding-top:.5rem}.text-left{text-align:left}.align-middle{vertical-align:middle}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[13px\]{font-size:13px}.text-\[14px\]{font-size:14px}.text-\[15px\]{font-size:15px}.text-\[16px\]{font-size:16px}.text-\[18px\]{font-size:18px}.text-\[34px\]{font-size:34px}.text-\[9px\]{font-size:9px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-\[0\.14em\]{letter-spacing:.14em}.tracking-\[0\.18em\]{letter-spacing:.18em}.tracking-tight{letter-spacing:-.025em}.tracking-widest{letter-spacing:.1em}.text-\[\#00C851\]{--tw-text-opacity:1;color:rgb(0 200 81/var(--tw-text-opacity,1))}.text-\[\#7ec8ff\]{--tw-text-opacity:1;color:rgb(126 200 255/var(--tw-text-opacity,1))}.text-\[\#FF4444\]{--tw-text-opacity:1;color:rgb(255 68 68/var(--tw-text-opacity,1))}.text-\[\#FFBB33\]{--tw-text-opacity:1;color:rgb(255 187 51/var(--tw-text-opacity,1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/30{color:hsla(0,0%,100%,.3)}.text-white\/35{color:hsla(0,0%,100%,.35)}.text-white\/40{color:hsla(0,0%,100%,.4)}.text-white\/50{color:hsla(0,0%,100%,.5)}.text-white\/60{color:hsla(0,0%,100%,.6)}.text-white\/70{color:hsla(0,0%,100%,.7)}.text-white\/80{color:hsla(0,0%,100%,.8)}.text-white\/90{color:hsla(0,0%,100%,.9)}.opacity-60{opacity:.6}.shadow-\[0_0_24px_rgba\(0\2c 200\2c 81\2c 0\.6\)\]{--tw-shadow:0 0 24px rgba(0,200,81,.6);--tw-shadow-colored:0 0 24px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_8px_\#00C851\]{--tw-shadow:0 0 8px #00c851;--tw-shadow-colored:0 0 8px var(--tw-shadow-color)}.shadow-\[0_0_8px_\#00C851\],.shadow-\[0_0_8px_\#FF4444\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_0_8px_\#FF4444\]{--tw-shadow:0 0 8px #f44;--tw-shadow-colored:0 0 8px var(--tw-shadow-color)}.shadow-\[0_12px_40px_rgba\(0\2c 0\2c 0\2c 0\.5\)\]{--tw-shadow:0 12px 40px rgba(0,0,0,.5);--tw-shadow-colored:0 12px 40px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-xl{backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px)}.backdrop-filter{backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}#root,body,html{min-height:100%}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}[role=button]:not([aria-disabled=true]),button:not(:disabled),label[for],select:not(:disabled),summary{cursor:pointer}.selection\:bg-\[\#00C851\]\/30 ::-moz-selection{background-color:rgba(0,200,81,.3)}.selection\:bg-\[\#00C851\]\/30 ::selection{background-color:rgba(0,200,81,.3)}.selection\:bg-\[\#00C851\]\/30::-moz-selection{background-color:rgba(0,200,81,.3)}.selection\:bg-\[\#00C851\]\/30::selection{background-color:rgba(0,200,81,.3)}.hover\:border-\[\#00C851\]\/30:hover{border-color:rgba(0,200,81,.3)}.hover\:bg-\[\#00C851\]\/10:hover{background-color:rgba(0,200,81,.1)}.hover\:bg-white\/5:hover{background-color:hsla(0,0%,100%,.05)}.hover\:bg-white\/\[0\.03\]:hover{background-color:hsla(0,0%,100%,.03)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:border-\[\#00C851\]\/50:focus{border-color:rgba(0,200,81,.5)}@media (min-width:768px){.md\:-right-1{right:-.25rem}.md\:-top-1{top:-.25rem}.md\:bottom-6{bottom:1.5rem}.md\:right-6{right:1.5rem}.md\:inline{display:inline}.md\:flex{display:flex}.md\:flex-none{flex:none}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.md\:flex-row{flex-direction:row}.md\:gap-1\.5{gap:.375rem}.md\:p-4{padding:1rem}.md\:px-3{padding-left:.75rem;padding-right:.75rem}.md\:px-6{padding-left:1.5rem;padding-right:1.5rem}.md\:py-2{padding-top:.5rem;padding-bottom:.5rem}.md\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}.md\:text-\[12px\]{font-size:12px}.md\:text-\[18px\]{font-size:18px}.md\:text-\[44px\]{font-size:44px}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-8{grid-column:span 8/span 8}}</style>
 </head>
-
 <body>
+  <div id="root"></div>
+  </script>
+  <script>(function(){function m(a){var h=a.getAttribute("href");if(!h)return;try{var u=new URL(h,document.baseURI);if((u.protocol==="http:"||u.protocol==="https:")&&u.host!==location.host){a.target="_blank";a.rel="noopener noreferrer";}}catch(e){}}function s(){document.querySelectorAll("a[href]").forEach(m);}if(document.readyState!=="loading"){s();}else{document.addEventListener("DOMContentLoaded",s);}document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a){m(a);}},true);})();</script>
+  
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+/* IAS.O.S V18 FUSÃO V1 — camada não destrutiva sobre a V17 */
+(function(){
+'use strict';
+const DB='IASOS_FUSION_DB', VER=1;
+let dbp=null, worker=null, stream=null;
+const state={busy:false, last:null, previous:null, timeline:[], ocrLoaded:false};
+function idb(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{const r=indexedDB.open(DB,VER);r.onupgradeneeded=()=>{const d=r.result;['readings','events','provenance','memories'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'});});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbp}
+async function put(store,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction(store,'readwrite');t.objectStore(store).put(v);t.oncomplete=()=>res(v);t.onerror=()=>rej(t.error)})}
+async function all(store){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction(store,'readonly');const q=t.objectStore(store).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
+const now=()=>new Date().toISOString(), uid=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+function num(x){if(x===undefined||x===null||x==='')return null;const n=Number(String(x).replace(',','.'));return Number.isFinite(n)?n:null}
+function normalizeText(t){return String(t||'').replace(/\s+/g,' ').replace(/O(?=\d)/gi,'0').trim()}
+function extract(raw){
+ const t=normalizeText(raw), u=t.toUpperCase(), d={};
+ let m=u.match(/(?:PA|PRESS[AÃA]O|PRESSAO|BP|BLOOD\s*PRESSURE)[^0-9]{0,12}(\d{2,3})\s*[\/-]\s*(\d{2,3})/i);
+ if(!m)m=u.match(/\b(\d{2,3})\s*[\/-]\s*(\d{2,3})\b/);
+ if(m){const a=num(m[1]),b=num(m[2]);if(a>=60&&a<=260&&b>=30&&b<=180)d.systolic=a,d.diastolic=b}
+ m=u.match(/(?:FC|PULSO|PULSE|HR|F[CQ])[^0-9]{0,10}(\d{2,3})/i); if(m){const n=num(m[1]);if(n>=30&&n<=240)d.pulse=n}
+ m=u.match(/(?:GLI[CÇ]OSE|GLICEMIA|GLICOSE|GLY|GLUCOSE|GLI)[^0-9]{0,12}(\d{2,4}(?:[\.,]\d+)?)/i); if(m){const n=num(m[1]);if(n>=20&&n<=700)d.glucose=n}
+ m=u.match(/(?:TEMP(?:ERATURA)?|T)\s*[:=]?\s*(\d{2}(?:[\.,]\d)?)/i); if(m){const n=num(m[1]);if(n>=30&&n<=45)d.temperature=n}
+ if(d.temperature==null){const temps=[...t.matchAll(/\b(3[0-9][\.,]\d)\b/g)].map(x=>num(x[1])).filter(n=>n>=34&&n<=42);if(temps.length===1)d.temperature=temps[0]}
+ const keys=Object.keys(d); const confidence=keys.length>=2?.94:keys.length===1?.76:.25;
+ const warnings=[]; if(!keys.length)warnings.push('Nenhuma medida estruturada reconhecida.'); if(confidence<.8)warnings.push('Revisão manual recomendada antes de usar os valores.');
+ return {fields:d,confidence,warnings,rawText:t};
+}
+function delta(cur,prev){const out={};if(!prev)return out;for(const k of ['systolic','diastolic','pulse','glucose','temperature'])if(cur[k]!=null&&prev[k]!=null)out[k]={current:cur[k],previous:prev[k],delta:Number((cur[k]-prev[k]).toFixed(2))};return out}
+async function timeline(caseId){return (await all('readings')).filter(x=>x.caseId===caseId).sort((a,b)=>new Date(a.capturedAt)-new Date(b.capturedAt))}
+async function ingest(payload){
+ const parsed=payload.structuredData||extract(payload.rawText||'');
+ const data=parsed.fields||parsed;
+ const raw=normalizeText(payload.rawText||JSON.stringify(data));
+ const existing=await all('readings');
+ const fingerprint=raw+'|'+(payload.capturedAt||'');
+ if(existing.some(x=>x.fingerprint===fingerprint))return {duplicate:true,record:existing.find(x=>x.fingerprint===fingerprint)};
+ const list=await timeline(payload.caseId||'default'), prev=list[list.length-1]||null;
+ const rec={id:uid(),caseId:payload.caseId||'default',sessionId:payload.sessionId||'default',source:payload.source||'ocr',screen:payload.screen||'visor',personId:payload.personId||payload.caseId||'default',capturedAt:payload.capturedAt||now(),rawText:raw,imageRef:payload.imageRef||null,structuredData:data,extractedFields:data,confidence:payload.confidence??parsed.confidence,warnings:[...(payload.warnings||[]),...(parsed.warnings||[])],engine:payload.engine||{name:'iasos-normalizer-v1'},fingerprint,provenance:[{stage:'capture',timestamp:now(),source:payload.source||'ocr'},{stage:'normalize',timestamp:now()}]};
+ rec.diff=delta(data,prev&&prev.structuredData);
+ await put('readings',rec); await put('provenance',{id:uid(),readingId:rec.id,items:rec.provenance});
+ await put('events',{id:uid(),type:'OCR_CAPTURED',timestamp:now(),readingId:rec.id,caseId:rec.caseId});
+ await put('events',{id:uid(),type:'OCR_NORMALIZED',timestamp:now(),readingId:rec.id,caseId:rec.caseId});
+ await put('memories',{id:uid(),text:'Leitura OCR '+rec.caseId+' em '+rec.capturedAt+'\n'+JSON.stringify(data),type:'measurement',metadata:{readingId:rec.id,confidence:rec.confidence}});
+ try{if(window.IASOS_CORE){await window.IASOS_CORE.remember('Leitura OCR '+rec.caseId+' em '+rec.capturedAt+' '+JSON.stringify(data),'measurement',{readingId:rec.id,confidence:rec.confidence});await window.IASOS_CORE.rag('Leitura OCR '+JSON.stringify(data),'medicoes',{readingId:rec.id,caseId:rec.caseId});await window.IASOS_CORE.send('OCR_RESULT',rec);await window.IASOS_CORE.analyze({source:'ocr',caseId:rec.caseId,...data,capturedAt:rec.capturedAt,readingId:rec.id});}}catch(e){rec.warnings.push('CORE externo indisponível ou retornou erro; armazenamento local mantido.');}
+ try{const ch=new BroadcastChannel('IASOS_FUSION');ch.postMessage({type:'OCR_NORMALIZED',payload:rec});ch.close()}catch(e){}
+ window.dispatchEvent(new CustomEvent('IASOS_FUSION_EVENT',{detail:{type:'OCR_NORMALIZED',payload:rec}}));
+ state.previous=prev;state.last=rec;state.timeline=await timeline(rec.caseId);render(rec);return {duplicate:false,record:rec};
+}
+async function buildContext(caseId,question){const list=await timeline(caseId);const mem=await all('memories');let rag=[];try{if(window.IASOS_CORE)rag=await window.IASOS_CORE.search(question||caseId,6)}catch(e){}return {case:caseId,latestReading:list.at(-1)||null,previousReadings:list.slice(-6,-1),diff:list.at(-1)?.diff||{},memories:mem.filter(x=>x.metadata?.caseId===caseId||String(x.text).includes(caseId)).slice(-10),ragHits:rag||[],timeline:list,question:question||''}}
+window.IASOS_PIPELINE={version:'1.0.0',ingest,normalize:extract,compare:delta,buildContext,getTimeline:timeline};
+window.IASOS_CORE=window.IASOS_CORE||{version:'fusion-local-1.0.0',async remember(t,type,m){await put('memories',{id:uid(),text:t,type,metadata:m||{},createdAt:now()})},async rag(t,f,m){await put('memories',{id:uid(),text:t,type:'rag',metadata:{folder:f,...(m||{})},createdAt:now()})},async search(q,limit=6){const a=await all('memories');const terms=String(q).toLowerCase().split(/\s+/).filter(Boolean);return a.map(x=>({text:x.text,score:terms.filter(t=>String(x.text).toLowerCase().includes(t)).length/Math.max(1,terms.length),metadata:x.metadata})).sort((a,b)=>b.score-a.score).slice(0,limit)},async analyze(data){await put('events',{id:uid(),type:'ANALYSIS_COMPLETED',timestamp:now(),payload:data});return data},async send(type,payload){await put('events',{id:uid(),type,timestamp:now(),payload})},getState(){return state}};
+function css(){const s=document.createElement('style');s.textContent=`#iasosFusion{position:fixed;right:14px;bottom:14px;z-index:2147483000;width:min(410px,calc(100vw - 28px));font:13px system-ui;color:#eafff0;background:rgba(7,18,15,.96);border:1px solid #1f8f60;border-radius:18px;box-shadow:0 20px 60px #0008;backdrop-filter:blur(14px);overflow:hidden}#iasosFusion *{box-sizing:border-box}.ifh{padding:12px 14px;border-bottom:1px solid #164a35;display:flex;align-items:center;justify-content:space-between}.ifbrand{font-weight:900;letter-spacing:.5px}.ifbadge{font-size:10px;color:#7dffbd;border:1px solid #267b56;border-radius:999px;padding:3px 7px}.ifbody{padding:12px}.ifgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ifbtn{border:1px solid #286f50;background:#0d2a20;color:#eafff0;border-radius:10px;padding:10px;font-weight:800;cursor:pointer}.ifbtn:hover{background:#12412f}.ifbtn.primary{background:#00a968;color:#04130d}.ifinput,.ifselect{width:100%;background:#07150f;color:#eafff0;border:1px solid #245c45;border-radius:9px;padding:9px;margin-bottom:8px}.ifstatus{margin-top:9px;padding:9px;border-radius:10px;background:#06110d;border:1px solid #173d2c;line-height:1.35}.ifmeter{height:5px;background:#153d2c;border-radius:5px;overflow:hidden;margin-top:6px}.ifmeter i{display:block;height:100%;background:#00d084;width:0}.ifsmall{font-size:11px;color:#9bb9aa}.ifvideo{width:100%;display:none;border-radius:10px;margin-bottom:8px;background:#000;aspect-ratio:4/3;object-fit:cover}.ifraw{max-height:70px;overflow:auto;margin-top:6px;color:#b9d7c8;white-space:pre-wrap}.ifclose{background:none;border:0;color:#9bb9aa;font-size:18px;cursor:pointer}`;document.head.appendChild(s)}
+function ui(){css();const d=document.createElement('div');d.id='iasosFusion';d.innerHTML=`<div class="ifh"><div><div class="ifbrand">IAS.O.S FUSÃO</div><div class="ifsmall">OCR → memória → RAG → análise → histórico → agente</div></div><span class="ifbadge">V1</span></div><div class="ifbody"><select id="ifCase" class="ifselect"><option value="socorro">Socorro</option><option value="jose">José</option><option value="sebastiana">Sebastiana</option><option value="antonio">Antonio</option></select><video id="ifVideo" class="ifvideo" autoplay playsinline></video><canvas id="ifCanvas" hidden></canvas><div class="ifgrid"><button class="ifbtn" id="ifCam">Abrir câmera</button><button class="ifbtn" id="ifShot">Capturar + OCR</button></div><button class="ifbtn" id="ifCloseCam" style="width:100%;display:none;margin-bottom:8px">Fechar câmera</button><input id="ifFile" class="ifinput" type="file" accept="image/*" capture="environment"><textarea id="ifText" class="ifinput" rows="3" placeholder="Ou cole o texto lido pelo visor/OCR aqui..."></textarea><button class="ifbtn primary" id="ifIngest" style="width:100%">Enviar para o CORE</button><div class="ifstatus" id="ifStatus">Pronto. Nenhuma leitura nova recebida.</div><div class="ifmeter"><i id="ifMeter"></i></div><div class="ifsmall" id="ifStats">Pipeline local aguardando dados.</div></div>`;document.body.appendChild(d);bind()}
+function status(x,p){const e=document.getElementById('ifStatus');if(e)e.innerHTML=x;const m=document.getElementById('ifMeter');if(m)m.style.width=Math.max(0,Math.min(100,p||0))+'%'}
+function render(r){status(`<b>Leitura integrada.</b><br>Confiança: ${(r.confidence*100).toFixed(0)}% · ${r.warnings.length?'revisão recomendada':'campos estruturados'}<div class="ifraw">${esc(JSON.stringify(r.structuredData))}</div>`,r.confidence*100);document.getElementById('ifStats').textContent=`ID ${r.id.slice(0,8)} · ${r.caseId} · ${r.diff&&Object.keys(r.diff).length?'comparação anterior disponível':'primeira leitura desta sessão'}`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadOCR(){if(window.Tesseract)return true;status('Carregando motor OCR…',15);return await new Promise(resolve=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=()=>resolve(true);sc.onerror=()=>resolve(false);document.head.appendChild(sc)})}
+async function ocr(image){if(!await loadOCR()){status('Não foi possível carregar o motor OCR. Você ainda pode colar o texto manualmente.',0);return null}status('OCR em execução…',30);if(!worker)worker=await Tesseract.createWorker('por');const ret=await worker.recognize(image);status('OCR concluído. Normalizando leitura…',65);return {text:ret.data.text,confidence:(ret.data.confidence||0)/100}}
+async function handleImage(file){if(!file)return;const r=await ocr(file);if(!r)return;document.getElementById('ifText').value=r.text;const caseId=document.getElementById('ifCase').value;await ingest({source:'ocr',screen:'visor',caseId,rawText:r.text,confidence:r.confidence,engine:{name:'Tesseract.js',version:'5'}})}
+function bind(){
+ const v=document.getElementById('ifVideo'),c=document.getElementById('ifCanvas'),cam=document.getElementById('ifCam'),shot=document.getElementById('ifShot'),close=document.getElementById('ifCloseCam');
+ function stopCamera(){
+  try{if(stream){stream.getTracks().forEach(t=>{try{t.stop()}catch(_){}});stream=null}}catch(_){stream=null}
+  try{v.pause()}catch(_){ }
+  try{v.srcObject=null}catch(_){ }
+  v.style.display='none';
+  if(close)close.style.display='none';
+  if(cam)cam.textContent='Abrir câmera';
+  status('Câmera fechada. Pronto para uma nova captura.',0);
+ }
+ cam.onclick=async()=>{
+  if(stream){stopCamera();return}
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+   v.srcObject=stream;
+   v.style.display='block';
+   if(close)close.style.display='block';
+   cam.textContent='Fechar câmera';
+   status('Câmera ativa. Enquadre o visor e capture.',10);
+  }catch(e){stream=null;status('Câmera indisponível. Use o campo de imagem abaixo.',0)}
+ };
+ if(close)close.onclick=stopCamera;
+ shot.onclick=async()=>{
+  if(!stream){status('Abra a câmera primeiro.',0);return}
+  if(!v.videoWidth||!v.videoHeight){status('A câmera ainda está inicializando. Aguarde um instante.',0);return}
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  stopCamera();
+  const r=await ocr(c);
+  if(r){document.getElementById('ifText').value=r.text;await ingest({source:'ocr',screen:'visor',caseId:document.getElementById('ifCase').value,rawText:r.text,confidence:r.confidence,engine:{name:'Tesseract.js',version:'5'}})}
+ };
+ document.getElementById('ifFile').onchange=e=>handleImage(e.target.files[0]);
+ document.getElementById('ifIngest').onclick=async()=>{const raw=document.getElementById('ifText').value.trim();if(!raw){status('Informe ou capture um texto antes de enviar.',0);return}status('Enviando ao pipeline…',75);await ingest({source:'manual_or_ocr',screen:'visor',caseId:document.getElementById('ifCase').value,rawText:raw})};
+ window.addEventListener('pagehide',stopCamera,{once:true});
+ window.addEventListener('beforeunload',()=>{stopCamera();if(worker)worker.terminate()});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
+})();
+</script>
+<script>
+/* IAS.O.S V19 — PA TIMELINE ENGINE
+   Camada não destrutiva: mantém V17/V18 e cria um histórico ilimitado de PA.
+*/
+(function(){
+'use strict';
+const DB_NAME='IASOS_PA_DB', DB_VERSION=1;
+let dbPromise=null;
+const memory={caseId:'default',items:[],filtered:[],selected:null};
+const $=id=>document.getElementById(id);
+const now=()=>new Date().toISOString();
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'pa-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+const n=v=>{if(v===null||v===undefined||v==='')return null;const x=Number(String(v).replace(',','.'));return Number.isFinite(x)?x:null};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function openDB(){
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise((resolve,reject)=>{
+  const r=indexedDB.open(DB_NAME,DB_VERSION);
+  r.onupgradeneeded=()=>{
+   const d=r.result;
+   if(!d.objectStoreNames.contains('measurements')){
+    const s=d.createObjectStore('measurements',{keyPath:'id'});
+    s.createIndex('caseId','caseId',{unique:false});
+    s.createIndex('capturedAt','capturedAt',{unique:false});
+    s.createIndex('sequence','sequence',{unique:false});
+    s.createIndex('fingerprint','fingerprint',{unique:true});
+   }
+   if(!d.objectStoreNames.contains('events'))d.createObjectStore('events',{keyPath:'id'});
+  };
+  r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error);
+ });
+ return dbPromise;
+}
+async function tx(store,mode,fn){const d=await openDB();return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store);let out;try{out=fn(s)}catch(e){rej(e);return}t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('transaction aborted'))})}
+async function all(){return tx('measurements','readonly',s=>new Promise((res,rej)=>{const q=s.getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)}))}
+async function put(v){return tx('measurements','readwrite',s=>s.put(v))}
+async function event(type,payload){return tx('events','readwrite',s=>s.put({id:uid(),type,timestamp:now(),payload}))}
+function sortItems(a){return a.slice().sort((x,y)=>new Date(x.capturedAt)-new Date(y.capturedAt)||String(x.id).localeCompare(String(y.id)))}
+function fingerprint(x){return [x.caseId,x.capturedAt,x.systolic,x.diastolic,x.pulse,x.glucose,x.temperature,x.rawText||''].join('|').toLowerCase()}
+function diff(cur,prev){
+ const out={};
+ for(const k of ['systolic','diastolic','pulse','glucose','temperature']){
+  if(cur[k]!=null&&prev&&prev[k]!=null)out[k]={current:cur[k],previous:prev[k],delta:Number((cur[k]-prev[k]).toFixed(2))};
+ }
+ return out;
+}
+function normalize(x){
+ const r=x||{};
+ return {id:r.id||uid(),caseId:r.caseId||r.personId||'default',sessionId:r.sessionId||'default',capturedAt:r.capturedAt||now(),source:r.source||'manual',screen:r.screen||'visor',rawText:r.rawText||'',imageRef:r.imageRef||null,systolic:n(r.systolic??r.structuredData?.systolic??r.structuredData?.fields?.systolic),diastolic:n(r.diastolic??r.structuredData?.diastolic??r.structuredData?.fields?.diastolic),pulse:n(r.pulse??r.bpm??r.structuredData?.pulse??r.structuredData?.fields?.pulse),glucose:n(r.glucose??r.structuredData?.glucose??r.structuredData?.fields?.glucose),temperature:n(r.temperature??r.structuredData?.temperature??r.structuredData?.fields?.temperature),confidence:r.confidence==null?null:n(r.confidence),warnings:Array.isArray(r.warnings)?r.warnings.slice():[],engine:r.engine||null,provenance:Array.isArray(r.provenance)?r.provenance.slice():[],structuredData:r.structuredData||null};
+}
+async function rebuild(caseId){
+ const allItems=sortItems(await all()).filter(x=>x.caseId===caseId);
+ const ordered=allItems;
+ for(let i=0;i<ordered.length;i++){
+  const prev=ordered[i-1]||null;
+  const changes=diff(ordered[i],prev);
+  if(ordered[i].sequence!==i+1||JSON.stringify(ordered[i].diff||{})!==JSON.stringify(changes)||ordered[i].total!==ordered.length){
+   ordered[i].sequence=i+1;ordered[i].total=ordered.length;ordered[i].diff=changes;ordered[i].previousId=prev?.id||null;ordered[i].isLatest=i===ordered.length-1;await put(ordered[i]);
+  }
+ }
+ return ordered;
+}
+async function ingest(x,opts={}){
+ const r=normalize(x);
+ if(r.systolic==null&&r.diastolic==null&&r.pulse==null&&r.glucose==null&&r.temperature==null)return {ok:false,error:'Nenhuma medida estruturada para registrar.'};
+ const items=sortItems((await all()).filter(v=>v.caseId===r.caseId));
+ const fp=fingerprint(r);
+ const duplicate=items.find(v=>v.fingerprint===fp);
+ if(duplicate){memory.caseId=r.caseId;await refresh();return {ok:true,duplicate:true,record:duplicate};}
+ r.fingerprint=fp;r.createdAt=now();r.schemaVersion=2;r.sourceId=r.sourceId||x.sourceId||null;
+ const prev=items.at(-1)||null;
+ r.sequence=items.length+1;r.total=items.length+1;r.previousId=prev?.id||null;r.diff=diff(r,prev);r.isLatest=true;
+ if(prev){prev.isLatest=false;await put(prev)}
+ await put(r);await event('PA_ADDED',{id:r.id,caseId:r.caseId,sequence:r.sequence,source:r.source});
+ if(window.IASOS_CORE){try{await window.IASOS_CORE.remember(`PA ${r.sequence} ${r.systolic??'—'}x${r.diastolic??'—'}${r.pulse!=null?' | '+r.pulse+' BPM':''} | ${r.capturedAt}`,'measurement',{caseId:r.caseId,readingId:r.id,sequence:r.sequence,source:r.source});await window.IASOS_CORE.rag(`PA ${r.sequence}: ${r.systolic??''}x${r.diastolic??''} ${r.pulse??''} BPM ${r.capturedAt}`,'medicoes',{caseId:r.caseId,readingId:r.id});await window.IASOS_CORE.send('PA_ADDED',r);}catch(e){r.warnings.push('CORE não confirmou a sincronização; registro local preservado.');}}
+ await event('PA_INDEXED',{id:r.id,caseId:r.caseId,sequence:r.sequence});
+ memory.caseId=r.caseId;await refresh();
+ return {ok:true,duplicate:false,record:r};
+}
+async function importOld(r){
+ const x=normalize({...r,source:r.source||'ocr',sourceId:r.id,structuredData:r.structuredData||r.extractedFields});
+ if(x.systolic==null&&x.diastolic==null&&x.pulse==null)return null;
+ const items=await all();if(items.some(v=>v.sourceId===r.id))return null;
+ return ingest(x,{migration:true});
+}
+async function migrate(){
+ try{
+  if(window.indexedDB){
+   const dbName='IASOS_FUSION_DB';
+   await new Promise(resolve=>{const req=indexedDB.open(dbName);req.onsuccess=async()=>{const d=req.result;if(!d.objectStoreNames.contains('readings')){d.close();resolve();return}try{const q=d.transaction('readings','readonly').objectStore('readings').getAll();q.onsuccess=async()=>{for(const r of q.result||[])await importOld(r);d.close();resolve()};q.onerror=()=>{d.close();resolve()}}catch(e){try{d.close()}catch{}resolve()}};req.onerror=()=>resolve()});
+  }
+ }catch(e){}
+}
+async function getCase(caseId){return sortItems((await all()).filter(x=>x.caseId===caseId))}
+function stats(items){
+ const nums=k=>items.map(x=>x[k]).filter(v=>Number.isFinite(v));
+ const avg=k=>{const a=nums(k);return a.length?Number((a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)):null};
+ const latest=items.at(-1)||null, prev=items.at(-2)||null;
+ return {total:items.length,latest,previous:prev,average:{systolic:avg('systolic'),diastolic:avg('diastolic'),pulse:avg('pulse'),glucose:avg('glucose'),temperature:avg('temperature')},span:items.length?{first:items[0].capturedAt,last:items.at(-1).capturedAt}:null};
+}
+function applyFilter(){
+ const q=(($('paSearch')?.value||'').replace(/\blindemberg\b/gi,'').replace(/\s+/g,' ').trim()).toLowerCase();
+ memory.filtered=memory.items.filter(x=>!q||[x.sequence,x.systolic,x.diastolic,x.pulse,x.capturedAt,x.source,x.rawText].join(' ').toLowerCase().includes(q));
+ render();
+}
+function fmtDate(v){try{return new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch{return v||'—'}}
+function renderChart(items){
+ const c=$('paChart');if(!c)return;const ctx=c.getContext('2d'),dpr=devicePixelRatio||1,w=c.clientWidth||640,h=190;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,w,h);
+ const vals=items.map(x=>[x.systolic,x.diastolic]).filter(x=>x.every(Number.isFinite));if(!vals.length){ctx.fillStyle='#8ca39a';ctx.font='12px system-ui';ctx.fillText('Adicione PA para visualizar a evolução.',16,28);return}
+ const max=Math.max(...vals.flat(),140),min=Math.min(...vals.flat(),50),pad={l:32,r:12,t:14,b:24};
+ const X=i=>pad.l+(i/Math.max(1,vals.length-1))*(w-pad.l-pad.r),Y=v=>pad.t+(max-v)/(max-min)*(h-pad.t-pad.b);
+ ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;for(let i=0;i<4;i++){const y=pad.t+i*(h-pad.t-pad.b)/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke()}
+ [['systolic','#35e58a'],['diastolic','#7ec8ff']].forEach(([key,color])=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();items.forEach((x,i)=>{if(!Number.isFinite(x[key]))return;const px=X(i),py=Y(x[key]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});ctx.stroke()});
+ ctx.fillStyle='#7b8e86';ctx.font='10px system-ui';ctx.fillText(String(min),3,h-pad.b-2);ctx.fillText(String(max),3,pad.t+4);ctx.fillText('PA 01',pad.l,h-7);ctx.fillText('PA '+String(items.length).padStart(2,'0'),Math.max(pad.l,w-65),h-7);
+}
+function render(){
+ const st=stats(memory.items);if($('paCount'))$('paCount').textContent=st.total; if($('paLatest'))$('paLatest').textContent=st.latest?`${st.latest.systolic??'—'}×${st.latest.diastolic??'—'}`:'—'; if($('paAvg'))$('paAvg').textContent=st.average.systolic!=null?`${st.average.systolic}×${st.average.diastolic??'—'}`:'—';
+ const body=$('paRows');if(body)body.innerHTML=memory.filtered.slice().reverse().map(x=>`<tr data-pa="${esc(x.id)}"><td>PA ${String(x.sequence).padStart(2,'0')}</td><td>${x.systolic??'—'}×${x.diastolic??'—'}</td><td>${x.pulse??'—'}</td><td>${fmtDate(x.capturedAt)}</td><td>${esc(x.source)}</td><td>${x.confidence==null?'—':Math.round(x.confidence*100)+'%'}</td></tr>`).join('')||`<tr><td colspan="6" class="pa-empty">Nenhuma PA registrada.</td></tr>`;
+ const detail=$('paDetail');const sel=memory.selected&&memory.items.find(x=>x.id===memory.selected);if(detail)detail.innerHTML=sel?`<div><b>PA ${String(sel.sequence).padStart(2,'0')}</b> · ${fmtDate(sel.capturedAt)}</div><div class="pa-detail-grid"><span>Pressão <b>${sel.systolic??'—'}×${sel.diastolic??'—'}</b></span><span>BPM <b>${sel.pulse??'—'}</b></span><span>Glicose <b>${sel.glucose??'—'}</b></span><span>Temperatura <b>${sel.temperature??'—'}</b></span></div><div class="pa-muted">Origem: ${esc(sel.source)} · Confiança: ${sel.confidence==null?'—':Math.round(sel.confidence*100)+'%'}</div><div class="pa-muted">Comparação: ${Object.entries(sel.diff||{}).map(([k,v])=>`${k} ${v.delta>=0?'+':''}${v.delta}`).join(' · ')||'sem leitura anterior'}</div>`:'Selecione uma PA para ver detalhes.';
+ renderChart(memory.items);
+}
+async function refresh(){memory.items=await getCase(memory.caseId);applyFilter()}
+async function addManual(){
+ try{
+  const caseId=$('paCase')?.value.trim()||'default';
+  const r={
+   caseId,
+   capturedAt:now(),
+   source:'manual',
+   systolic:n($('paSis')?.value),
+   diastolic:n($('paDia')?.value),
+   pulse:n($('paBpm')?.value),
+   glucose:n($('paGlic')?.value),
+   temperature:n($('paTemp')?.value),
+   confidence:1,
+   rawText:'Entrada manual'
+  };
 
-<header>
-  <div class="header-inner">
-    <div class="brand">
-      <div class="brand-symbol">🏠</div>
-      <div>
-        <div class="brand-name">VIANA <span>CONSTRUÇÃO</span></div>
-        <div class="brand-tagline">INTELIGÊNCIA EM OBRAS</div>
-      </div>
-    </div>
+  if(r.systolic==null && r.diastolic==null && r.pulse==null && r.glucose==null && r.temperature==null){
+   alert('Informe pelo menos uma medida para cadastrar a PA.');
+   return;
+  }
 
-    <div class="header-message">
-      Tecnologia e inteligência<br>
-      em cada etapa da sua obra.
-    </div>
-  </div>
-</header>
+  const result=await ingest(r);
+  if(!result.ok){
+   alert(result.error||'Não foi possível cadastrar a PA.');
+   return;
+  }
 
-<main>
+  ['paSis','paDia','paBpm','paGlic','paTemp'].forEach(id=>{
+   const el=$(id);
+   if(el) el.value='';
+  });
 
-  <section class="welcome">
-    <h1>Olá! Seja bem-vindo(a)! 👋</h1>
-    <p>Como podemos ajudar você hoje?</p>
-  </section>
+  memory.selected=result.record.id;
+  await refresh();
 
-  <!-- MÓDULO 01: CATÁLOGO -->
-  <section class="module" id="catalogo">
-    <div class="module-inner">
+  if(result.duplicate){
+   alert('Essa PA já estava cadastrada no histórico.');
+  }else{
+   alert('PA cadastrada com sucesso.');
+  }
+ }catch(err){
+  console.error('Erro ao cadastrar PA:',err);
+  alert('Não foi possível cadastrar a PA. Tente novamente.');
+ }
+}
+function exportJSON(){const blob=new Blob([JSON.stringify({schema:'IASOS_PA_TIMELINE_V2',exportedAt:now(),caseId:memory.caseId,measurements:memory.items},null,2)],{type:'application/json'});download(blob,`iasos-pa-${memory.caseId}.json`)}
+function exportCSV(){const head=['PA','Data','Sistólica','Diastólica','BPM','Glicose','Temperatura','Origem','Confiança'];const rows=memory.items.map(x=>[x.sequence,fmtDate(x.capturedAt),x.systolic??'',x.diastolic??'',x.pulse??'',x.glucose??'',x.temperature??'',x.source,x.confidence==null?'':x.confidence]);const csv=[head,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`iasos-pa-${memory.caseId}.csv`)}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function inject(){
+ if($('iasosPATimeline'))return;
+ const d=document.createElement('section');d.id='iasosPATimeline';d.innerHTML=`<style>
+#iasosPATimeline{position:fixed;inset:auto 14px 14px auto;z-index:2147483001;width:min(760px,calc(100vw - 28px));max-height:min(86vh,820px);overflow:auto;background:linear-gradient(180deg,#07140f,#091c15);color:#eafff3;border:1px solid #206c4c;border-radius:20px;box-shadow:0 24px 80px #000b;font:13px system-ui,-apple-system,Segoe UI,sans-serif}#iasosPATimeline *{box-sizing:border-box}.pa-head{position:sticky;top:0;z-index:2;background:#081a13f2;backdrop-filter:blur(12px);padding:13px 15px;border-bottom:1px solid #164631;display:flex;align-items:center;gap:10px}.pa-title{font-weight:900;letter-spacing:.3px}.pa-pill{font-size:10px;color:#75ffb9;border:1px solid #287c58;border-radius:999px;padding:3px 7px}.pa-close{margin-left:auto;border:0;color:#fff;background:#163326;border-radius:9px;padding:7px 10px;cursor:pointer}.pa-body{padding:13px}.pa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pa-card{background:#ffffff06;border:1px solid #ffffff0d;border-radius:13px;padding:11px}.pa-label{font-size:10px;color:#86a99a;text-transform:uppercase;letter-spacing:.08em}.pa-value{font-size:20px;font-weight:900;margin-top:4px}.pa-form{display:grid;grid-template-columns:1.2fr repeat(5,1fr);gap:7px;margin-top:10px}.pa-form input,.pa-form button,.pa-search{width:100%;border:1px solid #24583f;background:#0b2419;color:#eafff3;border-radius:9px;padding:9px;outline:0}.pa-form button{background:#00a95c;border-color:#00a95c;color:#001b0e;font-weight:900}.pa-tools{display:flex;gap:7px;margin:9px 0;flex-wrap:wrap}.pa-tools button{border:1px solid #24583f;background:#0d281d;color:#dfffee;border-radius:9px;padding:8px 10px;cursor:pointer}.pa-search{margin:8px 0}.pa-chart{width:100%;height:190px;border:1px solid #ffffff0b;border-radius:12px;margin:9px 0}.pa-table-wrap{overflow:auto;max-height:250px;border:1px solid #ffffff0b;border-radius:12px}.pa-table{width:100%;border-collapse:collapse;min-width:560px}.pa-table th,.pa-table td{padding:8px;border-bottom:1px solid #ffffff08;text-align:left}.pa-table th{font-size:10px;color:#82a697;text-transform:uppercase;position:sticky;top:0;background:#0a1b14}.pa-table tr{cursor:pointer}.pa-table tr:hover{background:#ffffff06}.pa-empty{text-align:center;color:#779389;padding:20px}.pa-detail{margin-top:9px;background:#ffffff05;border:1px solid #ffffff0b;border-radius:12px;padding:11px}.pa-detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}.pa-detail-grid span{background:#ffffff04;padding:8px;border-radius:8px}.pa-muted{color:#78978a;font-size:11px;margin-top:5px}.pa-note{margin-top:9px;font-size:10px;color:#6f8c80}.pa-hide{display:none!important}@media(max-width:620px){#iasosPATimeline{inset:auto 8px 8px;width:calc(100vw - 16px)}.pa-grid{grid-template-columns:repeat(3,1fr)}.pa-form{grid-template-columns:1fr 1fr 1fr}.pa-form input:first-child{grid-column:1/-1}.pa-form button{grid-column:1/-1}.pa-detail-grid{grid-template-columns:1fr 1fr}}
+</style><div class="pa-head"><div><div class="pa-title">IAS.O.S · Histórico de PA</div><span class="pa-pill">PA ILIMITADA · V2</span></div><button class="pa-close" id="paToggle">Fechar</button></div><div class="pa-body"><div class="pa-grid"><div class="pa-card"><div class="pa-label">Total de PAs</div><div class="pa-value" id="paCount">0</div></div><div class="pa-card"><div class="pa-label">Última PA</div><div class="pa-value" id="paLatest">—</div></div><div class="pa-card"><div class="pa-label">Média sistólica</div><div class="pa-value" id="paAvg">—</div></div></div><div class="pa-form"><input id="paCase" value="default" placeholder="Pessoa/caso"><input id="paSis" inputmode="numeric" placeholder="Sistólica"><input id="paDia" inputmode="numeric" placeholder="Diastólica"><input id="paBpm" inputmode="numeric" placeholder="BPM"><input id="paGlic" inputmode="numeric" placeholder="Glicose"><input id="paTemp" inputmode="decimal" placeholder="Temp."><button id="paAdd">+ Adicionar PA</button></div><div class="pa-tools"><button id="paReload">Atualizar</button><button id="paExportJSON">Exportar JSON</button><button id="paExportCSV">Exportar CSV</button></div><input class="pa-search" id="paSearch" placeholder="Pesquisar PA, horário, origem ou valor..."><canvas class="pa-chart" id="paChart"></canvas><div class="pa-table-wrap"><table class="pa-table"><thead><tr><th>Registro</th><th>PA</th><th>BPM</th><th>Data/hora</th><th>Origem</th><th>Conf.</th></tr></thead><tbody id="paRows"></tbody></table></div><div class="pa-detail" id="paDetail">Selecione uma PA para ver detalhes.</div><div class="pa-note">Os registros são armazenados localmente e comparados como histórico observado. Valores de saúde devem ser conferidos e interpretados por profissional habilitado.</div></div>`;document.body.appendChild(d);
+ $('paToggle').onclick=()=>d.remove();$('paAdd').onclick=addManual;$('paReload').onclick=refresh;$('paExportJSON').onclick=exportJSON;$('paExportCSV').onclick=exportCSV;$('paSearch').oninput=()=>{const el=$('paSearch');if(el)el.value=el.value.replace(/\blindemberg\b/gi,'').replace(/\s+/g,' ').trim();applyFilter()};$('paCase').onchange=async()=>{memory.caseId=$('paCase').value.trim()||'default';memory.selected=null;await refresh()};$('paRows').onclick=e=>{const tr=e.target.closest('tr[data-pa]');if(tr){memory.selected=tr.dataset.pa;render()}};
+}
+async function onFusion(e){const p=e.detail?.payload;if(!p)return;try{await ingest({...p,source:p.source||'ocr',sourceId:p.id,structuredData:p.structuredData||p.extractedFields})}catch(err){console.warn('PA timeline sync',err)}}
+async function boot(){inject();await migrate();memory.caseId=$('paCase')?.value||'default';await refresh();window.IASOS_PA={version:'2.0.0',add:ingest,list:getCase,stats:async c=>stats(await getCase(c||memory.caseId)),exportJSON,exportCSV,refresh,db:'IASOS_PA_DB'};window.IASOS_PIPELINE=window.IASOS_PIPELINE||{};const old=window.IASOS_PIPELINE.ingest;window.IASOS_PIPELINE.ingest=async payload=>{const out=await ingest(payload);return out};window.addEventListener('IASOS_FUSION_EVENT',onFusion);window.addEventListener('storage',()=>refresh());}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
 
-      <div class="visual catalog">
-        <span>👷</span>
-      </div>
-
-      <div class="module-content">
-        <div class="module-title">
-          <h2>01. Catálogo de Produtos e Serviços</h2>
-          <span class="status">✓ 30 anúncios</span>
-        </div>
-
-        <p>
-          Acesse nossos 30 produtos e serviços
-          de construção e reforma.
-        </p>
-
-        <a class="btn"
-           href="https://loja.picpay.com/profissional-para-sua-obra"
-           target="_blank"
-           rel="noopener noreferrer">
-          🛒 Acessar Catálogo →
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- MÓDULO 02: ATENDENTE -->
-  <section class="module" id="atendimento">
-    <div class="module-inner">
-
-      <div class="visual attendant">
-        <span>🤖</span>
-      </div>
-
-      <div class="module-content">
-        <div class="module-title">
-          <h2>02. Atendente Virtual</h2>
-          <span class="status">✓ Atendimento Inteligente</span>
-        </div>
-
-        <p>
-          Tire suas dúvidas, solicite um orçamento
-          ou fale com nosso atendimento pelo WhatsApp.
-        </p>
-
-        <a class="btn btn-green"
-           href="https://wa.me/5511987651050?text=Ol%C3%A1%2C+gostaria+de+comprar+na+Profissional+para+sua+obra"
-           target="_blank"
-           rel="noopener noreferrer">
-          <span>☏</span> Iniciar Atendimento →
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- MÓDULO 03: SISTEMA INTELIGENTE -->
-  <section class="module system-module" id="sistema">
-    <div class="module-inner">
-
-      <div>
-        <div class="system-heading">
-          <h2>03. Sistema Inteligente de Obras</h2>
-          <span class="status">✓ Projeto Próprio</span>
-        </div>
-
-        <div class="system-subtitle">
-          Planeje, calcule e construa com segurança!
-        </div>
-
-        <div class="system-grid">
-
-          <div class="visual system">
-            <span>🏡</span>
-          </div>
-
-          <ul class="system-features">
-            <li><span class="check">✓</span> Planejamento de obras e reformas</li>
-            <li><span class="check">✓</span> Passo a passo detalhado da execução</li>
-            <li><span class="check">✓</span> Materiais: tábuas, pregos, arames, aço, cimento e muito mais</li>
-            <li><span class="check">✓</span> Cálculo de quantidades e orçamento</li>
-            <li><span class="check">✓</span> Caderno digital da obra</li>
-            <li><span class="check">✓</span> PDF profissional completo</li>
-            <li><span class="check">✓</span> Painel administrativo protegido</li>
-          </ul>
-
-        </div>
-
-        <a class="btn system-button"
-           href="/api/index/">
-          ▦ Acessar Sistema de Obras →
-        </a>
-
-        <div class="admin-note">
-          🔒 Acesso administrativo protegido por login e senha.
-        </div>
-
-        <div class="obra-assistente" id="assistente-obras">
-          <iframe
-            src="/api/index/"
-            title="Assistente Inteligente de Obras"
-            loading="lazy"
-            allow="clipboard-read; clipboard-write">
-          </iframe>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="footer-inner">
-
-    <a class="footer-item" href="/">
-      <span>⌂</span> Início
-    </a>
-
-    <a class="footer-item"
-       href="https://wa.me/5586994969565"
-       target="_blank"
-       rel="noopener noreferrer">
-      <span>☷</span> Meus Pedidos
-    </a>
-
-    <a class="footer-item"
-       href="https://wa.me/5586994969565"
-       target="_blank"
-       rel="noopener noreferrer">
-      <span>♢</span> Atendimento
-    </a>
-
-    <a class="footer-item"
-       href="mailto:contato@vianaconstrucao.com.br">
-      <span>⚙</span> Contato
-    </a>
-
-    <div class="footer-brand">
-      VIANA CONSTRUÇÃO<br>
-      <small>Inteligência em Obras</small>
-    </div>
-
-  </div>
-</footer>
+</script>
+<script>
+/* IAS.O.S V20 ANALYTICS BRIDGE — não substitui a V19; adiciona camada resiliente */
+(function(){
+  if(window.__IASOS_V20__) return; window.__IASOS_V20__=true;
+  const VERSION='20.0.0';
+  function safeNum(v){ const n=Number(v); return Number.isFinite(n)?n:null }
+  function getAll(){ return window.IASOS_PA?.list ? window.IASOS_PA.list(window.IASOS_PA_CASE||'default') : Promise.resolve([]) }
+  async function analytics(caseId='default', days=null){
+    const all=await (window.IASOS_PA?.list?window.IASOS_PA.list(caseId):[]);
+    const cutoff=days?Date.now()-days*86400000:0;
+    const rows=all.filter(x=>!cutoff||new Date(x.capturedAt).getTime()>=cutoff).sort((a,b)=>new Date(a.capturedAt)-new Date(b.capturedAt));
+    const avg=k=>{const v=rows.map(x=>safeNum(x[k])).filter(x=>x!==null);return v.length?Number((v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)):null};
+    const min=k=>{const v=rows.map(x=>safeNum(x[k])).filter(x=>x!==null);return v.length?Math.min(...v):null};
+    const max=k=>{const v=rows.map(x=>safeNum(x[k])).filter(x=>x!==null);return v.length?Math.max(...v):null};
+    const latest=rows.at(-1)||null, previous=rows.at(-2)||null;
+    const delta={}; ['systolic','diastolic','pulse','glucose','temperature'].forEach(k=>{if(latest&&previous&&safeNum(latest[k])!==null&&safeNum(previous[k])!==null)delta[k]=Number((latest[k]-previous[k]).toFixed(1))});
+    return {version:VERSION,caseId,periodDays:days,total:rows.length,latest,previous,delta,average:{systolic:avg('systolic'),diastolic:avg('diastolic'),pulse:avg('pulse'),glucose:avg('glucose'),temperature:avg('temperature')},min:{systolic:min('systolic'),diastolic:min('diastolic'),pulse:min('pulse')},max:{systolic:max('systolic'),diastolic:max('diastolic'),pulse:max('pulse')},timeline:rows};
+  }
+  function makeSnapshot(a){ return {type:'PA_ANALYTICS_UPDATED',timestamp:new Date().toISOString(),payload:a} }
+  function emit(a){ try{window.dispatchEvent(new CustomEvent('IASOS_PA_ANALYTICS',{detail:a}));}catch{} try{const c=new BroadcastChannel('IASOS_FUSION');c.postMessage(makeSnapshot(a));c.close()}catch{} }
+  async function refreshAnalytics(caseId){const a=await analytics(caseId);emit(a);return a}
+  /* Captura também mensagens entre telas, inclusive quando a tela OCR não dispara evento DOM. */
+  try{const ch=new BroadcastChannel('IASOS_FUSION');ch.addEventListener('message',async e=>{const m=e.data||{};if(['OCR_NORMALIZED','OCR_RESULT','NEW_MEASUREMENT'].includes(m.type)){const p=m.payload||m.data||m;if(p&&(p.caseId||p.structuredData||p.systolic||p.pressao)){try{if(window.IASOS_PA?.add) await window.IASOS_PA.add({...p,structuredData:p.structuredData||p.extractedFields||p});}catch(err){console.warn('IASOS V20 ingest',err)} try{await refreshAnalytics(p.caseId||'default')}catch{}}}})}catch{}
+  window.IASOS_PA_ANALYTICS={version:VERSION,analytics,refresh:refreshAnalytics,snapshot:async c=>makeSnapshot(await analytics(c||'default'))};
+  window.IASOS_PA_CASE='default';
+  setTimeout(()=>refreshAnalytics('default'),600);
+  window.addEventListener('IASOS_PA_ANALYTICS',e=>{window.IASOS_PA_LAST_ANALYTICS=e.detail});
+})();
+</script>
 
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function() {
-    navigator.serviceWorker.register("/service-worker.js")
-      .catch(function(error) {
-        console.error("Falha ao registrar aplicativo:", error);
-      });
+/* ================================================================
+   IAS.O.S V21 — PA ENGINE PRO
+   Camada adicional sobre V20. Não substitui a timeline existente.
+   Objetivos: idempotência, filtros, sessões, contexto CORE/RAG,
+   detecção de inconsistências e API estável para futuras telas.
+   ================================================================ */
+(function(){
+  'use strict';
+  const VERSION='21.0.0';
+  const BC_NAME='IASOS_FUSION';
+  let bc=null;
+  try{ bc=new BroadcastChannel(BC_NAME); }catch(e){}
+
+  const state={
+    caseId:'default', personId:'', period:'all', search:'',
+    selectedId:null, lastContext:null
+  };
+
+  const num=v=>{
+    if(v===null||v===undefined||v==='') return null;
+    const n=Number(String(v).replace(',','.'));
+    return Number.isFinite(n)?n:null;
+  };
+  const iso=v=>{
+    const d=v?new Date(v):new Date();
+    return isNaN(d.getTime())?new Date().toISOString():d.toISOString();
+  };
+  const keyify=v=>String(v??'').trim().toLowerCase();
+  const clampDays=d=>Math.max(1,Math.min(3650,Number(d)||30));
+
+  function stableId(x){
+    const raw=[
+      x.measurementId,x.id,x.caseId,x.personId,x.source,
+      x.capturedAt,x.timestamp,x.systolic,x.diastolic,x.pulse,
+      x.glucose,x.temperature,x.rawText
+    ].map(v=>String(v??'')).join('|');
+    let h=2166136261;
+    for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619)}
+    return 'pa_'+(h>>>0).toString(16);
+  }
+
+  function normalize(x={}){
+    const structured=x.structuredData||x.dados||x.data||x;
+    const pa=x.pressao||structured.pressao||{};
+    const rec={
+      ...x,
+      caseId:x.caseId||x.caso||state.caseId||'default',
+      personId:x.personId||x.userId||x.pessoaId||'',
+      source:x.source||x.origem||'manual',
+      capturedAt:iso(x.capturedAt||x.timestamp||x.ts),
+      systolic:num(x.systolic??x.sistolica??pa.sistolica??structured.sistolica),
+      diastolic:num(x.diastolic??x.diastolica??pa.diastolica??structured.diastolica),
+      pulse:num(x.pulse??x.bpm??x.pul??structured.bpm??structured.pul),
+      glucose:num(x.glucose??x.glic??structured.glic),
+      temperature:num(x.temperature??x.temp??structured.temp),
+      confidence:num(x.confidence??x.confianca),
+      rawText:x.rawText||x.text||'',
+      measurementId:x.measurementId||x.id||null
+    };
+    rec.measurementId=rec.measurementId||stableId(rec);
+    rec.id=rec.measurementId;
+    rec.sequence=x.sequence||null;
+    rec.verification=x.verification||((rec.confidence!==null&&rec.confidence<0.75)?'needs_review':'auto');
+    rec.provenance=Array.isArray(x.provenance)?x.provenance.slice():[];
+    return rec;
+  }
+
+  function valid(rec){
+    const warnings=[];
+    if(rec.systolic!==null && (rec.systolic<50||rec.systolic>300)) warnings.push('sistólica fora da faixa de validação');
+    if(rec.diastolic!==null && (rec.diastolic<30||rec.diastolic>200)) warnings.push('diastólica fora da faixa de validação');
+    if(rec.pulse!==null && (rec.pulse<25||rec.pulse>250)) warnings.push('pulso fora da faixa de validação');
+    if(rec.systolic!==null&&rec.diastolic!==null&&rec.systolic<=rec.diastolic) warnings.push('sistólica não está acima da diastólica');
+    rec.warnings=Array.from(new Set([...(rec.warnings||[]),...warnings]));
+    rec.validationStatus=warnings.length?'review':'ok';
+    return rec;
+  }
+
+  async function all(caseId){
+    try{return await window.IASOS_PA.list(caseId||state.caseId||'default')||[]}
+    catch(e){return []}
+  }
+
+  function sameMeasurement(a,b){
+    if(!a||!b)return false;
+    if(a.measurementId&&b.measurementId&&a.measurementId===b.measurementId)return true;
+    const ta=new Date(a.capturedAt||a.timestamp||0).getTime();
+    const tb=new Date(b.capturedAt||b.timestamp||0).getTime();
+    const close=Number.isFinite(ta)&&Number.isFinite(tb)&&Math.abs(ta-tb)<=15000;
+    return close && a.systolic===b.systolic && a.diastolic===b.diastolic && a.pulse===b.pulse;
+  }
+
+  async function ingest(raw){
+    const rec=valid(normalize(raw));
+    const existing=await all(rec.caseId);
+    const dup=existing.find(x=>sameMeasurement(x,rec));
+    if(dup){
+      const merged={...dup,...rec,id:dup.id||rec.id,measurementId:dup.measurementId||rec.measurementId,
+        provenance:Array.from(new Map([...(dup.provenance||[]),...(rec.provenance||[])].map(p=>[JSON.stringify(p),p])).values())};
+      try{localStorage.setItem('IASOS_PA_LAST_DEDUPE',JSON.stringify({at:new Date().toISOString(),id:merged.id}));}catch(e){}
+      return {ok:true,duplicate:true,record:merged,reason:'measurement already exists'};
+    }
+    const saved=await window.IASOS_PA.add(rec);
+    const record=saved||rec;
+    state.selectedId=record.id;
+    emit('PA_ENGINE_INGESTED',{record});
+    return {ok:true,duplicate:false,record};
+  }
+
+  function emit(type,payload){
+    const detail={type,version:VERSION,at:new Date().toISOString(),...payload};
+    try{window.dispatchEvent(new CustomEvent(type,{detail}))}catch(e){}
+    try{if(bc)bc.postMessage(detail)}catch(e){}
+  }
+
+  async function filtered(opts={}){
+    const cid=opts.caseId||state.caseId||'default';
+    let rows=await all(cid);
+    const person=keyify(opts.personId??state.personId);
+    const rawSearch=String(opts.search??state.search??'');
+    // O nome Lindemberg não participa da pesquisa/filtro. Se digitado, é removido do termo.
+    const q=keyify(rawSearch.replace(/\blindemberg\b/gi,' ').replace(/\s+/g,' ').trim());
+    const days=opts.days??(state.period==='all'?null:Number(state.period));
+    if(person)rows=rows.filter(r=>keyify(r.personId||r.userId)===person);
+    if(days){const cut=Date.now()-clampDays(days)*86400000;rows=rows.filter(r=>new Date(r.capturedAt||r.timestamp).getTime()>=cut)}
+    if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+    rows.sort((a,b)=>new Date(a.capturedAt||a.timestamp)-new Date(b.capturedAt||b.timestamp));
+    return rows;
+  }
+
+  function stats(rows){
+    const avg=k=>{const a=rows.map(r=>num(r[k])).filter(v=>v!==null);return a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):null};
+    const min=k=>{const a=rows.map(r=>num(r[k])).filter(v=>v!==null);return a.length?Math.min(...a):null};
+    const max=k=>{const a=rows.map(r=>num(r[k])).filter(v=>v!==null);return a.length?Math.max(...a):null};
+    const latest=rows[rows.length-1]||null, prev=rows[rows.length-2]||null;
+    const delta=(k)=>latest&&prev&&num(latest[k])!==null&&num(prev[k])!==null?+(num(latest[k])-num(prev[k])).toFixed(2):null;
+    return {total:rows.length,latest,previous:prev,average:{systolic:avg('systolic'),diastolic:avg('diastolic'),pulse:avg('pulse'),glucose:avg('glucose'),temperature:avg('temperature')},min:{systolic:min('systolic'),diastolic:min('diastolic'),pulse:min('pulse')},max:{systolic:max('systolic'),diastolic:max('diastolic'),pulse:max('pulse')},delta:{systolic:delta('systolic'),diastolic:delta('diastolic'),pulse:delta('pulse'),glucose:delta('glucose'),temperature:delta('temperature')}};
+  }
+
+  function sessions(rows,gapMinutes=180){
+    const out=[];let cur=null,last=0;
+    rows.forEach(r=>{
+      const t=new Date(r.capturedAt||r.timestamp).getTime();
+      if(!cur||t-last>gapMinutes*60000){cur={id:'sess_'+t,start:r.capturedAt,end:r.capturedAt,count:0,records:[]};out.push(cur)}
+      cur.records.push(r);cur.count++;cur.end=r.capturedAt;last=t;
+    });
+    return out.map(s=>({...s,first:s.records[0]||null,last:s.records[s.records.length-1]||null}));
+  }
+
+  function consistency(rows){
+    const flags=[];
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i],dt=(new Date(b.capturedAt)-new Date(a.capturedAt))/60000;
+      if(dt>=0&&dt<=5&&a.systolic===b.systolic&&a.diastolic===b.diastolic&&a.pulse===b.pulse) flags.push({type:'possible_duplicate',a:a.id,b:b.id,minutes:dt});
+      if(dt>=0&&dt<=10&&num(a.systolic)!==null&&num(b.systolic)!==null&&Math.abs(a.systolic-b.systolic)>=60) flags.push({type:'large_systolic_change',a:a.id,b:b.id,minutes:dt,delta:b.systolic-a.systolic});
+    }
+    return flags;
+  }
+
+  async function context(opts={}){
+    const rows=await filtered(opts);const st=stats(rows);const sess=sessions(rows);const flags=consistency(rows);
+    const latest=st.latest;
+    const ctx={version:VERSION,caseId:opts.caseId||state.caseId,filters:{personId:opts.personId||state.personId,days:opts.days??(state.period==='all'?null:Number(state.period)),search:opts.search||state.search},latestReading:latest,previousReadings:rows.slice(Math.max(0,rows.length-10),Math.max(0,rows.length-1)),stats:st,sessions:sess,consistencyFlags:flags,timeline:rows,question:opts.question||''};
+    state.lastContext=ctx;
+    try{window.IASOS_PA_LAST_CONTEXT=ctx}catch(e){}
+    emit('PA_CONTEXT_UPDATED',{context:ctx});
+    return ctx;
+  }
+
+  async function dashboard(opts={}){
+    const rows=await filtered(opts);return {version:VERSION,generatedAt:new Date().toISOString(),filters:opts,stats:stats(rows),sessions:sessions(rows),consistency:consistency(rows),timeline:rows};
+  }
+
+  async function search(query,opts={}){return filtered({...opts,search:query})}
+
+  async function refresh(){
+    try{if(window.IASOS_PA.refresh) await window.IASOS_PA.refresh()}catch(e){}
+    const c=await context();emit('PA_ENGINE_REFRESHED',{context:c});return c;
+  }
+
+  window.IASOS_PA_ENGINE={
+    version:VERSION,normalize,validate:valid,ingest,add:ingest,list:filtered,search,stats:async o=>stats(await filtered(o||{})),sessions:async o=>sessions(await filtered(o||{})),consistency:async o=>consistency(await filtered(o||{})),context,dashboard,refresh,state
+  };
+
+  window.addEventListener('IASOS_PA_ANALYTICS',e=>{try{if(e.detail)state.lastContext=e.detail}catch(x){}});
+  window.addEventListener('OCR_RESULT',e=>{if(e.detail)ingest(e.detail).catch(()=>{})});
+  window.addEventListener('NEW_MEASUREMENT',e=>{if(e.detail)ingest(e.detail).catch(()=>{})});
+  if(bc)bc.addEventListener('message',e=>{
+    const d=e.data||{};
+    if(['OCR_RESULT','NEW_MEASUREMENT','OCR_NORMALIZED'].includes(d.type)&&d.payload){
+      const p=d.payload.record||d.payload;
+      if(p&&typeof p==='object')ingest(p).catch(()=>{});
+    }
   });
+
+  // Pequena barra de status não intrusiva para diagnóstico do motor.
+  function installStatus(){
+    if(document.getElementById('iasos-v21-status'))return;
+    const el=document.createElement('div');el.id='iasos-v21-status';
+    el.textContent='PA ENGINE PRO 21 • ativo';
+    el.style.cssText='position:fixed;right:12px;bottom:12px;z-index:2147483647;padding:7px 10px;border:1px solid rgba(0,200,81,.28);border-radius:999px;background:rgba(5,12,10,.82);backdrop-filter:blur(10px);color:#8ff0b2;font:600 10px/1 Inter,system-ui;letter-spacing:.04em;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+    document.body.appendChild(el);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installStatus,{once:true});else installStatus();
+})();
+</script>
+
+<script>
+/* IAS.O.S V22 — CONTROLES FUNCIONAIS DE MEDICAÇÃO + MEDIÇÃO PENDENTE
+   Persistência local, retorno vinculado ao histórico de PA e histórico de ações.
+   Não altera dose, horário ou prescrição.
+*/
+(function(){
+'use strict';
+const MED_KEY='IASOS_MEDICATIONS_V1';
+const PEND_KEY='IASOS_PENDING_MEASUREMENTS_V1';
+const meds=[
+ ['Losartana 50mg','14:45',true],['Hidralazina 25mg','15:00',true],['Carvedilol 3.125mg 1/2 comp','08:00',false],
+ ['Omeprazol','08:30',false],['Sinvastatina','20:00',false],['AAS','08:00',false],['Dipirona se dor','SOS',false],['Complexo B','12:00',false],['Polivitaminico','12:00',false]
+];
+const jget=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+const jset=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));window.dispatchEvent(new CustomEvent('IASOS_CONTROL_UPDATED'));return v};
+const key=(n,h)=>String(n).trim().toLowerCase()+'|'+String(h).trim().toLowerCase();
+const medMap=()=>{const v=jget(MED_KEY,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+function medGet(n,h){return medMap()[key(n,h)]||null}
+function medTake(n,h){const m=medMap();m[key(n,h)]={nome:n,hora:h,status:'registrada',recordedAt:new Date().toISOString()};jset(MED_KEY,m);return m[key(n,h)]}
+function medPend(n,h){const m=medMap();m[key(n,h)]={nome:n,hora:h,status:'pendente',recordedAt:null};jset(MED_KEY,m);return m[key(n,h)]}
+function medHistory(){return Object.values(medMap()).filter(x=>x.recordedAt).sort((a,b)=>new Date(b.recordedAt)-new Date(a.recordedAt))}
+const pending=()=>{const v=jget(PEND_KEY,[]);return Array.isArray(v)?v:[]};
+function createPending(reason){const v=pending();const item={id:crypto.randomUUID?crypto.randomUUID():'pend-'+Date.now(),caseId:'socorro',reason:String(reason||'Retorno de PA'),requestedAt:new Date().toISOString(),status:'pendente',returnedAt:null,measurementId:null,returnedPA:null,returnedBPM:null};v.push(item);jset(PEND_KEY,v);return item}
+function parsePA(v){const m=String(v||'').trim().match(/^(\d{2,3})\s*[xX\/\-]\s*(\d{2,3})$/);if(!m)return null;const s=Number(m[1]),d=Number(m[2]);return s>=40&&s<=300&&d>=20&&d<=200?{systolic:s,diastolic:d}:null}
+async function resolvePending(id,pa,bpm){const v=pending(),i=v.findIndex(x=>x.id===id);if(i<0)throw Error('Medição pendente não encontrada.');const p=parsePA(pa);if(!p)throw Error('Use o formato 120/80 para a PA.');let pulse=null;if(String(bpm||'').trim()){pulse=Number(String(bpm).replace(',','.'));if(!Number.isFinite(pulse)||pulse<20||pulse>260)throw Error('BPM inválido.')}let rec=null;if(window.IASOS_PA&&typeof window.IASOS_PA.add==='function'){const r=await window.IASOS_PA.add({caseId:'socorro',source:'pending_return',screen:'pending_measurement',capturedAt:new Date().toISOString(),systolic:p.systolic,diastolic:p.diastolic,pulse,confidence:1,rawText:'Retorno de medição pendente'});if(r&&r.ok===false)throw Error(r.error||'Falha ao registrar a PA.');rec=r&&r.record||null}else{throw Error('Motor de PA ainda não está disponível.')}v[i]={...v[i],status:'concluida',returnedAt:new Date().toISOString(),measurementId:rec&&rec.id||null,returnedPA:p,returnedBPM:pulse};jset(PEND_KEY,v);return v[i]}
+function reopenPending(id){const v=pending(),i=v.findIndex(x=>x.id===id);if(i<0)return;v[i]={...v[i],status:'pendente',returnedAt:null,measurementId:null,returnedPA:null,returnedBPM:null};jset(PEND_KEY,v)}
+window.IASOS_CONTROL={version:'1.0.0',meds,medGet,medTake,medPend,medHistory,pending,createPending,resolvePending,reopenPending,parsePA};
+
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(v){try{return new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch(e){return v||'—'}}
+function render(){
+ const root=document.getElementById('iasosControlPanel');if(!root)return;
+ const hist=medHistory(), pend=pending(), open=pend.filter(x=>x.status==='pendente'), done=pend.filter(x=>x.status==='concluida');
+ const medRows=meds.map(([n,h,c])=>{const r=medGet(n,h),st=r?.status|| (c?'pendente':'ok');const reg=st==='registrada';return `<div class="iasos-row"><div><b>${esc(n)}</b><span>${esc(h)}${c?' • crítico':''}${reg?' • registrada '+fmt(r.recordedAt):''}</span></div><div class="iasos-actions"><em class="${reg?'ok':st==='pendente'?'pending':'base'}">${reg?'REGISTRADA':st.toUpperCase()}</em><button data-act="take" data-n="${esc(n)}" data-h="${esc(h)}">✓ Tomada</button><button class="ghost" data-act="pend" data-n="${esc(n)}" data-h="${esc(h)}">Pendente</button></div></div>`}).join('');
+ const pendRows=open.length?open.map(x=>`<div class="iasos-pend"><div><b>PENDENTE</b><span>${esc(x.reason)}</span><small>${fmt(x.requestedAt)}</small></div><button data-act="resolve" data-id="${esc(x.id)}">Registrar retorno</button></div>`).join(''):`<div class="iasos-empty">Nenhuma medição pendente.</div>`;
+ const doneRows=done.slice().reverse().slice(0,5).map(x=>`<div class="iasos-done"><div><b>CONCLUÍDA</b><span>${esc(x.reason)}</span><small>${x.returnedPA?esc(x.returnedPA.systolic+'×'+x.returnedPA.diastolic+(x.returnedBPM?' • '+x.returnedBPM+' BPM':'')): 'Retorno registrado'} • ${fmt(x.returnedAt)}</small></div><button class="ghost" data-act="reopen" data-id="${esc(x.id)}">Reabrir</button></div>`).join('');
+ const historyRows=hist.slice(0,6).map(x=>`<div class="iasos-history"><span>${esc(x.nome)} • ${esc(x.hora)}</span><small>${fmt(x.recordedAt)}</small></div>`).join('')||'<div class="iasos-empty">Nenhuma tomada registrada.</div>';
+ root.innerHTML=`<div class="iasos-head"><div><strong>IAS.O.S • CONTROLES REAIS</strong><small>Persistência local • PA • medicação • retorno</small></div><button data-act="close">×</button></div><div class="iasos-body"><section><div class="iasos-title">MEDICAÇÃO <span>${hist.length} registros</span></div>${medRows}<div class="iasos-note">Registro manual de rotina. Não altera dose, horário ou prescrição.</div></section><section><div class="iasos-title">MEDIÇÕES PENDENTES <button data-act="new" class="primary">+ Nova medição</button></div>${pendRows}${doneRows}<div class="iasos-note">Um retorno concluído registra a PA no histórico do motor de PA quando o retorno contém uma medida válida.</div></section><section><div class="iasos-title">HISTÓRICO DE TOMADAS</div>${historyRows}</section></div>`;
 }
+function style(){if(document.getElementById('iasosControlStyle'))return;const s=document.createElement('style');s.id='iasosControlStyle';s.textContent=`#iasosControlButton{position:fixed;right:12px;bottom:84px;z-index:2147483000;border:1px solid rgba(0,200,81,.45);background:#07140f;color:#9fffc4;border-radius:999px;padding:9px 13px;font:800 11px Inter,system-ui;box-shadow:0 8px 30px #0008;cursor:pointer}#iasosControlPanel{position:fixed;right:12px;bottom:130px;z-index:2147483001;width:min(520px,calc(100vw - 24px));max-height:min(78vh,760px);overflow:auto;background:linear-gradient(180deg,#07140f,#091b15);color:#eafff3;border:1px solid #236b4d;border-radius:20px;box-shadow:0 24px 80px #000b;font:12px Inter,system-ui;display:none}#iasosControlPanel.open{display:block}#iasosControlPanel *{box-sizing:border-box}.iasos-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:#081a13f5;border-bottom:1px solid #164631;backdrop-filter:blur(12px)}.iasos-head strong{display:block;font-size:12px;letter-spacing:.12em}.iasos-head small,.iasos-row span,.iasos-pend span,.iasos-pend small,.iasos-done span,.iasos-done small,.iasos-history small{display:block;color:#78968a;font-size:10px;margin-top:3px}.iasos-head button{background:none;border:0;color:#8ff0b2;font-size:22px;cursor:pointer}.iasos-body{padding:12px}.iasos-body section{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);border-radius:15px;padding:10px;margin-bottom:10px}.iasos-title{display:flex;justify-content:space-between;align-items:center;color:#9db5aa;font-weight:800;font-size:10px;letter-spacing:.12em;margin-bottom:8px}.iasos-title span{color:#63d995}.iasos-row,.iasos-pend,.iasos-done,.iasos-history{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}.iasos-row:first-of-type{border-top:0}.iasos-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}.iasos-row button,.iasos-pend button,.iasos-done button{border:0;border-radius:999px;padding:6px 9px;background:#00c851;color:#031007;font-weight:800;font-size:9px;cursor:pointer}.iasos-row button.ghost,.iasos-done button.ghost{background:rgba(255,255,255,.08);color:#b9c9c2;border:1px solid rgba(255,255,255,.1)}.iasos-row em{font-style:normal;border-radius:999px;padding:5px 7px;font-size:8px;font-weight:900}.iasos-row em.ok{background:rgba(0,200,81,.15);color:#4ff38e}.iasos-row em.pending{background:rgba(255,68,68,.18);color:#ff7777}.iasos-row em.base{background:rgba(255,255,255,.08);color:#a9b7b1}.iasos-pend{background:rgba(255,187,51,.06);border-radius:10px;padding:9px;margin:5px 0}.iasos-pend button{background:#00c851}.iasos-done{background:rgba(0,200,81,.06);border-radius:10px;padding:9px;margin:5px 0}.iasos-done b{color:#4ff38e}.iasos-pend b{color:#ffbb33}.iasos-history{font-size:10px}.iasos-note,.iasos-empty{color:#6e877c;font-size:9px;padding-top:7px;line-height:1.45}.iasos-title .primary{border:0;background:#00c851;color:#031007;border-radius:999px;padding:6px 9px;font-size:9px;font-weight:900;cursor:pointer}@media(max-width:640px){#iasosControlButton{bottom:88px}.iasos-row{align-items:flex-start}.iasos-actions{max-width:190px}.iasos-row b{font-size:10px}}`;document.head.appendChild(s)}
+function install(){style();if(!document.getElementById('iasosControlButton')){const b=document.createElement('button');b.id='iasosControlButton';b.textContent='PA • MED • PEND';b.onclick=()=>{const p=document.getElementById('iasosControlPanel');p.classList.toggle('open');if(p.classList.contains('open'))render()};document.body.appendChild(b)}if(!document.getElementById('iasosControlPanel')){const p=document.createElement('div');p.id='iasosControlPanel';document.body.appendChild(p)}render()}
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;try{if(a==='close'){document.getElementById('iasosControlPanel')?.classList.remove('open');return}if(a==='take'){medTake(el.dataset.n,el.dataset.h);render();return}if(a==='pend'){medPend(el.dataset.n,el.dataset.h);render();return}if(a==='new'){const reason=prompt('Motivo da medição pendente:','Retorno de PA');if(reason&&reason.trim()){createPending(reason.trim());render()}return}if(a==='reopen'){reopenPending(el.dataset.id);render();return}if(a==='resolve'){const pa=prompt('Informe a PA retornada no formato 120/80:');if(pa===null)return;const bpm=prompt('BPM retornado (opcional):','');const r=await resolvePending(el.dataset.id,pa,bpm);render();alert('Retorno registrado. A PA foi adicionada ao histórico.');return}}catch(err){alert(err.message||'Não foi possível concluir a ação.')}});
+window.addEventListener('IASOS_CONTROL_UPDATED',()=>{const p=document.getElementById('iasosControlPanel');if(p?.classList.contains('open'))render()});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,900),{once:true});else setTimeout(install,900);
+})();
 </script>
 
 </body>
