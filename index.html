@@ -4,22 +4,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#082e68">
+<meta name="theme-color" content="#082E68">
+<link rel="manifest" href="/manifest.webmanifest">
 
 <title>Viana Construção | Inteligência em Obras</title>
-
 <meta name="description" content="Catálogo de construção, atendimento virtual e sistema inteligente de planejamento e orçamento de obras.">
 
 <style>
 :root {
-  --navy: #082e68;
-  --blue: #0750a0;
-  --gold: #f5bd16;
-  --green: #079d2e;
-  --white: #fff;
-  --bg: #edf4fc;
-  --text: #102e60;
-  --shadow: 0 4px 13px rgba(8,46,104,.15);
+  --navy: #082E68;
+  --blue: #0750A0;
+  --light-blue: #B9DDFB;
+  --gold: #FFD000;
+  --green: #079B45;
+  --white: #FFFFFF;
+  --bg: #F1F7FD;
+  --text: #15345F;
+  --shadow: 0 8px 24px rgba(8,46,104,.12);
 }
 
 * {
@@ -38,8 +39,8 @@ body {
 }
 
 header {
-  background: linear-gradient(125deg, #06285e, #0750a0);
-  color: white;
+  background: linear-gradient(125deg, var(--navy), var(--blue));
+  color: var(--white);
   border-bottom: 7px solid var(--gold);
   overflow: hidden;
 }
@@ -47,7 +48,7 @@ header {
 .header-inner {
   max-width: 1150px;
   margin: auto;
-  padding: 25px 20px;
+  padding: 27px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -57,7 +58,7 @@ header {
 .brand {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 14px;
 }
 
 .brand-symbol {
@@ -68,6 +69,7 @@ header {
   place-items: center;
   border: 2px solid var(--gold);
   border-radius: 18px;
+  background: rgba(255,255,255,.10);
   font-size: 43px;
   color: var(--gold);
 }
@@ -76,6 +78,7 @@ header {
   font-size: clamp(25px, 5vw, 42px);
   font-weight: 900;
   line-height: 1;
+  letter-spacing: .5px;
 }
 
 .brand-name span {
@@ -86,44 +89,50 @@ header {
   margin-top: 9px;
   font-size: clamp(12px, 2vw, 17px);
   font-weight: bold;
-  letter-spacing: 1px;
-  color: #fff;
+  letter-spacing: 1.5px;
+  color: var(--light-blue);
 }
 
 .header-message {
   text-align: right;
-  color: #fff;
+  color: var(--white);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 main {
   width: min(1100px, 100%);
   margin: auto;
-  padding: 22px 15px 30px;
+  padding: 28px 15px 35px;
 }
 
 .welcome {
-  margin: 5px 5px 20px;
+  margin: 5px 5px 24px;
+  padding: 22px;
+  background: linear-gradient(120deg, #FFFFFF, #E4F2FF);
+  border-left: 6px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
 }
 
 .welcome h1 {
   font-size: clamp(25px, 4vw, 37px);
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   color: var(--navy);
 }
 
 .welcome p {
   margin: 0;
   font-size: 19px;
+  color: var(--blue);
 }
 
 .module {
-  background: white;
-  border: 1px solid #cbd9ec;
+  background: var(--white);
+  border: 1px solid #D4E4F5;
   border-radius: 22px;
   box-shadow: var(--shadow);
-  margin-bottom: 19px;
+  margin-bottom: 22px;
   overflow: hidden;
 }
 
@@ -131,13 +140,13 @@ main {
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: 22px;
-  padding: 17px;
+  padding: 19px;
   align-items: center;
 }
 
 .visual {
   min-height: 175px;
-  border-radius: 15px;
+  border-radius: 17px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -147,16 +156,16 @@ main {
 }
 
 .visual.catalog {
-  background: linear-gradient(145deg, #ffe6a0, #e6a82b);
+  background: linear-gradient(145deg, #FFF1B8, var(--gold));
 }
 
 .visual.attendant {
-  background: linear-gradient(145deg, #d5f7e0, #0b9c48);
+  background: linear-gradient(145deg, #D8F6E5, var(--green));
 }
 
 .visual.system {
   min-height: 235px;
-  background: linear-gradient(145deg, #d9eaff, #8bb7e9);
+  background: linear-gradient(145deg, var(--light-blue), #72A9E0);
 }
 
 .visual::after {
@@ -164,7 +173,7 @@ main {
   position: absolute;
   width: 180px;
   height: 180px;
-  border: 2px solid rgba(255,255,255,.5);
+  border: 2px solid rgba(255,255,255,.55);
   border-radius: 50%;
 }
 
@@ -194,7 +203,7 @@ main {
 
 .status {
   background: var(--green);
-  color: white;
+  color: var(--white);
   padding: 8px 13px;
   border-radius: 30px;
   font-weight: bold;
@@ -203,8 +212,8 @@ main {
 
 .module-content p {
   font-size: 17px;
-  line-height: 1.5;
-  margin: 8px 0 15px;
+  line-height: 1.6;
+  margin: 8px 0 17px;
 }
 
 .btn {
@@ -220,9 +229,9 @@ main {
   font-weight: bold;
   font-size: 18px;
   text-align: center;
-  color: white;
+  color: var(--white);
   background: var(--navy);
-  box-shadow: 0 4px 8px rgba(8,46,104,.2);
+  box-shadow: 0 5px 12px rgba(8,46,104,.20);
   transition: transform .2s, opacity .2s;
 }
 
@@ -237,11 +246,12 @@ main {
 
 .system-module {
   border: 3px solid var(--blue);
+  background: linear-gradient(145deg, #FFFFFF, #F0F7FF);
 }
 
 .system-module .module-inner {
   grid-template-columns: 1fr;
-  padding: 20px;
+  padding: 22px;
 }
 
 .system-heading {
@@ -255,6 +265,7 @@ main {
 .system-heading h2 {
   font-size: clamp(22px, 4vw, 32px);
   margin: 0;
+  color: var(--navy);
 }
 
 .system-subtitle {
@@ -262,7 +273,7 @@ main {
   font-weight: bold;
   font-style: italic;
   color: var(--blue);
-  margin: 9px 0 17px;
+  margin: 10px 0 19px;
 }
 
 .system-grid {
@@ -282,9 +293,9 @@ main {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  padding: 7px 0;
+  padding: 8px 0;
   font-size: 16px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .check {
@@ -304,20 +315,35 @@ main {
   margin: 22px auto 0;
   font-size: 20px;
   min-height: 62px;
+  background: var(--blue);
 }
 
 .admin-note {
   text-align: center;
   margin: 12px 0 0;
   font-size: 13px;
-  color: #425b7b;
+  color: #425B7B;
+}
+
+.obra-assistente {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.obra-assistente iframe {
+  display: block;
+  width: 100%;
+  height: 780px;
+  border: 1px solid #C8DDF3;
+  border-radius: 16px;
+  background: #FFFFFF;
 }
 
 footer {
-  background: var(--navy);
-  color: white;
-  border-top: 5px solid var(--gold);
-  padding: 22px 12px;
+  background: linear-gradient(120deg, var(--navy), var(--blue));
+  color: var(--white);
+  border-top: 6px solid var(--gold);
+  padding: 24px 12px;
 }
 
 .footer-inner {
@@ -331,11 +357,16 @@ footer {
 }
 
 .footer-item {
-  color: white;
+  color: var(--white);
   text-decoration: none;
   text-align: center;
   font-weight: bold;
   padding: 8px;
+  transition: color .2s;
+}
+
+.footer-item:hover {
+  color: var(--gold);
 }
 
 .footer-item span {
@@ -409,6 +440,11 @@ footer {
   .footer-item {
     font-size: 12px;
   }
+
+  .obra-assistente iframe {
+    height: 820px;
+    border-radius: 12px;
+  }
 }
 </style>
 </head>
@@ -449,7 +485,7 @@ footer {
 
       <div class="module-content">
         <div class="module-title">
-          <h2>01. Catálogo PicPay</h2>
+          <h2>01. Catálogo de Produtos e Serviços</h2>
           <span class="status">✓ 30 anúncios</span>
         </div>
 
@@ -532,12 +568,21 @@ footer {
         </div>
 
         <a class="btn system-button"
-           href="https://shop-i92rjgax8-consertteresina-9583s-projects.vercel.app/api/index/   ">
+           href="/api/index/">
           ▦ Acessar Sistema de Obras →
         </a>
 
         <div class="admin-note">
           🔒 Acesso administrativo protegido por login e senha.
+        </div>
+
+        <div class="obra-assistente" id="assistente-obras">
+          <iframe
+            src="/api/index/"
+            title="Assistente Inteligente de Obras"
+            loading="lazy"
+            allow="clipboard-read; clipboard-write">
+          </iframe>
         </div>
       </div>
 
@@ -579,6 +624,17 @@ footer {
 
   </div>
 </footer>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("/service-worker.js")
+      .catch(function(error) {
+        console.error("Falha ao registrar aplicativo:", error);
+      });
+  });
+}
+</script>
 
 </body>
 </html>
