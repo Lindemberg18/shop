@@ -239,3 +239,83 @@ async function addManual(){
   const caseId=$('paCase')?.value.trim()||'default';
   const r={
    caseId,                               }
+   capturedAt:now(),
+   source:'manual',
+   systolic:n($('paSis')?.value),
+   diastolic:n($('paDia')?.value),
+   pulse:n($('paBpm')?.value),
+   glucose:n($('paGlic')?.value),
+   temperature:n($('paTemp')?.value),
+   confidence:1,
+   rawText:'Entrada manual'
+  };
+
+  if(r.systolic==null && r.diastolic==null && r.pulse==null && r.glucose==null && r.temperature==null){
+   alert('Informe pelo menos uma medida para cadastrar a PA.');
+   return;
+  }
+
+  const result=await ingest(r);
+  if(!result.ok){
+   alert(result.error||'Não foi possível cadastrar a PA.');
+   return;
+  }
+
+  ['paSis','paDia','paBpm','paGlic','paTemp'].forEach(id=>{
+   const el=$(id);
+   if(el) el.value='';
+  });
+
+  memory.selected=result.record.id;
+  await refresh();
+
+  if(result.duplicate){
+   alert('Essa PA já estava cadastrada no histórico.');
+  }else{
+   alert('PA cadastrada com sucesso.');
+  }
+ }catch(err){
+  console.error('Erro ao cadastrar PA:',err);
+  alert('Não foi possível cadastrar a PA. Tente novamente.');
+ }
+}
+function exportJSON(){const blob=new Blob([JSON.stringify({schema:'IASOS_PA_TIMELINE_V2',exportedAt:now(),caseId:memory.caseId,measurements:memory.items},null,2)],{type:'application/json'});download(blob,`iasos-pa-${memory.caseId}.json`)}
+function exportCSV(){const head=['PA','Data','Sistólica','Diastólica','BPM','Glicose','Temperatura','Origem','Confiança'];const rows=memory.items.map(x=>[x.sequence,fmtDate(x.capturedAt),x.systolic??'',x.diastolic??'',x.pulse??'',x.glucose??'',x.temperature??'',x.source,x.confidence==null?'':x.confidence]);const csv=[head,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`iasos-pa-${memory.caseId}.csv`)}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function inject(){
+ if($('iasosPATimeline'))return;
+ const d=document.createElement('section');d.id='iasosPATimeline';d.innerHTML=`<style>
+#iasosPATimeline{position:fixed;inset:auto 14px 14px auto;z-index:2147483001;width:min(760px,calc(100vw - 28px));max-height:min(86vh,820px);overflow:auto;background:linear-gradient(180deg,#07140f,#091c15);color:#eafff3;border:1px solid #206c4c;border-radius:20px;box-shadow:0 24px 80px #000b;font:13px system-ui,-apple-system,Segoe UI,sans-serif}#iasosPATimeline *{box-sizing:border-box}.pa-head{position:sticky;top:0;z-index:2;background:#081a13f2;backdrop-filter:blur(12px);padding:13px 15px;border-bottom:1px solid #164631;display:flex;align-items:center;gap:10px}.pa-title{font-weight:900;letter-spacing:.3px}.pa-pill{font-size:10px;color:#75ffb9;border:1px solid #287c58;border-radius:999px;padding:3px 7px}.pa-close{margin-left:auto;border:0;color:#fff;background:#163326;border-radius:9px;padding:7px 10px;cursor:pointer}.pa-body{padding:13px}.pa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pa-card{background:#ffffff06;border:1px solid #ffffff0d;border-radius:13px;padding:11px}.pa-label{font-size:10px;color:#86a99a;text-transform:uppercase;letter-spacing:.08em}.pa-value{font-size:20px;font-weight:900;margin-top:4px}.pa-form{display:grid;grid-template-columns:1.2fr repeat(5,1fr);gap:7px;margin-top:10px}.pa-form input,.pa-form button,.pa-search{width:100%;border:1px solid #24583f;background:#0b2419;color:#eafff3;border-radius:9px;padding:9px;outline:0}.pa-form button{background:#00a95c;border-color:#00a95c;color:#001b0e;font-weight:900}.pa-tools{display:flex;gap:7px;margin:9px 0;flex-wrap:wrap}.pa-tools button{border:1px solid #24583f;background:#0d281d;color:#dfffee;border-radius:9px;padding:8px 10px;cursor:pointer}.pa-search{margin:8px 0}.pa-chart{width:100%;height:190px;border:1px solid #ffffff0b;border-radius:12px;margin:9px 0}.pa-table-wrap{overflow:auto;max-height:250px;border:1px solid #ffffff0b;border-radius:12px}.pa-table{width:100%;border-collapse:collapse;min-width:560px}.pa-table th,.pa-table td{padding:8px;border-bottom:1px solid #ffffff08;text-align:left}.pa-table th{font-size:10px;color:#82a697;text-transform:uppercase;position:sticky;top:0;background:#0a1b14}.pa-table tr{cursor:pointer}.pa-table tr:hover{background:#ffffff06}.pa-empty{text-align:center;color:#779389;padding:20px}.pa-detail{margin-top:9px;background:#ffffff05;border:1px solid #ffffff0b;border-radius:12px;padding:11px}.pa-detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}.pa-detail-grid span{background:#ffffff04;padding:8px;border-radius:8px}.pa-muted{color:#78978a;font-size:11px;margin-top:5px}.pa-note{margin-top:9px;font-size:10px;color:#6f8c80}.pa-hide{display:none!important}@media(max-width:620px){#iasosPATimeline{inset:auto 8px 8px;width:calc(100vw - 16px)}.pa-grid{grid-template-columns:repeat(3,1fr)}.pa-form{grid-template-columns:1fr 1fr 1fr}.pa-form input:first-child{grid-column:1/-1}.pa-form button{grid-column:1/-1}.pa-detail-grid{grid-template-columns:1fr 1fr}}
+</style><div class="pa-head"><div><div class="pa-title">IAS.O.S · Histórico de PA</div><span class="pa-pill">PA ILIMITADA · V2</span></div><button class="pa-close" id="paToggle">Fechar</button></div><div class="pa-body"><div class="pa-grid"><div class="pa-card"><div class="pa-label">Total de PAs</div><div class="pa-value" id="paCount">0</div></div><div class="pa-card"><div class="pa-label">Última PA</div><div class="pa-value" id="paLatest">—</div></div><div class="pa-card"><div class="pa-label">Média sistólica</div><div class="pa-value" id="paAvg">—</div></div></div><div class="pa-form"><input id="paCase" value="default" placeholder="Pessoa/caso"><input id="paSis" inputmode="numeric" placeholder="Sistólica"><input id="paDia" inputmode="numeric" placeholder="Diastólica"><input id="paBpm" inputmode="numeric" placeholder="BPM"><input id="paGlic" inputmode="numeric" placeholder="Glicose"><input id="paTemp" inputmode="decimal" placeholder="Temp."><button id="paAdd">+ Adicionar PA</button></div><div class="pa-tools"><button id="paReload">Atualizar</button><button id="paExportJSON">Exportar JSON</button><button id="paExportCSV">Exportar CSV</button></div><input class="pa-search" id="paSearch" placeholder="Pesquisar PA, horário, origem ou valor..."><canvas class="pa-chart" id="paChart"></canvas><div class="pa-table-wrap"><table class="pa-table"><thead><tr><th>Registro</th><th>PA</th><th>BPM</th><th>Data/hora</th><th>Origem</th><th>Conf.</th></tr></thead><tbody id="paRows"></tbody></table></div><div class="pa-detail" id="paDetail">Selecione uma PA para ver detalhes.</div><div class="pa-note">Os registros são armazenados localmente e comparados como histórico observado. Valores de saúde devem ser conferidos e interpretados por profissional habilitado.</div></div>`;document.body.appendChild(d);
+ $('paToggle').onclick=()=>d.remove();$('paAdd').onclick=addManual;$('paReload').onclick=refresh;$('paExportJSON').onclick=exportJSON;$('paExportCSV').onclick=exportCSV;$('paSearch').oninput=()=>{const el=$('paSearch');if(el)el.value=el.value.replace(/\blindemberg\b/gi,'').replace(/\s+/g,' ').trim();applyFilter()};$('paCase').onchange=async()=>{memory.caseId=$('paCase').value.trim()||'default';memory.selected=null;await refresh()};$('paRows').onclick=e=>{const tr=e.target.closest('tr[data-pa]');if(tr){memory.selected=tr.dataset.pa;render()}};
+}
+async function onFusion(e){const p=e.detail?.payload;if(!p)return;try{await ingest({...p,source:p.source||'ocr',sourceId:p.id,structuredData:p.structuredData||p.extractedFields})}catch(err){console.warn('PA timeline sync',err)}}
+async function boot(){inject();await migrate();memory.caseId=$('paCase')?.value||'default';await refresh();window.IASOS_PA={version:'2.0.0',add:ingest,list:getCase,stats:async c=>stats(await getCase(c||memory.caseId)),exportJSON,exportCSV,refresh,db:'IASOS_PA_DB'};window.IASOS_PIPELINE=window.IASOS_PIPELINE||{};const old=window.IASOS_PIPELINE.ingest;window.IASOS_PIPELINE.ingest=async payload=>{const out=await ingest(payload);return out};window.addEventListener('IASOS_FUSION_EVENT',onFusion);window.addEventListener('storage',()=>refresh());}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script>
+/* IAS.O.S V20 ANALYTICS BRIDGE — não substitui a V19; adiciona camada resiliente */
+(function(){
+  if(window.__IASOS_V20__) return; window.__IASOS_V20__=true;
+  const VERSION='20.0.0';
+  function safeNum(v){ const n=Number(v); return Number.isFinite(n)?n:null }
+  function getAll(){ return window.IASOS_PA?.list ? window.IASOS_PA.list(window.IASOS_PA_CASE||'default') : Promise.resolve([]) }
+  async function analytics(caseId='default', days=null){
+  const all=await (window.IASOS_PA?.list?window.IASOS_PA.list(caseId):[]);
+  const cutoff=days?Date.now()-days*86400000:0;
+  const rows=all.filter(x=>!cutoff||new Date(x.capturedAt).getTime()>=cutoff).sort((a,b)=>new Date(a.capturedAt)-new Date(b.capturedAt));
+  const avg=k=>{const v=rows.map(x=>safeNum(x[k])).filter(x=>x!==null);return v.length?Number((v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)):null};
+  const min=k=>{const v=rows.map(x=>safeNum(x[k])).filter(x=>x!==null);return v.length?Math.min(...v):null};
+  const max=k=>{const v=rows.map(x=>safeNum(x[k])).filter(x=>x!==null);return v.length?Math.max(...v):null};
+  const latest=rows.at(-1)||null, previous=rows.at(-2)||null;
+  const delta={}; ['systolic','diastolic','pulse','glucose','temperature'].forEach(k=>{if(latest&&previous&&safeNum(latest[k])!==null&&safeNum(previous[k])!==null)delta[k]=Number((latest[k]-previous[k]).toFixed(1))});
+  return {version:VERSION,caseId,periodDays:days,total:rows.length,latest,previous,delta,average:{systolic:avg('systolic'),diastolic:avg('diastolic'),pulse:avg('pulse'),glucose:avg('glucose'),temperature:avg('temperature')},min:{systolic:min('systolic'),diastolic:min('diastolic'),pulse:min('pulse')},max:{systolic:max('systolic'),diastolic:max('diastolic'),pulse:max('pulse')},timeline:rows};
+ }
+ function makeSnapshot(a){ return {type:'PA_ANALYTICS_UPDATED',timestamp:new Date().toISOString(),payload:a} }
+ function emit(a){ try{window.dispatchEvent(new CustomEvent('IASOS_PA_ANALYTICS',{detail:a}));}catch{} try{const c=new BroadcastChannel('IASOS_FUSION');c.postMessage(makeSnapshot(a));c.close()}catch{} }
+ async function refreshAnalytics(caseId){const a=await analytics(caseId);emit(a);return a}
+ /* Captura também mensagens entre telas, inclusive quando a tela OCR não dispara evento DOM. */
+ try{const ch=new BroadcastChannel('IASOS_FUSION');ch.addEventListener('message',async e=>{const m=e.data||{};if(['OCR_NORMALIZED','OCR_RESULT','NEW_MEASUREMENT'].includes(m.type)){const p=m.payload||m.data||m;if(p&&(p.caseId||p.structuredData||p.systolic||p.pressao)){try{if(window.IASOS_PA?.add) await window.IASOS_PA.add({...p,structuredData:p.structuredData||p.extractedFields||p});}catch(err){console.warn('IASOS V20 ingest',err)} try{await refreshAnalytics(p.caseId||'default')}catch{}}}})}catch{}
+  window.IASOS_PA_ANALYTICS={version:VERSION,analytics,refresh:refreshAnalytics,snapshot:async c=>makeSnapshot(await analytics(c||'default'))};
