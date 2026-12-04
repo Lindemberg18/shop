@@ -319,3 +319,83 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  /* Captura também mensagens entre telas, inclusive quando a tela OCR não dispara evento DOM. */
  try{const ch=new BroadcastChannel('IASOS_FUSION');ch.addEventListener('message',async e=>{const m=e.data||{};if(['OCR_NORMALIZED','OCR_RESULT','NEW_MEASUREMENT'].includes(m.type)){const p=m.payload||m.data||m;if(p&&(p.caseId||p.structuredData||p.systolic||p.pressao)){try{if(window.IASOS_PA?.add) await window.IASOS_PA.add({...p,structuredData:p.structuredData||p.extractedFields||p});}catch(err){console.warn('IASOS V20 ingest',err)} try{await refreshAnalytics(p.caseId||'default')}catch{}}}})}catch{}
   window.IASOS_PA_ANALYTICS={version:VERSION,analytics,refresh:refreshAnalytics,snapshot:async c=>makeSnapshot(await analytics(c||'default'))};
+  window.IASOS_PA_CASE='default';
+  setTimeout(()=>refreshAnalytics('default'),600);
+  window.addEventListener('IASOS_PA_ANALYTICS',e=>{window.IASOS_PA_LAST_ANALYTICS=e.detail});
+})();
+</script>
+
+<script>
+/* ================================================================
+   IAS.O.S V21 — PA ENGINE PRO
+   Camada adicional sobre V20. Não substitui a timeline existente.
+   Objetivos: idempotência, filtros, sessões, contexto CORE/RAG,
+   detecção de inconsistências e API estável para futuras telas.
+   ================================================================ */
+(function(){
+  'use strict';
+  const VERSION='21.0.0';
+  const BC_NAME='IASOS_FUSION';
+  let bc=null;
+  try{ bc=new BroadcastChannel(BC_NAME); }catch(e){}
+
+  const state={
+    caseId:'default', personId:'', period:'all', search:'',
+    selectedId:null, lastContext:null
+  };
+
+  const num=v=>{
+    if(v===null||v===undefined||v==='') return null;
+    const n=Number(String(v).replace(',','.'));
+    return Number.isFinite(n)?n:null;
+  };
+  const iso=v=>{
+    const d=v?new Date(v):new Date();
+    return isNaN(d.getTime())?new Date().toISOString():d.toISOString();
+  };
+  const keyify=v=>String(v??'').trim().toLowerCase();
+  const clampDays=d=>Math.max(1,Math.min(3650,Number(d)||30));
+
+  function stableId(x){
+    const raw=[
+      x.measurementId,x.id,x.caseId,x.personId,x.source,
+      x.capturedAt,x.timestamp,x.systolic,x.diastolic,x.pulse,
+      x.glucose,x.temperature,x.rawText
+    ].map(v=>String(v??'')).join('|');
+    let h=2166136261;
+    for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619)}
+    return 'pa_'+(h>>>0).toString(16);
+  }
+
+  function normalize(x={}){
+    const structured=x.structuredData||x.dados||x.data||x;
+    const pa=x.pressao||structured.pressao||{};
+    const rec={
+      ...x,
+      caseId:x.caseId||x.caso||state.caseId||'default',
+      personId:x.personId||x.userId||x.pessoaId||'',
+      source:x.source||x.origem||'manual',
+      capturedAt:iso(x.capturedAt||x.timestamp||x.ts),
+      systolic:num(x.systolic??x.sistolica??pa.sistolica??structured.sistolica),
+      diastolic:num(x.diastolic??x.diastolica??pa.diastolica??structured.diastolica),
+      pulse:num(x.pulse??x.bpm??x.pul??structured.bpm??structured.pul),
+      glucose:num(x.glucose??x.glic??structured.glic),
+      temperature:num(x.temperature??x.temp??structured.temp),
+      confidence:num(x.confidence??x.confianca),
+      rawText:x.rawText||x.text||'',
+      measurementId:x.measurementId||x.id||null
+    };
+    rec.measurementId=rec.measurementId||stableId(rec);
+    rec.id=rec.measurementId;
+    rec.sequence=x.sequence||null;
+    rec.verification=x.verification||((rec.confidence!==null&&rec.confidence<0.75)?'needs_review':'auto');
+    rec.provenance=Array.isArray(x.provenance)?x.provenance.slice():[];
+    return rec;
+  }
+
+  function valid(rec){
+    const warnings=[];
+    if(rec.systolic!==null && (rec.systolic<50||rec.systolic>300)) warnings.push('sistólica fora da faixa de validação');
+    if(rec.diastolic!==null && (rec.diastolic<30||rec.diastolic>200)) warnings.push('diastólica fora da faixa de validação');
+    if(rec.pulse!==null && (rec.pulse<25||rec.pulse>250)) warnings.push('pulso fora da faixa de validação');
+    if(rec.systolic!==null&&rec.diastolic!==null&&rec.systolic<=rec.diastolic) warnings.push('sistólica não está acima da diastólica');
