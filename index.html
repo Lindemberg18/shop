@@ -479,3 +479,83 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const flags=[];
     for(let i=1;i<rows.length;i++){
       const a=rows[i-1],b=rows[i],dt=(new Date(b.capturedAt)-new Date(a.capturedAt))/60000;
+      if(dt>=0&&dt<=5&&a.systolic===b.systolic&&a.diastolic===b.diastolic&&a.pulse===b.pulse) flags.push({type:'possible_duplicate',a:a.id,b:b.id,minutes:dt});
+      if(dt>=0&&dt<=10&&num(a.systolic)!==null&&num(b.systolic)!==null&&Math.abs(a.systolic-b.systolic)>=60) flags.push({type:'large_systolic_change',a:a.id,b:b.id,minutes:dt,delta:b.systolic-a.systolic});
+    }
+    return flags;
+  }
+
+  async function context(opts={}){
+    const rows=await filtered(opts);const st=stats(rows);const sess=sessions(rows);const flags=consistency(rows);
+    const latest=st.latest;
+    const ctx={version:VERSION,caseId:opts.caseId||state.caseId,filters:{personId:opts.personId||state.personId,days:opts.days??(state.period==='all'?null:Number(state.period)),search:opts.search||state.search},latestReading:latest,previousReadings:rows.slice(Math.max(0,rows.length-10),Math.max(0,rows.length-1)),stats:st,sessions:sess,consistencyFlags:flags,timeline:rows,question:opts.question||''};
+    state.lastContext=ctx;
+    try{window.IASOS_PA_LAST_CONTEXT=ctx}catch(e){}
+    emit('PA_CONTEXT_UPDATED',{context:ctx});
+    return ctx;
+  }
+
+  async function dashboard(opts={}){
+    const rows=await filtered(opts);return {version:VERSION,generatedAt:new Date().toISOString(),filters:opts,stats:stats(rows),sessions:sessions(rows),consistency:consistency(rows),timeline:rows};
+  }
+
+  async function search(query,opts={}){return filtered({...opts,search:query})}
+
+  async function refresh(){
+    try{if(window.IASOS_PA.refresh) await window.IASOS_PA.refresh()}catch(e){}
+    const c=await context();emit('PA_ENGINE_REFRESHED',{context:c});return c;
+  }
+
+  window.IASOS_PA_ENGINE={
+    version:VERSION,normalize,validate:valid,ingest,add:ingest,list:filtered,search,stats:async o=>stats(await filtered(o||{})),sessions:async o=>sessions(await filtered(o||{})),consistency:async o=>consistency(await filtered(o||{})),context,dashboard,refresh,state
+  };
+
+  window.addEventListener('IASOS_PA_ANALYTICS',e=>{try{if(e.detail)state.lastContext=e.detail}catch(x){}});
+  window.addEventListener('OCR_RESULT',e=>{if(e.detail)ingest(e.detail).catch(()=>{})});
+  window.addEventListener('NEW_MEASUREMENT',e=>{if(e.detail)ingest(e.detail).catch(()=>{})});
+  if(bc)bc.addEventListener('message',e=>{
+    const d=e.data||{};
+    if(['OCR_RESULT','NEW_MEASUREMENT','OCR_NORMALIZED'].includes(d.type)&&d.payload){
+      const p=d.payload.record||d.payload;
+      if(p&&typeof p==='object')ingest(p).catch(()=>{});
+    }
+  });
+
+  // Pequena barra de status não intrusiva para diagnóstico do motor.
+  function installStatus(){
+    if(document.getElementById('iasos-v21-status'))return;
+    const el=document.createElement('div');el.id='iasos-v21-status';
+    el.textContent='PA ENGINE PRO 21 • ativo';
+    el.style.cssText='position:fixed;right:12px;bottom:12px;z-index:2147483647;padding:7px 10px;border:1px solid rgba(0,200,81,.28);border-radius:999px;background:rgba(5,12,10,.82);backdrop-filter:blur(10px);color:#8ff0b2;font:600 10px/1 Inter,system-ui;letter-spacing:.04em;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+    document.body.appendChild(el);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installStatus,{once:true});else installStatus();
+})();
+</script>
+
+<script>
+/* IAS.O.S V22 — CONTROLES FUNCIONAIS DE MEDICAÇÃO + MEDIÇÃO PENDENTE
+   Persistência local, retorno vinculado ao histórico de PA e histórico de ações.
+   Não altera dose, horário ou prescrição.
+*/
+(function(){
+'use strict';
+const MED_KEY='IASOS_MEDICATIONS_V1';
+const PEND_KEY='IASOS_PENDING_MEASUREMENTS_V1';
+const meds=[
+ ['Losartana 50mg','14:45',true],['Hidralazina 25mg','15:00',true],['Carvedilol 3.125mg 1/2 comp','08:00',false],
+ ['Omeprazol','08:30',false],['Sinvastatina','20:00',false],['AAS','08:00',false],['Dipirona se dor','SOS',false],['Complexo B','12:00',false],['Polivitaminico','12:00',false]
+];
+const jget=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+const jset=(k,v)=>{localStorage.setItem(k,JSON.stringify(v));window.dispatchEvent(new CustomEvent('IASOS_CONTROL_UPDATED'));return v};
+const key=(n,h)=>String(n).trim().toLowerCase()+'|'+String(h).trim().toLowerCase();
+const medMap=()=>{const v=jget(MED_KEY,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+function medGet(n,h){return medMap()[key(n,h)]||null}
+function medTake(n,h){const m=medMap();m[key(n,h)]={nome:n,hora:h,status:'registrada',recordedAt:new Date().toISOString()};jset(MED_KEY,m);return m[key(n,h)]}
+function medPend(n,h){const m=medMap();m[key(n,h)]={nome:n,hora:h,status:'pendente',recordedAt:null};jset(MED_KEY,m);return m[key(n,h)]}
+function medHistory(){return Object.values(medMap()).filter(x=>x.recordedAt).sort((a,b)=>new Date(b.recordedAt)-new Date(a.recordedAt))}
+const pending=()=>{const v=jget(PEND_KEY,[]);return Array.isArray(v)?v:[]};
+function createPending(reason){const v=pending();const item={id:crypto.randomUUID?crypto.randomUUID():'pend-'+Date.now(),caseId:'socorro',reason:String(reason||'Retorno de PA'),requestedAt:new Date().toISOString(),status:'pendente',returnedAt:null,measurementId:null,returnedPA:null,returnedBPM:null};v.push(item);jset(PEND_KEY,v);return item}
+function parsePA(v){const m=String(v||'').trim().match(/^(\d{2,3})\s*[xX\/\-]\s*(\d{2,3})$/);if(!m)return null;const s=Number(m[1]),d=Number(m[2]);return s>=40&&s<=300&&d>=20&&d<=200?{systolic:s,diastolic:d}:null}
+async function resolvePending(id,pa,bpm){const v=pending(),i=v.findIndex(x=>x.id===id);if(i<0)throw Error('Medição pendente não encontrada.');const p=parsePA(pa);if(!p)throw Error('Use o formato 120/80 para a PA.');let pulse=null;if(String(bpm||'').trim()){pulse=Number(String(bpm).replace(',','.'));if(!Number.isFinite(pulse)||pulse<20||pulse>260)throw Error('BPM inválido.')}let rec=null;if(window.IASOS_PA&&typeof window.IASOS_PA.add==='function'){const r=await window.IASOS_PA.add({caseId:'socorro',source:'pending_return',screen:'pending_measurement',capturedAt:new Date().toISOString(),systolic:p.systolic,diastolic:p.diastolic,pulse,confidence:1,rawText:'Retorno de medição pendente'});if(r&&r.ok===false)throw Error(r.error||'Falha ao registrar a PA.');rec=r&&r.record||null}else{throw Error('Motor de PA ainda não está disponível.')}v[i]={...v[i],status:'concluida',returnedAt:new Date().toISOString(),measurementId:rec&&rec.id||null,returnedPA:p,returnedBPM:pulse};jset(PEND_KEY,v);return v[i]}
+function reopenPending(id){const v=pending(),i=v.findIndex(x=>x.id===id);if(i<0)return;v[i]={...v[i],status:'pendente',returnedAt:null,measurementId:null,returnedPA:null,returnedBPM:null};jset(PEND_KEY,v)}
