@@ -78,3 +78,85 @@ function bind(){
   try{v.srcObject=null}catch(_){ }
   v.style.display='none';
   if(close)close.style.display='none';
+  if(cam)cam.textContent='Abrir câmera';
+  status('Câmera fechada. Pronto para uma nova captura.',0);
+ }
+ cam.onclick=async()=>{
+  if(stream){stopCamera();return}
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+   v.srcObject=stream;
+   v.style.display='block';
+   if(close)close.style.display='block';
+   cam.textContent='Fechar câmera';
+   status('Câmera ativa. Enquadre o visor e capture.',10);
+  }catch(e){stream=null;status('Câmera indisponível. Use o campo de imagem abaixo.',0)}
+ };
+ if(close)close.onclick=stopCamera;
+ shot.onclick=async()=>{
+  if(!stream){status('Abra a câmera primeiro.',0);return}
+  if(!v.videoWidth||!v.videoHeight){status('A câmera ainda está inicializando. Aguarde um instante.',0);return}
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  stopCamera();
+  const r=await ocr(c);
+  if(r){document.getElementById('ifText').value=r.text;await ingest({source:'ocr',screen:'visor',caseId:document.getElementById('ifCase').value,rawText:r.text,confidence:r.confidence,engine:{name:'Tesseract.js',version:'5'}})}
+ };
+ document.getElementById('ifFile').onchange=e=>handleImage(e.target.files[0]);
+ document.getElementById('ifIngest').onclick=async()=>{const raw=document.getElementById('ifText').value.trim();if(!raw){status('Informe ou capture um texto antes de enviar.',0);return}status('Enviando ao pipeline…',75);await ingest({source:'manual_or_ocr',screen:'visor',caseId:document.getElementById('ifCase').value,rawText:raw})};
+ window.addEventListener('pagehide',stopCamera,{once:true});
+ window.addEventListener('beforeunload',()=>{stopCamera();if(worker)worker.terminate()});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
+})();
+</script>
+<script>
+/* IAS.O.S V19 — PA TIMELINE ENGINE
+   Camada não destrutiva: mantém V17/V18 e cria um histórico ilimitado de PA.
+*/
+(function(){
+'use strict';
+const DB_NAME='IASOS_PA_DB', DB_VERSION=1;
+let dbPromise=null;
+const memory={caseId:'default',items:[],filtered:[],selected:null};
+const $=id=>document.getElementById(id);
+const now=()=>new Date().toISOString();
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'pa-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+const n=v=>{if(v===null||v===undefined||v==='')return null;const x=Number(String(v).replace(',','.'));return Number.isFinite(x)?x:null};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function openDB(){
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise((resolve,reject)=>{
+  const r=indexedDB.open(DB_NAME,DB_VERSION);
+  r.onupgradeneeded=()=>{
+   const d=r.result;
+   if(!d.objectStoreNames.contains('measurements')){
+    const s=d.createObjectStore('measurements',{keyPath:'id'});
+    s.createIndex('caseId','caseId',{unique:false});
+    s.createIndex('capturedAt','capturedAt',{unique:false});
+    s.createIndex('sequence','sequence',{unique:false});
+    s.createIndex('fingerprint','fingerprint',{unique:true});
+   }
+   if(!d.objectStoreNames.contains('events'))d.createObjectStore('events',{keyPath:'id'});
+  };
+  r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error);
+ });
+ return dbPromise;
+}
+async function tx(store,mode,fn){const d=await openDB();return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store);let out;try{out=fn(s)}catch(e){rej(e);return}t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('transaction aborted'))})}
+async function all(){return tx('measurements','readonly',s=>new Promise((res,rej)=>{const q=s.getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)}))}
+async function put(v){return tx('measurements','readwrite',s=>s.put(v))}
+async function event(type,payload){return tx('events','readwrite',s=>s.put({id:uid(),type,timestamp:now(),payload}))}
+function sortItems(a){return a.slice().sort((x,y)=>new Date(x.capturedAt)-new Date(y.capturedAt)||String(x.id).localeCompare(String(y.id)))}
+function fingerprint(x){return [x.caseId,x.capturedAt,x.systolic,x.diastolic,x.pulse,x.glucose,x.temperature,x.rawText||''].join('|').toLowerCase()}
+function diff(cur,prev){
+ const out={};
+ for(const k of ['systolic','diastolic','pulse','glucose','temperature']){
+  if(cur[k]!=null&&prev&&prev[k]!=null)out[k]={current:cur[k],previous:prev[k],delta:Number((cur[k]-prev[k]).toFixed(2))};
+ }
+ return out;
+}
+function normalize(x){
+ const r=x||{};
+ return {id:r.id||uid(),caseId:r.caseId||r.personId||'default',sessionId:r.sessionId||'default',capturedAt:r.capturedAt||now(),source:r.source||'manual',screen:r.screen||'visor',rawText:r.rawText||'',imageRef:r.imageRef||null,systolic:n(r.systolic??r.structuredData?.systolic??r.structuredData?.fields?.systolic),diastolic:n(r.diastolic??r.structuredData?.diastolic??r.structuredData?.fields?.diastolic),pulse:n(r.pulse??r.bpm??r.structuredData?.pulse??r.structuredData?.fields?.pulse),glucose:n(r.glucose??r.structuredData?.glucose??r.structuredData?.fields?.glucose),temperature:n(r.temperature??r.structuredData?.temperature??r.structuredData?.fields?.temperature),confidence:r.confidence==null?null:n(r.confidence),warnings:Array.isArray(r.warnings)?r.warnings.slice():[],engine:r.engine||null,provenance:Array.isArray(r.provenance)?r.provenance.slice():[],structuredData:r.structuredData||null};
+                                }
