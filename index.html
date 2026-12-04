@@ -159,4 +159,83 @@ function diff(cur,prev){
 function normalize(x){
  const r=x||{};
  return {id:r.id||uid(),caseId:r.caseId||r.personId||'default',sessionId:r.sessionId||'default',capturedAt:r.capturedAt||now(),source:r.source||'manual',screen:r.screen||'visor',rawText:r.rawText||'',imageRef:r.imageRef||null,systolic:n(r.systolic??r.structuredData?.systolic??r.structuredData?.fields?.systolic),diastolic:n(r.diastolic??r.structuredData?.diastolic??r.structuredData?.fields?.diastolic),pulse:n(r.pulse??r.bpm??r.structuredData?.pulse??r.structuredData?.fields?.pulse),glucose:n(r.glucose??r.structuredData?.glucose??r.structuredData?.fields?.glucose),temperature:n(r.temperature??r.structuredData?.temperature??r.structuredData?.fields?.temperature),confidence:r.confidence==null?null:n(r.confidence),warnings:Array.isArray(r.warnings)?r.warnings.slice():[],engine:r.engine||null,provenance:Array.isArray(r.provenance)?r.provenance.slice():[],structuredData:r.structuredData||null};
-                                }
+  return {id:r.id||uid(),caseId:r.caseId||r.personId||'default',sessionId:r.sessionId||'default',capturedAt:r.capturedAt||now(),source:r.source||'manual',screen:r.screen||'visor',rawText:r.rawText||'',imageRef:r.imageRef||null,systolic:n(r.systolic??r.structuredData?.systolic??r.structuredData?.fields?.systolic),diastolic:n(r.diastolic??r.structuredData?.diastolic??r.structuredData?.fields?.diastolic),pulse:n(r.pulse??r.bpm??r.structuredData?.pulse??r.structuredData?.fields?.pulse),glucose:n(r.glucose??r.structuredData?.glucose??r.structuredData?.fields?.glucose),temperature:n(r.temperature??r.structuredData?.temperature??r.structuredData?.fields?.temperature),confidence:r.confidence==null?null:n(r.confidence),warnings:Array.isArray(r.warnings)?r.warnings.slice():[],engine:r.engine||null,provenance:Array.isArray(r.provenance)?r.provenance.slice():[],structuredData:r.structuredData||null};
+}
+async function rebuild(caseId){
+ const allItems=sortItems(await all()).filter(x=>x.caseId===caseId);
+ const ordered=allItems;
+ for(let i=0;i<ordered.length;i++){
+  const prev=ordered[i-1]||null;
+  const changes=diff(ordered[i],prev);
+  if(ordered[i].sequence!==i+1||JSON.stringify(ordered[i].diff||{})!==JSON.stringify(changes)||ordered[i].total!==ordered.length){
+   ordered[i].sequence=i+1;ordered[i].total=ordered.length;ordered[i].diff=changes;ordered[i].previousId=prev?.id||null;ordered[i].isLatest=i===ordered.length-1;await put(ordered[i]);
+  }
+ }
+ return ordered;
+}
+async function ingest(x,opts={}){
+ const r=normalize(x);
+ if(r.systolic==null&&r.diastolic==null&&r.pulse==null&&r.glucose==null&&r.temperature==null)return {ok:false,error:'Nenhuma medida estruturada para registrar.'};
+ const items=sortItems((await all()).filter(v=>v.caseId===r.caseId));
+ const fp=fingerprint(r);
+ const duplicate=items.find(v=>v.fingerprint===fp);
+ if(duplicate){memory.caseId=r.caseId;await refresh();return {ok:true,duplicate:true,record:duplicate};}
+ r.fingerprint=fp;r.createdAt=now();r.schemaVersion=2;r.sourceId=r.sourceId||x.sourceId||null;
+ const prev=items.at(-1)||null;
+ r.sequence=items.length+1;r.total=items.length+1;r.previousId=prev?.id||null;r.diff=diff(r,prev);r.isLatest=true;
+ if(prev){prev.isLatest=false;await put(prev)}
+ await put(r);await event('PA_ADDED',{id:r.id,caseId:r.caseId,sequence:r.sequence,source:r.source});
+ if(window.IASOS_CORE){try{await window.IASOS_CORE.remember(`PA ${r.sequence} ${r.systolic??'—'}x${r.diastolic??'—'}${r.pulse!=null?' | '+r.pulse+' BPM':''} | ${r.capturedAt}`,'measurement',{caseId:r.caseId,readingId:r.id,sequence:r.sequence,source:r.source});await window.IASOS_CORE.rag(`PA ${r.sequence}: ${r.systolic??''}x${r.diastolic??''} ${r.pulse??''} BPM ${r.capturedAt}`,'medicoes',{caseId:r.caseId,readingId:r.id});await window.IASOS_CORE.send('PA_ADDED',r);}catch(e){r.warnings.push('CORE não confirmou a sincronização; registro local preservado.');}}
+ await event('PA_INDEXED',{id:r.id,caseId:r.caseId,sequence:r.sequence});
+ memory.caseId=r.caseId;await refresh();
+ return {ok:true,duplicate:false,record:r};
+}
+async function importOld(r){
+ const x=normalize({...r,source:r.source||'ocr',sourceId:r.id,structuredData:r.structuredData||r.extractedFields});
+ if(x.systolic==null&&x.diastolic==null&&x.pulse==null)return null;
+ const items=await all();if(items.some(v=>v.sourceId===r.id))return null;
+ return ingest(x,{migration:true});
+}
+async function migrate(){
+ try{
+  if(window.indexedDB){
+   const dbName='IASOS_FUSION_DB';
+   await new Promise(resolve=>{const req=indexedDB.open(dbName);req.onsuccess=async()=>{const d=req.result;if(!d.objectStoreNames.contains('readings')){d.close();resolve();return}try{const q=d.transaction('readings','readonly').objectStore('readings').getAll();q.onsuccess=async()=>{for(const r of q.result||[])await importOld(r);d.close();resolve()};q.onerror=()=>{d.close();resolve()}}catch(e){try{d.close()}catch{}resolve()}};req.onerror=()=>resolve()});
+  }
+ }catch(e){}
+}
+async function getCase(caseId){return sortItems((await all()).filter(x=>x.caseId===caseId))}
+function stats(items){
+ const nums=k=>items.map(x=>x[k]).filter(v=>Number.isFinite(v));
+ const avg=k=>{const a=nums(k);return a.length?Number((a.reduce((s,v)=>s+v,0)/a.length).toFixed(1)):null};
+ const latest=items.at(-1)||null, prev=items.at(-2)||null;
+ return {total:items.length,latest,previous:prev,average:{systolic:avg('systolic'),diastolic:avg('diastolic'),pulse:avg('pulse'),glucose:avg('glucose'),temperature:avg('temperature')},span:items.length?{first:items[0].capturedAt,last:items.at(-1).capturedAt}:null};
+}
+function applyFilter(){
+ const q=(($('paSearch')?.value||'').replace(/\blindemberg\b/gi,'').replace(/\s+/g,' ').trim()).toLowerCase();
+ memory.filtered=memory.items.filter(x=>!q||[x.sequence,x.systolic,x.diastolic,x.pulse,x.capturedAt,x.source,x.rawText].join(' ').toLowerCase().includes(q));
+ render();
+}
+function fmtDate(v){try{return new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}catch{return v||'—'}}
+function renderChart(items){
+ const c=$('paChart');if(!c)return;const ctx=c.getContext('2d'),dpr=devicePixelRatio||1,w=c.clientWidth||640,h=190;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,w,h);
+ const vals=items.map(x=>[x.systolic,x.diastolic]).filter(x=>x.every(Number.isFinite));if(!vals.length){ctx.fillStyle='#8ca39a';ctx.font='12px system-ui';ctx.fillText('Adicione PA para visualizar a evolução.',16,28);return}
+ const max=Math.max(...vals.flat(),140),min=Math.min(...vals.flat(),50),pad={l:32,r:12,t:14,b:24};
+ const X=i=>pad.l+(i/Math.max(1,vals.length-1))*(w-pad.l-pad.r),Y=v=>pad.t+(max-v)/(max-min)*(h-pad.t-pad.b);
+ ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;for(let i=0;i<4;i++){const y=pad.t+i*(h-pad.t-pad.b)/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke()}
+ [['systolic','#35e58a'],['diastolic','#7ec8ff']].forEach(([key,color])=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();items.forEach((x,i)=>{if(!Number.isFinite(x[key]))return;const px=X(i),py=Y(x[key]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});ctx.stroke()});
+ ctx.fillStyle='#7b8e86';ctx.font='10px system-ui';ctx.fillText(String(min),3,h-pad.b-2);ctx.fillText(String(max),3,pad.t+4);ctx.fillText('PA 01',pad.l,h-7);ctx.fillText('PA '+String(items.length).padStart(2,'0'),Math.max(pad.l,w-65),h-7);
+}
+function render(){
+ const st=stats(memory.items);if($('paCount'))$('paCount').textContent=st.total; if($('paLatest'))$('paLatest').textContent=st.latest?`${st.latest.systolic??'—'}×${st.latest.diastolic??'—'}`:'—'; if($('paAvg'))$('paAvg').textContent=st.average.systolic!=null?`${st.average.systolic}×${st.average.diastolic??'—'}`:'—';
+ const body=$('paRows');if(body)body.innerHTML=memory.filtered.slice().reverse().map(x=>`<tr data-pa="${esc(x.id)}"><td>PA ${String(x.sequence).padStart(2,'0')}</td><td>${x.systolic??'—'}×${x.diastolic??'—'}</td><td>${x.pulse??'—'}</td><td>${fmtDate(x.capturedAt)}</td><td>${esc(x.source)}</td><td>${x.confidence==null?'—':Math.round(x.confidence*100)+'%'}</td></tr>`).join('')||`<tr><td colspan="6" class="pa-empty">Nenhuma PA registrada.</td></tr>`;
+ const detail=$('paDetail');const sel=memory.selected&&memory.items.find(x=>x.id===memory.selected);if(detail)detail.innerHTML=sel?`<div><b>PA ${String(sel.sequence).padStart(2,'0')}</b> · ${fmtDate(sel.capturedAt)}</div><div class="pa-detail-grid"><span>Pressão <b>${sel.systolic??'—'}×${sel.diastolic??'—'}</b></span><span>BPM <b>${sel.pulse??'—'}</b></span><span>Glicose <b>${sel.glucose??'—'}</b></span><span>Temperatura <b>${sel.temperature??'—'}</b></span></div><div class="pa-muted">Origem: ${esc(sel.source)} · Confiança: ${sel.confidence==null?'—':Math.round(sel.confidence*100)+'%'}</div><div class="pa-muted">Comparação: ${Object.entries(sel.diff||{}).map(([k,v])=>`${k} ${v.delta>=0?'+':''}${v.delta}`).join(' · ')||'sem leitura anterior'}</div>`:'Selecione uma PA para ver detalhes.';
+ renderChart(memory.items);
+}
+async function refresh(){memory.items=await getCase(memory.caseId);applyFilter()}
+async function addManual(){
+ try{
+  const caseId=$('paCase')?.value.trim()||'default';
+  const r={
+   caseId,                               }
