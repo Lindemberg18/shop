@@ -399,3 +399,83 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(rec.diastolic!==null && (rec.diastolic<30||rec.diastolic>200)) warnings.push('diastólica fora da faixa de validação');
     if(rec.pulse!==null && (rec.pulse<25||rec.pulse>250)) warnings.push('pulso fora da faixa de validação');
     if(rec.systolic!==null&&rec.diastolic!==null&&rec.systolic<=rec.diastolic) warnings.push('sistólica não está acima da diastólica');
+    rec.warnings=Array.from(new Set([...(rec.warnings||[]),...warnings]));
+    rec.validationStatus=warnings.length?'review':'ok';
+    return rec;
+  }
+
+  async function all(caseId){
+    try{return await window.IASOS_PA.list(caseId||state.caseId||'default')||[]}
+    catch(e){return []}
+  }
+
+  function sameMeasurement(a,b){
+    if(!a||!b)return false;
+    if(a.measurementId&&b.measurementId&&a.measurementId===b.measurementId)return true;
+    const ta=new Date(a.capturedAt||a.timestamp||0).getTime();
+    const tb=new Date(b.capturedAt||b.timestamp||0).getTime();
+    const close=Number.isFinite(ta)&&Number.isFinite(tb)&&Math.abs(ta-tb)<=15000;
+    return close && a.systolic===b.systolic && a.diastolic===b.diastolic && a.pulse===b.pulse;
+  }
+
+  async function ingest(raw){
+    const rec=valid(normalize(raw));
+    const existing=await all(rec.caseId);
+    const dup=existing.find(x=>sameMeasurement(x,rec));
+    if(dup){
+      const merged={...dup,...rec,id:dup.id||rec.id,measurementId:dup.measurementId||rec.measurementId,
+        provenance:Array.from(new Map([...(dup.provenance||[]),...(rec.provenance||[])].map(p=>[JSON.stringify(p),p])).values())};
+      try{localStorage.setItem('IASOS_PA_LAST_DEDUPE',JSON.stringify({at:new Date().toISOString(),id:merged.id}));}catch(e){}
+      return {ok:true,duplicate:true,record:merged,reason:'measurement already exists'};
+    }
+    const saved=await window.IASOS_PA.add(rec);
+    const record=saved||rec;
+    state.selectedId=record.id;
+    emit('PA_ENGINE_INGESTED',{record});
+    return {ok:true,duplicate:false,record};
+  }
+
+  function emit(type,payload){
+    const detail={type,version:VERSION,at:new Date().toISOString(),...payload};
+    try{window.dispatchEvent(new CustomEvent(type,{detail}))}catch(e){}
+    try{if(bc)bc.postMessage(detail)}catch(e){}
+  }
+
+  async function filtered(opts={}){
+    const cid=opts.caseId||state.caseId||'default';
+    let rows=await all(cid);
+    const person=keyify(opts.personId??state.personId);
+    const rawSearch=String(opts.search??state.search??'');
+    // O nome Lindemberg não participa da pesquisa/filtro. Se digitado, é removido do termo.
+    const q=keyify(rawSearch.replace(/\blindemberg\b/gi,' ').replace(/\s+/g,' ').trim());
+    const days=opts.days??(state.period==='all'?null:Number(state.period));
+    if(person)rows=rows.filter(r=>keyify(r.personId||r.userId)===person);
+    if(days){const cut=Date.now()-clampDays(days)*86400000;rows=rows.filter(r=>new Date(r.capturedAt||r.timestamp).getTime()>=cut)}
+    if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+    rows.sort((a,b)=>new Date(a.capturedAt||a.timestamp)-new Date(b.capturedAt||b.timestamp));
+    return rows;
+  }
+
+  function stats(rows){
+    const avg=k=>{const a=rows.map(r=>num(r[k])).filter(v=>v!==null);return a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):null};
+    const min=k=>{const a=rows.map(r=>num(r[k])).filter(v=>v!==null);return a.length?Math.min(...a):null};
+    const max=k=>{const a=rows.map(r=>num(r[k])).filter(v=>v!==null);return a.length?Math.max(...a):null};
+    const latest=rows[rows.length-1]||null, prev=rows[rows.length-2]||null;
+    const delta=(k)=>latest&&prev&&num(latest[k])!==null&&num(prev[k])!==null?+(num(latest[k])-num(prev[k])).toFixed(2):null;
+    return {total:rows.length,latest,previous:prev,average:{systolic:avg('systolic'),diastolic:avg('diastolic'),pulse:avg('pulse'),glucose:avg('glucose'),temperature:avg('temperature')},min:{systolic:min('systolic'),diastolic:min('diastolic'),pulse:min('pulse')},max:{systolic:max('systolic'),diastolic:max('diastolic'),pulse:max('pulse')},delta:{systolic:delta('systolic'),diastolic:delta('diastolic'),pulse:delta('pulse'),glucose:delta('glucose'),temperature:delta('temperature')}};
+  }
+
+  function sessions(rows,gapMinutes=180){
+    const out=[];let cur=null,last=0;
+    rows.forEach(r=>{
+      const t=new Date(r.capturedAt||r.timestamp).getTime();
+      if(!cur||t-last>gapMinutes*60000){cur={id:'sess_'+t,start:r.capturedAt,end:r.capturedAt,count:0,records:[]};out.push(cur)}
+      cur.records.push(r);cur.count++;cur.end=r.capturedAt;last=t;
+    });
+    return out.map(s=>({...s,first:s.records[0]||null,last:s.records[s.records.length-1]||null}));
+  }
+
+  function consistency(rows){
+    const flags=[];
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i],dt=(new Date(b.capturedAt)-new Date(a.capturedAt))/60000;
