@@ -1,4 +1,1181 @@
-teBudgetPDF);
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://*.fbcdn.net https://*.fbsbx.com https://static.whatsapp.net; font-src data:;"><script>(function() {
+  try {
+    var hostPaused = false;
+    var bridge = window.AndroidBridge;
+    try {
+      if (bridge && typeof bridge.isMediaPaused === 'function') {
+        hostPaused = !!bridge.isMediaPaused();
+      }
+    } catch (e) {}
+    var paused = hostPaused || document.hidden;
+    var contexts = new Set();
+    var elements = new Set();
+    var elementsWithListeners = new WeakSet();
+    var suspendedContexts = new Set();
+    var pausedElements = new Set();
+    var pausedElementResources = new WeakMap();
+    var pageSuspendedContexts = new Set();
+    var originalResumes = new Map();
+    var originalSuspends = new Map();
+    var contextResumes = new Map();
+    var contextSuspends = new Map();
+
+    function suspendContextForHost(context) {
+      var suspend = contextSuspends.get(context);
+      if (typeof suspend !== 'function') return;
+      try {
+        var result = suspend.call(context);
+        if (result && typeof result.catch === 'function') {
+          result.catch(function() {});
+        }
+      } catch (e) {}
+    }
+
+    function resumeContextForHost(context) {
+      var resume = contextResumes.get(context);
+      if (typeof resume !== 'function') return;
+      try {
+        var result = resume.call(context);
+        if (result && typeof result.then === 'function') {
+          result.then(function() {
+            if (!paused && context.state === 'running') {
+              suspendedContexts.delete(context);
+            }
+          }).catch(function() {});
+        } else if (!paused && context.state === 'running') {
+          suspendedContexts.delete(context);
+        }
+      } catch (e) {}
+    }
+
+    var pendingForegroundResumes = new Map();
+    ['AudioContext', 'webkitAudioContext'].forEach(function(name) {
+      var Original = window[name];
+      if (typeof Original !== 'function') return;
+      var prototype = Original.prototype;
+      var resume = originalResumes.get(prototype) || prototype.resume;
+      var suspend = originalSuspends.get(prototype) || prototype.suspend;
+      if (!originalResumes.has(prototype)) {
+        originalResumes.set(prototype, resume);
+        originalSuspends.set(prototype, suspend);
+        prototype.resume = function() {
+          if (paused) return Promise.resolve();
+          pageSuspendedContexts.delete(this);
+          if (this.state === 'running' || this.state === 'closed') {
+            return resume.apply(this, arguments);
+          }
+          var context = this;
+          var request = {};
+          var result = resume.apply(context, arguments);
+          var requests = pendingForegroundResumes.get(context) || new Set();
+          requests.add(request);
+          pendingForegroundResumes.set(context, requests);
+          if (result && typeof result.catch === 'function') {
+            result.catch(function() {
+              requests.delete(request);
+              if (requests.size === 0 && pendingForegroundResumes.get(context) === requests) {
+                pendingForegroundResumes.delete(context);
+              }
+            });
+          }
+          return result;
+        };
+        prototype.suspend = function() {
+          pendingForegroundResumes.delete(this);
+          pageSuspendedContexts.add(this);
+          suspendedContexts.delete(this);
+          return suspend.apply(this, arguments);
+        };
+      }
+      window[name] = new Proxy(Original, {
+        construct: function(target, args, newTarget) {
+          var context = Reflect.construct(target, args, newTarget);
+          contexts.add(context);
+          contextResumes.set(context, resume);
+          contextSuspends.set(context, suspend);
+          context.addEventListener('statechange', function() {
+            if (context.state === 'closed') {
+              contexts.delete(context);
+              suspendedContexts.delete(context);
+              pageSuspendedContexts.delete(context);
+              pendingForegroundResumes.delete(context);
+              contextResumes.delete(context);
+              contextSuspends.delete(context);
+            } else if (context.state === 'running') {
+              if (paused && !pageSuspendedContexts.has(context)) {
+                if (pendingForegroundResumes.has(context)) {
+                  suspendedContexts.add(context);
+                }
+                suspendContextForHost(context);
+              } else if (!paused) {
+                suspendedContexts.delete(context);
+              }
+              pendingForegroundResumes.delete(context);
+            }
+          });
+          if (paused) suspendContextForHost(context);
+          return context;
+        }
+      });
+    });
+
+    var play = HTMLMediaElement.prototype.play;
+    var pause = HTMLMediaElement.prototype.pause;
+    var load = HTMLMediaElement.prototype.load;
+
+    function releaseReplacedResource(element) {
+      var resource = pausedElementResources.get(element);
+      if (resource && (resource.src !== element.src ||
+          (resource.currentSrc && resource.currentSrc !== element.currentSrc))) {
+        pausedElements.delete(element);
+      }
+    }
+
+    function pruneStoppedElement(element) {
+      if (element.isConnected === false && (element.paused || element.ended) &&
+          !pausedElements.has(element)) {
+        elements.delete(element);
+      }
+    }
+
+    function pauseElementForHost(element) {
+      try {
+        pause.call(element);
+        pruneStoppedElement(element);
+      } catch (e) {}
+    }
+
+    function resumeElementForHost(element) {
+      try {
+        var result = play.call(element);
+        // Accepted HTML play() flips paused synchronously, before its promise settles.
+        if (!paused && !element.paused) {
+          pausedElements.delete(element);
+        }
+        if (result && typeof result.catch === 'function') {
+          result.catch(function() {});
+        }
+      } catch (e) {}
+    }
+
+    function trackElement(element) {
+      elements.add(element);
+      if (elementsWithListeners.has(element)) return;
+      elementsWithListeners.add(element);
+      element.addEventListener('play', function() {
+        elements.add(element);
+        if (paused) {
+          pauseElementForHost(element);
+        } else if (!element.paused) {
+          pausedElements.delete(element);
+        }
+      });
+      element.addEventListener('pause', function() {
+        if (!paused) pruneStoppedElement(element);
+      });
+      element.addEventListener('emptied', function() {
+        releaseReplacedResource(element);
+        if (!paused) pruneStoppedElement(element);
+      });
+      element.addEventListener('ended', function() {
+        pausedElements.delete(element);
+        pruneStoppedElement(element);
+      });
+    }
+
+    if (typeof window.Audio === 'function') {
+      window.Audio = new Proxy(window.Audio, {
+        construct: function(target, args, newTarget) {
+          var element = Reflect.construct(target, args, newTarget);
+          trackElement(element);
+          return element;
+        }
+      });
+    }
+    HTMLMediaElement.prototype.play = function() {
+      trackElement(this);
+      if (paused) return Promise.resolve();
+      var result = play.apply(this, arguments);
+      if (!paused && !this.paused) pausedElements.delete(this);
+      return result;
+    };
+    HTMLMediaElement.prototype.load = function() {
+      pausedElements.delete(this);
+      var result = load.apply(this, arguments);
+      pruneStoppedElement(this);
+      return result;
+    };
+    HTMLMediaElement.prototype.pause = function() {
+      pausedElements.delete(this);
+      var result = pause.apply(this, arguments);
+      pruneStoppedElement(this);
+      return result;
+    };
+    document.addEventListener('play', function(event) {
+      var element = event.target;
+      if (element instanceof HTMLMediaElement) {
+        trackElement(element);
+        if (paused) pauseElementForHost(element);
+      }
+    }, true);
+
+    function update() {
+      var nextPaused = hostPaused || document.hidden;
+      if (paused === nextPaused) return;
+      paused = nextPaused;
+      if (paused) {
+        contexts.forEach(function(context) {
+          if (context.state === 'running' && !pageSuspendedContexts.has(context)) {
+            suspendedContexts.add(context);
+            suspendContextForHost(context);
+          }
+        });
+        document.querySelectorAll('audio, video').forEach(function(element) {
+          trackElement(element);
+        });
+        elements.forEach(function(element) {
+          if (!element.paused && !element.ended) {
+            pausedElements.add(element);
+            pausedElementResources.set(element, {
+              src: element.src, currentSrc: element.currentSrc
+            });
+            pauseElementForHost(element);
+          } else {
+            pruneStoppedElement(element);
+          }
+        });
+      } else {
+        suspendedContexts.forEach(function(context) {
+          if (context.state === 'closed') {
+            suspendedContexts.delete(context);
+          } else {
+            resumeContextForHost(context);
+          }
+        });
+        pausedElements.forEach(function(element) {
+          releaseReplacedResource(element);
+          if (!pausedElements.has(element)) {
+            pruneStoppedElement(element);
+          } else if (element.ended) {
+            pausedElements.delete(element);
+          } else if (!element.paused) {
+            pausedElements.delete(element);
+          } else {
+            resumeElementForHost(element);
+          }
+        });
+      }
+    }
+    window.__unifiedResponseMedia = {
+      setHostPaused: function(value) {
+        hostPaused = value;
+        update();
+      }
+    };
+    document.addEventListener('visibilitychange', update);
+    try {
+      if (bridge && typeof bridge.mediaLifecycleReady === 'function') {
+        window.__unifiedResponseMedia.setHostPaused(!!bridge.mediaLifecycleReady());
+      }
+    } catch (e) {}
+  } catch (e) {}
+})();</script><script>
+(function () {
+  function makeStore() {
+    // A plain object inherits the `__proto__` setter, which drops setItem("__proto__", v).
+    var m = Object.create(null);
+    var api = {
+      getItem: function (k) { k = String(k); return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+      setItem: function (k, v) { m[String(k)] = String(v); },
+      removeItem: function (k) { delete m[String(k)]; },
+      clear: function () { m = Object.create(null); },
+      key: function (i) {
+        i = Number(i);
+        i = isFinite(i) ? Math.floor(i) : 0;
+        var ks = Object.keys(m);
+        return (i >= 0 && i < ks.length) ? ks[i] : null;
+      }
+    };
+    // `configurable` keeps the `ownKeys` trap below from breaking a proxy invariant; the
+    // no-op `set` keeps a strict-mode `storage.length = n` from aborting the artifact.
+    Object.defineProperty(api, "length", { configurable: true, get: function () { return Object.keys(m).length; }, set: function () {} });
+    if (typeof Proxy === "undefined") { return api; }
+    return new Proxy(api, {
+      get: function (t, p) { return (p in t) ? t[p] : (Object.prototype.hasOwnProperty.call(m, p) ? m[p] : undefined); },
+      set: function (t, p, v) { if (p in t) { t[p] = v; } else { m[String(p)] = String(v); } return true; },
+      has: function (t, p) { return (p in t) || Object.prototype.hasOwnProperty.call(m, p); },
+      deleteProperty: function (t, p) { delete m[String(p)]; return true; },
+      ownKeys: function () { return Object.keys(m); },
+      getOwnPropertyDescriptor: function (t, p) {
+        return Object.prototype.hasOwnProperty.call(m, p)
+          ? { value: m[p], writable: true, enumerable: true, configurable: true }
+          : undefined;
+      }
+    });
+  }
+  function install(name) {
+    // A store can exist and still reject writes, so probe with a real round trip.
+    try {
+      var real = window[name];
+      if (real && typeof real.getItem === "function") {
+        var probe = "__wa_probe__" + Math.random();
+        real.setItem(probe, probe);
+        var read = real.getItem(probe);
+        real.removeItem(probe);
+        if (read === probe) { return; }
+      }
+    } catch (e) {}
+    var s = makeStore();
+    try {
+      Object.defineProperty(window, name, { value: s, configurable: true, enumerable: true, writable: true });
+    } catch (e2) {
+      try {
+        window[name] = s;
+      } catch (e3) {
+        if (window.console && typeof window.console.error === "function") {
+          window.console.error("Unable to install ephemeral " + name);
+        }
+      }
+    }
+  }
+  install("localStorage");
+  install("sessionStorage");
+})();
+</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#0a2242"><meta name="description" content="Viana Construção — construção e reformas em Teresina/PI. Monte seu orçamento de mão de obra no Caderno de Obras e receba o valor por escrito."><link rel="icon" href="data:,"><title>Viana Construção | Inteligência em Obras — Teresina/PI</title><style>
+:root{
+  --navy:#0a2242;--navy-2:#0e2f5c;--navy-soft:#e8eef7;
+  --gold:#f5b90d;--gold-dark:#8a6400;
+  --green:#12805c;--green-dark:#0b5c40;--wa:#1fae5f;
+  --bg:#f4f6fa;--card:#ffffff;--line:#dde4ee;--line-soft:#e8edf5;
+  --ink:#14273f;--ink-2:#43536b;--ink-3:#6b7a90;
+  --amber-bg:#fdf6e0;--amber-line:#ecd28a;--amber-ink:#5c4a08;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.page{padding-bottom:calc(104px + var(--safe-bottom))}
+
+/* ---------- HERO ---------- */
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(620px 300px at 85% -60px,rgba(245,185,13,.20),rgba(245,185,13,0) 60%),radial-gradient(700px 380px at -10% 110%,rgba(32,102,179,.38),rgba(32,102,179,0) 62%),linear-gradient(160deg,#0e2f5c 0%,#0a2242 55%,#071a36 100%)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,52,.72) 0%,rgba(6,24,52,.55) 55%,rgba(6,24,52,.92) 100%)}
+.hero-in{position:relative;width:min(100%,1020px);margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 30px}
+.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.brand{font-size:clamp(24px,6vw,34px);font-weight:900;letter-spacing:-.5px;line-height:1.02}
+.brand em{font-style:normal;color:var(--gold)}
+.brand-sub{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;font-weight:700;color:#bcd0ea;margin-top:6px}
+.status{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.4);background:rgba(4,20,44,.5);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#2ee18d}
+.hero-copy{max-width:640px;margin-top:44px}
+.hero-copy h1{font-size:clamp(29px,6.4vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.5px;margin:0 0 14px}
+.hero-copy h1 .hl{color:var(--gold)}
+.hero-copy p{font-size:16px;line-height:1.55;color:#e3edfb;margin:0;max-width:520px}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:800;font-size:15px;padding:14px 20px;min-height:50px;border:0;cursor:pointer;text-align:center}
+.btn-gold{background:var(--gold);color:#231a00}
+.btn-gold:hover{background:#ffc61a}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-wa:hover{background:#178a4b}
+.btn-line{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.hero-facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.22);font-size:13px;color:#cfdef2;font-weight:600}
+.hero-facts span{display:inline-flex;align-items:center;gap:7px}
+.hero-facts svg{color:var(--gold);flex:0 0 auto}
+
+/* ---------- LAYOUT ---------- */
+main{width:min(100%,1020px);margin:0 auto;padding:26px 20px 0}
+.sec-head{margin:34px 0 14px}
+.sec-head:first-child{margin-top:0}
+.sec-kicker{font-size:11.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin:0 0 5px}
+.sec-head h2{font-size:clamp(21px,4.6vw,27px);font-weight:800;letter-spacing:-.3px;margin:0;color:var(--navy)}
+.sec-head p{font-size:14.5px;line-height:1.55;color:var(--ink-2);margin:6px 0 0;max-width:640px}
+
+/* ---------- COMO FUNCIONA ---------- */
+.steps{display:grid;grid-template-columns:1fr;gap:10px}
+.step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.step-n{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:800;font-size:16px}
+.step h3{font-size:15.5px;margin:1px 0 4px;color:var(--navy)}
+.step p{font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:0}
+
+/* ---------- MÓDULOS ---------- */
+.modules{display:grid;grid-template-columns:1fr;gap:10px}
+.module{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 16px}
+.module-icon{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:var(--navy-soft);color:var(--navy);display:grid;place-items:center}
+.module-body{flex:1;min-width:0}
+.module h3{font-size:16.5px;margin:0 0 4px;color:var(--navy)}
+.module p{font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:0 0 10px}
+.module .go{font-size:13.5px;font-weight:800;color:var(--green-dark);display:inline-flex;align-items:center;gap:5px;min-height:32px}
+.module .go:hover{text-decoration:underline}
+
+/* ---------- CALCULADORA ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 16px;scroll-margin-top:14px}
+.calc-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.calc-fact{border:1px solid var(--line-soft);background:#f8fafd;border-radius:10px;padding:10px 12px}
+.calc-fact small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+.calc-fact strong{font-size:13.5px;color:var(--navy)}
+.calc-alert{margin-top:12px;background:var(--amber-bg);border:1px solid var(--amber-line);padding:12px 13px;border-radius:10px;font-size:13px;line-height:1.55;color:var(--amber-ink)}
+.calc-alert b{color:#7a5b00}
+.calc-toolbar{position:sticky;top:0;z-index:5;background:var(--card);padding:14px 0 10px;margin-top:6px;border-bottom:1px solid var(--line-soft)}
+.calc-search input{width:100%;min-height:50px;padding:12px 14px 12px 42px;border-radius:10px;border:1.5px solid var(--line);background:#f8fafd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236b7a90' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.8-3.8'/%3E%3C/svg%3E") 14px center no-repeat;color:var(--ink);font:inherit;font-size:15px}
+.calc-search input:focus{outline:2px solid var(--navy);outline-offset:1px;background-color:#fff}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.calc-chip{border:1.5px solid var(--line);background:#fff;color:var(--ink-2);padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13.5px;min-height:42px}
+.calc-chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.calc-count{font-size:12.5px;color:var(--ink-3);margin:10px 0 0;font-weight:600}
+.calc-sec{margin-top:24px}
+.calc-sec-head{margin-bottom:11px;padding-bottom:8px;border-bottom:2px solid var(--navy)}
+.calc-sec-head h3{font-size:16.5px;font-weight:800;color:var(--navy);margin:0 0 3px}
+.calc-sec-head p{color:var(--ink-2);font-size:12.5px;margin:0;line-height:1.5}
+.calc-grid{display:grid;grid-template-columns:1fr;gap:11px}
+.svc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px}
+.svc-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.svc h4{font-size:15.5px;font-weight:700;line-height:1.3;margin:0;color:var(--ink)}
+.svc-price{flex:0 0 auto;text-align:right}
+.svc-price strong{display:block;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:19px;color:var(--navy);line-height:1.1}
+.svc-price small{font-size:11.5px;color:var(--ink-3);font-weight:600}
+.svc .faixa{color:var(--ink-2);font-size:12px;margin-top:7px;line-height:1.5}
+.svc .faixa strong{color:var(--ink)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:4px 9px;border-radius:999px;border:1px solid var(--line)}
+.badge.pub{background:#e7f4ec;color:var(--green-dark);border-color:#bfe3cf}
+.badge.est{background:var(--amber-bg);color:#7a5b00;border-color:var(--amber-line)}
+.badge.bairro{background:#f1f4f9;color:var(--ink-2)}
+.svc .note{font-size:12px;color:var(--ink-3);margin:9px 0 0;line-height:1.5}
+.svc-controls{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:13px;padding-top:13px;border-top:1px solid var(--line-soft)}
+.field label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px}
+.field input{width:100%;min-height:46px;padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;background:#f8fafd;color:var(--ink);font-weight:600;font:inherit;font-size:15px}
+.field input:focus{outline:2px solid var(--navy);outline-offset:1px;background:#fff}
+.stepper{display:flex;align-items:stretch;gap:6px}
+.stepper button{width:42px;flex:0 0 42px;border:1.5px solid var(--line);background:#fff;border-radius:9px;font-size:19px;font-weight:800;color:var(--navy);cursor:pointer;min-height:46px;line-height:1}
+.stepper button:active{background:var(--navy-soft)}
+.stepper input{text-align:center}
+.svc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.svc-sub{font-size:13px;color:var(--ink-2);font-weight:600}
+.svc-sub strong{display:block;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:18px;color:var(--navy)}
+.add-btn{flex:1;min-width:170px;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:800;font-size:14.5px;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.add-btn:hover{background:var(--navy-2)}
+.add-btn.added{background:var(--green)}
+.area-calc{margin-top:11px;border-top:1px dashed var(--line);padding-top:8px}
+.area-calc summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green-dark);min-height:34px;display:flex;align-items:center}
+.area-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.btn-sm{border:0;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer;min-height:46px;font-size:13.5px;background:var(--green);color:#fff;white-space:nowrap}
+.calc-foot-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink-2);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;min-height:46px;font-size:13.5px}
+
+/* ---------- CADERNO DE OBRAS ---------- */
+.notebook{background:var(--navy);color:#fff;border-radius:14px;padding:22px 16px;scroll-margin-top:14px}
+.notebook .sec-kicker{color:var(--gold)}
+.notebook h2{font-size:clamp(21px,4.6vw,26px);margin:0 0 6px;font-weight:800}
+.notebook .nb-sub{font-size:14px;line-height:1.55;color:#c9d9ef;margin:0;max-width:600px}
+.nb-client{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+.nb-client .field label{color:#9db4d4}
+.nb-client .field input{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.28);color:#fff}
+.nb-client .field input::placeholder{color:#8fa8c8}
+.nb-client .field input:focus{outline-color:var(--gold);background:rgba(255,255,255,.12)}
+.nb-empty{margin-top:16px;border:1.5px dashed rgba(255,255,255,.35);border-radius:12px;padding:20px 16px;text-align:center;color:#c9d9ef;font-size:14px;line-height:1.55}
+.nb-empty strong{color:#fff;display:block;font-size:15px;margin-bottom:4px}
+.nb-empty a{color:var(--gold);font-weight:800}
+.nb-list{list-style:none;margin:16px 0 0;padding:0}
+.nb-item{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:13px 14px;margin-bottom:9px}
+.nb-item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nb-item h4{font-size:14.5px;margin:0;line-height:1.35;font-weight:700}
+.nb-remove{background:transparent;border:1px solid rgba(255,255,255,.35);color:#ffb3b3;border-radius:8px;width:34px;height:34px;flex:0 0 34px;cursor:pointer;font-size:16px;line-height:1}
+.nb-item-meta{font-size:12.5px;color:#a9c0dd;margin-top:3px}
+.nb-item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.nb-qty{display:flex;align-items:center;gap:6px}
+.nb-qty button{width:36px;height:40px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;font-size:17px;font-weight:800;cursor:pointer}
+.nb-qty input{width:74px;min-height:40px;text-align:center;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;font-size:14.5px;padding:6px}
+.nb-qty small{font-size:12px;color:#a9c0dd;font-weight:600}
+.nb-sub{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:18px;font-weight:800}
+.nb-total{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;padding-top:15px;border-top:2px solid rgba(255,255,255,.25);flex-wrap:wrap}
+.nb-total span{font-weight:700;font-size:14.5px}
+.nb-total small{display:block;font-weight:500;color:#a9c0dd;font-size:12px;margin-top:2px}
+.nb-total strong{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:clamp(25px,6vw,32px);color:var(--gold)}
+.nb-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+.nb-actions .btn{width:100%}
+.btn-white{background:#fff;color:var(--navy)}
+.btn-outline-w{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+.nb-fineprint{font-size:12px;color:#a9c0dd;margin:14px 0 0;line-height:1.6}
+#budgetText{width:100%;min-height:130px;margin-top:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);padding:11px;font:inherit;font-size:12.5px;line-height:1.5;background:rgba(255,255,255,.07);color:#fff;display:none}
+#budgetText.show{display:block}
+
+/* ---------- INFO / FONTES ---------- */
+.info-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px}
+.info-card h3{font-size:16.5px;margin:0 0 8px;color:var(--navy)}
+.info-card ul{margin:6px 0 0 18px;padding:0}
+.info-card li{margin:7px 0;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.info-card li strong{color:var(--ink)}
+details.fonte-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:10px}
+details.fonte-box summary{cursor:pointer;font-weight:800;font-size:14.5px;color:var(--navy);padding:13px 0;min-height:44px;display:flex;align-items:center}
+details.fonte-box .fonte-body{padding:0 0 15px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+details.fonte-box a{color:var(--green-dark);font-weight:600;word-break:break-all}
+details.fonte-box ul{margin:6px 0 0 17px;padding:0}
+details.fonte-box li{margin:5px 0}
+
+/* ---------- CONTATO / CÓDIGO / RODAPÉ ---------- */
+.contact{margin-top:34px;background:var(--navy-soft);border:1px solid var(--line);border-radius:14px;padding:24px 18px;text-align:center}
+.contact h2{font-size:20px;margin:0 0 6px;color:var(--navy)}
+.contact p{font-size:14px;color:var(--ink-2);margin:0 0 16px;line-height:1.55}
+.contact .btn{min-width:min(320px,100%)}
+.company-line{margin-top:16px;font-size:12px;color:var(--ink-3);line-height:1.7}
+.codebox{margin-top:14px;padding:18px 16px;border-radius:12px;background:#fff;border:1px dashed #b9c6da}
+.codebox h3{font-size:15px;margin:0 0 5px;color:var(--navy)}
+.codebox p{font-size:12.5px;line-height:1.55;color:var(--ink-2);margin:0 0 13px}
+.code-actions{display:flex;gap:8px;flex-wrap:wrap}
+.code-btn{border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:13.5px;cursor:pointer;min-height:46px;background:var(--navy);color:#fff}
+.code-btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+#pageCode{width:100%;min-height:200px;margin-top:13px;border-radius:10px;border:1px solid var(--line);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;background:#f8fafd;color:var(--ink-2);display:none}
+#pageCode.show{display:block}
+footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px;line-height:1.7}
+
+/* ---------- BARRA DO CADERNO / NAV INFERIOR ---------- */
+.nb-sticky{position:fixed;z-index:19;left:12px;right:12px;bottom:calc(72px + var(--safe-bottom));background:var(--navy);color:#fff;border-radius:12px;padding:11px 14px;display:none;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 12px 28px rgba(10,34,66,.35);border:1px solid rgba(255,255,255,.15)}
+.nb-sticky.show{display:flex}
+.nb-sticky small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:#a9c0dd}
+.nb-sticky strong{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:19px;color:var(--gold)}
+.nb-sticky a{background:var(--gold);color:#231a00;font-weight:800;font-size:13px;padding:11px 14px;border-radius:9px;min-height:42px;display:inline-flex;align-items:center;white-space:nowrap}
+.bottom{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safe-bottom));box-shadow:0 -4px 18px rgba(10,34,66,.06)}
+.bottom a{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-3);font-size:10.5px;font-weight:700;padding:5px 0 3px;min-height:48px;justify-content:center;border-radius:8px}
+.bottom a svg{width:21px;height:21px}
+.bottom a.active{color:var(--navy)}
+.bottom a.active svg{color:var(--gold-dark)}
+.hidden{display:none!important}
+
+/* ---------- DOCUMENTO DO ORÇAMENTO (impressão) ---------- */
+#printSheet{display:none}
+@media print{
+  body{background:#fff}
+  .page,.bottom,.nb-sticky{display:none!important}
+  #printSheet{display:block!important;color:#000;font-family:Arial,Helvetica,sans-serif}
+}
+@media(min-width:680px){
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .step{flex-direction:column;gap:10px}
+  .modules{grid-template-columns:1fr 1fr}
+  .calc-grid{grid-template-columns:1fr 1fr}
+  .calc-facts{grid-template-columns:repeat(4,1fr)}
+  .nb-client{grid-template-columns:1fr 1fr}
+  .nb-actions{grid-template-columns:1fr 1fr}
+  .nb-sticky{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 24px))}
+  .panel{padding:24px 22px}
+  .notebook{padding:26px 24px}
+}
+@media(max-width:380px){
+  .svc-controls{grid-template-columns:1fr}
+  .area-grid{grid-template-columns:1fr 1fr}
+  .area-grid .btn-sm{grid-column:1/-1}
+  main{padding-left:14px;padding-right:14px}
+  .hero-in{padding-left:16px;padding-right:16px}
+}
+</style></head>
+
+
+
+
+
+
+
+
+<!-- Página autocontida: sem fontes nem arquivos externos, para o HTML
+     funcionar sozinho no celular (file://), mesmo sem internet. -->
+
+
+<body style="">
+<div id="jsWarn" style="display:none;background:#fdf6e0;color:#5c4a08;border-bottom:2px solid #ecd28a;padding:13px 16px;font-size:14px;line-height:1.55;font-family:system-ui,Arial,sans-serif"><strong>As funções desta página não carregaram neste visualizador.</strong> A calculadora, o Caderno de Obras e o PDF precisam do JavaScript liberado. Abra este arquivo no <strong>Chrome</strong> (ou em outro navegador) que tudo funciona: buscar serviços, adicionar ao caderno e gerar o orçamento.</div>
+<noscript><div style="background:#fdf6e0;color:#5c4a08;padding:13px 16px;font-size:14px;line-height:1.55;font-family:system-ui,Arial,sans-serif"><strong>JavaScript desligado.</strong> Abra este arquivo no Chrome com o JavaScript ativado para usar a calculadora e o Caderno de Obras.</div></noscript>
+<script>window.__vianaWatchdog=setTimeout(function(){if(!window.__vianaReady){var w=document.getElementById('jsWarn');if(w)w.style.display='block';}},4000);</script>
+<div class="page" id="inicio">
+  <header class="hero">
+    <div class="hero-bg"></div><div class="hero-shade"></div>
+    <div class="hero-in">
+      <div class="topline">
+        <div>
+          <div class="brand">VIANA <em>CONSTRUÇÃO</em></div>
+          <div class="brand-sub">Inteligência em Obras</div>
+        </div>
+        <div class="status"><span class="dot"></span> Atendendo agora</div>
+      </div>
+      <div class="hero-copy">
+        <h1>Sua obra ou reforma com <span class="hl">orçamento claro</span>, antes de começar.</h1>
+        <p>Escolha os serviços, informe as quantidades e monte seu orçamento de mão de obra no Caderno de Obras. Sem surpresa: você vê cada item e o total na hora.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-gold" href="#calculadora">Montar meu orçamento</a>
+          <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+um+or%C3%A7amento+com+a+Viana+Constru%C3%A7%C3%A3o" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        </div>
+        <div class="hero-facts">
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg> Teresina – Piauí</span>
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg> Orçamento por escrito</span>
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg> Pagamento por etapa entregue</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="sec-head">
+      <p class="sec-kicker">Como funciona</p>
+      <h2>Em 3 passos, você sabe quanto custa a mão de obra</h2>
+    </div>
+    <section class="steps" aria-label="Como funciona">
+      <article class="step"><div class="step-n">1</div><div><h3>Escolha os serviços</h3><p>Na calculadora abaixo, encontre o serviço da sua reforma: piso, pintura, elétrica, esgoto, forro e mais.</p></div></article>
+      <article class="step"><div class="step-n">2</div><div><h3>Informe as quantidades</h3><p>Coloque os m², pontos ou dias de cada serviço e toque em “Adicionar ao Caderno de Obras”.</p></div></article>
+      <article class="step"><div class="step-n">3</div><div><h3>Receba o orçamento</h3><p>Revise os itens no caderno, veja o total e gere o orçamento em PDF para baixar, imprimir ou enviar.</p></div></article>
+    </section>
+
+    <div class="sec-head">
+      <p class="sec-kicker">Nossos serviços</p>
+      <h2>O que a Viana Construção faz por você</h2>
+    </div>
+    <section class="modules" aria-label="Serviços Viana Construção">
+      <article class="module" id="atendimento">
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path></svg></div>
+        <div class="module-body"><h3>Atendimento direto</h3><p>Tire dúvidas e peça uma estimativa falando direto com a equipe no WhatsApp, sem robô enrolando.</p><a class="go" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+atendimento+da+Viana+Constru%C3%A7%C3%A3o" target="_blank" rel="noopener">Falar com a equipe →</a></div>
+      </article>
+      <article class="module" id="obras">
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"></path><path d="M4 20V8l6-5v17"></path><path d="M10 20V3l10 7v10"></path><path d="M14 8h2M14 12h2M14 16h2"></path></svg></div>
+        <div class="module-body"><h3>Planejamento de obras</h3><p>Organização de etapas, quantidades e orçamento da obra, com referência técnica (SINAPI-PI) e preços pesquisados em Teresina.</p><a class="go" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+planejamento+de+obras" target="_blank" rel="noopener">Conhecer o planejamento →</a></div>
+      </article>
+      <article class="module">
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"></rect><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg></div>
+        <div class="module-body"><h3>Calculadora de serviços</h3><p>Preços de mão de obra pesquisados em Teresina. Informe as quantidades e veja o valor de cada serviço na hora.</p><a class="go" href="#calculadora">Abrir a calculadora →</a></div>
+      </article>
+      <article class="module" id="catalogo">
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"></circle><circle cx="19" cy="21" r="1.6"></circle><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"></path></svg></div>
+        <div class="module-body"><h3>Catálogo de produtos</h3><p>Confira os produtos para construção e reforma na nossa loja no PicPay. Destaque: Levantamento de Parede Cerâmica - por m².</p><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra/produtos/6b08cafe7bef6aa108823d4f" target="_blank" rel="noopener">Ver produto em destaque →</a></div>
+      </article>
+      <article class="module" id="youtube">
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="m10.2 9.3 4.8 2.7-4.8 2.7Z" fill="currentColor" stroke="none"></path></svg></div>
+        <div class="module-body"><h3>Canal no YouTube</h3><p>Vídeos da Viana Construção: obras reais, preços de mão de obra em Teresina, pintura, forro de PVC, contrapiso, alvenaria e muito mais, direto da obra.</p><a class="go" href="https://youtube.com/@VianaConstrucao" target="_blank" rel="noopener">Assistir aos vídeos →</a></div>
+      </article>
+    </section>
+
+    <div class="sec-head">
+      <p class="sec-kicker">Calculadora de serviços</p>
+      <h2>Escolha o serviço e adicione ao Caderno de Obras</h2>
+      <p>Valores <strong>somente de mão de obra</strong> (sem materiais), no piso de bairro popular de Teresina/PI — Dirceu e Mocambinho — para equipe de 2 profissionais. O preço de cada serviço pode ser ajustado antes de adicionar.</p>
+    </div>
+    <section class="panel" id="calculadora" aria-label="Calculadora de serviços de reforma">
+      <div class="calc-facts">
+        <div class="calc-fact"><small>Equipe de 2 profissionais</small><strong>≈ R$ 300/dia</strong></div>
+        <div class="calc-fact"><small>Base de preços</small><strong>Dirceu / Mocambinho</strong></div>
+        <div class="calc-fact"><small>Pesquisa de preços</small><strong>06/12/2026</strong></div>
+        <div class="calc-fact"><small>Fonte principal</small><strong>Tá Contratado</strong></div>
+      </div>
+      <div class="calc-alert"><b>Leia antes de montar:</b> itens marcados como <b>estimativa</b> não têm tabela publicada em Teresina — são piso de negociação levantado na pesquisa. Para Santa Maria da Codipi, Porto Alegre, Angelim, Promorar e Parque Piauí não foi encontrada faixa publicada por bairro; vale a faixa da cidade. <b>O total fechado sai depois de medir e vistoriar a casa.</b></div>
+
+      <div class="calc-toolbar">
+        <div class="calc-search"><input id="calcSearch" type="search" placeholder="Buscar serviço… ex.: piso, pintura, esgoto" aria-label="Buscar serviço"></div>
+        <div class="chips">
+          <button class="calc-chip active" data-filter="all" type="button">Todos</button>
+          <button class="calc-chip" data-filter="equipe" type="button">Equipe e diárias</button>
+          <button class="calc-chip" data-filter="paredes" type="button">Paredes e piso</button>
+          <button class="calc-chip" data-filter="eletrica" type="button">Elétrica</button>
+          <button class="calc-chip" data-filter="hidraulica" type="button">Esgoto e água</button>
+        </div>
+        <p class="calc-count" id="calcCount">24 serviços encontrados. Toque em “Adicionar ao Caderno de Obras” nos serviços que você quer.</p>
+      </div>
+
+      <div id="calcCards"><div class="calc-sec" data-cat="equipe"><div class="calc-sec-head"><h3>Equipe e diárias</h3><p>Para reparo indefinido, diária. Para escopo claro, feche por m²/empreitada — sai mais barato.</p></div><div class="calc-grid"><article class="svc" data-cat="equipe" data-name="equipe econômica — pedreiro polivalente + ajudante equipe e diárias"><div class="svc-top"><h4>Equipe econômica — pedreiro polivalente + ajudante</h4><div class="svc-price"><strong>R$&nbsp;300,00</strong><small>por dia · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>R$ 300–370/dia em bairro popular</strong></div><div class="badges"><span class="badge pub">Publicado + estimativa</span><span class="badge bairro">Dirceu / Mocambinho</span></div><div class="svc-controls"><div class="field"><label for="price-equipe2">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-equipe2" value="300"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="equipe2" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-equipe2" value="" placeholder="0" aria-label="Quantidade de Equipe econômica — pedreiro polivalente + ajudante"><button type="button" data-step="1" data-target="equipe2" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">R$ 180 do pedreiro (publicado) + R$ 120 do ajudante (estimativa). Elétrica/hidráulica básica dentro da diária do polivalente.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-equipe2">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="equipe2">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do pedreiro (avulso) equipe e diárias"><div class="svc-top"><h4>Diária do pedreiro (avulso)</h4><div class="svc-price"><strong>R$&nbsp;180,00</strong><small>por dia · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>R$ 180–280 na cidade • R$ 180–220 Dirceu/Mocambinho/Piçarreira</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Dirceu / Mocambinho</span></div><div class="svc-controls"><div class="field"><label for="price-diaria-pedreiro">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-pedreiro" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-pedreiro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-pedreiro" value="" placeholder="0" aria-label="Quantidade de Diária do pedreiro (avulso)"><button type="button" data-step="1" data-target="diaria-pedreiro" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Teto da cidade é Fátima/Ininga/Jóquei, até R$ 280.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-pedreiro">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-pedreiro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do ajudante / servente equipe e diárias"><div class="svc-top"><h4>Diária do ajudante / servente</h4><div class="svc-price"><strong>R$&nbsp;120,00</strong><small>por dia · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Sem diária local publicada • nacional R$ 100–200</strong></div><div class="badges"><span class="badge est">Estimativa</span><span class="badge bairro">Faixa da cidade</span></div><div class="svc-controls"><div class="field"><label for="price-diaria-ajudante">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-ajudante" value="120"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-ajudante" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-ajudante" value="" placeholder="0" aria-label="Quantidade de Diária do ajudante / servente"><button type="button" data-step="1" data-target="diaria-ajudante" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Faixa estimada local R$ 100–160. Valor adotado: R$ 120.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-ajudante">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-ajudante">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do eletricista equipe e diárias"><div class="svc-top"><h4>Diária do eletricista</h4><div class="svc-price"><strong>R$&nbsp;220,00</strong><small>por dia · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>R$ 220–380 na cidade</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Cidade — piso</span></div><div class="svc-controls"><div class="field"><label for="price-diaria-eletricista">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-eletricista" value="220"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-eletricista" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-eletricista" value="" placeholder="0" aria-label="Quantidade de Diária do eletricista"><button type="button" data-step="1" data-target="diaria-eletricista" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Fátima/Ininga ficam no teto. Para serviço simples, a diária do polivalente pode sair mais barata.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-eletricista">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-eletricista">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do encanador equipe e diárias"><div class="svc-top"><h4>Diária do encanador</h4><div class="svc-price"><strong>R$&nbsp;180,00</strong><small>por dia · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>R$ 180–320 na cidade</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Cidade — piso</span></div><div class="svc-controls"><div class="field"><label for="price-diaria-encanador">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-encanador" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-encanador" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-encanador" value="" placeholder="0" aria-label="Quantidade de Diária do encanador"><button type="button" data-step="1" data-target="diaria-encanador" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Zona Leste/Ininga ficam no teto.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-encanador">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-encanador">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do pintor (referência) equipe e diárias"><div class="svc-top"><h4>Diária do pintor (referência)</h4><div class="svc-price"><strong>R$&nbsp;180,00</strong><small>por dia · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>R$ 180–320 na cidade • R$ 180–240 reparos no Mocambinho</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Mocambinho</span></div><div class="svc-controls"><div class="field"><label for="price-diaria-pintor">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-pintor" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-pintor" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-pintor" value="" placeholder="0" aria-label="Quantidade de Diária do pintor (referência)"><button type="button" data-step="1" data-target="diaria-pintor" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-pintor">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-pintor">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="paredes"><div class="calc-sec-head"><h3>Paredes, piso, forro e pintura</h3><p>Preço por m² de mão de obra. Use “Calcular área” quando tiver largura e altura/comprimento.</p></div><div class="calc-grid"><article class="svc" data-cat="paredes" data-name="remover reboco descascando e refazer reboco paredes, piso, forro e pintura"><div class="svc-top"><h4>Remover reboco descascando e refazer reboco</h4><div class="svc-price"><strong>R$&nbsp;30,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Reboco/massa R$ 20–40/m² na cidade • R$ 40–55 se parede toda/umidade</strong></div><div class="badges"><span class="badge est">Publicado + estimativa</span><span class="badge bairro">Cidade / Mocambinho</span></div><div class="svc-controls"><div class="field"><label for="price-reboco">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-reboco" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="reboco" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-reboco" value="" placeholder="0" aria-label="Quantidade de Remover reboco descascando e refazer reboco"><button type="button" data-step="1" data-target="reboco" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-reboco">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-reboco" placeholder="0"></div><div class="field"><label for="h-reboco">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-reboco" placeholder="0"></div><button class="btn-sm" type="button" data-area="reboco">Usar esta área</button></div></details><p class="note">Remoção não é tabelada separada; pacote em trechos pontuais estimado em R$ 30/m². Tratar a umidade antes.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-reboco">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="reboco">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="piso sobre piso — cerâmica comum paredes, piso, forro e pintura"><div class="svc-top"><h4>Piso sobre piso — cerâmica comum</h4><div class="svc-price"><strong>R$&nbsp;35,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Cerâmica R$ 35–55/m² no Dirceu • assentamento na cidade R$ 45–85/m²</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Dirceu</span></div><div class="svc-controls"><div class="field"><label for="price-piso-sobre-piso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-piso-sobre-piso" value="35"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="piso-sobre-piso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-piso-sobre-piso" value="" placeholder="0" aria-label="Quantidade de Piso sobre piso — cerâmica comum"><button type="button" data-step="1" data-target="piso-sobre-piso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-piso-sobre-piso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-piso-sobre-piso" placeholder="0"></div><div class="field"><label for="h-piso-sobre-piso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-piso-sobre-piso" placeholder="0"></div><button class="btn-sm" type="button" data-area="piso-sobre-piso">Usar esta área</button></div></details><p class="note">Cerâmica 45×45, base firme, assentamento reto. Só com base firme e argamassa adequada (geralmente AC-III).</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-piso-sobre-piso">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="piso-sobre-piso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="remover piso antigo paredes, piso, forro e pintura"><div class="svc-top"><h4>Remover piso antigo</h4><div class="svc-price"><strong>R$&nbsp;25,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Sem tabela local • nacional: demolição R$ 30–55/m² + descarte R$ 25–60/m²</strong></div><div class="badges"><span class="badge est">Estimativa</span><span class="badge bairro">Estimativa local</span></div><div class="svc-controls"><div class="field"><label for="price-remover-piso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-remover-piso" value="25"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="remover-piso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-remover-piso" value="" placeholder="0" aria-label="Quantidade de Remover piso antigo"><button type="button" data-step="1" data-target="remover-piso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-remover-piso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-remover-piso" placeholder="0"></div><div class="field"><label for="h-remover-piso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-remover-piso" placeholder="0"></div><button class="btn-sm" type="button" data-area="remover-piso">Usar esta área</button></div></details><p class="note">R$ 20–35/m² só remoção manual, sem caçamba. Valor adotado: R$ 25/m².</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-remover-piso">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="remover-piso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="contrapiso / regularização paredes, piso, forro e pintura"><div class="svc-top"><h4>Contrapiso / regularização</h4><div class="svc-price"><strong>R$&nbsp;30,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>R$ 30–55/m² na cidade</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Cidade — piso</span></div><div class="svc-controls"><div class="field"><label for="price-contrapiso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-contrapiso" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="contrapiso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-contrapiso" value="" placeholder="0" aria-label="Quantidade de Contrapiso / regularização"><button type="button" data-step="1" data-target="contrapiso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-contrapiso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-contrapiso" placeholder="0"></div><div class="field"><label for="h-contrapiso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-contrapiso" placeholder="0"></div><button class="btn-sm" type="button" data-area="contrapiso">Usar esta área</button></div></details><p class="note">No Mocambinho/Norte pode subir com aterro ou terreno irregular.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-contrapiso">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="contrapiso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="forro de pvc — só mão de obra paredes, piso, forro e pintura"><div class="svc-top"><h4>Forro de PVC — só mão de obra</h4><div class="svc-price"><strong>R$&nbsp;22,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Sem tabela em Teresina • nacional conflitante: R$ 10–15 e R$ 25–30/m²</strong></div><div class="badges"><span class="badge est">Estimativa</span><span class="badge bairro">Nacional</span></div><div class="svc-controls"><div class="field"><label for="price-forro-pvc">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-forro-pvc" value="22"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="forro-pvc" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-forro-pvc" value="" placeholder="0" aria-label="Quantidade de Forro de PVC — só mão de obra"><button type="button" data-step="1" data-target="forro-pvc" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-forro-pvc">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-forro-pvc" placeholder="0"></div><div class="field"><label for="h-forro-pvc">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-forro-pvc" placeholder="0"></div><button class="btn-sm" type="button" data-area="forro-pvc">Usar esta área</button></div></details><p class="note">Orçar R$ 20–25/m² e confirmar se estrutura/metalon, rodaforro e pontos de luz estão inclusos. Não orçar R$ 10 sem confirmar escopo.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-forro-pvc">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="forro-pvc">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura interna simples (pva, sem massa) paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura interna simples (PVA, sem massa)</h4><div class="svc-price"><strong>R$&nbsp;8,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>PVA econômica R$ 8–14/m² no Mocambinho</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Mocambinho</span></div><div class="svc-controls"><div class="field"><label for="price-pintura-int-simples">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-int-simples" value="8"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-int-simples" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-int-simples" value="" placeholder="0" aria-label="Quantidade de Pintura interna simples (PVA, sem massa)"><button type="button" data-step="1" data-target="pintura-int-simples" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-int-simples">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-int-simples" placeholder="0"></div><div class="field"><label for="h-pintura-int-simples">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-int-simples" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-int-simples">Usar esta área</button></div></details><p class="note">Só em ambiente interno seco e parede boa, sem massa.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-int-simples">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="pintura-int-simples">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura interna com massa corrida paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura interna com massa corrida</h4><div class="svc-price"><strong>R$&nbsp;12,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Acrílica 2 demãos com massa R$ 12–22/m² na cidade</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Cidade — piso</span></div><div class="svc-controls"><div class="field"><label for="price-pintura-int-massa">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-int-massa" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-int-massa" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-int-massa" value="" placeholder="0" aria-label="Quantidade de Pintura interna com massa corrida"><button type="button" data-step="1" data-target="pintura-int-massa" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-int-massa">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-int-massa" placeholder="0"></div><div class="field"><label for="h-pintura-int-massa">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-int-massa" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-int-massa">Usar esta área</button></div></details><p class="note">Pacote já inclui massa — não some massa separada de novo.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-int-massa">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="pintura-int-massa">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura externa simples / fachada paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura externa simples / fachada</h4><div class="svc-price"><strong>R$&nbsp;12,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Repintura simples R$ 10–18/m² Mocambinho • selador+acrílico R$ 14–22/m² Dirceu</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Mocambinho / Dirceu</span></div><div class="svc-controls"><div class="field"><label for="price-pintura-ext">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-ext" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-ext" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-ext" value="" placeholder="0" aria-label="Quantidade de Pintura externa simples / fachada"><button type="button" data-step="1" data-target="pintura-ext" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-ext">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-ext" placeholder="0"></div><div class="field"><label for="h-pintura-ext">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-ext" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-ext">Usar esta área</button></div></details><p class="note">Econômico recomendado na pesquisa: R$ 10–14/m² simples, com selador onde precisar. Valor adotado: R$ 12/m².</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-ext">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="pintura-ext">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="massa corrida — só aplicação (separada) paredes, piso, forro e pintura"><div class="svc-top"><h4>Massa corrida — só aplicação (separada)</h4><div class="svc-price"><strong>R$&nbsp;12,00</strong><small>por m² · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Nordeste R$ 13–22/m² • nacional R$ 12–28/m²</strong></div><div class="badges"><span class="badge pub">Publicado regional</span><span class="badge bairro">Nordeste</span></div><div class="svc-controls"><div class="field"><label for="price-massa">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-massa" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="massa" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-massa" value="" placeholder="0" aria-label="Quantidade de Massa corrida — só aplicação (separada)"><button type="button" data-step="1" data-target="massa" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-massa">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-massa" placeholder="0"></div><div class="field"><label for="h-massa">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-massa" placeholder="0"></div><button class="btn-sm" type="button" data-area="massa">Usar esta área</button></div></details><p class="note">Se separada: R$ 12–13/m². Preferir o pacote de pintura com massa para não somar duas vezes.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-massa">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="massa">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="eletrica"><div class="calc-sec-head"><h3>Elétrica</h3><p>Segurança não é item de economia: circuito dedicado para chuveiro, DR em áreas molhadas, DPS e aterramento pela NBR 5410.</p></div><div class="calc-grid"><article class="svc" data-cat="eletrica" data-name="ponto elétrico simples (tomada/luz, perto) elétrica"><div class="svc-top"><h4>Ponto elétrico simples (tomada/luz, perto)</h4><div class="svc-price"><strong>R$&nbsp;80,00</strong><small>por ponto · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Troca de tomada/ponto de luz R$ 80–180 na cidade e Mocambinho</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Cidade / Mocambinho</span></div><div class="svc-controls"><div class="field"><label for="price-ponto-eletrico-simples">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-eletrico-simples" value="80"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-eletrico-simples" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-eletrico-simples" value="" placeholder="0" aria-label="Quantidade de Ponto elétrico simples (tomada/luz, perto)"><button type="button" data-step="1" data-target="ponto-eletrico-simples" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-eletrico-simples">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ponto-eletrico-simples">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="eletrica" data-name="ponto elétrico com rasgo e fiação nova elétrica"><div class="svc-top"><h4>Ponto elétrico com rasgo e fiação nova</h4><div class="svc-price"><strong>R$&nbsp;120,00</strong><small>por ponto · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Pontos extras R$ 120–250/ponto no Jóquei</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Cidade</span></div><div class="svc-controls"><div class="field"><label for="price-ponto-eletrico-rasgo">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-eletrico-rasgo" value="120"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-eletrico-rasgo" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-eletrico-rasgo" value="" placeholder="0" aria-label="Quantidade de Ponto elétrico com rasgo e fiação nova"><button type="button" data-step="1" data-target="ponto-eletrico-rasgo" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Use este quando precisa abrir rasgo e passar fiação nova.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-eletrico-rasgo">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ponto-eletrico-rasgo">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="eletrica" data-name="quadro de distribuição simples — troca/montagem elétrica"><div class="svc-top"><h4>Quadro de distribuição simples — troca/montagem</h4><div class="svc-price"><strong>R$&nbsp;350,00</strong><small>por un · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>R$ 350–750 na cidade • R$ 500–900 em Fátima</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Cidade — piso</span></div><div class="svc-controls"><div class="field"><label for="price-quadro">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-quadro" value="350"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="quadro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-quadro" value="" placeholder="0" aria-label="Quantidade de Quadro de distribuição simples — troca/montagem"><button type="button" data-step="1" data-target="quadro" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Poucos disjuntores. Confirmar por escrito se o material está incluso.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-quadro">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="quadro">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="hidraulica"><div class="calc-sec-head"><h3>Esgoto e água</h3><p>Agrupar vários pontos no mesmo banheiro/cozinha e fechar por empreitada/diária sai mais barato que somar ponto a ponto.</p></div><div class="calc-grid"><article class="svc" data-cat="hidraulica" data-name="ponto de esgoto novo (banheiro/cozinha) esgoto e água"><div class="svc-top"><h4>Ponto de esgoto novo (banheiro/cozinha)</h4><div class="svc-price"><strong>R$&nbsp;180,00</strong><small>por ponto · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Sem preço local por ponto</strong></div><div class="badges"><span class="badge est">Estimativa</span><span class="badge bairro">Estimativa</span></div><div class="svc-controls"><div class="field"><label for="price-ponto-esgoto">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-esgoto" value="180"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-esgoto" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-esgoto" value="" placeholder="0" aria-label="Quantidade de Ponto de esgoto novo (banheiro/cozinha)"><button type="button" data-step="1" data-target="ponto-esgoto" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Estimativa da pesquisa: R$ 150–250/ponto em trecho curto. Valor adotado: R$ 180.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-esgoto">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ponto-esgoto">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="tubulação de esgoto esgoto e água"><div class="svc-top"><h4>Tubulação de esgoto</h4><div class="svc-price"><strong>R$&nbsp;35,00</strong><small>por m · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Substituição de tubulação R$ 35–90/m na cidade</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Cidade — piso</span></div><div class="svc-controls"><div class="field"><label for="price-tubulacao-esgoto">Preço (R$ / m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-tubulacao-esgoto" value="35"></div><div class="field"><label>Quantidade (m)</label><div class="stepper"><button type="button" data-step="-1" data-target="tubulacao-esgoto" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-tubulacao-esgoto" value="" placeholder="0" aria-label="Quantidade de Tubulação de esgoto"><button type="button" data-step="1" data-target="tubulacao-esgoto" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">R$ 35–40/m reto e acessível, sem quebra pesada. Não economizar em caimento e ventilação.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-tubulacao-esgoto">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="tubulacao-esgoto">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="ponto de água fria novo esgoto e água"><div class="svc-top"><h4>Ponto de água fria novo</h4><div class="svc-price"><strong>R$&nbsp;150,00</strong><small>por ponto · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Sem preço local por ponto • troca de metais R$ 80–180/ponto em Fátima (referência)</strong></div><div class="badges"><span class="badge est">Estimativa</span><span class="badge bairro">Estimativa</span></div><div class="svc-controls"><div class="field"><label for="price-ponto-agua">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-agua" value="150"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-agua" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-agua" value="" placeholder="0" aria-label="Quantidade de Ponto de água fria novo"><button type="button" data-step="1" data-target="ponto-agua" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Estimativa da pesquisa: R$ 120–200/ponto em trecho curto. Valor adotado: R$ 150.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-agua">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ponto-agua">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="caixa d'água até 1.000 l instalada + encanação esgoto e água"><div class="svc-top"><h4>Caixa d'água até 1.000 L instalada + encanação</h4><div class="svc-price"><strong>R$&nbsp;280,00</strong><small>por un · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>R$ 280–550 na cidade • R$ 260–500 no Dirceu</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Dirceu / Cidade</span></div><div class="svc-controls"><div class="field"><label for="price-caixa-agua">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-caixa-agua" value="280"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="caixa-agua" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-caixa-agua" value="" placeholder="0" aria-label="Quantidade de Caixa d'água até 1.000 L instalada + encanação"><button type="button" data-step="1" data-target="caixa-agua" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Fonte diz incluir suporte, entrada, saída e boia. Base pronta e acesso fácil: R$ 260–280. Tubulação longa à parte, por metro.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-caixa-agua">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="caixa-agua">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="ligação simples de banheiro (ampliação/reforma) esgoto e água"><div class="svc-top"><h4>Ligação simples de banheiro (ampliação/reforma)</h4><div class="svc-price"><strong>R$&nbsp;650,00</strong><small>por un · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Ligação de banheiro novo R$ 450–850 no Dirceu</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Dirceu</span></div><div class="svc-controls"><div class="field"><label for="price-ligacao-banheiro">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ligacao-banheiro" value="650"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="ligacao-banheiro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ligacao-banheiro" value="" placeholder="0" aria-label="Quantidade de Ligação simples de banheiro (ampliação/reforma)"><button type="button" data-step="1" data-target="ligacao-banheiro" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Só ligação simples. Não é o encanamento completo abaixo.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ligacao-banheiro">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ligacao-banheiro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="encanamento completo de banheiro (refazer hidráulica) esgoto e água"><div class="svc-top"><h4>Encanamento completo de banheiro (refazer hidráulica)</h4><div class="svc-price"><strong>R$&nbsp;1.500,00</strong><small>por un · mão de obra</small></div></div><div class="faixa">Faixa em Teresina: <strong>Completo nacional R$ 1.500–2.500 • reforma completa de banheiro na cidade R$ 2.800–6.500</strong></div><div class="badges"><span class="badge pub">Publicado</span><span class="badge bairro">Nacional / Cidade</span></div><div class="svc-controls"><div class="field"><label for="price-encanamento-completo">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-encanamento-completo" value="1500"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="encanamento-completo" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-encanamento-completo" value="" placeholder="0" aria-label="Quantidade de Encanamento completo de banheiro (refazer hidráulica)"><button type="button" data-step="1" data-target="encanamento-completo" aria-label="Aumentar quantidade">+</button></div></div></div><p class="note">Piso adotado quando refaz a hidráulica toda. Escopo diferente da ligação simples — não somar os dois sem necessidade.</p><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-encanamento-completo">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="encanamento-completo">+ Adicionar ao Caderno de Obras</button></div></article></div></div></div>
+
+      <div class="calc-foot-actions">
+        <button class="btn-ghost" id="clearBtn" type="button">Limpar quantidades</button>
+      </div>
+    </section>
+
+    <div class="sec-head">
+      <p class="sec-kicker">Caderno de Obras</p>
+      <h2>Seu orçamento, item por item</h2>
+      <p>Aqui ficam os serviços que você adicionou. Ajuste as quantidades, remova o que não quiser e gere o orçamento final.</p>
+    </div>
+    <section class="notebook" id="caderno" aria-label="Caderno de Obras">
+      <p class="sec-kicker">Caderno de Obras · Viana Construção</p>
+      <h2>Resumo do seu orçamento</h2>
+      <p class="nb-sub">Preencha seus dados (opcional) para eles saírem no orçamento. Depois revise os itens e gere o PDF.</p>
+
+      <div class="nb-client">
+        <div class="field"><label for="cliNome">Seu nome</label><input id="cliNome" type="text" placeholder="Ex.: Maria Silva" autocomplete="name"></div>
+        <div class="field"><label for="cliFone">Seu telefone / WhatsApp</label><input id="cliFone" type="tel" placeholder="Ex.: 86 99999-9999" autocomplete="tel"></div>
+        <div class="field"><label for="cliLocal">Endereço ou bairro da obra</label><input id="cliLocal" type="text" placeholder="Ex.: Rua…, bairro Dirceu, Teresina/PI"></div>
+        <div class="field"><label for="cliObs">Observações (opcional)</label><input id="cliObs" type="text" placeholder="Ex.: casa de 2 quartos, reforma do banheiro"></div>
+      </div>
+
+      <div id="nbContent"><div class="nb-empty"><strong>Seu caderno está vazio</strong>Volte à calculadora, informe a quantidade de cada serviço e toque em “Adicionar ao Caderno de Obras”.<br><a href="#calculadora">Ir para a calculadora ↑</a></div></div>
+
+      <div class="nb-total"><span>Total estimado — só mão de obra<small>Materiais não incluídos</small></span><strong id="nbTotal">R$&nbsp;0,00</strong></div>
+
+      <div class="nb-actions">
+        <button class="btn btn-gold" id="printBtn" type="button">Gerar orçamento em PDF</button>
+        <a class="btn btn-wa" id="waSendBtn" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C%20quero%20um%20or%C3%A7amento%20com%20a%20Viana%20Constru%C3%A7%C3%A3o." target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+        <button class="btn btn-outline-w" id="copyBudgetBtn" type="button">Copiar texto do orçamento</button>
+        <button class="btn btn-outline-w" id="toggleBudgetBtn" type="button">Ver texto do orçamento</button>
+        <button class="btn btn-outline-w" id="clearCartBtn" type="button">Esvaziar o caderno</button>
+      </div>
+      <p id="pdfNotice" style="display:none;background:rgba(245,185,13,.14);border:1px solid rgba(245,185,13,.55);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.55;color:#ffe9a8;margin:12px 0 0"></p>
+      <textarea id="budgetText" readonly="" aria-label="Texto do orçamento"></textarea>
+      <p class="nb-fineprint">Ao tocar em “Gerar orçamento em PDF”, o arquivo orcamento-viana-construcao.pdf é gerado e baixado na hora, pronto para enviar ou imprimir. Valores de referência de mão de obra (piso local publicado ou estimativa sinalizada em cada serviço). Orçamento fechado somente após medição e vistoria no local. Recomendação: pagamento por etapa entregue e tudo por escrito. Não economize cortando impermeabilização de área molhada, argamassa correta no piso sobre piso, DR/aterramento na elétrica e caimento/ventilação do esgoto.</p>
+    </section>
+
+    <div class="sec-head">
+      <p class="sec-kicker">Para não gastar duas vezes</p>
+      <h2>Como economizar sem retrabalho</h2>
+    </div>
+    <section class="info-card">
+      <ul>
+        <li><strong>Ordem certa:</strong> vazamento/infiltração → esgoto/água → elétrica (rasgos) → reboco → contrapiso/piso → forro → massa/pintura. Pintar antes de resolver a umidade é o desperdício mais comum.</li>
+        <li><strong>Piso sobre piso</strong> só com base firme, sem peças ocas, desnível pequeno e argamassa adequada (geralmente AC-III, conforme a embalagem). Peça oca, trinca profunda ou umidade: remover e regularizar.</li>
+        <li><strong>Reboco:</strong> remover só o que está oco/descascando e tratar a causa da umidade antes — reboco novo sobre umidade ativa descasca de novo.</li>
+        <li><strong>Pintura:</strong> PVA só em ambiente interno seco; massa corrida só onde a parede pede. Não some massa cheia + pintura cheia se o pacote já inclui a massa.</li>
+        <li><strong>Elétrica e hidráulica:</strong> agrupar pontos na mesma visita e fechar por empreitada/diária sai mais barato que somar ponto a ponto. Quadro, DR/DPS, aterramento e padrão de entrada ficam com profissional qualificado quando exigirem ART/Equatorial.</li>
+      </ul>
+    </section>
+
+    <details class="fonte-box">
+      <summary>De onde vêm esses preços? Ver fontes da pesquisa</summary>
+      <div class="fonte-body">
+        <p style="margin:4px 0">Pesquisa de 06/12/2026. Valores publicados lidos ao vivo ou por índice web. As estimativas da plataforma Tá Contratado são piso de negociação, sem amostra/metodologia publicada — não são orçamento fechado.</p>
+        <ul>
+          <li>Pedreiro em Teresina — Tá Contratado: <a href="https://tacontratado.com.br/pedreiro-em-teresina/" target="_blank" rel="noopener">tacontratado.com.br/pedreiro-em-teresina</a></li>
+          <li>Eletricista em Teresina — Tá Contratado: <a href="https://tacontratado.com.br/eletricista-em-teresina/" target="_blank" rel="noopener">tacontratado.com.br/eletricista-em-teresina</a></li>
+          <li>Encanador em Teresina — Tá Contratado: <a href="https://tacontratado.com.br/encanador-em-teresina/" target="_blank" rel="noopener">tacontratado.com.br/encanador-em-teresina</a></li>
+          <li>Pintor em Teresina — Tá Contratado: <a href="https://tacontratado.com.br/pintor-em-teresina/" target="_blank" rel="noopener">tacontratado.com.br/pintor-em-teresina</a></li>
+          <li>Forro de PVC e preços nacionais — GetNinjas (sem data, valores conflitantes sinalizados nos serviços): <a href="https://www.getninjas.com.br/reformas-e-reparos/pedreiro/preco/colocar-forro-de-pvc" target="_blank" rel="noopener">getninjas.com.br — forro de PVC</a></li>
+        </ul>
+        <p style="margin:8px 0 0">Não verificados: preços por bairro para Santa Maria da Codipi, Porto Alegre, Angelim, Promorar e Parque Piauí; diária local do servente; se quadro e caixa d'água incluem material em cada orçamento — confirmar por escrito.</p>
+      </div>
+    </details>
+
+    <section class="contact">
+      <h2>Prefere falar com a equipe?</h2>
+      <p>Chame no WhatsApp e conte o que você quer construir ou reformar. A gente responde e agenda a medição.</p>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+falar+sobre+minha+obra" target="_blank" rel="noopener">WhatsApp: (86) 99496-9565</a>
+      <p class="company-line">LINDEMBERG ANTONIO VIANA · CNPJ 40.232.119/0001-04 · Situação: ATIVA<br>Real Copagri, Teresina/PI · CEP 64006-090 · www.vianaconstrucao.com.br</p>
+    </section>
+
+    <section class="codebox" aria-label="Código HTML desta página">
+      <h3>Código HTML desta página</h3>
+      <p>Copie o código completo da página — já com a calculadora e o Caderno de Obras — para usar no seu site ou hospedagem.</p>
+      <div class="code-actions">
+        <button class="code-btn" id="copyCodeBtn" type="button">Copiar código HTML completo</button>
+        <button class="code-btn ghost" id="toggleCodeBtn" type="button">Ver o código</button>
+      </div>
+      <textarea id="pageCode" readonly="" aria-label="Código HTML completo da página"></textarea>
+    </section>
+
+    <footer>Viana Construção · Inteligência em Obras<br>Construindo um futuro melhor! · Teresina/PI</footer>
+  </main>
+</div>
+
+<div class="nb-sticky" id="nbSticky">
+  <div><small id="stickyLabel">Caderno de Obras · 0 itens</small><strong id="stickyTotal">R$&nbsp;0,00</strong></div>
+  <a href="#caderno">Revisar e gerar PDF</a>
+</div>
+
+<nav class="bottom" aria-label="Navegação principal">
+  <a class="active" href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg>Início</a>
+  <a href="#calculadora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"></rect><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg>Serviços</a>
+  <a href="#caderno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5Z"></path><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"></path></svg>Caderno</a>
+  <a href="https://wa.me/5586994969565" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path></svg>WhatsApp</a>
+  <a href="#catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"></circle><circle cx="19" cy="21" r="1.6"></circle><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"></path></svg>Catálogo</a>
+</nav>
+
+<div id="printSheet" aria-hidden="true"></div>
+
+<script>
+/* Compatibilidade com visualizadores e WebViews antigos (celular/file://):
+   sem estes polyfills, um erro aqui abortava o script inteiro. */
+if(window.Element&&!Element.prototype.closest){Element.prototype.closest=function(sel){var el=this;while(el&&el.nodeType===1){if(el.matches&&el.matches(sel))return el;el=el.parentElement||el.parentNode;}return null;};}
+if(window.NodeList&&!NodeList.prototype.forEach){NodeList.prototype.forEach=function(cb,ctx){for(var i=0;i<this.length;i++)cb.call(ctx,this[i],i,this);};}
+var SERVICES=[
+ {cat:'equipe',catLabel:'Equipe e diárias',desc:'Para reparo indefinido, diária. Para escopo claro, feche por m²/empreitada — sai mais barato.',items:[
+  {id:'equipe2',name:'Equipe econômica — pedreiro polivalente + ajudante',unit:'dia',price:300,faixa:'R$ 300–370/dia em bairro popular',type:'pub',typeLabel:'Publicado + estimativa',bairro:'Dirceu / Mocambinho',note:'R$ 180 do pedreiro (publicado) + R$ 120 do ajudante (estimativa). Elétrica/hidráulica básica dentro da diária do polivalente.'},
+  {id:'diaria-pedreiro',name:'Diária do pedreiro (avulso)',unit:'dia',price:180,faixa:'R$ 180–280 na cidade • R$ 180–220 Dirceu/Mocambinho/Piçarreira',type:'pub',typeLabel:'Publicado',bairro:'Dirceu / Mocambinho',note:'Teto da cidade é Fátima/Ininga/Jóquei, até R$ 280.'},
+  {id:'diaria-ajudante',name:'Diária do ajudante / servente',unit:'dia',price:120,faixa:'Sem diária local publicada • nacional R$ 100–200',type:'est',typeLabel:'Estimativa',bairro:'Faixa da cidade',note:'Faixa estimada local R$ 100–160. Valor adotado: R$ 120.'},
+  {id:'diaria-eletricista',name:'Diária do eletricista',unit:'dia',price:220,faixa:'R$ 220–380 na cidade',type:'pub',typeLabel:'Publicado',bairro:'Cidade — piso',note:'Fátima/Ininga ficam no teto. Para serviço simples, a diária do polivalente pode sair mais barata.'},
+  {id:'diaria-encanador',name:'Diária do encanador',unit:'dia',price:180,faixa:'R$ 180–320 na cidade',type:'pub',typeLabel:'Publicado',bairro:'Cidade — piso',note:'Zona Leste/Ininga ficam no teto.'},
+  {id:'diaria-pintor',name:'Diária do pintor (referência)',unit:'dia',price:180,faixa:'R$ 180–320 na cidade • R$ 180–240 reparos no Mocambinho',type:'pub',typeLabel:'Publicado',bairro:'Mocambinho',note:''}
+ ]},
+ {cat:'paredes',catLabel:'Paredes, piso, forro e pintura',desc:'Preço por m² de mão de obra. Use “Calcular área” quando tiver largura e altura/comprimento.',items:[
+  {id:'reboco',name:'Remover reboco descascando e refazer reboco',unit:'m²',price:30,faixa:'Reboco/massa R$ 20–40/m² na cidade • R$ 40–55 se parede toda/umidade',type:'est',typeLabel:'Publicado + estimativa',bairro:'Cidade / Mocambinho',note:'Remoção não é tabelada separada; pacote em trechos pontuais estimado em R$ 30/m². Tratar a umidade antes.',area:true},
+  {id:'piso-sobre-piso',name:'Piso sobre piso — cerâmica comum',unit:'m²',price:35,faixa:'Cerâmica R$ 35–55/m² no Dirceu • assentamento na cidade R$ 45–85/m²',type:'pub',typeLabel:'Publicado',bairro:'Dirceu',note:'Cerâmica 45×45, base firme, assentamento reto. Só com base firme e argamassa adequada (geralmente AC-III).',area:true},
+  {id:'remover-piso',name:'Remover piso antigo',unit:'m²',price:25,faixa:'Sem tabela local • nacional: demolição R$ 30–55/m² + descarte R$ 25–60/m²',type:'est',typeLabel:'Estimativa',bairro:'Estimativa local',note:'R$ 20–35/m² só remoção manual, sem caçamba. Valor adotado: R$ 25/m².',area:true},
+  {id:'contrapiso',name:'Contrapiso / regularização',unit:'m²',price:30,faixa:'R$ 30–55/m² na cidade',type:'pub',typeLabel:'Publicado',bairro:'Cidade — piso',note:'No Mocambinho/Norte pode subir com aterro ou terreno irregular.',area:true},
+  {id:'forro-pvc',name:'Forro de PVC — só mão de obra',unit:'m²',price:22,faixa:'Sem tabela em Teresina • nacional conflitante: R$ 10–15 e R$ 25–30/m²',type:'est',typeLabel:'Estimativa',bairro:'Nacional',note:'Orçar R$ 20–25/m² e confirmar se estrutura/metalon, rodaforro e pontos de luz estão inclusos. Não orçar R$ 10 sem confirmar escopo.',area:true},
+  {id:'pintura-int-simples',name:'Pintura interna simples (PVA, sem massa)',unit:'m²',price:8,faixa:'PVA econômica R$ 8–14/m² no Mocambinho',type:'pub',typeLabel:'Publicado',bairro:'Mocambinho',note:'Só em ambiente interno seco e parede boa, sem massa.',area:true},
+  {id:'pintura-int-massa',name:'Pintura interna com massa corrida',unit:'m²',price:12,faixa:'Acrílica 2 demãos com massa R$ 12–22/m² na cidade',type:'pub',typeLabel:'Publicado',bairro:'Cidade — piso',note:'Pacote já inclui massa — não some massa separada de novo.',area:true},
+  {id:'pintura-ext',name:'Pintura externa simples / fachada',unit:'m²',price:12,faixa:'Repintura simples R$ 10–18/m² Mocambinho • selador+acrílico R$ 14–22/m² Dirceu',type:'pub',typeLabel:'Publicado',bairro:'Mocambinho / Dirceu',note:'Econômico recomendado na pesquisa: R$ 10–14/m² simples, com selador onde precisar. Valor adotado: R$ 12/m².',area:true},
+  {id:'massa',name:'Massa corrida — só aplicação (separada)',unit:'m²',price:12,faixa:'Nordeste R$ 13–22/m² • nacional R$ 12–28/m²',type:'pub',typeLabel:'Publicado regional',bairro:'Nordeste',note:'Se separada: R$ 12–13/m². Preferir o pacote de pintura com massa para não somar duas vezes.',area:true}
+ ]},
+ {cat:'eletrica',catLabel:'Elétrica',desc:'Segurança não é item de economia: circuito dedicado para chuveiro, DR em áreas molhadas, DPS e aterramento pela NBR 5410.',items:[
+  {id:'ponto-eletrico-simples',name:'Ponto elétrico simples (tomada/luz, perto)',unit:'ponto',price:80,faixa:'Troca de tomada/ponto de luz R$ 80–180 na cidade e Mocambinho',type:'pub',typeLabel:'Publicado',bairro:'Cidade / Mocambinho',note:''},
+  {id:'ponto-eletrico-rasgo',name:'Ponto elétrico com rasgo e fiação nova',unit:'ponto',price:120,faixa:'Pontos extras R$ 120–250/ponto no Jóquei',type:'pub',typeLabel:'Publicado',bairro:'Cidade',note:'Use este quando precisa abrir rasgo e passar fiação nova.'},
+  {id:'quadro',name:'Quadro de distribuição simples — troca/montagem',unit:'un',price:350,faixa:'R$ 350–750 na cidade • R$ 500–900 em Fátima',type:'pub',typeLabel:'Publicado',bairro:'Cidade — piso',note:'Poucos disjuntores. Confirmar por escrito se o material está incluso.'}
+ ]},
+ {cat:'hidraulica',catLabel:'Esgoto e água',desc:'Agrupar vários pontos no mesmo banheiro/cozinha e fechar por empreitada/diária sai mais barato que somar ponto a ponto.',items:[
+  {id:'ponto-esgoto',name:'Ponto de esgoto novo (banheiro/cozinha)',unit:'ponto',price:180,faixa:'Sem preço local por ponto',type:'est',typeLabel:'Estimativa',bairro:'Estimativa',note:'Estimativa da pesquisa: R$ 150–250/ponto em trecho curto. Valor adotado: R$ 180.'},
+  {id:'tubulacao-esgoto',name:'Tubulação de esgoto',unit:'m',price:35,faixa:'Substituição de tubulação R$ 35–90/m na cidade',type:'pub',typeLabel:'Publicado',bairro:'Cidade — piso',note:'R$ 35–40/m reto e acessível, sem quebra pesada. Não economizar em caimento e ventilação.'},
+  {id:'ponto-agua',name:'Ponto de água fria novo',unit:'ponto',price:150,faixa:'Sem preço local por ponto • troca de metais R$ 80–180/ponto em Fátima (referência)',type:'est',typeLabel:'Estimativa',bairro:'Estimativa',note:'Estimativa da pesquisa: R$ 120–200/ponto em trecho curto. Valor adotado: R$ 150.'},
+  {id:'caixa-agua',name:"Caixa d'água até 1.000 L instalada + encanação",unit:'un',price:280,faixa:'R$ 280–550 na cidade • R$ 260–500 no Dirceu',type:'pub',typeLabel:'Publicado',bairro:'Dirceu / Cidade',note:'Fonte diz incluir suporte, entrada, saída e boia. Base pronta e acesso fácil: R$ 260–280. Tubulação longa à parte, por metro.'},
+  {id:'ligacao-banheiro',name:'Ligação simples de banheiro (ampliação/reforma)',unit:'un',price:650,faixa:'Ligação de banheiro novo R$ 450–850 no Dirceu',type:'pub',typeLabel:'Publicado',bairro:'Dirceu',note:'Só ligação simples. Não é o encanamento completo abaixo.'},
+  {id:'encanamento-completo',name:'Encanamento completo de banheiro (refazer hidráulica)',unit:'un',price:1500,faixa:'Completo nacional R$ 1.500–2.500 • reforma completa de banheiro na cidade R$ 2.800–6.500',type:'pub',typeLabel:'Publicado',bairro:'Nacional / Cidade',note:'Piso adotado quando refaz a hidráulica toda. Escopo diferente da ligação simples — não somar os dois sem necessidade.'}
+ ]}
+];
+var COMPANY={name:'VIANA CONSTRUÇÃO — Inteligência em Obras',owner:'Lindemberg Antonio Viana',cnpj:'40.232.119/0001-04',addr:'Real Copagri, Teresina/PI — CEP 64006-090',phone:'(86) 99496-9565',site:'www.vianaconstrucao.com.br',wa:'5586994969565'};
+function fmt(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function num(id){var e=document.getElementById(id);return e?parseFloat(String(e.value).replace(',','.'))||0:0;}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function itemById(id){var found=null;SERVICES.forEach(function(s){s.items.forEach(function(i){if(i.id===id)found=i;});});return found;}
+
+/* ---------- Render da calculadora ---------- */
+var container=document.getElementById('calcCards');
+var html='';
+SERVICES.forEach(function(sec){
+  html+='<div class="calc-sec" data-cat="'+sec.cat+'"><div class="calc-sec-head"><h3>'+esc(sec.catLabel)+'</h3><p>'+esc(sec.desc)+'</p></div><div class="calc-grid">';
+  sec.items.forEach(function(it){
+    html+='<article class="svc" data-cat="'+sec.cat+'" data-name="'+esc((it.name+' '+sec.catLabel).toLowerCase())+'">'
+      +'<div class="svc-top"><h4>'+esc(it.name)+'</h4><div class="svc-price"><strong>'+fmt(it.price)+'</strong><small>por '+esc(it.unit)+' · mão de obra</small></div></div>'
+      +'<div class="faixa">Faixa em Teresina: <strong>'+esc(it.faixa)+'</strong></div>'
+      +'<div class="badges"><span class="badge '+(it.type==='pub'?'pub':'est')+'">'+esc(it.typeLabel)+'</span><span class="badge bairro">'+esc(it.bairro)+'</span></div>'
+      +'<div class="svc-controls">'
+      +'<div class="field"><label for="price-'+it.id+'">Preço (R$ / '+esc(it.unit)+')</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-'+it.id+'" value="'+it.price+'"></div>'
+      +'<div class="field"><label>Quantidade ('+esc(it.unit)+')</label><div class="stepper"><button type="button" data-step="-1" data-target="'+it.id+'" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-'+it.id+'" value="" placeholder="0" aria-label="Quantidade de '+esc(it.name)+'"><button type="button" data-step="1" data-target="'+it.id+'" aria-label="Aumentar quantidade">+</button></div></div>'
+      +'</div>';
+    if(it.area){
+      html+='<details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid">'
+        +'<div class="field"><label for="w-'+it.id+'">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-'+it.id+'" placeholder="0"></div>'
+        +'<div class="field"><label for="h-'+it.id+'">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-'+it.id+'" placeholder="0"></div>'
+        +'<button class="btn-sm" type="button" data-area="'+it.id+'">Usar esta área</button></div></details>';
+    }
+    if(it.note) html+='<p class="note">'+esc(it.note)+'</p>';
+    html+='<div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-'+it.id+'">R$ 0,00</strong></div>'
+      +'<button class="add-btn" type="button" data-add="'+it.id+'">+ Adicionar ao Caderno de Obras</button></div>'
+      +'</article>';
+  });
+  html+='</div></div>';
+});
+/* Os cartões já vêm escritos no HTML da página (para o arquivo funcionar
+   mesmo em visualizadores que não executam o script até o fim).
+   O script só monta os cartões se a área estiver vazia. */
+if(!container.querySelector('.svc'))container.innerHTML=html;
+
+/* ---------- Caderno de Obras (estado em memória) ---------- */
+var cart={};
+function cartLines(){var lines=[];Object.keys(cart).forEach(function(id){var it=itemById(id);if(it&&cart[id].qty>0)lines.push({id:id,name:it.name,unit:it.unit,qty:cart[id].qty,price:cart[id].price,sub:cart[id].qty*cart[id].price});});return lines;}
+function cartTotal(){return cartLines().reduce(function(a,l){return a+l.sub;},0);}
+function clientData(){return {nome:document.getElementById('cliNome').value.trim(),fone:document.getElementById('cliFone').value.trim(),local:document.getElementById('cliLocal').value.trim(),obs:document.getElementById('cliObs').value.trim()};}
+function todayStr(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear();}
+
+function budgetText(){
+  var lines=cartLines(), c=clientData();
+  var txt='ORÇAMENTO — MÃO DE OBRA (REFORMA)\n'+COMPANY.name+'\n'+COMPANY.owner+' · CNPJ '+COMPANY.cnpj+'\n'+COMPANY.addr+'\nWhatsApp '+COMPANY.phone+' · '+COMPANY.site+'\nData: '+todayStr()+'\n';
+  if(c.nome)txt+='\nCliente: '+c.nome;
+  if(c.fone)txt+='\nTelefone: '+c.fone;
+  if(c.local)txt+='\nObra: '+c.local;
+  if(c.obs)txt+='\nObservações: '+c.obs;
+  txt+='\n\nITENS:\n';
+  lines.forEach(function(l){txt+='• '+l.name+': '+l.qty+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)+'\n';});
+  txt+='\nTOTAL (só mão de obra, sem materiais): '+fmt(cartTotal())+'\n\nValores de referência pesquisados em Teresina/PI (06/12/2026). Itens marcados como estimativa na calculadora são piso de negociação. Total fechado após medir e vistoriar a casa.';
+  return txt;
+}
+
+function renderCart(){
+  var lines=cartLines(), total=cartTotal();
+  var wrap=document.getElementById('nbContent');
+  if(!lines.length){
+    wrap.innerHTML='<div class="nb-empty"><strong>Seu caderno está vazio</strong>Volte à calculadora, informe a quantidade de cada serviço e toque em “Adicionar ao Caderno de Obras”.<br><a href="#calculadora">Ir para a calculadora ↑</a></div>';
+  }else{
+    var h='<ul class="nb-list">';
+    lines.forEach(function(l){
+      h+='<li class="nb-item"><div class="nb-item-head"><h4>'+esc(l.name)+'</h4><button class="nb-remove" type="button" data-remove="'+l.id+'" aria-label="Remover '+esc(l.name)+'">×</button></div>'
+        +'<div class="nb-item-meta">'+fmt(l.price)+' por '+esc(l.unit)+' · mão de obra</div>'
+        +'<div class="nb-item-row"><div class="nb-qty"><button type="button" data-cart-step="-1" data-target="'+l.id+'" aria-label="Diminuir">−</button><input type="number" min="0" step="0.01" inputmode="decimal" data-cart-qty="'+l.id+'" value="'+l.qty+'" aria-label="Quantidade"><button type="button" data-cart-step="1" data-target="'+l.id+'" aria-label="Aumentar">+</button><small>'+esc(l.unit)+'</small></div>'
+        +'<div class="nb-sub">'+fmt(l.sub)+'</div></div></li>';
+    });
+    h+='</ul>'; wrap.innerHTML=h;
+  }
+  document.getElementById('nbTotal').textContent=fmt(total);
+  document.getElementById('stickyTotal').textContent=fmt(total);
+  document.getElementById('stickyLabel').textContent='Caderno de Obras · '+lines.length+(lines.length===1?' item':' itens');
+  document.getElementById('nbSticky').classList.toggle('show', total>0);
+  document.getElementById('budgetText').value=lines.length?budgetText():'';
+  document.getElementById('waSendBtn').href='https://wa.me/'+COMPANY.wa+'?text='+encodeURIComponent(lines.length?budgetText():'Olá, quero um orçamento com a Viana Construção.');
+  buildPrintSheet();
+}
+
+/* ---------- Subtotais da calculadora ---------- */
+function recalcSubs(){
+  SERVICES.forEach(function(s){s.items.forEach(function(it){
+    var el=document.getElementById('sub-'+it.id);
+    if(el)el.textContent=fmt(num('price-'+it.id)*num('qty-'+it.id));
+  });});
+}
+
+/* ---------- Documento do orçamento (impressão / PDF) ---------- */
+function budgetDocHTML(standalone){
+  var lines=cartLines(), c=clientData();
+  var rows='';
+  lines.forEach(function(l,i){
+    rows+='<tr><td style="padding:8px 10px;border-bottom:1px solid #ddd">'+(i+1)+'</td><td style="padding:8px 10px;border-bottom:1px solid #ddd">'+esc(l.name)+'</td><td style="padding:8px 10px;border-bottom:1px solid #ddd;text-align:right">'+l.qty+' '+esc(l.unit)+'</td><td style="padding:8px 10px;border-bottom:1px solid #ddd;text-align:right">'+fmt(l.price)+'</td><td style="padding:8px 10px;border-bottom:1px solid #ddd;text-align:right;font-weight:bold">'+fmt(l.sub)+'</td></tr>';
+  });
+  if(!lines.length)rows='<tr><td colspan="5" style="padding:12px 10px;color:#555">Nenhum item adicionado ao Caderno de Obras.</td></tr>';
+  var cli='';
+  if(c.nome)cli+='<div><strong>Cliente:</strong> '+esc(c.nome)+'</div>';
+  if(c.fone)cli+='<div><strong>Telefone:</strong> '+esc(c.fone)+'</div>';
+  if(c.local)cli+='<div><strong>Obra:</strong> '+esc(c.local)+'</div>';
+  if(c.obs)cli+='<div><strong>Observações:</strong> '+esc(c.obs)+'</div>';
+  var body=''
+  +'<div style="border-bottom:4px solid #f5b90d;padding-bottom:14px;margin-bottom:18px">'
+  +'<div style="font-size:26px;font-weight:900;letter-spacing:-.5px;color:#0a2242">VIANA <span style="color:#b8860b">CONSTRUÇÃO</span></div>'
+  +'<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#555;font-weight:bold;margin-top:3px">Inteligência em Obras</div>'
+  +'<div style="font-size:12.5px;color:#333;margin-top:10px;line-height:1.6">'+esc(COMPANY.owner)+' · CNPJ '+esc(COMPANY.cnpj)+'<br>'+esc(COMPANY.addr)+'<br>WhatsApp '+esc(COMPANY.phone)+' · '+esc(COMPANY.site)+'</div></div>'
+  +'<h1 style="font-size:19px;margin:0 0 4px;color:#0a2242">ORÇAMENTO DE MÃO DE OBRA — REFORMA</h1>'
+  +'<div style="font-size:12.5px;color:#555;margin-bottom:14px">Emitido em '+todayStr()+' · Teresina/PI · Somente mão de obra (materiais não incluídos)</div>'
+  +(cli?'<div style="font-size:13.5px;line-height:1.6;background:#f4f6fa;border:1px solid #dde4ee;padding:10px 12px;margin-bottom:16px">'+cli+'</div>':'')
+  +'<table style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr style="background:#0a2242;color:#fff"><th style="padding:9px 10px;text-align:left">#</th><th style="padding:9px 10px;text-align:left">Serviço (mão de obra)</th><th style="padding:9px 10px;text-align:right">Qtd.</th><th style="padding:9px 10px;text-align:right">Preço unit.</th><th style="padding:9px 10px;text-align:right">Subtotal</th></tr></thead><tbody>'+rows+'</tbody></table>'
+  +'<div style="text-align:right;margin-top:14px;font-size:17px"><strong>TOTAL ESTIMADO (só mão de obra): '+fmt(cartTotal())+'</strong></div>'
+  +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> valores de referência de mão de obra pesquisados em Teresina/PI em 06/12/2026 (piso de bairro popular — Dirceu/Mocambinho). Itens sinalizados como “estimativa” na calculadora não têm tabela local publicada e representam piso de negociação. Este orçamento é uma estimativa: o valor fechado depende de medição e vistoria no local. Materiais não incluídos. Recomenda-se pagamento por etapa entregue.</div>'
+  +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
+  if(standalone){
+    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p></body></html>';
+  }
+  return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
+}
+function buildPrintSheet(){document.getElementById('printSheet').innerHTML=budgetDocHTML(false);}
+
+/* ---------- Cópia (orçamento e código) ---------- */
+function copyText(text, btn, doneLabel){
+  function done(){var old=btn.textContent;btn.textContent=doneLabel;setTimeout(function(){btn.textContent=old;},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});}
+  else{fallback();}
+  function fallback(){var tmp=document.createElement('textarea');tmp.value=text;tmp.style.position='fixed';tmp.style.opacity='0';document.body.appendChild(tmp);tmp.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(tmp);done();}
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('input',function(e){
+  if(!e.target)return;
+  /* O campo de quantidade do Caderno não tem id — testar data-cart-qty
+     ANTES de qualquer retorno por falta de id, senão digitar a quantidade
+     no caderno não atualizava o total. */
+  if(e.target.hasAttribute&&e.target.hasAttribute('data-cart-qty')){
+    var id=e.target.getAttribute('data-cart-qty');var v=parseFloat(String(e.target.value).replace(',','.'))||0;
+    if(cart[id]){cart[id].qty=v;if(v<=0)delete cart[id];renderCart();}
+    return;
+  }
+  if(!e.target.id)return;
+  if(e.target.id.indexOf('price-')===0||e.target.id.indexOf('qty-')===0)recalcSubs();
+});
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var stepBtn=t.closest?t.closest('[data-step]'):null;
+  if(stepBtn){var sid=stepBtn.getAttribute('data-target');var inp=document.getElementById('qty-'+sid);var d=parseFloat(stepBtn.getAttribute('data-step'));var cur=parseFloat(String(inp.value).replace(',','.'))||0;inp.value=Math.max(0,Math.round((cur+d)*100)/100);recalcSubs();return;}
+  var cs=t.closest?t.closest('[data-cart-step]'):null;
+  if(cs){var cid=cs.getAttribute('data-target');var cd=parseFloat(cs.getAttribute('data-cart-step'));if(cart[cid]){cart[cid].qty=Math.round((cart[cid].qty+cd)*100)/100;if(cart[cid].qty<=0)delete cart[cid];renderCart();}return;}
+  var areaBtn=t.closest?t.closest('[data-area]'):null;
+  if(areaBtn){var aid=areaBtn.getAttribute('data-area');var a=num('w-'+aid)*num('h-'+aid);if(a>0){document.getElementById('qty-'+aid).value=Math.round(a*100)/100;recalcSubs();}return;}
+  var addBtn=t.closest?t.closest('[data-add]'):null;
+  if(addBtn){
+    var id=addBtn.getAttribute('data-add');var q=num('qty-'+id);
+    if(q<=0){q=1;document.getElementById('qty-'+id).value=1;recalcSubs();}
+    var p=num('price-'+id);
+    if(cart[id]){cart[id].qty=Math.round((cart[id].qty+q)*100)/100;cart[id].price=p;}
+    else{cart[id]={qty:q,price:p};}
+    renderCart();
+    addBtn.classList.add('added');var old=addBtn.textContent;addBtn.textContent='✓ Adicionado ao caderno';
+    setTimeout(function(){addBtn.classList.remove('added');addBtn.textContent=old;},1600);
+    return;
+  }
+  var rm=t.closest?t.closest('[data-remove]'):null;
+  if(rm){delete cart[rm.getAttribute('data-remove')];renderCart();return;}
+});
+['cliNome','cliFone','cliLocal','cliObs'].forEach(function(id){document.getElementById(id).addEventListener('input',renderCart);});
+document.getElementById('clearBtn').addEventListener('click',function(){SERVICES.forEach(function(s){s.items.forEach(function(it){document.getElementById('qty-'+it.id).value='';});});recalcSubs();});
+document.getElementById('clearCartBtn').addEventListener('click',function(){cart={};renderCart();});
+document.getElementById('toggleBudgetBtn').addEventListener('click',function(){var ta=document.getElementById('budgetText');if(!cartLines().length){ta.value='Adicione serviços ao Caderno de Obras para gerar o texto do orçamento.';}ta.classList.toggle('show');});
+document.getElementById('copyBudgetBtn').addEventListener('click',function(){
+  if(!cartLines().length){var ta=document.getElementById('budgetText');ta.value='Adicione serviços ao Caderno de Obras antes de copiar o orçamento.';ta.classList.add('show');return;}
+  document.getElementById('budgetText').classList.add('show');copyText(budgetText(),this,'Orçamento copiado ✓');
+});
+/* ---------- PDF de verdade, gerado no navegador a partir do Caderno de Obras ---------- */
+var HELV_W=[278,278,355,556,556,889,667,222,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+var PDF_ACC={'á':556,'à':556,'â':556,'ã':556,'ä':556,'é':556,'è':556,'ê':556,'ë':556,'í':278,'ì':278,'î':278,'ï':278,'ó':556,'ò':556,'ô':556,'õ':556,'ö':556,'ú':556,'ù':556,'û':556,'ü':556,'ç':556,'ñ':556,'Á':667,'À':667,'Â':667,'Ã':667,'É':667,'È':667,'Ê':667,'Í':278,'Ó':778,'Ò':778,'Ô':778,'Õ':778,'Ú':722,'Ù':722,'Ç':722,'·':278,'—':1000,'–':556,'•':556,'…':1000,'€':556,'ª':345,'º':365};
+function pdfWidth(s,bold,size){var w=0;for(var i=0;i<s.length;i++){var ch=s.charAt(i),code=s.charCodeAt(i);w+=(code>=32&&code<=126)?HELV_W[code-32]:(PDF_ACC[ch]||556);}return w*(size/1000)*(bold?1.03:1);}
+function pdfWrap(s,bold,size,maxW){var words=String(s).split(/\s+/),lines=[],cur='';words.forEach(function(wd){var t=cur?cur+' '+wd:wd;if(pdfWidth(t,bold,size)<=maxW||!cur){cur=t;}else{lines.push(cur);cur=wd;}});if(cur)lines.push(cur);return lines.length?lines:[''];}
+function pdfBytes(s){var map={'\u2018':145,'\u2019':146,'\u201C':147,'\u201D':148,'\u2013':150,'\u2014':151,'\u2022':149,'\u2026':133,'\u20AC':128};var out='';for(var i=0;i<s.length;i++){var ch=s.charAt(i),code=s.charCodeAt(i),b;if(code<128)b=code;else if(code>=160&&code<=255)b=code;else if(map.hasOwnProperty(ch))b=map[ch];else b=63;var bc=String.fromCharCode(b);if(bc==='('||bc===')'||bc==='\\')out+='\\';out+=bc;}return out;}
+function qtyFmt(q){return Number(q).toLocaleString('pt-BR',{maximumFractionDigits:2});}
+
+function pdfFallback(){
+  try{buildPrintSheet();}catch(e){}
+  var ta=document.getElementById('budgetText');
+  if(cartLines().length){ta.value=budgetText();ta.classList.add('show');}
+  /* Sem usar a impressão do navegador (bloqueada em visualizadores e
+     iframes): baixa o orçamento como arquivo HTML e mostra aviso
+     visível + o texto completo para copiar. */
+  var notice=document.getElementById('pdfNotice');
+  try{
+    if(typeof Blob!=='undefined'&&typeof URL!=='undefined'&&URL.createObjectURL){
+      var blob=new Blob([budgetDocHTML(true)],{type:'text/html'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url;a.download='orcamento-viana-construcao.html';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},3000);
+      if(notice)notice.textContent='Neste visualizador o download do PDF foi bloqueado, então baixamos o orçamento como arquivo HTML (ele abre no navegador, com todos os itens e o total). O texto completo do orçamento também está logo abaixo, pronto para copiar. Abrindo a página no Chrome, o PDF baixa direto.';
+    }else if(notice){
+      notice.textContent='Neste visualizador o download foi bloqueado. O texto completo do orçamento está logo abaixo, pronto para copiar. Abrindo a página no Chrome, o PDF baixa direto.';
+    }
+  }catch(e){
+    if(notice)notice.textContent='Neste visualizador o download foi bloqueado. O texto completo do orçamento está logo abaixo, pronto para copiar. Abrindo a página no Chrome, o PDF baixa direto.';
+  }
+  if(notice)notice.style.display='block';
+  var cd=document.getElementById('caderno');if(cd&&cd.scrollIntoView)cd.scrollIntoView();
+}
+function generateBudgetPDF(){
+  try{generateBudgetPDFInner();}
+  catch(e){pdfFallback();}
+}
+function generateBudgetPDFInner(){
+  var lines=cartLines();
+  if(!lines.length){document.getElementById('calculadora').scrollIntoView({behavior:'smooth'});return;}
+  var c=clientData();
+  var PW=595.28,PH=841.89,M=48,CW=PW-2*M,RIGHT=PW-M,BOT=58;
+  var NAVY='0.039 0.133 0.259',GOLD='0.961 0.725 0.051',GOLDD='0.541 0.392 0.000',INKC='0.13 0.18 0.25',GRAY='0.38 0.44 0.53',LGRAY='0.965 0.976 0.988',BORD='0.85 0.88 0.92',WHITE='1 1 1';
+  var pages=[],ops='',y=0;
+  function T(s,x,yy,f,size,rgb){ops+='BT /'+f+' '+size+' Tf '+rgb+' rg 1 0 0 1 '+x.toFixed(2)+' '+yy.toFixed(2)+' Tm ('+pdfBytes(s)+') Tj ET\n';}
+  function TR(s,x,yy,f,size,rgb){T(s,x-pdfWidth(s,f==='F2',size),yy,f,size,rgb);}
+  function RECT(x,yy,w,h,rgb){ops+=rgb+' rg '+x.toFixed(2)+' '+yy.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re f\n';}
+  function SRECT(x,yy,w,h,rgb,lw){ops+=rgb+' RG '+lw+' w '+x.toFixed(2)+' '+yy.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re S\n';}
+  function LINE(x1,y1,x2,y2,rgb,lw){ops+=rgb+' RG '+lw+' w '+x1.toFixed(2)+' '+y1.toFixed(2)+' m '+x2.toFixed(2)+' '+y2.toFixed(2)+' l S\n';}
+  function contHead(){
+    T('VIANA CONSTRUÇÃO',M,y,'F2',11,NAVY);
+    TR('Orçamento de mão de obra — continuação',RIGHT,y,'F1',9.5,GRAY);
+    y-=7;LINE(M,y,RIGHT,y,GOLD,1.4);y-=24;
+  }
+  function newPage(){pages.push(ops);ops='';y=PH-52;contHead();}
+  function tableHead(){
+    RECT(M,y-23,CW,23,NAVY);
+    var by=y-15.5;
+    T('#',M+7,by,'F2',9.5,WHITE);
+    T('Serviço (mão de obra)',M+26,by,'F2',9.5,WHITE);
+    TR('Qtd.',RIGHT-186,by,'F2',9.5,WHITE);
+    TR('Preço unit.',RIGHT-96,by,'F2',9.5,WHITE);
+    TR('Subtotal',RIGHT-6,by,'F2',9.5,WHITE);
+    y-=23;
+  }
+  /* Cabeçalho da primeira página */
+  y=PH-54;
+  T('VIANA ',M,y,'F2',23,NAVY);
+  T('CONSTRUÇÃO',M+pdfWidth('VIANA ',true,23),y,'F2',23,GOLDD);
+  TR('Teresina – Piauí',RIGHT,y+2,'F1',10.5,GRAY);
+  y-=15;
+  T('INTELIGÊNCIA EM OBRAS',M,y,'F2',9,GRAY);
+  y-=22;
+  T(COMPANY.owner+'  ·  CNPJ '+COMPANY.cnpj,M,y,'F1',10,INKC);y-=13.5;
+  T(COMPANY.addr,M,y,'F1',10,INKC);y-=13.5;
+  T('WhatsApp '+COMPANY.phone+'  ·  '+COMPANY.site,M,y,'F1',10,INKC);
+  y-=10;LINE(M,y,RIGHT,y,GOLD,2.4);y-=30;
+  T('ORÇAMENTO DE MÃO DE OBRA — REFORMA',M,y,'F2',14.5,NAVY);y-=16;
+  T('Emitido em '+todayStr()+' · Teresina/PI · Somente mão de obra (materiais não incluídos)',M,y,'F1',9.8,GRAY);y-=14;
+  /* Dados do cliente, quando preenchidos */
+  var cli=[];
+  if(c.nome)cli.push(['Cliente: ',c.nome]);
+  if(c.fone)cli.push(['Telefone: ',c.fone]);
+  if(c.local)cli.push(['Obra: ',c.local]);
+  if(c.obs)cli.push(['Observações: ',c.obs]);
+  if(cli.length){
+    var bh=cli.length*14+13;
+    RECT(M,y-bh,CW,bh,LGRAY);SRECT(M,y-bh,CW,bh,BORD,0.8);
+    var cy=y-16;
+    cli.forEach(function(p){T(p[0],M+10,cy,'F2',10,INKC);T(p[1],M+13+pdfWidth(p[0],true,10),cy,'F1',10,INKC);cy-=14;});
+    y-=bh+16;
+  }else{y-=4;}
+  /* Tabela de itens */
+  tableHead();
+  var svcX=M+26;
+  lines.forEach(function(l,i){
+    var qtyStr=qtyFmt(l.qty)+' '+l.unit;
+    var svcW=(RIGHT-186)-pdfWidth(qtyStr,false,10.5)-10-svcX;
+    var nameLines=pdfWrap(l.name,false,10.5,svcW);
+    var rowH=nameLines.length*13+11;
+    if(y-rowH<BOT){newPage();tableHead();}
+    if(i%2===1)RECT(M,y-rowH,CW,rowH,LGRAY);
+    var by=y-15;
+    T(String(i+1),M+7,by,'F1',10.5,INKC);
+    nameLines.forEach(function(nl,j){T(nl,svcX,by-j*13,'F1',10.5,INKC);});
+    TR(qtyStr,RIGHT-186,by,'F1',10.5,INKC);
+    TR(fmt(l.price),RIGHT-96,by,'F1',10.5,INKC);
+    TR(fmt(l.sub),RIGHT-6,by,'F2',10.5,NAVY);
+    LINE(M,y-rowH,RIGHT,y-rowH,BORD,0.7);
+    y-=rowH;
+  });
+  /* Total */
+  if(y-34<BOT)newPage();
+  y-=18;
+  LINE(M,y+14,RIGHT,y+14,BORD,0.8);
+  TR('TOTAL ESTIMADO (só mão de obra):  '+fmt(cartTotal()),RIGHT,y,'F2',13,NAVY);
+  y-=30;
+  /* Ressalvas */
+  var notes=[
+    'Valores de referência de mão de obra pesquisados em Teresina/PI em 06/12/2026 (piso de bairro popular — Dirceu/Mocambinho), para equipe de 2 profissionais. Itens sinalizados como "estimativa" na calculadora não têm tabela local publicada e representam piso de negociação.',
+    'Este orçamento é uma estimativa: o valor fechado depende de medição e vistoria no local. Materiais não incluídos. Recomenda-se pagamento por etapa entregue e tudo por escrito.'
+  ];
+  if(y-70<BOT)newPage();
+  T('Observações e ressalvas',M,y,'F2',11.5,NAVY);y-=15;
+  notes.forEach(function(p,pi){
+    pdfWrap(p,false,9.8,CW).forEach(function(ln){
+      if(y-12<BOT)newPage();
+      T(ln,M,y,'F1',9.8,INKC);y-=13.2;
+    });
+    if(pi<notes.length-1)y-=5;
+  });
+  /* Assinatura */
+  if(y-58<BOT)newPage();
+  y-=30;
+  LINE(M,y+12,M+250,y+12,INKC,0.8);
+  T(COMPANY.owner,M,y,'F1',10,INKC);y-=13;
+  T('Viana Construção · CNPJ '+COMPANY.cnpj,M,y,'F1',9,GRAY);
+  pages.push(ops);
+  /* Rodapé em todas as páginas */
+  var totalPages=pages.length;
+  pages=pages.map(function(pg,i){
+    var f=BORD+' RG 0.7 w '+M+' 46 m '+RIGHT+' 46 l S\n';
+    f+='BT /F1 8.5 Tf '+GRAY+' rg 1 0 0 1 '+M+' 34 Tm ('+pdfBytes('Viana Construção · Inteligência em Obras · WhatsApp '+COMPANY.phone)+') Tj ET\n';
+    var pgTxt='Página '+(i+1)+' de '+totalPages;
+    f+='BT /F1 8.5 Tf '+GRAY+' rg 1 0 0 1 '+(RIGHT-pdfWidth(pgTxt,false,8.5)).toFixed(2)+' 34 Tm ('+pdfBytes(pgTxt)+') Tj ET\n';
+    return pg+f;
+  });
+  /* Montagem do arquivo PDF (objetos, xref e trailer) */
+  var kids=[],i;
+  for(i=0;i<totalPages;i++)kids.push((5+i*2)+' 0 R');
+  var out='%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n',offsets=[];
+  function OBJ(n,body){offsets[n]=out.length;out+=n+' 0 obj\n'+body+'\nendobj\n';}
+  OBJ(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  OBJ(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+totalPages+' >>');
+  OBJ(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  OBJ(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  for(i=0;i<totalPages;i++){
+    OBJ(5+i*2,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+i*2)+' 0 R >>');
+    OBJ(6+i*2,'<< /Length '+pages[i].length+' >>\nstream\n'+pages[i]+'endstream');
+  }
+  var xrefPos=out.length,nObj=5+totalPages*2;
+  out+='xref\n0 '+nObj+'\n0000000000 65535 f \n';
+  for(i=1;i<nObj;i++){var off=String(offsets[i]);while(off.length<10)off='0'+off;out+=off+' 00000 n \n';}
+  out+='trailer\n<< /Size '+nObj+' /Root 1 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF';
+  var bytes=new Uint8Array(out.length);
+  for(i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+  if(typeof Blob==='undefined'||typeof URL==='undefined'||!URL.createObjectURL)throw new Error('download indisponivel neste visualizador');
+  var blob=new Blob([bytes],{type:'application/pdf'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download='orcamento-viana-construcao.pdf';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},3000);
+}
+document.getElementById('printBtn').addEventListener('click',generateBudgetPDF);
 
 /* ---------- Busca e filtros ---------- */
 var chips=document.querySelectorAll('.calc-chip');
@@ -16,9 +1193,34 @@ function applyFilter(){
     var any=false;s.querySelectorAll('.svc').forEach(function(c){if(!c.classList.contains('hidden'))any=true;});
     s.classList.toggle('hidden',!any);
   });
-~ $ termux-clipboard-set < ~/storage/downloads/viana-construcao.html
-~ $ echo "Código enviado para a área de transferência."
-Código enviado para a área de transferência.
-~ $ wc -l -c ~/storage/downloads/viana-construcao.html
-    823 1030235 /data/data/com.termux/files/home/storage/downloads/viana-construcao.html
-~ $
+  document.getElementById('calcCount').textContent=visible+(visible===1?' serviço encontrado':' serviços encontrados')+(q?' para “'+q+'”':'')+'. Toque em “Adicionar ao Caderno de Obras” nos serviços que você quer.';
+}
+chips.forEach(function(ch){ch.addEventListener('click',function(){chips.forEach(function(c){c.classList.remove('active');});ch.classList.add('active');activeFilter=ch.getAttribute('data-filter');applyFilter();});});
+document.getElementById('calcSearch').addEventListener('input',applyFilter);
+
+/* ---------- Código HTML completo da página, para copiar ---------- */
+/* A página não usa nenhum arquivo externo (sem fontes da internet e sem
+   foto separada): o código copiado é um arquivo único, leve, que funciona
+   sozinho no celular, inclusive aberto como file:// sem internet. */
+function pageCode(){
+  var clone=document.documentElement.cloneNode(true);
+  var pc=clone.querySelector('#pageCode');if(pc){pc.value='';pc.classList.remove('show');}
+  var bt=clone.querySelector('#budgetText');if(bt){bt.value='';bt.classList.remove('show');}
+  var sticky=clone.querySelector('#nbSticky');if(sticky){sticky.classList.remove('show');}
+  var ps=clone.querySelector('#printSheet');if(ps){ps.innerHTML='';}
+  var code='<!DOCTYPE html>\n<html lang="pt-BR">\n'+clone.innerHTML+'\n</html>';
+  return code;
+}
+document.getElementById('toggleCodeBtn').addEventListener('click',function(){var ta=document.getElementById('pageCode');if(!ta.classList.contains('show')){ta.value=pageCode();}ta.classList.toggle('show');});
+document.getElementById('copyCodeBtn').addEventListener('click',function(){var ta=document.getElementById('pageCode');ta.value=pageCode();ta.classList.add('show');copyText(ta.value,this,'Código copiado ✓');});
+
+try{recalcSubs();}catch(e){}
+try{renderCart();}catch(e){}
+try{applyFilter();}catch(e){}
+window.__vianaReady=true;
+if(window.__vianaWatchdog)clearTimeout(window.__vianaWatchdog);
+</script>
+
+
+</body>
+</html>
