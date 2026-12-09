@@ -1,349 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://*.fbcdn.net https://*.fbsbx.com https://static.whatsapp.net; font-src data:;"><script>(function() {
-  try {
-    var hostPaused = false;
-    var bridge = window.AndroidBridge;
-    try {
-      if (bridge && typeof bridge.isMediaPaused === 'function') {
-        hostPaused = !!bridge.isMediaPaused();
-      }
-    } catch (e) {}
-    var paused = hostPaused || document.hidden;
-    var contexts = new Set();
-    var elements = new Set();
-    var elementsWithListeners = new WeakSet();
-    var suspendedContexts = new Set();
-    var pausedElements = new Set();
-    var pausedElementResources = new WeakMap();
-    var pageSuspendedContexts = new Set();
-    var originalResumes = new Map();
-    var originalSuspends = new Map();
-    var contextResumes = new Map();
-    var contextSuspends = new Map();
-
-    function suspendContextForHost(context) {
-      var suspend = contextSuspends.get(context);
-      if (typeof suspend !== 'function') return;
-      try {
-        var result = suspend.call(context);
-        if (result && typeof result.catch === 'function') {
-          result.catch(function() {});
-        }
-      } catch (e) {}
-    }
-
-    function resumeContextForHost(context) {
-      var resume = contextResumes.get(context);
-      if (typeof resume !== 'function') return;
-      try {
-        var result = resume.call(context);
-        if (result && typeof result.then === 'function') {
-          result.then(function() {
-            if (!paused && context.state === 'running') {
-              suspendedContexts.delete(context);
-            }
-          }).catch(function() {});
-        } else if (!paused && context.state === 'running') {
-          suspendedContexts.delete(context);
-        }
-      } catch (e) {}
-    }
-
-    var pendingForegroundResumes = new Map();
-    ['AudioContext', 'webkitAudioContext'].forEach(function(name) {
-      var Original = window[name];
-      if (typeof Original !== 'function') return;
-      var prototype = Original.prototype;
-      var resume = originalResumes.get(prototype) || prototype.resume;
-      var suspend = originalSuspends.get(prototype) || prototype.suspend;
-      if (!originalResumes.has(prototype)) {
-        originalResumes.set(prototype, resume);
-        originalSuspends.set(prototype, suspend);
-        prototype.resume = function() {
-          if (paused) return Promise.resolve();
-          pageSuspendedContexts.delete(this);
-          if (this.state === 'running' || this.state === 'closed') {
-            return resume.apply(this, arguments);
-          }
-          var context = this;
-          var request = {};
-          var result = resume.apply(context, arguments);
-          var requests = pendingForegroundResumes.get(context) || new Set();
-          requests.add(request);
-          pendingForegroundResumes.set(context, requests);
-          if (result && typeof result.catch === 'function') {
-            result.catch(function() {
-              requests.delete(request);
-              if (requests.size === 0 && pendingForegroundResumes.get(context) === requests) {
-                pendingForegroundResumes.delete(context);
-              }
-            });
-          }
-          return result;
-        };
-        prototype.suspend = function() {
-          pendingForegroundResumes.delete(this);
-          pageSuspendedContexts.add(this);
-          suspendedContexts.delete(this);
-          return suspend.apply(this, arguments);
-        };
-      }
-      window[name] = new Proxy(Original, {
-        construct: function(target, args, newTarget) {
-          var context = Reflect.construct(target, args, newTarget);
-          contexts.add(context);
-          contextResumes.set(context, resume);
-          contextSuspends.set(context, suspend);
-          context.addEventListener('statechange', function() {
-            if (context.state === 'closed') {
-              contexts.delete(context);
-              suspendedContexts.delete(context);
-              pageSuspendedContexts.delete(context);
-              pendingForegroundResumes.delete(context);
-              contextResumes.delete(context);
-              contextSuspends.delete(context);
-            } else if (context.state === 'running') {
-              if (paused && !pageSuspendedContexts.has(context)) {
-                if (pendingForegroundResumes.has(context)) {
-                  suspendedContexts.add(context);
-                }
-                suspendContextForHost(context);
-              } else if (!paused) {
-                suspendedContexts.delete(context);
-              }
-              pendingForegroundResumes.delete(context);
-            }
-          });
-          if (paused) suspendContextForHost(context);
-          return context;
-        }
-      });
-    });
-
-    var play = HTMLMediaElement.prototype.play;
-    var pause = HTMLMediaElement.prototype.pause;
-    var load = HTMLMediaElement.prototype.load;
-
-    function releaseReplacedResource(element) {
-      var resource = pausedElementResources.get(element);
-      if (resource && (resource.src !== element.src ||
-          (resource.currentSrc && resource.currentSrc !== element.currentSrc))) {
-        pausedElements.delete(element);
-      }
-    }
-
-    function pruneStoppedElement(element) {
-      if (element.isConnected === false && (element.paused || element.ended) &&
-          !pausedElements.has(element)) {
-        elements.delete(element);
-      }
-    }
-
-    function pauseElementForHost(element) {
-      try {
-        pause.call(element);
-        pruneStoppedElement(element);
-      } catch (e) {}
-    }
-
-    function resumeElementForHost(element) {
-      try {
-        var result = play.call(element);
-        // Accepted HTML play() flips paused synchronously, before its promise settles.
-        if (!paused && !element.paused) {
-          pausedElements.delete(element);
-        }
-        if (result && typeof result.catch === 'function') {
-          result.catch(function() {});
-        }
-      } catch (e) {}
-    }
-
-    function trackElement(element) {
-      elements.add(element);
-      if (elementsWithListeners.has(element)) return;
-      elementsWithListeners.add(element);
-      element.addEventListener('play', function() {
-        elements.add(element);
-        if (paused) {
-          pauseElementForHost(element);
-        } else if (!element.paused) {
-          pausedElements.delete(element);
-        }
-      });
-      element.addEventListener('pause', function() {
-        if (!paused) pruneStoppedElement(element);
-      });
-      element.addEventListener('emptied', function() {
-        releaseReplacedResource(element);
-        if (!paused) pruneStoppedElement(element);
-      });
-      element.addEventListener('ended', function() {
-        pausedElements.delete(element);
-        pruneStoppedElement(element);
-      });
-    }
-
-    if (typeof window.Audio === 'function') {
-      window.Audio = new Proxy(window.Audio, {
-        construct: function(target, args, newTarget) {
-          var element = Reflect.construct(target, args, newTarget);
-          trackElement(element);
-          return element;
-        }
-      });
-    }
-    HTMLMediaElement.prototype.play = function() {
-      trackElement(this);
-      if (paused) return Promise.resolve();
-      var result = play.apply(this, arguments);
-      if (!paused && !this.paused) pausedElements.delete(this);
-      return result;
-    };
-    HTMLMediaElement.prototype.load = function() {
-      pausedElements.delete(this);
-      var result = load.apply(this, arguments);
-      pruneStoppedElement(this);
-      return result;
-    };
-    HTMLMediaElement.prototype.pause = function() {
-      pausedElements.delete(this);
-      var result = pause.apply(this, arguments);
-      pruneStoppedElement(this);
-      return result;
-    };
-    document.addEventListener('play', function(event) {
-      var element = event.target;
-      if (element instanceof HTMLMediaElement) {
-        trackElement(element);
-        if (paused) pauseElementForHost(element);
-      }
-    }, true);
-
-    function update() {
-      var nextPaused = hostPaused || document.hidden;
-      if (paused === nextPaused) return;
-      paused = nextPaused;
-      if (paused) {
-        contexts.forEach(function(context) {
-          if (context.state === 'running' && !pageSuspendedContexts.has(context)) {
-            suspendedContexts.add(context);
-            suspendContextForHost(context);
-          }
-        });
-        document.querySelectorAll('audio, video').forEach(function(element) {
-          trackElement(element);
-        });
-        elements.forEach(function(element) {
-          if (!element.paused && !element.ended) {
-            pausedElements.add(element);
-            pausedElementResources.set(element, {
-              src: element.src, currentSrc: element.currentSrc
-            });
-            pauseElementForHost(element);
-          } else {
-            pruneStoppedElement(element);
-          }
-        });
-      } else {
-        suspendedContexts.forEach(function(context) {
-          if (context.state === 'closed') {
-            suspendedContexts.delete(context);
-          } else {
-            resumeContextForHost(context);
-          }
-        });
-        pausedElements.forEach(function(element) {
-          releaseReplacedResource(element);
-          if (!pausedElements.has(element)) {
-            pruneStoppedElement(element);
-          } else if (element.ended) {
-            pausedElements.delete(element);
-          } else if (!element.paused) {
-            pausedElements.delete(element);
-          } else {
-            resumeElementForHost(element);
-          }
-        });
-      }
-    }
-    window.__unifiedResponseMedia = {
-      setHostPaused: function(value) {
-        hostPaused = value;
-        update();
-      }
-    };
-    document.addEventListener('visibilitychange', update);
-    try {
-      if (bridge && typeof bridge.mediaLifecycleReady === 'function') {
-        window.__unifiedResponseMedia.setHostPaused(!!bridge.mediaLifecycleReady());
-      }
-    } catch (e) {}
-  } catch (e) {}
-})();</script><script>
-(function () {
-  function makeStore() {
-    // A plain object inherits the `__proto__` setter, which drops setItem("__proto__", v).
-    var m = Object.create(null);
-    var api = {
-      getItem: function (k) { k = String(k); return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
-      setItem: function (k, v) { m[String(k)] = String(v); },
-      removeItem: function (k) { delete m[String(k)]; },
-      clear: function () { m = Object.create(null); },
-      key: function (i) {
-        i = Number(i);
-        i = isFinite(i) ? Math.floor(i) : 0;
-        var ks = Object.keys(m);
-        return (i >= 0 && i < ks.length) ? ks[i] : null;
-      }
-    };
-    // `configurable` keeps the `ownKeys` trap below from breaking a proxy invariant; the
-    // no-op `set` keeps a strict-mode `storage.length = n` from aborting the artifact.
-    Object.defineProperty(api, "length", { configurable: true, get: function () { return Object.keys(m).length; }, set: function () {} });
-    if (typeof Proxy === "undefined") { return api; }
-    return new Proxy(api, {
-      get: function (t, p) { return (p in t) ? t[p] : (Object.prototype.hasOwnProperty.call(m, p) ? m[p] : undefined); },
-      set: function (t, p, v) { if (p in t) { t[p] = v; } else { m[String(p)] = String(v); } return true; },
-      has: function (t, p) { return (p in t) || Object.prototype.hasOwnProperty.call(m, p); },
-      deleteProperty: function (t, p) { delete m[String(p)]; return true; },
-      ownKeys: function () { return Object.keys(m); },
-      getOwnPropertyDescriptor: function (t, p) {
-        return Object.prototype.hasOwnProperty.call(m, p)
-          ? { value: m[p], writable: true, enumerable: true, configurable: true }
-          : undefined;
-      }
-    });
-  }
-  function install(name) {
-    // A store can exist and still reject writes, so probe with a real round trip.
-    try {
-      var real = window[name];
-      if (real && typeof real.getItem === "function") {
-        var probe = "__wa_probe__" + Math.random();
-        real.setItem(probe, probe);
-        var read = real.getItem(probe);
-        real.removeItem(probe);
-        if (read === probe) { return; }
-      }
-    } catch (e) {}
-    var s = makeStore();
-    try {
-      Object.defineProperty(window, name, { value: s, configurable: true, enumerable: true, writable: true });
-    } catch (e2) {
-      try {
-        window[name] = s;
-      } catch (e3) {
-        if (window.console && typeof window.console.error === "function") {
-          window.console.error("Unable to install ephemeral " + name);
-        }
-      }
-    }
-  }
-  install("localStorage");
-  install("sessionStorage");
-})();
-</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#0a2242"><meta name="description" content="Viana Construção — construção e reformas em Teresina/PI. Monte seu orçamento de mão de obra no Caderno de Obras e receba o valor por escrito."><link rel="icon" href="data:,"><title>Viana Construção | Inteligência em Obras — Teresina/PI</title><style>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a2242">
+<meta name="description" content="Viana Construção — construção e reformas em Teresina/PI. Monte seu orçamento de mão de obra no Caderno de Obras e receba o valor por escrito.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viana Construção">
+<title>Viana Construção — Reforma e Construção | Inteligência em Obras — Teresina/PI</title>
+<!-- Página autocontida: sem fontes nem arquivos externos, para o HTML
+     funcionar sozinho no celular (file://), mesmo sem internet. -->
+<style>
 :root{
   --navy:#0a2242;--navy-2:#0e2f5c;--navy-soft:#e8eef7;
   --gold:#f5b90d;--gold-dark:#8a6400;
@@ -505,38 +171,25 @@ main{width:min(100%,1020px);margin:0 auto;padding:26px 20px 0}
 #budgetText{width:100%;min-height:130px;margin-top:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);padding:11px;font:inherit;font-size:12.5px;line-height:1.5;background:rgba(255,255,255,.07);color:#fff;display:none}
 #budgetText.show{display:block}
 
-/* ---------- INFO / FONTES ---------- */
+/* ---------- INFO ---------- */
 .info-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px}
 .info-card h3{font-size:16.5px;margin:0 0 8px;color:var(--navy)}
 .info-card ul{margin:6px 0 0 18px;padding:0}
 .info-card li{margin:7px 0;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 .info-card li strong{color:var(--ink)}
-details.fonte-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:10px}
-details.fonte-box summary{cursor:pointer;font-weight:800;font-size:14.5px;color:var(--navy);padding:13px 0;min-height:44px;display:flex;align-items:center}
-details.fonte-box .fonte-body{padding:0 0 15px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
-details.fonte-box a{color:var(--green-dark);font-weight:600;word-break:break-all}
-details.fonte-box ul{margin:6px 0 0 17px;padding:0}
-details.fonte-box li{margin:5px 0}
 
-/* ---------- CONTATO / CÓDIGO / RODAPÉ ---------- */
+/* ---------- CONTATO / RODAPÉ ---------- */
 .contact{margin-top:34px;background:var(--navy-soft);border:1px solid var(--line);border-radius:14px;padding:24px 18px;text-align:center}
 .contact h2{font-size:20px;margin:0 0 6px;color:var(--navy)}
 .contact p{font-size:14px;color:var(--ink-2);margin:0 0 16px;line-height:1.55}
 .contact .btn{min-width:min(320px,100%)}
 .company-line{margin-top:16px;font-size:12px;color:var(--ink-3);line-height:1.7}
-.codebox{margin-top:14px;padding:18px 16px;border-radius:12px;background:#fff;border:1px dashed #b9c6da}
-.codebox h3{font-size:15px;margin:0 0 5px;color:var(--navy)}
-.codebox p{font-size:12.5px;line-height:1.55;color:var(--ink-2);margin:0 0 13px}
-.code-actions{display:flex;gap:8px;flex-wrap:wrap}
-.code-btn{border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:13.5px;cursor:pointer;min-height:46px;background:var(--navy);color:#fff}
-.code-btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
-#pageCode{width:100%;min-height:200px;margin-top:13px;border-radius:10px;border:1px solid var(--line);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;background:#f8fafd;color:var(--ink-2);display:none}
-#pageCode.show{display:block}
 footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px;line-height:1.7}
 
 /* ---------- BARRA DO CADERNO / NAV INFERIOR ---------- */
 .nb-sticky{position:fixed;z-index:19;left:12px;right:12px;bottom:calc(72px + var(--safe-bottom));background:var(--navy);color:#fff;border-radius:12px;padding:11px 14px;display:none;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 12px 28px rgba(10,34,66,.35);border:1px solid rgba(255,255,255,.15)}
 .nb-sticky.show{display:flex}
+body.screen-caderno .nb-sticky{display:none!important}
 .nb-sticky small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:#a9c0dd}
 .nb-sticky strong{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:19px;color:var(--gold)}
 .nb-sticky a{background:var(--gold);color:#231a00;font-weight:800;font-size:13px;padding:11px 14px;border-radius:9px;min-height:42px;display:inline-flex;align-items:center;white-space:nowrap}
@@ -573,20 +226,28 @@ footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px
   main{padding-left:14px;padding-right:14px}
   .hero-in{padding-left:16px;padding-right:16px}
 }
-</style></head>
+.screen-hidden{display:none!important}.topnav{position:sticky;top:0;z-index:18;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;background:var(--bg,#f6f8fb)}.topnav button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:10px 15px;font-weight:800;cursor:pointer}.topnav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+body{padding-bottom:86px}.bottom a,.bottom button{flex:1 1 0;min-width:0;background:none;border:0;font:inherit;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-3);font-size:10.5px;font-weight:700;padding:5px 0 3px;min-height:48px;justify-content:center;border-radius:8px;text-decoration:none;-webkit-tap-highlight-color:transparent}.bottom button svg{width:21px;height:21px;flex:0 0 auto}.bottom button.active{color:var(--navy)}.bottom button.active svg{color:var(--gold-dark)}.bottom a:focus-visible,.bottom button:focus-visible,.topnav button:focus-visible{outline:2px solid var(--gold-dark);outline-offset:2px}
+.topnav{scrollbar-width:none;-webkit-overflow-scrolling:touch}.topnav::-webkit-scrollbar{display:none}
+body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-in{padding-bottom:14px}
+.install-btn{display:none;margin:10px 0 0;background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}
 
-
-
-
-
-
-
-
-<!-- Página autocontida: sem fontes nem arquivos externos, para o HTML
-     funcionar sozinho no celular (file://), mesmo sem internet. -->
-
-
-<body style="">
+.proj-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 26px}
+@media(min-width:640px){.proj-grid{grid-template-columns:1fr 1fr}}
+.proj-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px;text-align:left;cursor:pointer;font:inherit;width:100%}
+.proj-card h3{margin:0 0 4px;color:var(--navy);font-size:16.5px}
+.proj-card p{margin:0 0 10px;color:var(--ink-2,#445);font-size:14px;line-height:1.5}
+.proj-tag{display:inline-block;background:var(--navy-soft);color:var(--navy);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+.proj-screen{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:22px 18px;margin:0 0 26px}
+.proj-screen h2{color:var(--navy);margin:6px 0 8px;font-size:24px}
+.proj-screen p{line-height:1.6;font-size:15px}
+.proj-facts{display:grid;gap:10px;margin:16px 0}
+.proj-fact{background:var(--navy-soft);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.55}
+.proj-fact b{color:var(--navy)}
+.back-btn{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;min-height:44px}
+</style>
+</head>
+<body>
 <div id="jsWarn" style="display:none;background:#fdf6e0;color:#5c4a08;border-bottom:2px solid #ecd28a;padding:13px 16px;font-size:14px;line-height:1.55;font-family:system-ui,Arial,sans-serif"><strong>As funções desta página não carregaram neste visualizador.</strong> A calculadora, o Caderno de Obras e o PDF precisam do JavaScript liberado. Abra este arquivo no <strong>Chrome</strong> (ou em outro navegador) que tudo funciona: buscar serviços, adicionar ao caderno e gerar o orçamento.</div>
 <noscript><div style="background:#fdf6e0;color:#5c4a08;padding:13px 16px;font-size:14px;line-height:1.55;font-family:system-ui,Arial,sans-serif"><strong>JavaScript desligado.</strong> Abra este arquivo no Chrome com o JavaScript ativado para usar a calculadora e o Caderno de Obras.</div></noscript>
 <script>window.__vianaWatchdog=setTimeout(function(){if(!window.__vianaReady){var w=document.getElementById('jsWarn');if(w)w.style.display='block';}},4000);</script>
@@ -597,7 +258,7 @@ footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px
       <div class="topline">
         <div>
           <div class="brand">VIANA <em>CONSTRUÇÃO</em></div>
-          <div class="brand-sub">Inteligência em Obras</div>
+          <div class="brand-sub">Reforma e Construção · Inteligência em Obras</div>
         </div>
         <div class="status"><span class="dot"></span> Atendendo agora</div>
       </div>
@@ -608,16 +269,17 @@ footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px
           <a class="btn btn-gold" href="#calculadora">Montar meu orçamento</a>
           <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+um+or%C3%A7amento+com+a+Viana+Constru%C3%A7%C3%A3o" target="_blank" rel="noopener">Falar no WhatsApp</a>
         </div>
-        <div class="hero-facts">
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg> Teresina – Piauí</span>
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg> Orçamento por escrito</span>
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg> Pagamento por etapa entregue</span>
+        <button class="install-btn" id="installBtn" type="button">Instalar o aplicativo</button><div class="hero-facts">
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Teresina – Piauí</span>
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg> Orçamento por escrito</span>
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg> Pagamento por etapa entregue</span>
         </div>
       </div>
     </div>
   </header>
 
   <main>
+    <nav class="topnav" aria-label="Telas do site"><button type="button" data-screen="inicio" class="active">Início</button><button type="button" data-screen="atendimento">Atendimento</button><button type="button" data-screen="obras">Obras</button><button type="button" data-screen="calculadora">Calculadora</button><button type="button" data-screen="caderno">Caderno de Obras</button><button type="button" data-screen="catalogo">Catálogo</button><button type="button" data-screen="youtube">YouTube</button><button type="button" data-screen="projetos">Projetos</button><button type="button" data-screen="contato">Contato</button></nav>
     <div class="sec-head">
       <p class="sec-kicker">Como funciona</p>
       <h2>Em 3 passos, você sabe quanto custa a mão de obra</h2>
@@ -634,24 +296,24 @@ footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px
     </div>
     <section class="modules" aria-label="Serviços Viana Construção">
       <article class="module" id="atendimento">
-        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path></svg></div>
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg></div>
         <div class="module-body"><h3>Atendimento direto</h3><p>Tire dúvidas e peça uma estimativa falando direto com a equipe no WhatsApp, sem robô enrolando.</p><a class="go" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+atendimento+da+Viana+Constru%C3%A7%C3%A3o" target="_blank" rel="noopener">Falar com a equipe →</a></div>
       </article>
       <article class="module" id="obras">
-        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"></path><path d="M4 20V8l6-5v17"></path><path d="M10 20V3l10 7v10"></path><path d="M14 8h2M14 12h2M14 16h2"></path></svg></div>
-        <div class="module-body"><h3>Planejamento de obras</h3><p>Organização de etapas, quantidades e orçamento da obra, com organização clara de etapas, quantidades e orçamento.</p><a class="go" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+planejamento+de+obras" target="_blank" rel="noopener">Conhecer o planejamento →</a></div>
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M4 20V8l6-5v17"/><path d="M10 20V3l10 7v10"/><path d="M14 8h2M14 12h2M14 16h2"/></svg></div>
+        <div class="module-body"><h3>Planejamento de obras</h3><p>Organização clara de etapas, quantidades e orçamento da obra.</p><a class="go" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+planejamento+de+obras" target="_blank" rel="noopener">Conhecer o planejamento →</a></div>
       </article>
       <article class="module">
-        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"></rect><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg></div>
-        <div class="module-body"><h3>Calculadora de serviços</h3><p>Preços de mão de obra pesquisados em Teresina. Informe as quantidades e veja o valor de cada serviço na hora.</p><a class="go" href="#calculadora">Abrir a calculadora →</a></div>
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div>
+        <div class="module-body"><h3>Calculadora de serviços</h3><p>Preços de mão de obra em Teresina. Informe as quantidades e veja o valor de cada serviço na hora.</p><a class="go" href="#calculadora">Abrir a calculadora →</a></div>
       </article>
       <article class="module" id="catalogo">
-        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"></circle><circle cx="19" cy="21" r="1.6"></circle><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"></path></svg></div>
-        <div class="module-body"><h3>Catálogo de produtos</h3><p>Confira os produtos para construção e reforma na nossa loja no PicPay. Destaque: Levantamento de Parede Cerâmica - por m².</p><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra/produtos/6b08cafe7bef6aa108823d4f" target="_blank" rel="noopener">Ver produto em destaque →</a></div>
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></div>
+        <div class="module-body"><h3>Catálogo de produtos</h3><p>Confira os produtos para construção e reforma na nossa loja no PicPay. Destaque: Levantamento de Parede Cerâmica - por m².</p><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra/produtos/6b08cafe7bef6aa108823d4f" target="_blank" rel="noopener">Ver produto em destaque →</a><br><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra" target="_blank" rel="noopener">Ver o catálogo completo →</a></div>
       </article>
       <article class="module" id="youtube">
-        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"></rect><path d="m10.2 9.3 4.8 2.7-4.8 2.7Z" fill="currentColor" stroke="none"></path></svg></div>
-        <div class="module-body"><h3>Canal no YouTube</h3><p>Vídeos da Viana Construção: obras reais, preços de mão de obra em Teresina, pintura, forro de PVC, contrapiso, alvenaria e muito mais, direto da obra.</p><a class="go" href="https://youtube.com/@VianaConstrucao" target="_blank" rel="noopener">Assistir aos vídeos →</a></div>
+        <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10.2 9.3 4.8 2.7-4.8 2.7Z" fill="currentColor" stroke="none"/></svg></div>
+        <div class="module-body"><h3>Canal no YouTube</h3><p>Vídeos da Viana Construção: obras reais, preços de mão de obra em Teresina, pintura, forro de PVC, contrapiso, alvenaria e muito mais, direto da obra.</p><a class="go" href="https://youtube.com/@antoniovianapedreiroantoniovia" target="_blank" rel="noopener">Assistir aos vídeos →</a></div>
       </article>
     </section>
 
@@ -679,10 +341,10 @@ footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px
           <button class="calc-chip" data-filter="hidraulica" type="button">Esgoto e água</button>
           <button class="calc-chip" data-filter="obras" type="button">Obras e telhado</button>
         </div>
-        <p class="calc-count" id="calcCount">35 serviços encontrados. Toque em “Adicionar ao Caderno de Obras” nos serviços que você quer.</p>
+        <p class="calc-count" id="calcCount"></p>
       </div>
 
-      <div id="calcCards"><div class="calc-sec" data-cat="equipe"><div class="calc-sec-head"><h3>Equipe e diárias</h3><p>Para reparo indefinido, diária. Para escopo claro, feche por m²/empreitada — sai mais barato.</p></div><div class="calc-grid"><article class="svc" data-cat="equipe" data-name="equipe econômica — pedreiro polivalente + ajudante equipe e diárias"><div class="svc-top"><h4>Equipe econômica — pedreiro polivalente + ajudante</h4><div class="svc-price"><strong>R$&nbsp;300,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-equipe2">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-equipe2" value="300"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="equipe2" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-equipe2" value="" placeholder="0" aria-label="Quantidade de Equipe econômica — pedreiro polivalente + ajudante"><button type="button" data-step="1" data-target="equipe2" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-equipe2">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="equipe2">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do pedreiro (avulso) equipe e diárias"><div class="svc-top"><h4>Diária do pedreiro (avulso)</h4><div class="svc-price"><strong>R$&nbsp;180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-pedreiro">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-pedreiro" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-pedreiro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-pedreiro" value="" placeholder="0" aria-label="Quantidade de Diária do pedreiro (avulso)"><button type="button" data-step="1" data-target="diaria-pedreiro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-pedreiro">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-pedreiro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do ajudante / servente equipe e diárias"><div class="svc-top"><h4>Diária do ajudante / servente</h4><div class="svc-price"><strong>R$&nbsp;120,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-ajudante">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-ajudante" value="120"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-ajudante" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-ajudante" value="" placeholder="0" aria-label="Quantidade de Diária do ajudante / servente"><button type="button" data-step="1" data-target="diaria-ajudante" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-ajudante">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-ajudante">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do eletricista equipe e diárias"><div class="svc-top"><h4>Diária do eletricista</h4><div class="svc-price"><strong>R$&nbsp;220,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-eletricista">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-eletricista" value="220"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-eletricista" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-eletricista" value="" placeholder="0" aria-label="Quantidade de Diária do eletricista"><button type="button" data-step="1" data-target="diaria-eletricista" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-eletricista">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-eletricista">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do encanador equipe e diárias"><div class="svc-top"><h4>Diária do encanador</h4><div class="svc-price"><strong>R$&nbsp;180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-encanador">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-encanador" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-encanador" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-encanador" value="" placeholder="0" aria-label="Quantidade de Diária do encanador"><button type="button" data-step="1" data-target="diaria-encanador" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-encanador">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-encanador">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do pintor (referência) equipe e diárias"><div class="svc-top"><h4>Diária do pintor (referência)</h4><div class="svc-price"><strong>R$&nbsp;180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-pintor">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-pintor" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-pintor" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-pintor" value="" placeholder="0" aria-label="Quantidade de Diária do pintor (referência)"><button type="button" data-step="1" data-target="diaria-pintor" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-pintor">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="diaria-pintor">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="paredes"><div class="calc-sec-head"><h3>Paredes, piso, forro e pintura</h3><p>Preço por m² de mão de obra. Use “Calcular área” quando tiver largura e altura/comprimento.</p></div><div class="calc-grid"><article class="svc" data-cat="paredes" data-name="remover reboco descascando e refazer reboco paredes, piso, forro e pintura"><div class="svc-top"><h4>Remover reboco descascando e refazer reboco</h4><div class="svc-price"><strong>R$&nbsp;30,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-reboco">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-reboco" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="reboco" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-reboco" value="" placeholder="0" aria-label="Quantidade de Remover reboco descascando e refazer reboco"><button type="button" data-step="1" data-target="reboco" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-reboco">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-reboco" placeholder="0"></div><div class="field"><label for="h-reboco">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-reboco" placeholder="0"></div><button class="btn-sm" type="button" data-area="reboco">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-reboco">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="reboco">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="piso sobre piso — cerâmica comum paredes, piso, forro e pintura"><div class="svc-top"><h4>Piso sobre piso — cerâmica comum</h4><div class="svc-price"><strong>R$&nbsp;35,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-piso-sobre-piso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-piso-sobre-piso" value="35"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="piso-sobre-piso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-piso-sobre-piso" value="" placeholder="0" aria-label="Quantidade de Piso sobre piso — cerâmica comum"><button type="button" data-step="1" data-target="piso-sobre-piso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-piso-sobre-piso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-piso-sobre-piso" placeholder="0"></div><div class="field"><label for="h-piso-sobre-piso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-piso-sobre-piso" placeholder="0"></div><button class="btn-sm" type="button" data-area="piso-sobre-piso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-piso-sobre-piso">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="piso-sobre-piso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="remover piso antigo paredes, piso, forro e pintura"><div class="svc-top"><h4>Remover piso antigo</h4><div class="svc-price"><strong>R$&nbsp;25,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-remover-piso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-remover-piso" value="25"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="remover-piso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-remover-piso" value="" placeholder="0" aria-label="Quantidade de Remover piso antigo"><button type="button" data-step="1" data-target="remover-piso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-remover-piso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-remover-piso" placeholder="0"></div><div class="field"><label for="h-remover-piso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-remover-piso" placeholder="0"></div><button class="btn-sm" type="button" data-area="remover-piso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-remover-piso">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="remover-piso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="contrapiso / regularização paredes, piso, forro e pintura"><div class="svc-top"><h4>Contrapiso / regularização</h4><div class="svc-price"><strong>R$&nbsp;30,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-contrapiso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-contrapiso" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="contrapiso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-contrapiso" value="" placeholder="0" aria-label="Quantidade de Contrapiso / regularização"><button type="button" data-step="1" data-target="contrapiso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-contrapiso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-contrapiso" placeholder="0"></div><div class="field"><label for="h-contrapiso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-contrapiso" placeholder="0"></div><button class="btn-sm" type="button" data-area="contrapiso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-contrapiso">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="contrapiso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="forro de pvc — só mão de obra paredes, piso, forro e pintura"><div class="svc-top"><h4>Forro de PVC — só mão de obra</h4><div class="svc-price"><strong>R$&nbsp;22,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-forro-pvc">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-forro-pvc" value="22"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="forro-pvc" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-forro-pvc" value="" placeholder="0" aria-label="Quantidade de Forro de PVC — só mão de obra"><button type="button" data-step="1" data-target="forro-pvc" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-forro-pvc">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-forro-pvc" placeholder="0"></div><div class="field"><label for="h-forro-pvc">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-forro-pvc" placeholder="0"></div><button class="btn-sm" type="button" data-area="forro-pvc">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-forro-pvc">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="forro-pvc">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura interna simples (pva, sem massa) paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura interna simples (PVA, sem massa)</h4><div class="svc-price"><strong>R$&nbsp;8,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-int-simples">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-int-simples" value="8"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-int-simples" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-int-simples" value="" placeholder="0" aria-label="Quantidade de Pintura interna simples (PVA, sem massa)"><button type="button" data-step="1" data-target="pintura-int-simples" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-int-simples">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-int-simples" placeholder="0"></div><div class="field"><label for="h-pintura-int-simples">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-int-simples" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-int-simples">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-int-simples">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="pintura-int-simples">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura interna com massa corrida paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura interna com massa corrida</h4><div class="svc-price"><strong>R$&nbsp;12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-int-massa">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-int-massa" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-int-massa" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-int-massa" value="" placeholder="0" aria-label="Quantidade de Pintura interna com massa corrida"><button type="button" data-step="1" data-target="pintura-int-massa" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-int-massa">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-int-massa" placeholder="0"></div><div class="field"><label for="h-pintura-int-massa">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-int-massa" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-int-massa">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-int-massa">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="pintura-int-massa">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura externa simples / fachada paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura externa simples / fachada</h4><div class="svc-price"><strong>R$&nbsp;12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-ext">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-ext" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-ext" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-ext" value="" placeholder="0" aria-label="Quantidade de Pintura externa simples / fachada"><button type="button" data-step="1" data-target="pintura-ext" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-ext">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-ext" placeholder="0"></div><div class="field"><label for="h-pintura-ext">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-ext" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-ext">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-ext">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="pintura-ext">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="massa corrida — só aplicação (separada) paredes, piso, forro e pintura"><div class="svc-top"><h4>Massa corrida — só aplicação (separada)</h4><div class="svc-price"><strong>R$&nbsp;12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-massa">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-massa" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="massa" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-massa" value="" placeholder="0" aria-label="Quantidade de Massa corrida — só aplicação (separada)"><button type="button" data-step="1" data-target="massa" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-massa">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-massa" placeholder="0"></div><div class="field"><label for="h-massa">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-massa" placeholder="0"></div><button class="btn-sm" type="button" data-area="massa">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-massa">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="massa">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="eletrica"><div class="calc-sec-head"><h3>Elétrica</h3><p>Segurança não é item de economia: circuito dedicado para chuveiro, DR em áreas molhadas, DPS e aterramento pela NBR 5410.</p></div><div class="calc-grid"><article class="svc" data-cat="eletrica" data-name="ponto elétrico simples (tomada/luz, perto) elétrica"><div class="svc-top"><h4>Ponto elétrico simples (tomada/luz, perto)</h4><div class="svc-price"><strong>R$&nbsp;80,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-eletrico-simples">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-eletrico-simples" value="80"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-eletrico-simples" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-eletrico-simples" value="" placeholder="0" aria-label="Quantidade de Ponto elétrico simples (tomada/luz, perto)"><button type="button" data-step="1" data-target="ponto-eletrico-simples" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-eletrico-simples">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ponto-eletrico-simples">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="eletrica" data-name="ponto elétrico com rasgo e fiação nova elétrica"><div class="svc-top"><h4>Ponto elétrico com rasgo e fiação nova</h4><div class="svc-price"><strong>R$&nbsp;120,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-eletrico-rasgo">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-eletrico-rasgo" value="120"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-eletrico-rasgo" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-eletrico-rasgo" value="" placeholder="0" aria-label="Quantidade de Ponto elétrico com rasgo e fiação nova"><button type="button" data-step="1" data-target="ponto-eletrico-rasgo" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-eletrico-rasgo">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ponto-eletrico-rasgo">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="eletrica" data-name="quadro de distribuição simples — troca/montagem elétrica"><div class="svc-top"><h4>Quadro de distribuição simples — troca/montagem</h4><div class="svc-price"><strong>R$&nbsp;350,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-quadro">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-quadro" value="350"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="quadro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-quadro" value="" placeholder="0" aria-label="Quantidade de Quadro de distribuição simples — troca/montagem"><button type="button" data-step="1" data-target="quadro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-quadro">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="quadro">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="hidraulica"><div class="calc-sec-head"><h3>Esgoto e água</h3><p>Agrupar vários pontos no mesmo banheiro/cozinha e fechar por empreitada/diária sai mais barato que somar ponto a ponto.</p></div><div class="calc-grid"><article class="svc" data-cat="hidraulica" data-name="ponto de esgoto novo (banheiro/cozinha) esgoto e água"><div class="svc-top"><h4>Ponto de esgoto novo (banheiro/cozinha)</h4><div class="svc-price"><strong>R$&nbsp;180,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-esgoto">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-esgoto" value="180"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-esgoto" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-esgoto" value="" placeholder="0" aria-label="Quantidade de Ponto de esgoto novo (banheiro/cozinha)"><button type="button" data-step="1" data-target="ponto-esgoto" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-esgoto">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ponto-esgoto">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="tubulação de esgoto esgoto e água"><div class="svc-top"><h4>Tubulação de esgoto</h4><div class="svc-price"><strong>R$&nbsp;35,00</strong><small>por m · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-tubulacao-esgoto">Preço (R$ / m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-tubulacao-esgoto" value="35"></div><div class="field"><label>Quantidade (m)</label><div class="stepper"><button type="button" data-step="-1" data-target="tubulacao-esgoto" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-tubulacao-esgoto" value="" placeholder="0" aria-label="Quantidade de Tubulação de esgoto"><button type="button" data-step="1" data-target="tubulacao-esgoto" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-tubulacao-esgoto">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="tubulacao-esgoto">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="ponto de água fria novo esgoto e água"><div class="svc-top"><h4>Ponto de água fria novo</h4><div class="svc-price"><strong>R$&nbsp;150,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-agua">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-agua" value="150"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-agua" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-agua" value="" placeholder="0" aria-label="Quantidade de Ponto de água fria novo"><button type="button" data-step="1" data-target="ponto-agua" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-agua">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ponto-agua">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="caixa d'água até 1.000 l instalada + encanação esgoto e água"><div class="svc-top"><h4>Caixa d'água até 1.000 L instalada + encanação</h4><div class="svc-price"><strong>R$&nbsp;280,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-caixa-agua">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-caixa-agua" value="280"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="caixa-agua" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-caixa-agua" value="" placeholder="0" aria-label="Quantidade de Caixa d'água até 1.000 L instalada + encanação"><button type="button" data-step="1" data-target="caixa-agua" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-caixa-agua">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="caixa-agua">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="ligação simples de banheiro (ampliação/reforma) esgoto e água"><div class="svc-top"><h4>Ligação simples de banheiro (ampliação/reforma)</h4><div class="svc-price"><strong>R$&nbsp;650,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ligacao-banheiro">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ligacao-banheiro" value="650"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="ligacao-banheiro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ligacao-banheiro" value="" placeholder="0" aria-label="Quantidade de Ligação simples de banheiro (ampliação/reforma)"><button type="button" data-step="1" data-target="ligacao-banheiro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ligacao-banheiro">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="ligacao-banheiro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="encanamento completo de banheiro (refazer hidráulica) esgoto e água"><div class="svc-top"><h4>Encanamento completo de banheiro (refazer hidráulica)</h4><div class="svc-price"><strong>R$&nbsp;1.500,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-encanamento-completo">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-encanamento-completo" value="1500"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="encanamento-completo" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-encanamento-completo" value="" placeholder="0" aria-label="Quantidade de Encanamento completo de banheiro (refazer hidráulica)"><button type="button" data-step="1" data-target="encanamento-completo" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-encanamento-completo">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="encanamento-completo">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="obras"><div class="calc-sec-head"><h3>Obras, telhado e acabamentos</h3><p>Serviços de construção e reforma para casas e comércios. Materiais não incluídos.</p></div><div class="calc-grid"><article class="svc" data-cat="obras" data-name="levantamento de parede cerâmica obras telhado acabamentos"><div class="svc-top"><h4>Levantamento de parede cerâmica</h4><div class="svc-price"><strong>R$ 60.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-levantamento-parede">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-levantamento-parede" value="60"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="levantamento-parede" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-levantamento-parede" value="" placeholder="0" aria-label="Quantidade de Levantamento de parede cerâmica"><button type="button" data-step="1" data-target="levantamento-parede" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-levantamento-parede">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="levantamento-parede">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="construção de muro obras telhado acabamentos"><div class="svc-top"><h4>Construção de muro</h4><div class="svc-price"><strong>R$ 90.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-muro">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-muro" value="90"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="muro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-muro" value="" placeholder="0" aria-label="Quantidade de Construção de muro"><button type="button" data-step="1" data-target="muro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-muro">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="muro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="telhado — revisão / troca de telha obras telhado acabamentos"><div class="svc-top"><h4>Telhado — revisão / troca de telha</h4><div class="svc-price"><strong>R$ 45.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-telhado-revisao">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-telhado-revisao" value="45"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="telhado-revisao" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-telhado-revisao" value="" placeholder="0" aria-label="Quantidade de Telhado — revisão / troca de telha"><button type="button" data-step="1" data-target="telhado-revisao" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-telhado-revisao">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="telhado-revisao">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="telhamento novo — só mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Telhamento novo — só mão de obra</h4><div class="svc-price"><strong>R$ 70.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-telhamento">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-telhamento" value="70"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="telhamento" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-telhamento" value="" placeholder="0" aria-label="Quantidade de Telhamento novo — só mão de obra"><button type="button" data-step="1" data-target="telhamento" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-telhamento">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="telhamento">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="impermeabilização de laje obras telhado acabamentos"><div class="svc-top"><h4>Impermeabilização de laje</h4><div class="svc-price"><strong>R$ 60.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-impermeabilizacao-laje">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-impermeabilizacao-laje" value="60"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="impermeabilizacao-laje" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-impermeabilizacao-laje" value="" placeholder="0" aria-label="Quantidade de Impermeabilização de laje"><button type="button" data-step="1" data-target="impermeabilizacao-laje" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-impermeabilizacao-laje">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="impermeabilizacao-laje">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="textura acrílica — aplicação obras telhado acabamentos"><div class="svc-top"><h4>Textura acrílica — aplicação</h4><div class="svc-price"><strong>R$ 30.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-textura">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-textura" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="textura" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-textura" value="" placeholder="0" aria-label="Quantidade de Textura acrílica — aplicação"><button type="button" data-step="1" data-target="textura" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-textura">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="textura">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="grafiato — aplicação obras telhado acabamentos"><div class="svc-top"><h4>Grafiato — aplicação</h4><div class="svc-price"><strong>R$ 35.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-grafiato">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-grafiato" value="35"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="grafiato" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-grafiato" value="" placeholder="0" aria-label="Quantidade de Grafiato — aplicação"><button type="button" data-step="1" data-target="grafiato" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-grafiato">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="grafiato">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="viga baldrame + impermeabilização obras telhado acabamentos"><div class="svc-top"><h4>Viga baldrame + impermeabilização</h4><div class="svc-price"><strong>R$ 70.00</strong><small>por m · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-viga-baldrame">Preço (R$ / m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-viga-baldrame" value="70"></div><div class="field"><label>Quantidade (m)</label><div class="stepper"><button type="button" data-step="-1" data-target="viga-baldrame" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-viga-baldrame" value="" placeholder="0" aria-label="Quantidade de Viga baldrame + impermeabilização"><button type="button" data-step="1" data-target="viga-baldrame" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-viga-baldrame">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="viga-baldrame">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="sapata 90x90cm — mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Sapata 90x90cm — mão de obra</h4><div class="svc-price"><strong>R$ 280.00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-sapata">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-sapata" value="280"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="sapata" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-sapata" value="" placeholder="0" aria-label="Quantidade de Sapata 90x90cm — mão de obra"><button type="button" data-step="1" data-target="sapata" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-sapata">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="sapata">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="estaca + bloco — mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Estaca + bloco — mão de obra</h4><div class="svc-price"><strong>R$ 650.00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-estaca-bloco">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-estaca-bloco" value="650"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="estaca-bloco" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-estaca-bloco" value="" placeholder="0" aria-label="Quantidade de Estaca + bloco — mão de obra"><button type="button" data-step="1" data-target="estaca-bloco" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-estaca-bloco">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="estaca-bloco">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="visita técnica / orçamento em obra obras telhado acabamentos"><div class="svc-top"><h4>Visita técnica / orçamento em obra</h4><div class="svc-price"><strong>R$ 50.00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-visita-tecnica">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-visita-tecnica" value="50"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="visita-tecnica" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-visita-tecnica" value="" placeholder="0" aria-label="Quantidade de Visita técnica / orçamento em obra"><button type="button" data-step="1" data-target="visita-tecnica" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-visita-tecnica">R$&nbsp;0,00</strong></div><button class="add-btn" type="button" data-add="visita-tecnica">+ Adicionar ao Caderno de Obras</button></div></article></div></div></div>
+      <div id="calcCards"><div class="calc-sec" data-cat="equipe"><div class="calc-sec-head"><h3>Equipe e diárias</h3><p>Para reparo indefinido, diária. Para escopo claro, feche por m²/empreitada — sai mais barato.</p></div><div class="calc-grid"><article class="svc" data-cat="equipe" data-name="equipe econômica — pedreiro polivalente + ajudante equipe e diárias"><div class="svc-top"><h4>Equipe econômica — pedreiro polivalente + ajudante</h4><div class="svc-price"><strong>R$ 300,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-equipe2">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-equipe2" value="300"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="equipe2" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-equipe2" value="" placeholder="0" aria-label="Quantidade de Equipe econômica — pedreiro polivalente + ajudante"><button type="button" data-step="1" data-target="equipe2" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-equipe2">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="equipe2">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do pedreiro (avulso) equipe e diárias"><div class="svc-top"><h4>Diária do pedreiro (avulso)</h4><div class="svc-price"><strong>R$ 180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-pedreiro">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-pedreiro" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-pedreiro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-pedreiro" value="" placeholder="0" aria-label="Quantidade de Diária do pedreiro (avulso)"><button type="button" data-step="1" data-target="diaria-pedreiro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-pedreiro">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-pedreiro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do ajudante / servente equipe e diárias"><div class="svc-top"><h4>Diária do ajudante / servente</h4><div class="svc-price"><strong>R$ 120,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-ajudante">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-ajudante" value="120"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-ajudante" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-ajudante" value="" placeholder="0" aria-label="Quantidade de Diária do ajudante / servente"><button type="button" data-step="1" data-target="diaria-ajudante" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-ajudante">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-ajudante">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do eletricista equipe e diárias"><div class="svc-top"><h4>Diária do eletricista</h4><div class="svc-price"><strong>R$ 220,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-eletricista">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-eletricista" value="220"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-eletricista" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-eletricista" value="" placeholder="0" aria-label="Quantidade de Diária do eletricista"><button type="button" data-step="1" data-target="diaria-eletricista" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-eletricista">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-eletricista">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do encanador equipe e diárias"><div class="svc-top"><h4>Diária do encanador</h4><div class="svc-price"><strong>R$ 180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-encanador">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-encanador" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-encanador" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-encanador" value="" placeholder="0" aria-label="Quantidade de Diária do encanador"><button type="button" data-step="1" data-target="diaria-encanador" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-encanador">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-encanador">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do pintor (referência) equipe e diárias"><div class="svc-top"><h4>Diária do pintor (referência)</h4><div class="svc-price"><strong>R$ 180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-pintor">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-pintor" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-pintor" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-pintor" value="" placeholder="0" aria-label="Quantidade de Diária do pintor (referência)"><button type="button" data-step="1" data-target="diaria-pintor" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-pintor">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-pintor">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="paredes"><div class="calc-sec-head"><h3>Paredes, piso, forro e pintura</h3><p>Preço por m² de mão de obra. Use “Calcular área” quando tiver largura e altura/comprimento.</p></div><div class="calc-grid"><article class="svc" data-cat="paredes" data-name="remover reboco descascando e refazer reboco paredes, piso, forro e pintura"><div class="svc-top"><h4>Remover reboco descascando e refazer reboco</h4><div class="svc-price"><strong>R$ 30,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-reboco">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-reboco" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="reboco" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-reboco" value="" placeholder="0" aria-label="Quantidade de Remover reboco descascando e refazer reboco"><button type="button" data-step="1" data-target="reboco" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-reboco">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-reboco" placeholder="0"></div><div class="field"><label for="h-reboco">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-reboco" placeholder="0"></div><button class="btn-sm" type="button" data-area="reboco">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-reboco">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="reboco">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="piso sobre piso — cerâmica comum paredes, piso, forro e pintura"><div class="svc-top"><h4>Piso sobre piso — cerâmica comum</h4><div class="svc-price"><strong>R$ 35,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-piso-sobre-piso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-piso-sobre-piso" value="35"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="piso-sobre-piso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-piso-sobre-piso" value="" placeholder="0" aria-label="Quantidade de Piso sobre piso — cerâmica comum"><button type="button" data-step="1" data-target="piso-sobre-piso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-piso-sobre-piso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-piso-sobre-piso" placeholder="0"></div><div class="field"><label for="h-piso-sobre-piso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-piso-sobre-piso" placeholder="0"></div><button class="btn-sm" type="button" data-area="piso-sobre-piso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-piso-sobre-piso">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="piso-sobre-piso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="remover piso antigo paredes, piso, forro e pintura"><div class="svc-top"><h4>Remover piso antigo</h4><div class="svc-price"><strong>R$ 25,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-remover-piso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-remover-piso" value="25"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="remover-piso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-remover-piso" value="" placeholder="0" aria-label="Quantidade de Remover piso antigo"><button type="button" data-step="1" data-target="remover-piso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-remover-piso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-remover-piso" placeholder="0"></div><div class="field"><label for="h-remover-piso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-remover-piso" placeholder="0"></div><button class="btn-sm" type="button" data-area="remover-piso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-remover-piso">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="remover-piso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="contrapiso / regularização paredes, piso, forro e pintura"><div class="svc-top"><h4>Contrapiso / regularização</h4><div class="svc-price"><strong>R$ 30,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-contrapiso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-contrapiso" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="contrapiso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-contrapiso" value="" placeholder="0" aria-label="Quantidade de Contrapiso / regularização"><button type="button" data-step="1" data-target="contrapiso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-contrapiso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-contrapiso" placeholder="0"></div><div class="field"><label for="h-contrapiso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-contrapiso" placeholder="0"></div><button class="btn-sm" type="button" data-area="contrapiso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-contrapiso">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="contrapiso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="forro de pvc — só mão de obra paredes, piso, forro e pintura"><div class="svc-top"><h4>Forro de PVC — só mão de obra</h4><div class="svc-price"><strong>R$ 22,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-forro-pvc">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-forro-pvc" value="22"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="forro-pvc" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-forro-pvc" value="" placeholder="0" aria-label="Quantidade de Forro de PVC — só mão de obra"><button type="button" data-step="1" data-target="forro-pvc" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-forro-pvc">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-forro-pvc" placeholder="0"></div><div class="field"><label for="h-forro-pvc">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-forro-pvc" placeholder="0"></div><button class="btn-sm" type="button" data-area="forro-pvc">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-forro-pvc">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="forro-pvc">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura interna simples (pva, sem massa) paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura interna simples (PVA, sem massa)</h4><div class="svc-price"><strong>R$ 8,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-int-simples">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-int-simples" value="8"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-int-simples" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-int-simples" value="" placeholder="0" aria-label="Quantidade de Pintura interna simples (PVA, sem massa)"><button type="button" data-step="1" data-target="pintura-int-simples" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-int-simples">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-int-simples" placeholder="0"></div><div class="field"><label for="h-pintura-int-simples">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-int-simples" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-int-simples">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-int-simples">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="pintura-int-simples">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura interna com massa corrida paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura interna com massa corrida</h4><div class="svc-price"><strong>R$ 12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-int-massa">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-int-massa" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-int-massa" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-int-massa" value="" placeholder="0" aria-label="Quantidade de Pintura interna com massa corrida"><button type="button" data-step="1" data-target="pintura-int-massa" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-int-massa">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-int-massa" placeholder="0"></div><div class="field"><label for="h-pintura-int-massa">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-int-massa" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-int-massa">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-int-massa">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="pintura-int-massa">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura externa simples / fachada paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura externa simples / fachada</h4><div class="svc-price"><strong>R$ 12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-ext">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-ext" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-ext" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-ext" value="" placeholder="0" aria-label="Quantidade de Pintura externa simples / fachada"><button type="button" data-step="1" data-target="pintura-ext" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-ext">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-ext" placeholder="0"></div><div class="field"><label for="h-pintura-ext">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-ext" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-ext">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-ext">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="pintura-ext">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="massa corrida — só aplicação (separada) paredes, piso, forro e pintura"><div class="svc-top"><h4>Massa corrida — só aplicação (separada)</h4><div class="svc-price"><strong>R$ 12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-massa">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-massa" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="massa" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-massa" value="" placeholder="0" aria-label="Quantidade de Massa corrida — só aplicação (separada)"><button type="button" data-step="1" data-target="massa" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-massa">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-massa" placeholder="0"></div><div class="field"><label for="h-massa">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-massa" placeholder="0"></div><button class="btn-sm" type="button" data-area="massa">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-massa">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="massa">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="eletrica"><div class="calc-sec-head"><h3>Elétrica</h3><p>Segurança não é item de economia: circuito dedicado para chuveiro, DR em áreas molhadas, DPS e aterramento pela NBR 5410.</p></div><div class="calc-grid"><article class="svc" data-cat="eletrica" data-name="ponto elétrico simples (tomada/luz, perto) elétrica"><div class="svc-top"><h4>Ponto elétrico simples (tomada/luz, perto)</h4><div class="svc-price"><strong>R$ 80,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-eletrico-simples">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-eletrico-simples" value="80"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-eletrico-simples" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-eletrico-simples" value="" placeholder="0" aria-label="Quantidade de Ponto elétrico simples (tomada/luz, perto)"><button type="button" data-step="1" data-target="ponto-eletrico-simples" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-eletrico-simples">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ponto-eletrico-simples">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="eletrica" data-name="ponto elétrico com rasgo e fiação nova elétrica"><div class="svc-top"><h4>Ponto elétrico com rasgo e fiação nova</h4><div class="svc-price"><strong>R$ 120,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-eletrico-rasgo">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-eletrico-rasgo" value="120"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-eletrico-rasgo" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-eletrico-rasgo" value="" placeholder="0" aria-label="Quantidade de Ponto elétrico com rasgo e fiação nova"><button type="button" data-step="1" data-target="ponto-eletrico-rasgo" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-eletrico-rasgo">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ponto-eletrico-rasgo">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="eletrica" data-name="quadro de distribuição simples — troca/montagem elétrica"><div class="svc-top"><h4>Quadro de distribuição simples — troca/montagem</h4><div class="svc-price"><strong>R$ 350,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-quadro">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-quadro" value="350"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="quadro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-quadro" value="" placeholder="0" aria-label="Quantidade de Quadro de distribuição simples — troca/montagem"><button type="button" data-step="1" data-target="quadro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-quadro">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="quadro">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="hidraulica"><div class="calc-sec-head"><h3>Esgoto e água</h3><p>Agrupar vários pontos no mesmo banheiro/cozinha e fechar por empreitada/diária sai mais barato que somar ponto a ponto.</p></div><div class="calc-grid"><article class="svc" data-cat="hidraulica" data-name="ponto de esgoto novo (banheiro/cozinha) esgoto e água"><div class="svc-top"><h4>Ponto de esgoto novo (banheiro/cozinha)</h4><div class="svc-price"><strong>R$ 180,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-esgoto">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-esgoto" value="180"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-esgoto" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-esgoto" value="" placeholder="0" aria-label="Quantidade de Ponto de esgoto novo (banheiro/cozinha)"><button type="button" data-step="1" data-target="ponto-esgoto" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-esgoto">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ponto-esgoto">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="tubulação de esgoto esgoto e água"><div class="svc-top"><h4>Tubulação de esgoto</h4><div class="svc-price"><strong>R$ 35,00</strong><small>por m · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-tubulacao-esgoto">Preço (R$ / m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-tubulacao-esgoto" value="35"></div><div class="field"><label>Quantidade (m)</label><div class="stepper"><button type="button" data-step="-1" data-target="tubulacao-esgoto" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-tubulacao-esgoto" value="" placeholder="0" aria-label="Quantidade de Tubulação de esgoto"><button type="button" data-step="1" data-target="tubulacao-esgoto" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-tubulacao-esgoto">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="tubulacao-esgoto">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="ponto de água fria novo esgoto e água"><div class="svc-top"><h4>Ponto de água fria novo</h4><div class="svc-price"><strong>R$ 150,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-agua">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-agua" value="150"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-agua" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-agua" value="" placeholder="0" aria-label="Quantidade de Ponto de água fria novo"><button type="button" data-step="1" data-target="ponto-agua" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-agua">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ponto-agua">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="caixa d'água até 1.000 l instalada + encanação esgoto e água"><div class="svc-top"><h4>Caixa d'água até 1.000 L instalada + encanação</h4><div class="svc-price"><strong>R$ 280,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-caixa-agua">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-caixa-agua" value="280"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="caixa-agua" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-caixa-agua" value="" placeholder="0" aria-label="Quantidade de Caixa d'água até 1.000 L instalada + encanação"><button type="button" data-step="1" data-target="caixa-agua" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-caixa-agua">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="caixa-agua">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="ligação simples de banheiro (ampliação/reforma) esgoto e água"><div class="svc-top"><h4>Ligação simples de banheiro (ampliação/reforma)</h4><div class="svc-price"><strong>R$ 650,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ligacao-banheiro">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ligacao-banheiro" value="650"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="ligacao-banheiro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ligacao-banheiro" value="" placeholder="0" aria-label="Quantidade de Ligação simples de banheiro (ampliação/reforma)"><button type="button" data-step="1" data-target="ligacao-banheiro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ligacao-banheiro">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ligacao-banheiro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="encanamento completo de banheiro (refazer hidráulica) esgoto e água"><div class="svc-top"><h4>Encanamento completo de banheiro (refazer hidráulica)</h4><div class="svc-price"><strong>R$ 1.500,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-encanamento-completo">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-encanamento-completo" value="1500"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="encanamento-completo" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-encanamento-completo" value="" placeholder="0" aria-label="Quantidade de Encanamento completo de banheiro (refazer hidráulica)"><button type="button" data-step="1" data-target="encanamento-completo" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-encanamento-completo">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="encanamento-completo">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="obras"><div class="calc-sec-head"><h3>Obras, telhado e acabamentos</h3><p>Serviços de construção e reforma para casas e comércios. Materiais não incluídos.</p></div><div class="calc-grid"><article class="svc" data-cat="obras" data-name="levantamento de parede cerâmica obras telhado acabamentos"><div class="svc-top"><h4>Levantamento de parede cerâmica</h4><div class="svc-price"><strong>R$ 60.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-levantamento-parede">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-levantamento-parede" value="60"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="levantamento-parede" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-levantamento-parede" value="" placeholder="0" aria-label="Quantidade de Levantamento de parede cerâmica"><button type="button" data-step="1" data-target="levantamento-parede" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-levantamento-parede">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="levantamento-parede">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="construção de muro obras telhado acabamentos"><div class="svc-top"><h4>Construção de muro</h4><div class="svc-price"><strong>R$ 90.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-muro">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-muro" value="90"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="muro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-muro" value="" placeholder="0" aria-label="Quantidade de Construção de muro"><button type="button" data-step="1" data-target="muro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-muro">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="muro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="telhado — revisão / troca de telha obras telhado acabamentos"><div class="svc-top"><h4>Telhado — revisão / troca de telha</h4><div class="svc-price"><strong>R$ 45.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-telhado-revisao">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-telhado-revisao" value="45"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="telhado-revisao" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-telhado-revisao" value="" placeholder="0" aria-label="Quantidade de Telhado — revisão / troca de telha"><button type="button" data-step="1" data-target="telhado-revisao" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-telhado-revisao">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="telhado-revisao">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="telhamento novo — só mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Telhamento novo — só mão de obra</h4><div class="svc-price"><strong>R$ 70.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-telhamento">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-telhamento" value="70"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="telhamento" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-telhamento" value="" placeholder="0" aria-label="Quantidade de Telhamento novo — só mão de obra"><button type="button" data-step="1" data-target="telhamento" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-telhamento">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="telhamento">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="impermeabilização de laje obras telhado acabamentos"><div class="svc-top"><h4>Impermeabilização de laje</h4><div class="svc-price"><strong>R$ 60.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-impermeabilizacao-laje">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-impermeabilizacao-laje" value="60"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="impermeabilizacao-laje" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-impermeabilizacao-laje" value="" placeholder="0" aria-label="Quantidade de Impermeabilização de laje"><button type="button" data-step="1" data-target="impermeabilizacao-laje" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-impermeabilizacao-laje">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="impermeabilizacao-laje">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="textura acrílica — aplicação obras telhado acabamentos"><div class="svc-top"><h4>Textura acrílica — aplicação</h4><div class="svc-price"><strong>R$ 30.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-textura">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-textura" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="textura" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-textura" value="" placeholder="0" aria-label="Quantidade de Textura acrílica — aplicação"><button type="button" data-step="1" data-target="textura" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-textura">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="textura">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="grafiato — aplicação obras telhado acabamentos"><div class="svc-top"><h4>Grafiato — aplicação</h4><div class="svc-price"><strong>R$ 35.00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-grafiato">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-grafiato" value="35"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="grafiato" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-grafiato" value="" placeholder="0" aria-label="Quantidade de Grafiato — aplicação"><button type="button" data-step="1" data-target="grafiato" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-grafiato">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="grafiato">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="viga baldrame + impermeabilização obras telhado acabamentos"><div class="svc-top"><h4>Viga baldrame + impermeabilização</h4><div class="svc-price"><strong>R$ 70.00</strong><small>por m · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-viga-baldrame">Preço (R$ / m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-viga-baldrame" value="70"></div><div class="field"><label>Quantidade (m)</label><div class="stepper"><button type="button" data-step="-1" data-target="viga-baldrame" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-viga-baldrame" value="" placeholder="0" aria-label="Quantidade de Viga baldrame + impermeabilização"><button type="button" data-step="1" data-target="viga-baldrame" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-viga-baldrame">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="viga-baldrame">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="sapata 90x90cm — mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Sapata 90x90cm — mão de obra</h4><div class="svc-price"><strong>R$ 280.00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-sapata">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-sapata" value="280"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="sapata" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-sapata" value="" placeholder="0" aria-label="Quantidade de Sapata 90x90cm — mão de obra"><button type="button" data-step="1" data-target="sapata" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-sapata">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="sapata">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="estaca + bloco — mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Estaca + bloco — mão de obra</h4><div class="svc-price"><strong>R$ 650.00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-estaca-bloco">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-estaca-bloco" value="650"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="estaca-bloco" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-estaca-bloco" value="" placeholder="0" aria-label="Quantidade de Estaca + bloco — mão de obra"><button type="button" data-step="1" data-target="estaca-bloco" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-estaca-bloco">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="estaca-bloco">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="visita técnica / orçamento em obra obras telhado acabamentos"><div class="svc-top"><h4>Visita técnica / orçamento em obra</h4><div class="svc-price"><strong>R$ 50.00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-visita-tecnica">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-visita-tecnica" value="50"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="visita-tecnica" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-visita-tecnica" value="" placeholder="0" aria-label="Quantidade de Visita técnica / orçamento em obra"><button type="button" data-step="1" data-target="visita-tecnica" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-visita-tecnica">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="visita-tecnica">+ Adicionar ao Caderno de Obras</button></div></article></div></div></div>
 
       <div class="calc-foot-actions">
         <button class="btn-ghost" id="clearBtn" type="button">Limpar quantidades</button>
@@ -708,18 +370,18 @@ footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px
 
       <div id="nbContent"><div class="nb-empty"><strong>Seu caderno está vazio</strong>Volte à calculadora, informe a quantidade de cada serviço e toque em “Adicionar ao Caderno de Obras”.<br><a href="#calculadora">Ir para a calculadora ↑</a></div></div>
 
-      <div class="nb-total"><span>Total estimado — só mão de obra<small>Materiais não incluídos</small></span><strong id="nbTotal">R$&nbsp;0,00</strong></div>
+      <div class="nb-total"><span>Total estimado — só mão de obra<small>Materiais não incluídos</small></span><strong id="nbTotal">R$ 0,00</strong></div>
 
       <div class="nb-actions">
         <button class="btn btn-gold" id="printBtn" type="button">Gerar orçamento em PDF</button>
-        <a class="btn btn-wa" id="waSendBtn" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C%20quero%20um%20or%C3%A7amento%20com%20a%20Viana%20Constru%C3%A7%C3%A3o." target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+        <a class="btn btn-wa" id="waSendBtn" href="https://wa.me/5586994969565" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
         <button class="btn btn-outline-w" id="copyBudgetBtn" type="button">Copiar texto do orçamento</button>
         <button class="btn btn-outline-w" id="toggleBudgetBtn" type="button">Ver texto do orçamento</button>
         <button class="btn btn-outline-w" id="clearCartBtn" type="button">Esvaziar o caderno</button>
       </div>
       <p id="pdfNotice" style="display:none;background:rgba(245,185,13,.14);border:1px solid rgba(245,185,13,.55);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.55;color:#ffe9a8;margin:12px 0 0"></p>
-      <textarea id="budgetText" readonly="" aria-label="Texto do orçamento"></textarea>
-      <p class="nb-fineprint">Ao tocar em “Gerar orçamento em PDF”, o arquivo orcamento-viana-construcao.pdf é gerado e baixado na hora, pronto para enviar ou imprimir. Valores de referência de mão de obra (piso local publicado ou estimativa sinalizada em cada serviço). Orçamento fechado somente após medição e vistoria no local. Recomendação: pagamento por etapa entregue e tudo por escrito. Não economize cortando impermeabilização de área molhada, argamassa correta no piso sobre piso, DR/aterramento na elétrica e caimento/ventilação do esgoto.</p>
+      <textarea id="budgetText" readonly aria-label="Texto do orçamento"></textarea>
+      <p class="nb-fineprint">Ao tocar em “Gerar orçamento em PDF”, o arquivo orcamento-viana-construcao.pdf é gerado e baixado na hora, pronto para enviar ou imprimir. Valores de referência de mão de obra. Orçamento fechado somente após medição e vistoria no local. Recomendação: pagamento por etapa entregue e tudo por escrito. Não economize cortando impermeabilização de área molhada, argamassa correta no piso sobre piso, DR/aterramento na elétrica e caimento/ventilação do esgoto.</p>
     </section>
 
     <div class="sec-head">
@@ -743,31 +405,184 @@ footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px
       <p class="company-line">LINDEMBERG ANTONIO VIANA · CNPJ 40.232.119/0001-04 · Situação: ATIVA<br>Real Copagri, Teresina/PI · CEP 64006-090 · www.vianaconstrucao.com.br</p>
     </section>
 
-    <section class="codebox" aria-label="Código HTML desta página">
-      <h3>Código HTML desta página</h3>
-      <p>Copie o código completo da página — já com a calculadora e o Caderno de Obras — para usar no seu site ou hospedagem.</p>
-      <div class="code-actions">
-        <button class="code-btn" id="copyCodeBtn" type="button">Copiar código HTML completo</button>
-        <button class="code-btn ghost" id="toggleCodeBtn" type="button">Ver o código</button>
+    <footer>Viana Construção · Inteligência em Obras<br>Construindo um futuro melhor! · Teresina/PI</footer>
+
+    <div class="sec-head" data-proj-head="projetos">
+      <p class="sec-kicker">Ecossistema Viana</p>
+      <h2>Todos os projetos, num só lugar</h2>
+      <p>Reforma e Construção na frente, com os projetos de tecnologia, comércio local e educação organizados em módulos. Toque num projeto para abrir a tela dele.</p>
+    </div>
+    <section class="proj-grid" id="projetos" aria-label="Projetos do ecossistema Viana"><button type="button" class="proj-card" data-screen="ia-brasil-360"><h3>IA BRASIL 360</h3><p>24 telas principais + painel administrativo, banco SQLite e visual pronto para produção.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="construshop"><h3>Construshop</h3><p>20 telas, acesso por função e orçamento de construção com estimativa automática em segundos.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="ia-piaui-360"><h3>IA PIAUÍ 360</h3><p>IA para orçamento de construção no Piauí, da fundação ao acabamento de alto padrão, com chat consultivo ligado ao Caderno de Obras.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="casa-facil"><h3>Casa Fácil Teresina 360</h3><p>Plataforma de comércio e serviços locais, com foco inicial no Real Copagre, Zona Norte de Teresina, perto da Unimed Primavera.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="shopping-cidade"><h3>Shopping da Cidade 360 / IA BRASIL Shopping</h3><p>Comércio digital local ligado ao Casa Fácil: produtos, lojas, preços, estoque e fotos originais reais.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="vendedor-picpay"><h3>Vendedor Virtual PicPay</h3><p>Treinamento do vendedor existente do PicPay: produtos, serviços, medidas, quantidades, cálculos e itens complementares.</p><span class="proj-tag">Em treinamento</span></button><button type="button" class="proj-card" data-screen="ia-brasil-enem"><h3>IA_BRASIL_ENEM</h3><p>Base ENEM 1998–2027 com material oficial do INEP e 200 arquivos SQLite; conteúdo 2009/2010 e registro do material de 2011 em andamento.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="ludenga-os"><h3>LUDENGA OS</h3><p>React/Vite + Flask, memória/RAG, música, projetos, missões, agentes, avatar/XP e Core360.</p><span class="proj-tag">Alpha — Android/PWA Beta planejado</span></button><button type="button" class="proj-card" data-screen="laocorpus"><h3>Laocorpus</h3><p>Corpus pergunta-resposta para treino de Transformer, meta inicial de 200 itens, padronizado em JSONL.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="professor-eja"><h3>LLM Professor EJA / Professor do Alfabeto</h3><p>Transformer, tokenizer, embeddings e camadas de atenção visualizados em chat, com chat funcional inspirado no WhatsApp.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="chat-avatar"><h3>IA BRASIL Chat Avatar VR</h3><p>Assistente com avatar e voz, imagem profissional ultrarrealista com animações como piscar e mover a cabeça.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="atendente-virtual"><h3>Atendente Virtual</h3><p>Atendimento direto ao cliente pelo WhatsApp, ligado ao site, à calculadora, ao Caderno de Obras e ao catálogo.</p><span class="proj-tag">Em operação no site</span></button></section>
+
+    <section class="proj-screen" id="ia-brasil-360" aria-label="IA BRASIL 360">
+      <span class="proj-tag">Plataforma principal de IA</span>
+      <h2>IA BRASIL 360</h2>
+      <p>24 telas principais + painel administrativo, banco SQLite e visual pronto para produção.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Não alterar o banco original e não expor dados pessoais.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
       </div>
-      <textarea id="pageCode" readonly="" aria-label="Código HTML completo da página"></textarea>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+IA+BRASIL+360" target="_blank" rel="noopener">Falar no WhatsApp</a>
     </section>
 
-    <footer>Viana Construção · Inteligência em Obras<br>Construindo um futuro melhor! · Teresina/PI</footer>
+    <section class="proj-screen" id="construshop" aria-label="Construshop">
+      <span class="proj-tag">Orçamento de construção no aplicativo</span>
+      <h2>Construshop</h2>
+      <p>20 telas, acesso por função e orçamento de construção com estimativa automática em segundos.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Preservar a lógica que funciona; backup antes de alterar código.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Construshop" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="ia-piaui-360" aria-label="IA PIAUÍ 360">
+      <span class="proj-tag">Orçamento inteligente para o Piauí</span>
+      <h2>IA PIAUÍ 360</h2>
+      <p>IA para orçamento de construção no Piauí, da fundação ao acabamento de alto padrão, com chat consultivo ligado ao Caderno de Obras.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> SINAPI é referência: exige referência real, estado, competência e data.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+IA+PIAUÍ+360" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="casa-facil" aria-label="Casa Fácil Teresina 360">
+      <span class="proj-tag">Comércio e serviços locais</span>
+      <h2>Casa Fácil Teresina 360</h2>
+      <p>Plataforma de comércio e serviços locais, com foco inicial no Real Copagre, Zona Norte de Teresina, perto da Unimed Primavera.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Preço e disponibilidade só reais e verificáveis, sem inventar.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Casa+Fácil+Teresina+360" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="shopping-cidade" aria-label="Shopping da Cidade 360 / IA BRASIL Shopping">
+      <span class="proj-tag">Catálogo local com produtos reais</span>
+      <h2>Shopping da Cidade 360 / IA BRASIL Shopping</h2>
+      <p>Comércio digital local ligado ao Casa Fácil: produtos, lojas, preços, estoque e fotos originais reais.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Sem item fictício ou mock; preservar o banco e o Transformer Ciclo 13.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Shopping+da+Cidade+360+/+IA+BRASIL+Shopping" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="vendedor-picpay" aria-label="Vendedor Virtual PicPay">
+      <span class="proj-tag">Vendedor especializado em construção</span>
+      <h2>Vendedor Virtual PicPay</h2>
+      <p>Treinamento do vendedor existente do PicPay: produtos, serviços, medidas, quantidades, cálculos e itens complementares.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em treinamento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Separar material de mão de obra; nunca inventar preço, produto ou disponibilidade.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Vendedor+Virtual+PicPay" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="ia-brasil-enem" aria-label="IA_BRASIL_ENEM">
+      <span class="proj-tag">Base educacional ENEM</span>
+      <h2>IA_BRASIL_ENEM</h2>
+      <p>Base ENEM 1998–2027 com material oficial do INEP e 200 arquivos SQLite; conteúdo 2009/2010 e registro do material de 2011 em andamento.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Separar do IA BRASIL comercial; auditoria somente leitura, backup antes de modificar e nunca inventar questão ou gabarito oficial.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+IA_BRASIL_ENEM" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="ludenga-os" aria-label="LUDENGA OS">
+      <span class="proj-tag">Plataforma pessoal com agentes</span>
+      <h2>LUDENGA OS</h2>
+      <p>React/Vite + Flask, memória/RAG, música, projetos, missões, agentes, avatar/XP e Core360.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Alpha — Android/PWA Beta planejado</div>
+        <div class="proj-fact"><b>Regra principal:</b> Preservar o que já funciona; mudanças incrementais e controladas.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+LUDENGA+OS" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="laocorpus" aria-label="Laocorpus">
+      <span class="proj-tag">Corpus para treino de Transformer</span>
+      <h2>Laocorpus</h2>
+      <p>Corpus pergunta-resposta para treino de Transformer, meta inicial de 200 itens, padronizado em JSONL.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Revisar lotes pequenos e confirmar cada lote antes de seguir.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Laocorpus" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="professor-eja" aria-label="LLM Professor EJA / Professor do Alfabeto">
+      <span class="proj-tag">Modelo de linguagem educacional</span>
+      <h2>LLM Professor EJA / Professor do Alfabeto</h2>
+      <p>Transformer, tokenizer, embeddings e camadas de atenção visualizados em chat, com chat funcional inspirado no WhatsApp.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Não inventar informação; separar fato verificado de estimativa.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+LLM+Professor+EJA+/+Professor+do+Alfabeto" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="chat-avatar" aria-label="IA BRASIL Chat Avatar VR">
+      <span class="proj-tag">Avatar com voz</span>
+      <h2>IA BRASIL Chat Avatar VR</h2>
+      <p>Assistente com avatar e voz, imagem profissional ultrarrealista com animações como piscar e mover a cabeça.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
+        <div class="proj-fact"><b>Regra principal:</b> Resposta falada limpa e concisa, sem ler emojis, links nem código.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+IA+BRASIL+Chat+Avatar+VR" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
+
+    <section class="proj-screen" id="atendente-virtual" aria-label="Atendente Virtual">
+      <span class="proj-tag">Atendimento pelo WhatsApp</span>
+      <h2>Atendente Virtual</h2>
+      <p>Atendimento direto ao cliente pelo WhatsApp, ligado ao site, à calculadora, ao Caderno de Obras e ao catálogo.</p>
+      <div class="proj-facts">
+        <div class="proj-fact"><b>Estado:</b> Em operação no site</div>
+        <div class="proj-fact"><b>Regra principal:</b> Atendimento claro e direto, sem enrolar o cliente.</div>
+        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
+      </div>
+      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
+      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Atendente+Virtual" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </section>
   </main>
 </div>
 
 <div class="nb-sticky" id="nbSticky">
-  <div><small id="stickyLabel">Caderno de Obras · 0 itens</small><strong id="stickyTotal">R$&nbsp;0,00</strong></div>
+  <div><small id="stickyLabel">Caderno de Obras</small><strong id="stickyTotal">R$ 0,00</strong></div>
   <a href="#caderno">Revisar e gerar PDF</a>
 </div>
 
 <nav class="bottom" aria-label="Navegação principal">
-  <a class="active" href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"></path></svg>Início</a>
-  <a href="#calculadora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"></rect><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path></svg>Serviços</a>
-  <a href="#caderno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5Z"></path><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"></path></svg>Caderno</a>
-  <a href="https://wa.me/5586994969565" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path></svg>WhatsApp</a>
-  <a href="#catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"></circle><circle cx="19" cy="21" r="1.6"></circle><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"></path></svg>Catálogo</a>
+  <button type="button" data-screen="inicio" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>Início</button>
+  <button type="button" data-screen="calculadora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Serviços</button>
+  <button type="button" data-screen="caderno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Caderno</button>
+  <a href="https://wa.me/5586994969565" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>WhatsApp</a>
+  <button type="button" data-screen="catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>Catálogo</button>
 </nav>
 
 <div id="printSheet" aria-hidden="true"></div>
@@ -818,15 +633,15 @@ var SERVICES=[
   {id:'impermeabilizacao-laje',name:'Impermeabilização de laje',unit:'m²',price:60,area:true},
   {id:'textura',name:'Textura acrílica — aplicação',unit:'m²',price:30,area:true},
   {id:'grafiato',name:'Grafiato — aplicação',unit:'m²',price:35,area:true},
-  {id:'viga-baldrame',name:'Viga baldrame + impermeabilização',unit:'m',price:70,area:true},
-  {id:'sapata',name:'Sapata 90x90cm — mão de obra',unit:'un',price:280,area:true},
-  {id:'estaca-bloco',name:'Estaca + bloco — mão de obra',unit:'un',price:650,area:true},
-  {id:'visita-tecnica',name:'Visita técnica / orçamento em obra',unit:'un',price:50,area:true}
+  {id:'viga-baldrame',name:'Viga baldrame + impermeabilização',unit:'m',price:70},
+  {id:'sapata',name:'Sapata 90x90cm — mão de obra',unit:'un',price:280},
+  {id:'estaca-bloco',name:'Estaca + bloco — mão de obra',unit:'un',price:650},
+  {id:'visita-tecnica',name:'Visita técnica / orçamento em obra',unit:'un',price:50}
  ]}
 ];
 var COMPANY={name:'VIANA CONSTRUÇÃO — Inteligência em Obras',owner:'Lindemberg Antonio Viana',cnpj:'40.232.119/0001-04',addr:'Real Copagri, Teresina/PI — CEP 64006-090',phone:'(86) 99496-9565',site:'www.vianaconstrucao.com.br',wa:'5586994969565'};
 function fmt(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
-function num(id){var e=document.getElementById(id);return e?parseFloat(String(e.value).replace(',','.'))||0:0;}
+function num(id){var e=document.getElementById(id);var v=e?parseFloat(String(e.value).replace(',','.'))||0:0;return v>0?v:0;}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function itemById(id){var found=null;SERVICES.forEach(function(s){s.items.forEach(function(i){if(i.id===id)found=i;});});return found;}
 
@@ -877,12 +692,12 @@ function budgetText(){
   if(c.local)txt+='\nObra: '+c.local;
   if(c.obs)txt+='\nObservações: '+c.obs;
   txt+='\n\nITENS:\n';
-  lines.forEach(function(l){txt+='• '+l.name+': '+l.qty+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)+'\n';});
+  lines.forEach(function(l){txt+='• '+l.name+': '+qtyFmt(l.qty)+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)+'\n';});
   txt+='\nTOTAL (só mão de obra, sem materiais): '+fmt(cartTotal())+'\n\nTotal fechado após medir e vistoriar o local. Parcelamento em até 18 vezes, conforme condições combinadas.';
   return txt;
 }
 
-function renderCart(){
+function renderCart(keepQtyId){
   var lines=cartLines(), total=cartTotal();
   var wrap=document.getElementById('nbContent');
   if(!lines.length){
@@ -904,6 +719,7 @@ function renderCart(){
   document.getElementById('budgetText').value=lines.length?budgetText():'';
   document.getElementById('waSendBtn').href='https://wa.me/'+COMPANY.wa+'?text='+encodeURIComponent(lines.length?budgetText():'Olá, quero um orçamento com a Viana Construção.');
   buildPrintSheet();
+  if(keepQtyId){var qi=document.querySelector('[data-cart-qty="'+keepQtyId+'"]');if(qi){qi.focus();try{qi.setSelectionRange(qi.value.length,qi.value.length);}catch(e){}}}
 }
 
 /* ---------- Subtotais da calculadora ---------- */
@@ -946,7 +762,7 @@ function budgetDocHTML(standalone){
 }
 function buildPrintSheet(){document.getElementById('printSheet').innerHTML=budgetDocHTML(false);}
 
-/* ---------- Cópia (orçamento e código) ---------- */
+/* ---------- Cópia do orçamento ---------- */
 function copyText(text, btn, doneLabel){
   function done(){var old=btn.textContent;btn.textContent=doneLabel;setTimeout(function(){btn.textContent=old;},1800);}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});}
@@ -961,8 +777,8 @@ document.addEventListener('input',function(e){
      ANTES de qualquer retorno por falta de id, senão digitar a quantidade
      no caderno não atualizava o total. */
   if(e.target.hasAttribute&&e.target.hasAttribute('data-cart-qty')){
-    var id=e.target.getAttribute('data-cart-qty');var v=parseFloat(String(e.target.value).replace(',','.'))||0;
-    if(cart[id]){cart[id].qty=v;if(v<=0)delete cart[id];renderCart();}
+    var id=e.target.getAttribute('data-cart-qty');var v=parseFloat(String(e.target.value).replace(',','.'))||0;if(v<0)v=0;
+    if(cart[id]){cart[id].qty=v;if(v<=0)delete cart[id];renderCart(v>0?id:null);}
     return;
   }
   if(!e.target.id)return;
@@ -1039,7 +855,7 @@ function generateBudgetPDF(){
 }
 function generateBudgetPDFInner(){
   var lines=cartLines();
-  if(!lines.length){document.getElementById('calculadora').scrollIntoView({behavior:'smooth'});return;}
+  if(!lines.length){if(window.__vianaShow)window.__vianaShow('calculadora');else document.getElementById('calculadora').scrollIntoView({behavior:'smooth'});return;}
   var c=clientData();
   var PW=595.28,PH=841.89,M=48,CW=PW-2*M,RIGHT=PW-M,BOT=58;
   var NAVY='0.039 0.133 0.259',GOLD='0.961 0.725 0.051',GOLDD='0.541 0.392 0.000',INKC='0.13 0.18 0.25',GRAY='0.38 0.44 0.53',LGRAY='0.965 0.976 0.988',BORD='0.85 0.88 0.92',WHITE='1 1 1';
@@ -1180,12 +996,13 @@ document.getElementById('printBtn').addEventListener('click',generateBudgetPDF);
 var chips=document.querySelectorAll('.calc-chip');
 var activeFilter='all';
 function applyFilter(){
-  var q=document.getElementById('calcSearch').value.toLowerCase().trim();
+  function norm(x){x=String(x).toLowerCase();return x.normalize?x.normalize('NFD').replace(/[\u0300-\u036f]/g,''):x;}
+  var q=norm(document.getElementById('calcSearch').value.trim());
   var visible=0;
   document.querySelectorAll('#calcCards .calc-sec').forEach(function(s){s.classList.remove('hidden');});
   document.querySelectorAll('.svc').forEach(function(card){
     var okCat=(activeFilter==='all'||card.getAttribute('data-cat')===activeFilter);
-    var okQ=(!q||card.getAttribute('data-name').indexOf(q)>-1);
+    var okQ=(!q||norm(card.getAttribute('data-name')).indexOf(q)>-1);
     var show=okCat&&okQ;card.classList.toggle('hidden',!show);if(show)visible++;
   });
   document.querySelectorAll('#calcCards .calc-sec').forEach(function(s){
@@ -1197,29 +1014,65 @@ function applyFilter(){
 chips.forEach(function(ch){ch.addEventListener('click',function(){chips.forEach(function(c){c.classList.remove('active');});ch.classList.add('active');activeFilter=ch.getAttribute('data-filter');applyFilter();});});
 document.getElementById('calcSearch').addEventListener('input',applyFilter);
 
-/* ---------- Código HTML completo da página, para copiar ---------- */
-/* A página não usa nenhum arquivo externo (sem fontes da internet e sem
-   foto separada): o código copiado é um arquivo único, leve, que funciona
-   sozinho no celular, inclusive aberto como file:// sem internet. */
-function pageCode(){
-  var clone=document.documentElement.cloneNode(true);
-  var pc=clone.querySelector('#pageCode');if(pc){pc.value='';pc.classList.remove('show');}
-  var bt=clone.querySelector('#budgetText');if(bt){bt.value='';bt.classList.remove('show');}
-  var sticky=clone.querySelector('#nbSticky');if(sticky){sticky.classList.remove('show');}
-  var ps=clone.querySelector('#printSheet');if(ps){ps.innerHTML='';}
-  var code='<!DOCTYPE html>\n<html lang="pt-BR">\n'+clone.innerHTML+'\n</html>';
-  return code;
-}
-document.getElementById('toggleCodeBtn').addEventListener('click',function(){var ta=document.getElementById('pageCode');if(!ta.classList.contains('show')){ta.value=pageCode();}ta.classList.toggle('show');});
-document.getElementById('copyCodeBtn').addEventListener('click',function(){var ta=document.getElementById('pageCode');ta.value=pageCode();ta.classList.add('show');copyText(ta.value,this,'Código copiado ✓');});
 
 try{recalcSubs();}catch(e){}
 try{renderCart();}catch(e){}
 try{applyFilter();}catch(e){}
+
+/* Telas separadas: cada módulo no seu lugar */
+(function(){
+ var heads=document.querySelectorAll('main > .sec-head');
+ var groups={
+  inicio:[heads[0],document.querySelector('.steps'),heads[1],document.querySelector('.modules')],
+  atendimento:[document.querySelector('#atendimento')],
+  obras:[document.querySelector('#obras')],
+  calculadora:[heads[2],document.querySelector('#calculadora')],
+  caderno:[heads[3],document.querySelector('#caderno')],
+  catalogo:[document.querySelector('#catalogo')],
+  youtube:[document.querySelector('#youtube')],
+  contato:[heads[4],document.querySelector('.info-card'),document.querySelector('.contact'),document.querySelector('footer')],
+  projetos:[document.querySelector('[data-proj-head="projetos"]'),document.querySelector('#projetos')],
+  'ia-brasil-360':[document.querySelector('#ia-brasil-360')],
+  'construshop':[document.querySelector('#construshop')],
+  'ia-piaui-360':[document.querySelector('#ia-piaui-360')],
+  'casa-facil':[document.querySelector('#casa-facil')],
+  'shopping-cidade':[document.querySelector('#shopping-cidade')],
+  'vendedor-picpay':[document.querySelector('#vendedor-picpay')],
+  'ia-brasil-enem':[document.querySelector('#ia-brasil-enem')],
+  'ludenga-os':[document.querySelector('#ludenga-os')],
+  'laocorpus':[document.querySelector('#laocorpus')],
+  'professor-eja':[document.querySelector('#professor-eja')],
+  'chat-avatar':[document.querySelector('#chat-avatar')],
+  'atendente-virtual':[document.querySelector('#atendente-virtual')]
+ };
+ var all=[];Object.keys(groups).forEach(function(k){groups[k].forEach(function(e){if(e&&all.indexOf(e)<0)all.push(e);});});
+ document.querySelectorAll('.modules .module').forEach(function(e){if(all.indexOf(e)<0)all.push(e);});
+ heads.forEach(function(e){if(e&&all.indexOf(e)<0)all.push(e);});
+ function show(name){
+  if(!groups[name])name='inicio';
+  all.forEach(function(e){e.classList.add('screen-hidden');});
+  groups[name].forEach(function(e){if(e)e.classList.remove('screen-hidden');});
+  if(name==='inicio')document.querySelectorAll('.modules .module').forEach(function(e){e.classList.remove('screen-hidden');});
+  if(name!=='inicio'&&groups[name][0]&&groups[name][0].parentNode===document.querySelector('.modules'))document.querySelector('.modules').classList.remove('screen-hidden');
+  document.body.className='screen-'+name;
+  document.querySelectorAll('[data-screen]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-screen')===name);});
+  try{history.replaceState(null,'','#'+name);}catch(e){}
+  window.scrollTo(0,0);
+ }
+ document.querySelectorAll('[data-screen]').forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-screen'));});});
+ Object.keys(groups).forEach(function(name){document.querySelectorAll('a[href="#'+name+'"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();show(name);});});});
+ var start=(location.hash||'').replace('#','');
+ show(groups[start]?start:'inicio');
+ window.__vianaShow=show;
+})();
+
+
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;var b=document.getElementById('installBtn');if(b)b.style.display='inline-block';});
+var ib=document.getElementById('installBtn');if(ib)ib.addEventListener('click',function(){if(deferredInstall){deferredInstall.prompt();}});
+
 window.__vianaReady=true;
 if(window.__vianaWatchdog)clearTimeout(window.__vianaWatchdog);
 </script>
-
-
 </body>
 </html>
