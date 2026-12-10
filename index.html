@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a2242">
 <meta name="description" content="Viana Construção — construção e reformas em Teresina/PI. Monte seu orçamento de mão de obra no Caderno de Obras e receba o valor por escrito.">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viana Construção">
-<title>Viana Construção — Reforma e Construção | Inteligência em Obras — Teresina/PI</title>
+<link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viana Construção">
+<title>Viana Construção | Inteligência em Obras — Teresina/PI</title>
 <!-- Página autocontida: sem fontes nem arquivos externos, para o HTML
      funcionar sozinho no celular (file://), mesmo sem internet. -->
 <style>
@@ -171,25 +171,38 @@ main{width:min(100%,1020px);margin:0 auto;padding:26px 20px 0}
 #budgetText{width:100%;min-height:130px;margin-top:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);padding:11px;font:inherit;font-size:12.5px;line-height:1.5;background:rgba(255,255,255,.07);color:#fff;display:none}
 #budgetText.show{display:block}
 
-/* ---------- INFO ---------- */
+/* ---------- INFO / FONTES ---------- */
 .info-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px}
 .info-card h3{font-size:16.5px;margin:0 0 8px;color:var(--navy)}
 .info-card ul{margin:6px 0 0 18px;padding:0}
 .info-card li{margin:7px 0;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 .info-card li strong{color:var(--ink)}
+details.fonte-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:10px}
+details.fonte-box summary{cursor:pointer;font-weight:800;font-size:14.5px;color:var(--navy);padding:13px 0;min-height:44px;display:flex;align-items:center}
+details.fonte-box .fonte-body{padding:0 0 15px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+details.fonte-box a{color:var(--green-dark);font-weight:600;word-break:break-all}
+details.fonte-box ul{margin:6px 0 0 17px;padding:0}
+details.fonte-box li{margin:5px 0}
 
-/* ---------- CONTATO / RODAPÉ ---------- */
+/* ---------- CONTATO / CÓDIGO / RODAPÉ ---------- */
 .contact{margin-top:34px;background:var(--navy-soft);border:1px solid var(--line);border-radius:14px;padding:24px 18px;text-align:center}
 .contact h2{font-size:20px;margin:0 0 6px;color:var(--navy)}
 .contact p{font-size:14px;color:var(--ink-2);margin:0 0 16px;line-height:1.55}
 .contact .btn{min-width:min(320px,100%)}
 .company-line{margin-top:16px;font-size:12px;color:var(--ink-3);line-height:1.7}
+.codebox{margin-top:14px;padding:18px 16px;border-radius:12px;background:#fff;border:1px dashed #b9c6da}
+.codebox h3{font-size:15px;margin:0 0 5px;color:var(--navy)}
+.codebox p{font-size:12.5px;line-height:1.55;color:var(--ink-2);margin:0 0 13px}
+.code-actions{display:flex;gap:8px;flex-wrap:wrap}
+.code-btn{border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:13.5px;cursor:pointer;min-height:46px;background:var(--navy);color:#fff}
+.code-btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+#pageCode{width:100%;min-height:200px;margin-top:13px;border-radius:10px;border:1px solid var(--line);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;background:#f8fafd;color:var(--ink-2);display:none}
+#pageCode.show{display:block}
 footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px;line-height:1.7}
 
 /* ---------- BARRA DO CADERNO / NAV INFERIOR ---------- */
 .nb-sticky{position:fixed;z-index:19;left:12px;right:12px;bottom:calc(72px + var(--safe-bottom));background:var(--navy);color:#fff;border-radius:12px;padding:11px 14px;display:none;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 12px 28px rgba(10,34,66,.35);border:1px solid rgba(255,255,255,.15)}
 .nb-sticky.show{display:flex}
-body.screen-caderno .nb-sticky{display:none!important}
 .nb-sticky small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:#a9c0dd}
 .nb-sticky strong{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:19px;color:var(--gold)}
 .nb-sticky a{background:var(--gold);color:#231a00;font-weight:800;font-size:13px;padding:11px 14px;border-radius:9px;min-height:42px;display:inline-flex;align-items:center;white-space:nowrap}
@@ -231,20 +244,6 @@ body{padding-bottom:86px}.bottom a,.bottom button{flex:1 1 0;min-width:0;backgro
 .topnav{scrollbar-width:none;-webkit-overflow-scrolling:touch}.topnav::-webkit-scrollbar{display:none}
 body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-in{padding-bottom:14px}
 .install-btn{display:none;margin:10px 0 0;background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}
-
-.proj-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 26px}
-@media(min-width:640px){.proj-grid{grid-template-columns:1fr 1fr}}
-.proj-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px;text-align:left;cursor:pointer;font:inherit;width:100%}
-.proj-card h3{margin:0 0 4px;color:var(--navy);font-size:16.5px}
-.proj-card p{margin:0 0 10px;color:var(--ink-2,#445);font-size:14px;line-height:1.5}
-.proj-tag{display:inline-block;background:var(--navy-soft);color:var(--navy);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
-.proj-screen{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:22px 18px;margin:0 0 26px}
-.proj-screen h2{color:var(--navy);margin:6px 0 8px;font-size:24px}
-.proj-screen p{line-height:1.6;font-size:15px}
-.proj-facts{display:grid;gap:10px;margin:16px 0}
-.proj-fact{background:var(--navy-soft);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.55}
-.proj-fact b{color:var(--navy)}
-.back-btn{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;min-height:44px}
 </style>
 </head>
 <body>
@@ -258,7 +257,7 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
       <div class="topline">
         <div>
           <div class="brand">VIANA <em>CONSTRUÇÃO</em></div>
-          <div class="brand-sub">Reforma e Construção · Inteligência em Obras</div>
+          <div class="brand-sub">Inteligência em Obras</div>
         </div>
         <div class="status"><span class="dot"></span> Atendendo agora</div>
       </div>
@@ -279,7 +278,7 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
   </header>
 
   <main>
-    <nav class="topnav" aria-label="Telas do site"><button type="button" data-screen="inicio" class="active">Início</button><button type="button" data-screen="atendimento">Atendimento</button><button type="button" data-screen="obras">Obras</button><button type="button" data-screen="calculadora">Calculadora</button><button type="button" data-screen="caderno">Caderno de Obras</button><button type="button" data-screen="catalogo">Catálogo</button><button type="button" data-screen="youtube">YouTube</button><button type="button" data-screen="projetos">Projetos</button><button type="button" data-screen="contato">Contato</button></nav>
+    <nav class="topnav" aria-label="Telas do site"><button type="button" data-screen="inicio" class="active">Início</button><button type="button" data-screen="atendimento">Atendimento</button><button type="button" data-screen="obras">Obras</button><button type="button" data-screen="calculadora">Calculadora</button><button type="button" data-screen="caderno">Caderno de Obras</button><button type="button" data-screen="catalogo">Catálogo</button><button type="button" data-screen="youtube">YouTube</button><button type="button" data-screen="contato">Contato</button></nav>
     <div class="sec-head">
       <p class="sec-kicker">Como funciona</p>
       <h2>Em 3 passos, você sabe quanto custa a mão de obra</h2>
@@ -301,15 +300,15 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
       </article>
       <article class="module" id="obras">
         <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M4 20V8l6-5v17"/><path d="M10 20V3l10 7v10"/><path d="M14 8h2M14 12h2M14 16h2"/></svg></div>
-        <div class="module-body"><h3>Planejamento de obras</h3><p>Organização clara de etapas, quantidades e orçamento da obra.</p><a class="go" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+planejamento+de+obras" target="_blank" rel="noopener">Conhecer o planejamento →</a></div>
+        <div class="module-body"><h3>Planejamento de obras</h3><p>Organização de etapas, quantidades e orçamento da obra, com organização clara de etapas, quantidades e orçamento.</p><a class="go" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+planejamento+de+obras" target="_blank" rel="noopener">Conhecer o planejamento →</a></div>
       </article>
       <article class="module">
         <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></div>
-        <div class="module-body"><h3>Calculadora de serviços</h3><p>Preços de mão de obra em Teresina. Informe as quantidades e veja o valor de cada serviço na hora.</p><a class="go" href="#calculadora">Abrir a calculadora →</a></div>
+        <div class="module-body"><h3>Calculadora de serviços</h3><p>Preços de mão de obra pesquisados em Teresina. Informe as quantidades e veja o valor de cada serviço na hora.</p><a class="go" href="#calculadora">Abrir a calculadora →</a></div>
       </article>
       <article class="module" id="catalogo">
         <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></div>
-        <div class="module-body"><h3>Catálogo de produtos</h3><p>Confira os produtos para construção e reforma na nossa loja no PicPay. Destaque: Levantamento de Parede Cerâmica - por m².</p><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra/produtos/6b08cafe7bef6aa108823d4f" target="_blank" rel="noopener">Ver produto em destaque →</a><br><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra" target="_blank" rel="noopener">Ver o catálogo completo →</a></div>
+        <div class="module-body"><h3>Catálogo de produtos</h3><p>Confira os produtos para construção e reforma na nossa loja no PicPay. Destaque: Levantamento de Parede Cerâmica - por m².</p><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra/produtos/6b08cafe7bef6aa108823d4f" target="_blank" rel="noopener">Ver produto em destaque →</a></div>
       </article>
       <article class="module" id="youtube">
         <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10.2 9.3 4.8 2.7-4.8 2.7Z" fill="currentColor" stroke="none"/></svg></div>
@@ -381,7 +380,7 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
       </div>
       <p id="pdfNotice" style="display:none;background:rgba(245,185,13,.14);border:1px solid rgba(245,185,13,.55);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.55;color:#ffe9a8;margin:12px 0 0"></p>
       <textarea id="budgetText" readonly aria-label="Texto do orçamento"></textarea>
-      <p class="nb-fineprint">Ao tocar em “Gerar orçamento em PDF”, o arquivo orcamento-viana-construcao.pdf é gerado e baixado na hora, pronto para enviar ou imprimir. Valores de referência de mão de obra. Orçamento fechado somente após medição e vistoria no local. Recomendação: pagamento por etapa entregue e tudo por escrito. Não economize cortando impermeabilização de área molhada, argamassa correta no piso sobre piso, DR/aterramento na elétrica e caimento/ventilação do esgoto.</p>
+      <p class="nb-fineprint">Ao tocar em “Gerar orçamento em PDF”, o arquivo orcamento-viana-construcao.pdf é gerado e baixado na hora, pronto para enviar ou imprimir. Valores de referência de mão de obra (piso local publicado ou estimativa sinalizada em cada serviço). Orçamento fechado somente após medição e vistoria no local. Recomendação: pagamento por etapa entregue e tudo por escrito. Não economize cortando impermeabilização de área molhada, argamassa correta no piso sobre piso, DR/aterramento na elétrica e caimento/ventilação do esgoto.</p>
     </section>
 
     <div class="sec-head">
@@ -406,169 +405,6 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
     </section>
 
     <footer>Viana Construção · Inteligência em Obras<br>Construindo um futuro melhor! · Teresina/PI</footer>
-
-    <div class="sec-head" data-proj-head="projetos">
-      <p class="sec-kicker">Ecossistema Viana</p>
-      <h2>Todos os projetos, num só lugar</h2>
-      <p>Reforma e Construção na frente, com os projetos de tecnologia, comércio local e educação organizados em módulos. Toque num projeto para abrir a tela dele.</p>
-    </div>
-    <section class="proj-grid" id="projetos" aria-label="Projetos do ecossistema Viana"><button type="button" class="proj-card" data-screen="ia-brasil-360"><h3>IA BRASIL 360</h3><p>24 telas principais + painel administrativo, banco SQLite e visual pronto para produção.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="construshop"><h3>Construshop</h3><p>20 telas, acesso por função e orçamento de construção com estimativa automática em segundos.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="ia-piaui-360"><h3>IA PIAUÍ 360</h3><p>IA para orçamento de construção no Piauí, da fundação ao acabamento de alto padrão, com chat consultivo ligado ao Caderno de Obras.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="casa-facil"><h3>Casa Fácil Teresina 360</h3><p>Plataforma de comércio e serviços locais, com foco inicial no Real Copagre, Zona Norte de Teresina, perto da Unimed Primavera.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="shopping-cidade"><h3>Shopping da Cidade 360 / IA BRASIL Shopping</h3><p>Comércio digital local ligado ao Casa Fácil: produtos, lojas, preços, estoque e fotos originais reais.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="vendedor-picpay"><h3>Vendedor Virtual PicPay</h3><p>Treinamento do vendedor existente do PicPay: produtos, serviços, medidas, quantidades, cálculos e itens complementares.</p><span class="proj-tag">Em treinamento</span></button><button type="button" class="proj-card" data-screen="ia-brasil-enem"><h3>IA_BRASIL_ENEM</h3><p>Base ENEM 1998–2027 com material oficial do INEP e 200 arquivos SQLite; conteúdo 2009/2010 e registro do material de 2011 em andamento.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="ludenga-os"><h3>LUDENGA OS</h3><p>React/Vite + Flask, memória/RAG, música, projetos, missões, agentes, avatar/XP e Core360.</p><span class="proj-tag">Alpha — Android/PWA Beta planejado</span></button><button type="button" class="proj-card" data-screen="laocorpus"><h3>Laocorpus</h3><p>Corpus pergunta-resposta para treino de Transformer, meta inicial de 200 itens, padronizado em JSONL.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="professor-eja"><h3>LLM Professor EJA / Professor do Alfabeto</h3><p>Transformer, tokenizer, embeddings e camadas de atenção visualizados em chat, com chat funcional inspirado no WhatsApp.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="chat-avatar"><h3>IA BRASIL Chat Avatar VR</h3><p>Assistente com avatar e voz, imagem profissional ultrarrealista com animações como piscar e mover a cabeça.</p><span class="proj-tag">Em desenvolvimento</span></button><button type="button" class="proj-card" data-screen="atendente-virtual"><h3>Atendente Virtual</h3><p>Atendimento direto ao cliente pelo WhatsApp, ligado ao site, à calculadora, ao Caderno de Obras e ao catálogo.</p><span class="proj-tag">Em operação no site</span></button></section>
-
-    <section class="proj-screen" id="ia-brasil-360" aria-label="IA BRASIL 360">
-      <span class="proj-tag">Plataforma principal de IA</span>
-      <h2>IA BRASIL 360</h2>
-      <p>24 telas principais + painel administrativo, banco SQLite e visual pronto para produção.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Não alterar o banco original e não expor dados pessoais.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+IA+BRASIL+360" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="construshop" aria-label="Construshop">
-      <span class="proj-tag">Orçamento de construção no aplicativo</span>
-      <h2>Construshop</h2>
-      <p>20 telas, acesso por função e orçamento de construção com estimativa automática em segundos.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Preservar a lógica que funciona; backup antes de alterar código.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Construshop" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="ia-piaui-360" aria-label="IA PIAUÍ 360">
-      <span class="proj-tag">Orçamento inteligente para o Piauí</span>
-      <h2>IA PIAUÍ 360</h2>
-      <p>IA para orçamento de construção no Piauí, da fundação ao acabamento de alto padrão, com chat consultivo ligado ao Caderno de Obras.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> SINAPI é referência: exige referência real, estado, competência e data.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+IA+PIAUÍ+360" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="casa-facil" aria-label="Casa Fácil Teresina 360">
-      <span class="proj-tag">Comércio e serviços locais</span>
-      <h2>Casa Fácil Teresina 360</h2>
-      <p>Plataforma de comércio e serviços locais, com foco inicial no Real Copagre, Zona Norte de Teresina, perto da Unimed Primavera.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Preço e disponibilidade só reais e verificáveis, sem inventar.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Casa+Fácil+Teresina+360" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="shopping-cidade" aria-label="Shopping da Cidade 360 / IA BRASIL Shopping">
-      <span class="proj-tag">Catálogo local com produtos reais</span>
-      <h2>Shopping da Cidade 360 / IA BRASIL Shopping</h2>
-      <p>Comércio digital local ligado ao Casa Fácil: produtos, lojas, preços, estoque e fotos originais reais.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Sem item fictício ou mock; preservar o banco e o Transformer Ciclo 13.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Shopping+da+Cidade+360+/+IA+BRASIL+Shopping" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="vendedor-picpay" aria-label="Vendedor Virtual PicPay">
-      <span class="proj-tag">Vendedor especializado em construção</span>
-      <h2>Vendedor Virtual PicPay</h2>
-      <p>Treinamento do vendedor existente do PicPay: produtos, serviços, medidas, quantidades, cálculos e itens complementares.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em treinamento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Separar material de mão de obra; nunca inventar preço, produto ou disponibilidade.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Vendedor+Virtual+PicPay" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="ia-brasil-enem" aria-label="IA_BRASIL_ENEM">
-      <span class="proj-tag">Base educacional ENEM</span>
-      <h2>IA_BRASIL_ENEM</h2>
-      <p>Base ENEM 1998–2027 com material oficial do INEP e 200 arquivos SQLite; conteúdo 2009/2010 e registro do material de 2011 em andamento.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Separar do IA BRASIL comercial; auditoria somente leitura, backup antes de modificar e nunca inventar questão ou gabarito oficial.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+IA_BRASIL_ENEM" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="ludenga-os" aria-label="LUDENGA OS">
-      <span class="proj-tag">Plataforma pessoal com agentes</span>
-      <h2>LUDENGA OS</h2>
-      <p>React/Vite + Flask, memória/RAG, música, projetos, missões, agentes, avatar/XP e Core360.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Alpha — Android/PWA Beta planejado</div>
-        <div class="proj-fact"><b>Regra principal:</b> Preservar o que já funciona; mudanças incrementais e controladas.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+LUDENGA+OS" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="laocorpus" aria-label="Laocorpus">
-      <span class="proj-tag">Corpus para treino de Transformer</span>
-      <h2>Laocorpus</h2>
-      <p>Corpus pergunta-resposta para treino de Transformer, meta inicial de 200 itens, padronizado em JSONL.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Revisar lotes pequenos e confirmar cada lote antes de seguir.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Laocorpus" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="professor-eja" aria-label="LLM Professor EJA / Professor do Alfabeto">
-      <span class="proj-tag">Modelo de linguagem educacional</span>
-      <h2>LLM Professor EJA / Professor do Alfabeto</h2>
-      <p>Transformer, tokenizer, embeddings e camadas de atenção visualizados em chat, com chat funcional inspirado no WhatsApp.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Não inventar informação; separar fato verificado de estimativa.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+LLM+Professor+EJA+/+Professor+do+Alfabeto" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="chat-avatar" aria-label="IA BRASIL Chat Avatar VR">
-      <span class="proj-tag">Avatar com voz</span>
-      <h2>IA BRASIL Chat Avatar VR</h2>
-      <p>Assistente com avatar e voz, imagem profissional ultrarrealista com animações como piscar e mover a cabeça.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em desenvolvimento</div>
-        <div class="proj-fact"><b>Regra principal:</b> Resposta falada limpa e concisa, sem ler emojis, links nem código.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+IA+BRASIL+Chat+Avatar+VR" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
-
-    <section class="proj-screen" id="atendente-virtual" aria-label="Atendente Virtual">
-      <span class="proj-tag">Atendimento pelo WhatsApp</span>
-      <h2>Atendente Virtual</h2>
-      <p>Atendimento direto ao cliente pelo WhatsApp, ligado ao site, à calculadora, ao Caderno de Obras e ao catálogo.</p>
-      <div class="proj-facts">
-        <div class="proj-fact"><b>Estado:</b> Em operação no site</div>
-        <div class="proj-fact"><b>Regra principal:</b> Atendimento claro e direto, sem enrolar o cliente.</div>
-        <div class="proj-fact"><b>Como se encaixa:</b> módulo do ecossistema Viana Construção — Reforma e Construção, ligado ao atendimento, à calculadora, ao Caderno de Obras e ao catálogo.</div>
-      </div>
-      <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
-      <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Atendente+Virtual" target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </section>
   </main>
 </div>
 
@@ -633,15 +469,15 @@ var SERVICES=[
   {id:'impermeabilizacao-laje',name:'Impermeabilização de laje',unit:'m²',price:60,area:true},
   {id:'textura',name:'Textura acrílica — aplicação',unit:'m²',price:30,area:true},
   {id:'grafiato',name:'Grafiato — aplicação',unit:'m²',price:35,area:true},
-  {id:'viga-baldrame',name:'Viga baldrame + impermeabilização',unit:'m',price:70},
-  {id:'sapata',name:'Sapata 90x90cm — mão de obra',unit:'un',price:280},
-  {id:'estaca-bloco',name:'Estaca + bloco — mão de obra',unit:'un',price:650},
-  {id:'visita-tecnica',name:'Visita técnica / orçamento em obra',unit:'un',price:50}
+  {id:'viga-baldrame',name:'Viga baldrame + impermeabilização',unit:'m',price:70,area:true},
+  {id:'sapata',name:'Sapata 90x90cm — mão de obra',unit:'un',price:280,area:true},
+  {id:'estaca-bloco',name:'Estaca + bloco — mão de obra',unit:'un',price:650,area:true},
+  {id:'visita-tecnica',name:'Visita técnica / orçamento em obra',unit:'un',price:50,area:true}
  ]}
 ];
 var COMPANY={name:'VIANA CONSTRUÇÃO — Inteligência em Obras',owner:'Lindemberg Antonio Viana',cnpj:'40.232.119/0001-04',addr:'Real Copagri, Teresina/PI — CEP 64006-090',phone:'(86) 99496-9565',site:'www.vianaconstrucao.com.br',wa:'5586994969565'};
 function fmt(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
-function num(id){var e=document.getElementById(id);var v=e?parseFloat(String(e.value).replace(',','.'))||0:0;return v>0?v:0;}
+function num(id){var e=document.getElementById(id);return e?parseFloat(String(e.value).replace(',','.'))||0:0;}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function itemById(id){var found=null;SERVICES.forEach(function(s){s.items.forEach(function(i){if(i.id===id)found=i;});});return found;}
 
@@ -692,12 +528,12 @@ function budgetText(){
   if(c.local)txt+='\nObra: '+c.local;
   if(c.obs)txt+='\nObservações: '+c.obs;
   txt+='\n\nITENS:\n';
-  lines.forEach(function(l){txt+='• '+l.name+': '+qtyFmt(l.qty)+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)+'\n';});
+  lines.forEach(function(l){txt+='• '+l.name+': '+l.qty+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)+'\n';});
   txt+='\nTOTAL (só mão de obra, sem materiais): '+fmt(cartTotal())+'\n\nTotal fechado após medir e vistoriar o local. Parcelamento em até 18 vezes, conforme condições combinadas.';
   return txt;
 }
 
-function renderCart(keepQtyId){
+function renderCart(){
   var lines=cartLines(), total=cartTotal();
   var wrap=document.getElementById('nbContent');
   if(!lines.length){
@@ -719,7 +555,6 @@ function renderCart(keepQtyId){
   document.getElementById('budgetText').value=lines.length?budgetText():'';
   document.getElementById('waSendBtn').href='https://wa.me/'+COMPANY.wa+'?text='+encodeURIComponent(lines.length?budgetText():'Olá, quero um orçamento com a Viana Construção.');
   buildPrintSheet();
-  if(keepQtyId){var qi=document.querySelector('[data-cart-qty="'+keepQtyId+'"]');if(qi){qi.focus();try{qi.setSelectionRange(qi.value.length,qi.value.length);}catch(e){}}}
 }
 
 /* ---------- Subtotais da calculadora ---------- */
@@ -762,7 +597,7 @@ function budgetDocHTML(standalone){
 }
 function buildPrintSheet(){document.getElementById('printSheet').innerHTML=budgetDocHTML(false);}
 
-/* ---------- Cópia do orçamento ---------- */
+/* ---------- Cópia (orçamento e código) ---------- */
 function copyText(text, btn, doneLabel){
   function done(){var old=btn.textContent;btn.textContent=doneLabel;setTimeout(function(){btn.textContent=old;},1800);}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});}
@@ -777,8 +612,8 @@ document.addEventListener('input',function(e){
      ANTES de qualquer retorno por falta de id, senão digitar a quantidade
      no caderno não atualizava o total. */
   if(e.target.hasAttribute&&e.target.hasAttribute('data-cart-qty')){
-    var id=e.target.getAttribute('data-cart-qty');var v=parseFloat(String(e.target.value).replace(',','.'))||0;if(v<0)v=0;
-    if(cart[id]){cart[id].qty=v;if(v<=0)delete cart[id];renderCart(v>0?id:null);}
+    var id=e.target.getAttribute('data-cart-qty');var v=parseFloat(String(e.target.value).replace(',','.'))||0;
+    if(cart[id]){cart[id].qty=v;if(v<=0)delete cart[id];renderCart();}
     return;
   }
   if(!e.target.id)return;
@@ -855,7 +690,7 @@ function generateBudgetPDF(){
 }
 function generateBudgetPDFInner(){
   var lines=cartLines();
-  if(!lines.length){if(window.__vianaShow)window.__vianaShow('calculadora');else document.getElementById('calculadora').scrollIntoView({behavior:'smooth'});return;}
+  if(!lines.length){document.getElementById('calculadora').scrollIntoView({behavior:'smooth'});return;}
   var c=clientData();
   var PW=595.28,PH=841.89,M=48,CW=PW-2*M,RIGHT=PW-M,BOT=58;
   var NAVY='0.039 0.133 0.259',GOLD='0.961 0.725 0.051',GOLDD='0.541 0.392 0.000',INKC='0.13 0.18 0.25',GRAY='0.38 0.44 0.53',LGRAY='0.965 0.976 0.988',BORD='0.85 0.88 0.92',WHITE='1 1 1';
@@ -996,13 +831,12 @@ document.getElementById('printBtn').addEventListener('click',generateBudgetPDF);
 var chips=document.querySelectorAll('.calc-chip');
 var activeFilter='all';
 function applyFilter(){
-  function norm(x){x=String(x).toLowerCase();return x.normalize?x.normalize('NFD').replace(/[\u0300-\u036f]/g,''):x;}
-  var q=norm(document.getElementById('calcSearch').value.trim());
+  var q=document.getElementById('calcSearch').value.toLowerCase().trim();
   var visible=0;
   document.querySelectorAll('#calcCards .calc-sec').forEach(function(s){s.classList.remove('hidden');});
   document.querySelectorAll('.svc').forEach(function(card){
     var okCat=(activeFilter==='all'||card.getAttribute('data-cat')===activeFilter);
-    var okQ=(!q||norm(card.getAttribute('data-name')).indexOf(q)>-1);
+    var okQ=(!q||card.getAttribute('data-name').indexOf(q)>-1);
     var show=okCat&&okQ;card.classList.toggle('hidden',!show);if(show)visible++;
   });
   document.querySelectorAll('#calcCards .calc-sec').forEach(function(s){
@@ -1030,24 +864,9 @@ try{applyFilter();}catch(e){}
   caderno:[heads[3],document.querySelector('#caderno')],
   catalogo:[document.querySelector('#catalogo')],
   youtube:[document.querySelector('#youtube')],
-  contato:[heads[4],document.querySelector('.info-card'),document.querySelector('.contact'),document.querySelector('footer')],
-  projetos:[document.querySelector('[data-proj-head="projetos"]'),document.querySelector('#projetos')],
-  'ia-brasil-360':[document.querySelector('#ia-brasil-360')],
-  'construshop':[document.querySelector('#construshop')],
-  'ia-piaui-360':[document.querySelector('#ia-piaui-360')],
-  'casa-facil':[document.querySelector('#casa-facil')],
-  'shopping-cidade':[document.querySelector('#shopping-cidade')],
-  'vendedor-picpay':[document.querySelector('#vendedor-picpay')],
-  'ia-brasil-enem':[document.querySelector('#ia-brasil-enem')],
-  'ludenga-os':[document.querySelector('#ludenga-os')],
-  'laocorpus':[document.querySelector('#laocorpus')],
-  'professor-eja':[document.querySelector('#professor-eja')],
-  'chat-avatar':[document.querySelector('#chat-avatar')],
-  'atendente-virtual':[document.querySelector('#atendente-virtual')]
+  contato:[document.querySelector('.info-card'),document.querySelector('.contact'),document.querySelector('footer')]
  };
  var all=[];Object.keys(groups).forEach(function(k){groups[k].forEach(function(e){if(e&&all.indexOf(e)<0)all.push(e);});});
- document.querySelectorAll('.modules .module').forEach(function(e){if(all.indexOf(e)<0)all.push(e);});
- heads.forEach(function(e){if(e&&all.indexOf(e)<0)all.push(e);});
  function show(name){
   if(!groups[name])name='inicio';
   all.forEach(function(e){e.classList.add('screen-hidden');});
@@ -1070,9 +889,10 @@ try{applyFilter();}catch(e){}
 var deferredInstall=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;var b=document.getElementById('installBtn');if(b)b.style.display='inline-block';});
 var ib=document.getElementById('installBtn');if(ib)ib.addEventListener('click',function(){if(deferredInstall){deferredInstall.prompt();}});
-
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
 window.__vianaReady=true;
 if(window.__vianaWatchdog)clearTimeout(window.__vianaWatchdog);
 </script>
 </body>
 </html>
+
