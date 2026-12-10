@@ -245,6 +245,205 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
 .proj-fact{background:var(--navy-soft);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.55}
 .proj-fact b{color:var(--navy)}
 .back-btn{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;min-height:44px}
+
+
+/* ============================================================
+   VIANA CONSTRUÇÃO — REFINAMENTO VISUAL PROFISSIONAL
+   Camada visual complementar: preserva conteúdo e funcionalidades.
+   ============================================================ */
+:root{
+  --navy:#0b2343;--navy-2:#12365f;--navy-soft:#edf2f8;
+  --gold:#f4b817;--gold-dark:#9a7000;
+  --green:#16845e;--green-dark:#0c6345;--wa:#20ad62;
+  --bg:#f3f5f8;--card:#fff;--line:#dfe5ed;--line-soft:#edf0f4;
+  --ink:#17283e;--ink-2:#526176;--ink-3:#7b8798;
+}
+body{background:#f3f5f8;letter-spacing:-.012em}
+.page{padding-bottom:calc(112px + var(--safe-bottom))}
+.hero{background:#0b2343}
+.hero-bg{background:radial-gradient(ellipse at 82% 8%,rgba(244,184,23,.18),transparent 34%),radial-gradient(ellipse at 0% 100%,rgba(42,105,170,.35),transparent 45%),linear-gradient(135deg,#102f56 0%,#0b2343 58%,#07172d 100%)}
+.hero-shade{background:linear-gradient(90deg,rgba(5,20,40,.22),rgba(5,20,40,.04)),linear-gradient(180deg,rgba(6,24,52,.2),rgba(6,24,52,.52))}
+.hero-in{width:min(100%,1180px);padding:24px 28px 38px}
+.topline{align-items:center;padding:2px 0 18px;border-bottom:1px solid rgba(255,255,255,.14)}
+.brand-lockup{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:48px;height:48px;object-fit:cover;border-radius:13px;box-shadow:0 5px 18px rgba(0,0,0,.2)}
+.brand{font-size:clamp(21px,4vw,29px);letter-spacing:-1px;line-height:1.04}
+.brand-sub{font-size:10px;letter-spacing:1.55px;margin-top:6px;color:#c4d4e8}
+.status{padding:8px 13px;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);font-size:11px;backdrop-filter:blur(8px)}
+.hero-copy{max-width:720px;margin-top:48px}
+.hero-copy h1{font-size:clamp(34px,5.3vw,54px);line-height:1.08;letter-spacing:-1.5px;max-width:700px}
+.hero-copy p{font-size:16px;line-height:1.7;color:#d5e1f0;max-width:590px}
+.hero-ctas{gap:12px;margin-top:26px}
+.btn{border-radius:11px;min-height:50px;padding:14px 21px;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.btn:hover,.add-btn:hover,.proj-card:hover{transform:translateY(-1px);filter:brightness(1.02)}
+.btn-gold{box-shadow:0 7px 18px rgba(244,184,23,.18)}
+.btn-wa{box-shadow:0 7px 18px rgba(32,173,98,.16)}
+.hero-facts{gap:10px 24px;margin-top:28px;padding-top:20px;color:#d6e2f1}
+main{width:min(100%,1180px);padding:30px 28px 0}
+.topnav{position:sticky;top:0;margin:0 -2px 28px;padding:11px 8px;background:rgba(243,245,248,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(220,227,236,.85);z-index:18}
+.topnav button{border:1px solid transparent;background:transparent;border-radius:9px;padding:11px 14px;font-size:13px;color:#526176;transition:background .18s,color .18s}
+.topnav button:hover{background:#fff;border-color:var(--line)}
+.topnav button.active{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 4px 12px rgba(11,35,67,.14)}
+.sec-head{margin:42px 0 17px}
+.sec-kicker{font-size:10px;letter-spacing:1.8px;margin-bottom:8px}
+.sec-head h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.65px;line-height:1.2}
+.sec-head p{font-size:14px;line-height:1.7}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.step{gap:13px;padding:19px;border:1px solid #e3e8ef;border-radius:14px;box-shadow:0 3px 12px rgba(16,39,69,.035)}
+.step-n{width:36px;height:36px;flex-basis:36px;background:var(--gold);color:#1d2633}
+.step h3{font-size:15px}
+.step p{font-size:13px;line-height:1.65}
+.modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.module{gap:15px;padding:20px;border-radius:14px;box-shadow:0 3px 12px rgba(16,39,69,.035);transition:border-color .18s,transform .18s,box-shadow .18s}
+.module:hover{border-color:#cbd6e4;box-shadow:0 9px 24px rgba(16,39,69,.07);transform:translateY(-2px)}
+.module-icon{width:46px;height:46px;flex-basis:46px;border-radius:12px;background:#edf2f8;color:var(--navy-2)}
+.module h3{font-size:16px;letter-spacing:-.2px}
+.module p{font-size:13px;line-height:1.65}
+.module .go{font-size:13px;color:#116d4d}
+.panel{padding:24px;border-radius:16px;box-shadow:0 5px 20px rgba(16,39,69,.045)}
+.calc-fact{background:#f7f9fc;border-color:#e8edf3;padding:12px;border-radius:11px}
+.calc-fact small{font-size:9.5px;letter-spacing:.07em}
+.calc-fact strong{font-size:13px}
+.calc-alert{border-radius:11px;padding:13px 15px;line-height:1.65}
+.calc-toolbar{padding:15px 0 12px}
+.calc-search input{border-radius:11px;background-color:#f7f9fc;border-color:#dfe5ed}
+.calc-chip{border-radius:9px;padding:9px 13px;font-size:12.5px}
+.calc-chip.active{background:var(--navy);border-color:var(--navy)}
+.calc-sec-head{border-bottom:2px solid #e3e9f1}
+.calc-sec-head h3{font-size:16px}
+.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.svc{border-radius:13px;padding:17px;box-shadow:0 2px 9px rgba(16,39,69,.025);transition:border-color .18s,box-shadow .18s}
+.svc:hover{border-color:#cbd6e4;box-shadow:0 6px 18px rgba(16,39,69,.06)}
+.svc h4{font-size:14.5px;line-height:1.45}
+.svc-price strong{font-size:18px}
+.svc-controls{gap:12px}
+.field input{border-radius:9px;background:#f8fafc}
+.add-btn{border-radius:10px;background:var(--navy);font-size:13px;box-shadow:0 4px 10px rgba(11,35,67,.1)}
+.notebook{border-radius:17px;padding:27px 25px;box-shadow:0 10px 30px rgba(11,35,67,.13)}
+.notebook h2{letter-spacing:-.5px}
+.nb-client .field input{border-radius:10px}
+.nb-empty,.nb-item{border-radius:12px}
+.nb-item{padding:15px}
+.nb-actions .btn{border-radius:10px}
+.info-card,.contact,.proj-card,.proj-screen{border-radius:15px;box-shadow:0 4px 15px rgba(16,39,69,.035)}
+.info-card{padding:21px}
+.contact{padding:28px 20px}
+.contact h2{font-size:23px}
+footer{padding:26px 10px 8px}
+.nb-sticky{border-radius:14px;padding:12px 16px;box-shadow:0 12px 32px rgba(10,34,66,.24)}
+.bottom{left:50%;right:auto;transform:translateX(-50%);bottom:10px;width:min(680px,calc(100% - 24px));border:1px solid rgba(220,227,236,.95);border-radius:17px;padding:7px 9px calc(7px + var(--safe-bottom));box-shadow:0 8px 28px rgba(10,34,66,.15);background:rgba(255,255,255,.96);backdrop-filter:blur(14px)}
+.bottom a,.bottom button{border-radius:11px;min-height:52px;font-size:10px;gap:4px}
+.bottom a.active,.bottom button.active{background:#edf2f8;color:var(--navy)}
+.bottom button.active svg,.bottom a.active svg{color:var(--gold-dark)}
+.proj-card{padding:20px;border-width:1px;transition:transform .18s,box-shadow .18s}
+.proj-card:hover{box-shadow:0 9px 24px rgba(16,39,69,.08)}
+.proj-screen{padding:25px}
+.back-btn{border-radius:10px}
+:focus-visible{outline:3px solid rgba(244,184,23,.75);outline-offset:2px}
+@media(min-width:900px){
+  .hero-in{padding-top:28px;padding-bottom:46px}
+  .hero-copy{margin-top:58px}
+  main{padding-top:34px}
+  .topnav{border-radius:0 0 13px 13px}
+  .nb-client{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:679px){
+  .hero-in{padding:17px 18px 27px}
+  .topline{gap:8px;align-items:center;padding-bottom:15px}
+  .brand-lockup{gap:9px}
+  .brand-mark{width:40px;height:40px;border-radius:10px}
+  .brand{font-size:20px;letter-spacing:-.7px}
+  .brand-sub{font-size:8px;letter-spacing:1px;margin-top:5px}
+  .status{font-size:10px;padding:7px 9px;gap:5px}
+  .hero-copy{margin-top:34px}
+  .hero-copy h1{font-size:clamp(31px,8vw,42px);letter-spacing:-1px}
+  .hero-copy p{font-size:14px;line-height:1.65}
+  .hero-ctas{display:grid;grid-template-columns:1fr;gap:9px}
+  .hero-ctas .btn{width:100%}
+  .hero-facts{display:grid;gap:9px;font-size:12px}
+  main{padding:20px 16px 0}
+  .topnav{margin:0 -4px 23px;padding:9px 4px}
+  .topnav button{font-size:12px;padding:10px 12px}
+  .sec-head{margin:32px 0 14px}
+  .steps,.modules,.calc-grid{grid-template-columns:1fr}
+  .step{flex-direction:row;padding:16px}
+  .module{padding:17px}
+  .panel{padding:17px 14px}
+  .calc-facts{grid-template-columns:1fr 1fr}
+  .calc-chip{font-size:11.5px;padding:8px 10px}
+  .svc{padding:14px}
+  .notebook{padding:21px 15px}
+  .nb-actions{grid-template-columns:1fr}
+  .bottom{bottom:8px;width:calc(100% - 18px);border-radius:14px}
+  .bottom a,.bottom button{font-size:9px;min-height:49px}
+  .bottom a svg,.bottom button svg{width:20px;height:20px}
+  .nb-sticky{left:9px;right:9px;bottom:calc(68px + var(--safe-bottom));width:auto;transform:none}
+}
+@media(max-width:380px){
+  .status{font-size:9px;padding:6px 7px}
+  .brand{font-size:18px}
+  .brand-sub{letter-spacing:.65px;font-size:7px}
+  .brand-mark{width:36px;height:36px}
+  .hero-in{padding-left:14px;padding-right:14px}
+  main{padding-left:13px;padding-right:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* ---------- Atualização exclusiva da calculadora: catálogo paginado e detalhes ---------- */
+.calc-source-note{font-size:11.5px;line-height:1.5;color:var(--ink-3);margin:7px 0 0}
+#calcCards .svc{min-width:0;display:flex;flex-direction:column;gap:8px}
+.svc-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.svc-category{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;background:var(--navy-soft);color:var(--navy);font-size:10.5px;font-weight:800;letter-spacing:.02em}
+.svc-source-tag{font-size:10px;line-height:1.35;color:var(--green-dark);background:#eaf5ef;border:1px solid #c9e5d5;border-radius:8px;padding:4px 7px}
+.svc-card-actions{display:flex;align-items:stretch;gap:8px;flex:1;min-width:100%}
+.svc-detail-btn{background:#fff;border:1.5px solid var(--navy);color:var(--navy);border-radius:10px;padding:12px 14px;min-height:48px;font-weight:800;cursor:pointer;white-space:nowrap}
+.svc-card-actions .add-btn{min-width:0;flex:1}
+.calc-pagination{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:18px 0 4px;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.calc-pagination button{min-width:38px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font-weight:800;cursor:pointer;padding:7px 10px}
+.calc-pagination button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.calc-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.calc-pagination .page-arrow{padding:7px 12px}
+.calc-pagination .page-summary{flex-basis:100%;text-align:center;color:var(--ink-3);font-size:12px;font-weight:700;margin-top:3px}
+.page-dots{color:var(--ink-3);padding:0 2px}
+.calc-no-results{grid-column:1/-1;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:28px 18px;text-align:center;display:grid;gap:6px;color:var(--ink-2)}
+.calc-no-results strong{color:var(--navy)}
+.nb-schedule-saved{font-size:12px;color:#bfe6d3;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.15)}
+.nb-schedule-saved button{border:0;background:transparent;color:var(--gold);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:2px 5px}
+.vc-detail-overlay{position:fixed;inset:0;z-index:1000;background:rgba(4,17,35,.72);display:none;align-items:center;justify-content:center;padding:18px}
+.vc-detail-overlay.open{display:flex}
+.vc-detail-dialog{width:min(900px,100%);max-height:min(92dvh,920px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.28);padding:24px;color:var(--ink)}
+.vc-detail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.vc-detail-kicker{font-size:10px;font-weight:900;letter-spacing:1.8px;color:var(--green-dark)}
+.vc-detail-top h2{font-size:clamp(22px,4vw,30px);line-height:1.15;color:var(--navy);margin:7px 0}
+.vc-detail-top p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.55;max-width:720px}
+.vc-detail-close{border:1px solid var(--line);background:#f7f9fc;color:var(--navy);border-radius:10px;width:42px;height:42px;font-size:28px;line-height:1;cursor:pointer;flex:0 0 auto}
+.vc-detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+.vc-detail-facts>div{background:#f5f8fc;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+.vc-detail-facts small{display:block;font-size:9.5px;letter-spacing:.08em;font-weight:900;color:var(--ink-3);margin-bottom:4px}
+.vc-detail-facts strong{display:block;font-size:13px;line-height:1.4;color:var(--navy);overflow-wrap:anywhere}
+.vc-duration{background:#fff8e6;border:1px solid #f0dda2;border-radius:10px;padding:12px;font-size:12.5px;color:#594608;line-height:1.5;margin-bottom:14px}
+.vc-stage{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:#fff}
+.vc-stage-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.vc-stage h3{margin:0;color:var(--navy);font-size:15.5px;line-height:1.35}
+.vc-stage-head span{font-size:11px;color:var(--green-dark);font-weight:800;background:#eaf5ef;padding:4px 8px;border-radius:999px}
+.vc-stage ol{padding-left:22px;margin:11px 0 0}
+.vc-stage li{font-size:13.5px;line-height:1.6;color:var(--ink-2);padding:3px 0 3px 3px}
+.vc-technical-note{font-size:11.5px;color:var(--ink-3);line-height:1.6;margin:14px 0 0}
+.vc-detail-footer{position:sticky;bottom:-24px;background:#fff;border-top:1px solid var(--line);padding:14px 0 0;margin-top:18px;display:flex;justify-content:flex-end;gap:9px}
+body.modal-open{overflow:hidden}
+@media(max-width:600px){
+ .vc-detail-overlay{padding:0;align-items:stretch}
+ .vc-detail-dialog{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:18px 15px calc(18px + env(safe-area-inset-bottom,0px))}
+ .vc-detail-footer{bottom:calc(-18px - env(safe-area-inset-bottom,0px));padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));}
+ .vc-detail-footer button{flex:1;min-width:0;padding-left:9px;padding-right:9px;font-size:13px}
+ .vc-detail-facts{grid-template-columns:1fr 1fr}
+ .svc-card-actions{flex-direction:column}
+ .svc-card-actions .add-btn,.svc-detail-btn{width:100%}
+ .calc-pagination{gap:4px}
+ .calc-pagination button{min-width:35px;padding:6px 8px}
+}
+
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a4a"></head>
 <body>
@@ -257,8 +456,13 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
     <div class="hero-in">
       <div class="topline">
         <div>
-          <div class="brand">VIANA <em>CONSTRUÇÃO</em></div>
-          <div class="brand-sub">Reforma e Construção · Inteligência em Obras</div>
+          <div class="brand-lockup">
+            <img class="brand-mark" src="icon-192.png" alt="" width="48" height="48">
+            <div class="brand-copy">
+              <div class="brand">VIANA <em>CONSTRUÇÃO</em></div>
+              <div class="brand-sub">Reforma e Construção · Inteligência em Obras</div>
+            </div>
+          </div>
         </div>
         <div class="status"><span class="dot"></span> Atendendo agora</div>
       </div>
@@ -333,15 +537,9 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
 
       <div class="calc-toolbar">
         <div class="calc-search"><input id="calcSearch" type="search" placeholder="Buscar serviço… ex.: piso, pintura, esgoto" aria-label="Buscar serviço"></div>
-        <div class="chips">
-          <button class="calc-chip active" data-filter="all" type="button">Todos</button>
-          <button class="calc-chip" data-filter="equipe" type="button">Equipe e diárias</button>
-          <button class="calc-chip" data-filter="paredes" type="button">Paredes e piso</button>
-          <button class="calc-chip" data-filter="eletrica" type="button">Elétrica</button>
-          <button class="calc-chip" data-filter="hidraulica" type="button">Esgoto e água</button>
-          <button class="calc-chip" data-filter="obras" type="button">Obras e telhado</button>
-        </div>
+        <div class="chips" id="calcChips" aria-label="Filtrar por especialidade"></div>
         <p class="calc-count" id="calcCount"></p>
+        <p class="calc-source-note">Preços de mão de obra em valores de referência acessíveis. Os itens SINAPI identificados usam a parcela de mão de obra; os demais são estimativas de produtividade para Teresina/PI, editáveis e sujeitas à vistoria.</p>
       </div>
 
       <div id="calcCards"><div class="calc-sec" data-cat="equipe"><div class="calc-sec-head"><h3>Equipe e diárias</h3><p>Para reparo indefinido, diária. Para escopo claro, feche por m²/empreitada — sai mais barato.</p></div><div class="calc-grid"><article class="svc" data-cat="equipe" data-name="equipe econômica — pedreiro polivalente + ajudante equipe e diárias"><div class="svc-top"><h4>Equipe econômica — pedreiro polivalente + ajudante</h4><div class="svc-price"><strong>R$ 300,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-equipe2">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-equipe2" value="300"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="equipe2" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-equipe2" value="" placeholder="0" aria-label="Quantidade de Equipe econômica — pedreiro polivalente + ajudante"><button type="button" data-step="1" data-target="equipe2" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-equipe2">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="equipe2">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do pedreiro (avulso) equipe e diárias"><div class="svc-top"><h4>Diária do pedreiro (avulso)</h4><div class="svc-price"><strong>R$ 180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-pedreiro">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-pedreiro" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-pedreiro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-pedreiro" value="" placeholder="0" aria-label="Quantidade de Diária do pedreiro (avulso)"><button type="button" data-step="1" data-target="diaria-pedreiro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-pedreiro">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-pedreiro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do ajudante / servente equipe e diárias"><div class="svc-top"><h4>Diária do ajudante / servente</h4><div class="svc-price"><strong>R$ 120,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-ajudante">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-ajudante" value="120"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-ajudante" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-ajudante" value="" placeholder="0" aria-label="Quantidade de Diária do ajudante / servente"><button type="button" data-step="1" data-target="diaria-ajudante" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-ajudante">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-ajudante">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do eletricista equipe e diárias"><div class="svc-top"><h4>Diária do eletricista</h4><div class="svc-price"><strong>R$ 220,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-eletricista">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-eletricista" value="220"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-eletricista" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-eletricista" value="" placeholder="0" aria-label="Quantidade de Diária do eletricista"><button type="button" data-step="1" data-target="diaria-eletricista" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-eletricista">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-eletricista">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do encanador equipe e diárias"><div class="svc-top"><h4>Diária do encanador</h4><div class="svc-price"><strong>R$ 180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-encanador">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-encanador" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-encanador" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-encanador" value="" placeholder="0" aria-label="Quantidade de Diária do encanador"><button type="button" data-step="1" data-target="diaria-encanador" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-encanador">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-encanador">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="equipe" data-name="diária do pintor (referência) equipe e diárias"><div class="svc-top"><h4>Diária do pintor (referência)</h4><div class="svc-price"><strong>R$ 180,00</strong><small>por dia · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-diaria-pintor">Preço (R$ / dia)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-diaria-pintor" value="180"></div><div class="field"><label>Quantidade (dia)</label><div class="stepper"><button type="button" data-step="-1" data-target="diaria-pintor" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-diaria-pintor" value="" placeholder="0" aria-label="Quantidade de Diária do pintor (referência)"><button type="button" data-step="1" data-target="diaria-pintor" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-diaria-pintor">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="diaria-pintor">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="paredes"><div class="calc-sec-head"><h3>Paredes, piso, forro e pintura</h3><p>Preço por m² de mão de obra. Use “Calcular área” quando tiver largura e altura/comprimento.</p></div><div class="calc-grid"><article class="svc" data-cat="paredes" data-name="remover reboco descascando e refazer reboco paredes, piso, forro e pintura"><div class="svc-top"><h4>Remover reboco descascando e refazer reboco</h4><div class="svc-price"><strong>R$ 30,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-reboco">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-reboco" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="reboco" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-reboco" value="" placeholder="0" aria-label="Quantidade de Remover reboco descascando e refazer reboco"><button type="button" data-step="1" data-target="reboco" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-reboco">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-reboco" placeholder="0"></div><div class="field"><label for="h-reboco">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-reboco" placeholder="0"></div><button class="btn-sm" type="button" data-area="reboco">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-reboco">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="reboco">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="piso sobre piso — cerâmica comum paredes, piso, forro e pintura"><div class="svc-top"><h4>Piso sobre piso — cerâmica comum</h4><div class="svc-price"><strong>R$ 35,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-piso-sobre-piso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-piso-sobre-piso" value="35"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="piso-sobre-piso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-piso-sobre-piso" value="" placeholder="0" aria-label="Quantidade de Piso sobre piso — cerâmica comum"><button type="button" data-step="1" data-target="piso-sobre-piso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-piso-sobre-piso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-piso-sobre-piso" placeholder="0"></div><div class="field"><label for="h-piso-sobre-piso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-piso-sobre-piso" placeholder="0"></div><button class="btn-sm" type="button" data-area="piso-sobre-piso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-piso-sobre-piso">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="piso-sobre-piso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="remover piso antigo paredes, piso, forro e pintura"><div class="svc-top"><h4>Remover piso antigo</h4><div class="svc-price"><strong>R$ 25,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-remover-piso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-remover-piso" value="25"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="remover-piso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-remover-piso" value="" placeholder="0" aria-label="Quantidade de Remover piso antigo"><button type="button" data-step="1" data-target="remover-piso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-remover-piso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-remover-piso" placeholder="0"></div><div class="field"><label for="h-remover-piso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-remover-piso" placeholder="0"></div><button class="btn-sm" type="button" data-area="remover-piso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-remover-piso">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="remover-piso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="contrapiso / regularização paredes, piso, forro e pintura"><div class="svc-top"><h4>Contrapiso / regularização</h4><div class="svc-price"><strong>R$ 30,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-contrapiso">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-contrapiso" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="contrapiso" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-contrapiso" value="" placeholder="0" aria-label="Quantidade de Contrapiso / regularização"><button type="button" data-step="1" data-target="contrapiso" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-contrapiso">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-contrapiso" placeholder="0"></div><div class="field"><label for="h-contrapiso">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-contrapiso" placeholder="0"></div><button class="btn-sm" type="button" data-area="contrapiso">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-contrapiso">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="contrapiso">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="forro de pvc — só mão de obra paredes, piso, forro e pintura"><div class="svc-top"><h4>Forro de PVC — só mão de obra</h4><div class="svc-price"><strong>R$ 22,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-forro-pvc">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-forro-pvc" value="22"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="forro-pvc" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-forro-pvc" value="" placeholder="0" aria-label="Quantidade de Forro de PVC — só mão de obra"><button type="button" data-step="1" data-target="forro-pvc" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-forro-pvc">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-forro-pvc" placeholder="0"></div><div class="field"><label for="h-forro-pvc">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-forro-pvc" placeholder="0"></div><button class="btn-sm" type="button" data-area="forro-pvc">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-forro-pvc">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="forro-pvc">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura interna simples (pva, sem massa) paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura interna simples (PVA, sem massa)</h4><div class="svc-price"><strong>R$ 8,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-int-simples">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-int-simples" value="8"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-int-simples" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-int-simples" value="" placeholder="0" aria-label="Quantidade de Pintura interna simples (PVA, sem massa)"><button type="button" data-step="1" data-target="pintura-int-simples" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-int-simples">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-int-simples" placeholder="0"></div><div class="field"><label for="h-pintura-int-simples">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-int-simples" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-int-simples">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-int-simples">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="pintura-int-simples">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura interna com massa corrida paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura interna com massa corrida</h4><div class="svc-price"><strong>R$ 12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-int-massa">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-int-massa" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-int-massa" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-int-massa" value="" placeholder="0" aria-label="Quantidade de Pintura interna com massa corrida"><button type="button" data-step="1" data-target="pintura-int-massa" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-int-massa">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-int-massa" placeholder="0"></div><div class="field"><label for="h-pintura-int-massa">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-int-massa" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-int-massa">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-int-massa">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="pintura-int-massa">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="pintura externa simples / fachada paredes, piso, forro e pintura"><div class="svc-top"><h4>Pintura externa simples / fachada</h4><div class="svc-price"><strong>R$ 12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-pintura-ext">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-pintura-ext" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="pintura-ext" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-pintura-ext" value="" placeholder="0" aria-label="Quantidade de Pintura externa simples / fachada"><button type="button" data-step="1" data-target="pintura-ext" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-pintura-ext">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-pintura-ext" placeholder="0"></div><div class="field"><label for="h-pintura-ext">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-pintura-ext" placeholder="0"></div><button class="btn-sm" type="button" data-area="pintura-ext">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-pintura-ext">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="pintura-ext">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="paredes" data-name="massa corrida — só aplicação (separada) paredes, piso, forro e pintura"><div class="svc-top"><h4>Massa corrida — só aplicação (separada)</h4><div class="svc-price"><strong>R$ 12,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-massa">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-massa" value="12"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="massa" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-massa" value="" placeholder="0" aria-label="Quantidade de Massa corrida — só aplicação (separada)"><button type="button" data-step="1" data-target="massa" aria-label="Aumentar quantidade">+</button></div></div></div><details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid"><div class="field"><label for="w-massa">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-massa" placeholder="0"></div><div class="field"><label for="h-massa">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-massa" placeholder="0"></div><button class="btn-sm" type="button" data-area="massa">Usar esta área</button></div></details><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-massa">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="massa">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="eletrica"><div class="calc-sec-head"><h3>Elétrica</h3><p>Segurança não é item de economia: circuito dedicado para chuveiro, DR em áreas molhadas, DPS e aterramento pela NBR 5410.</p></div><div class="calc-grid"><article class="svc" data-cat="eletrica" data-name="ponto elétrico simples (tomada/luz, perto) elétrica"><div class="svc-top"><h4>Ponto elétrico simples (tomada/luz, perto)</h4><div class="svc-price"><strong>R$ 80,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-eletrico-simples">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-eletrico-simples" value="80"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-eletrico-simples" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-eletrico-simples" value="" placeholder="0" aria-label="Quantidade de Ponto elétrico simples (tomada/luz, perto)"><button type="button" data-step="1" data-target="ponto-eletrico-simples" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-eletrico-simples">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ponto-eletrico-simples">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="eletrica" data-name="ponto elétrico com rasgo e fiação nova elétrica"><div class="svc-top"><h4>Ponto elétrico com rasgo e fiação nova</h4><div class="svc-price"><strong>R$ 120,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-eletrico-rasgo">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-eletrico-rasgo" value="120"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-eletrico-rasgo" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-eletrico-rasgo" value="" placeholder="0" aria-label="Quantidade de Ponto elétrico com rasgo e fiação nova"><button type="button" data-step="1" data-target="ponto-eletrico-rasgo" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-eletrico-rasgo">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ponto-eletrico-rasgo">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="eletrica" data-name="quadro de distribuição simples — troca/montagem elétrica"><div class="svc-top"><h4>Quadro de distribuição simples — troca/montagem</h4><div class="svc-price"><strong>R$ 350,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-quadro">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-quadro" value="350"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="quadro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-quadro" value="" placeholder="0" aria-label="Quantidade de Quadro de distribuição simples — troca/montagem"><button type="button" data-step="1" data-target="quadro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-quadro">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="quadro">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="hidraulica"><div class="calc-sec-head"><h3>Esgoto e água</h3><p>Agrupar vários pontos no mesmo banheiro/cozinha e fechar por empreitada/diária sai mais barato que somar ponto a ponto.</p></div><div class="calc-grid"><article class="svc" data-cat="hidraulica" data-name="ponto de esgoto novo (banheiro/cozinha) esgoto e água"><div class="svc-top"><h4>Ponto de esgoto novo (banheiro/cozinha)</h4><div class="svc-price"><strong>R$ 180,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-esgoto">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-esgoto" value="180"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-esgoto" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-esgoto" value="" placeholder="0" aria-label="Quantidade de Ponto de esgoto novo (banheiro/cozinha)"><button type="button" data-step="1" data-target="ponto-esgoto" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-esgoto">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ponto-esgoto">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="tubulação de esgoto esgoto e água"><div class="svc-top"><h4>Tubulação de esgoto</h4><div class="svc-price"><strong>R$ 35,00</strong><small>por m · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-tubulacao-esgoto">Preço (R$ / m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-tubulacao-esgoto" value="35"></div><div class="field"><label>Quantidade (m)</label><div class="stepper"><button type="button" data-step="-1" data-target="tubulacao-esgoto" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-tubulacao-esgoto" value="" placeholder="0" aria-label="Quantidade de Tubulação de esgoto"><button type="button" data-step="1" data-target="tubulacao-esgoto" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-tubulacao-esgoto">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="tubulacao-esgoto">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="ponto de água fria novo esgoto e água"><div class="svc-top"><h4>Ponto de água fria novo</h4><div class="svc-price"><strong>R$ 150,00</strong><small>por ponto · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ponto-agua">Preço (R$ / ponto)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ponto-agua" value="150"></div><div class="field"><label>Quantidade (ponto)</label><div class="stepper"><button type="button" data-step="-1" data-target="ponto-agua" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ponto-agua" value="" placeholder="0" aria-label="Quantidade de Ponto de água fria novo"><button type="button" data-step="1" data-target="ponto-agua" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ponto-agua">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ponto-agua">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="caixa d'água até 1.000 l instalada + encanação esgoto e água"><div class="svc-top"><h4>Caixa d'água até 1.000 L instalada + encanação</h4><div class="svc-price"><strong>R$ 280,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-caixa-agua">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-caixa-agua" value="280"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="caixa-agua" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-caixa-agua" value="" placeholder="0" aria-label="Quantidade de Caixa d'água até 1.000 L instalada + encanação"><button type="button" data-step="1" data-target="caixa-agua" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-caixa-agua">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="caixa-agua">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="ligação simples de banheiro (ampliação/reforma) esgoto e água"><div class="svc-top"><h4>Ligação simples de banheiro (ampliação/reforma)</h4><div class="svc-price"><strong>R$ 650,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-ligacao-banheiro">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-ligacao-banheiro" value="650"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="ligacao-banheiro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-ligacao-banheiro" value="" placeholder="0" aria-label="Quantidade de Ligação simples de banheiro (ampliação/reforma)"><button type="button" data-step="1" data-target="ligacao-banheiro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-ligacao-banheiro">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="ligacao-banheiro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="hidraulica" data-name="encanamento completo de banheiro (refazer hidráulica) esgoto e água"><div class="svc-top"><h4>Encanamento completo de banheiro (refazer hidráulica)</h4><div class="svc-price"><strong>R$ 1.500,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-encanamento-completo">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-encanamento-completo" value="1500"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="encanamento-completo" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-encanamento-completo" value="" placeholder="0" aria-label="Quantidade de Encanamento completo de banheiro (refazer hidráulica)"><button type="button" data-step="1" data-target="encanamento-completo" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-encanamento-completo">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="encanamento-completo">+ Adicionar ao Caderno de Obras</button></div></article></div></div><div class="calc-sec" data-cat="obras"><div class="calc-sec-head"><h3>Obras, telhado e acabamentos</h3><p>Serviços de construção e reforma para casas e comércios. Materiais não incluídos.</p></div><div class="calc-grid"><article class="svc" data-cat="obras" data-name="levantamento de parede cerâmica obras telhado acabamentos"><div class="svc-top"><h4>Levantamento de parede cerâmica</h4><div class="svc-price"><strong>R$ 60,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-levantamento-parede">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-levantamento-parede" value="60"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="levantamento-parede" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-levantamento-parede" value="" placeholder="0" aria-label="Quantidade de Levantamento de parede cerâmica"><button type="button" data-step="1" data-target="levantamento-parede" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-levantamento-parede">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="levantamento-parede">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="construção de muro obras telhado acabamentos"><div class="svc-top"><h4>Construção de muro</h4><div class="svc-price"><strong>R$ 90,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-muro">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-muro" value="90"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="muro" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-muro" value="" placeholder="0" aria-label="Quantidade de Construção de muro"><button type="button" data-step="1" data-target="muro" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-muro">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="muro">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="telhado — revisão / troca de telha obras telhado acabamentos"><div class="svc-top"><h4>Telhado — revisão / troca de telha</h4><div class="svc-price"><strong>R$ 45,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-telhado-revisao">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-telhado-revisao" value="45"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="telhado-revisao" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-telhado-revisao" value="" placeholder="0" aria-label="Quantidade de Telhado — revisão / troca de telha"><button type="button" data-step="1" data-target="telhado-revisao" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-telhado-revisao">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="telhado-revisao">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="telhamento novo — só mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Telhamento novo — só mão de obra</h4><div class="svc-price"><strong>R$ 70,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-telhamento">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-telhamento" value="70"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="telhamento" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-telhamento" value="" placeholder="0" aria-label="Quantidade de Telhamento novo — só mão de obra"><button type="button" data-step="1" data-target="telhamento" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-telhamento">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="telhamento">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="impermeabilização de laje obras telhado acabamentos"><div class="svc-top"><h4>Impermeabilização de laje</h4><div class="svc-price"><strong>R$ 60,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-impermeabilizacao-laje">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-impermeabilizacao-laje" value="60"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="impermeabilizacao-laje" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-impermeabilizacao-laje" value="" placeholder="0" aria-label="Quantidade de Impermeabilização de laje"><button type="button" data-step="1" data-target="impermeabilizacao-laje" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-impermeabilizacao-laje">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="impermeabilizacao-laje">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="textura acrílica — aplicação obras telhado acabamentos"><div class="svc-top"><h4>Textura acrílica — aplicação</h4><div class="svc-price"><strong>R$ 30,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-textura">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-textura" value="30"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="textura" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-textura" value="" placeholder="0" aria-label="Quantidade de Textura acrílica — aplicação"><button type="button" data-step="1" data-target="textura" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-textura">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="textura">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="grafiato — aplicação obras telhado acabamentos"><div class="svc-top"><h4>Grafiato — aplicação</h4><div class="svc-price"><strong>R$ 35,00</strong><small>por m² · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-grafiato">Preço (R$ / m²)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-grafiato" value="35"></div><div class="field"><label>Quantidade (m²)</label><div class="stepper"><button type="button" data-step="-1" data-target="grafiato" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-grafiato" value="" placeholder="0" aria-label="Quantidade de Grafiato — aplicação"><button type="button" data-step="1" data-target="grafiato" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-grafiato">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="grafiato">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="viga baldrame + impermeabilização obras telhado acabamentos"><div class="svc-top"><h4>Viga baldrame + impermeabilização</h4><div class="svc-price"><strong>R$ 70,00</strong><small>por m · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-viga-baldrame">Preço (R$ / m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-viga-baldrame" value="70"></div><div class="field"><label>Quantidade (m)</label><div class="stepper"><button type="button" data-step="-1" data-target="viga-baldrame" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-viga-baldrame" value="" placeholder="0" aria-label="Quantidade de Viga baldrame + impermeabilização"><button type="button" data-step="1" data-target="viga-baldrame" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-viga-baldrame">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="viga-baldrame">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="sapata 90x90cm — mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Sapata 90x90cm — mão de obra</h4><div class="svc-price"><strong>R$ 280,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-sapata">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-sapata" value="280"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="sapata" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-sapata" value="" placeholder="0" aria-label="Quantidade de Sapata 90x90cm — mão de obra"><button type="button" data-step="1" data-target="sapata" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-sapata">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="sapata">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="estaca + bloco — mão de obra obras telhado acabamentos"><div class="svc-top"><h4>Estaca + bloco — mão de obra</h4><div class="svc-price"><strong>R$ 650,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-estaca-bloco">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-estaca-bloco" value="650"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="estaca-bloco" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-estaca-bloco" value="" placeholder="0" aria-label="Quantidade de Estaca + bloco — mão de obra"><button type="button" data-step="1" data-target="estaca-bloco" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-estaca-bloco">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="estaca-bloco">+ Adicionar ao Caderno de Obras</button></div></article><article class="svc" data-cat="obras" data-name="visita técnica / orçamento em obra obras telhado acabamentos"><div class="svc-top"><h4>Visita técnica / orçamento em obra</h4><div class="svc-price"><strong>R$ 50,00</strong><small>por un · mão de obra</small></div></div><div class="svc-controls"><div class="field"><label for="price-visita-tecnica">Preço (R$ / un)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-visita-tecnica" value="50"></div><div class="field"><label>Quantidade (un)</label><div class="stepper"><button type="button" data-step="-1" data-target="visita-tecnica" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-visita-tecnica" value="" placeholder="0" aria-label="Quantidade de Visita técnica / orçamento em obra"><button type="button" data-step="1" data-target="visita-tecnica" aria-label="Aumentar quantidade">+</button></div></div></div><div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-visita-tecnica">R$ 0,00</strong></div><button class="add-btn" type="button" data-add="visita-tecnica">+ Adicionar ao Caderno de Obras</button></div></article></div></div></div>
@@ -605,7 +803,7 @@ var SERVICES=[
   {id:'reboco',name:'Remover reboco descascando e refazer reboco',unit:'m²',price:30,area:true},
   {id:'piso-sobre-piso',name:'Piso sobre piso — cerâmica comum',unit:'m²',price:35,area:true},
   {id:'remover-piso',name:'Remover piso antigo',unit:'m²',price:25,area:true},
-  {id:'contrapiso',name:'Contrapiso / regularização',unit:'m²',price:20,area:true},
+  {id:'contrapiso',name:'Contrapiso / regularização',unit:'m²',price:30,area:true},
   {id:'forro-pvc',name:'Forro de PVC — só mão de obra',unit:'m²',price:22,area:true},
   {id:'pintura-int-simples',name:'Pintura interna simples (PVA, sem massa)',unit:'m²',price:8,area:true},
   {id:'pintura-int-massa',name:'Pintura interna com massa corrida',unit:'m²',price:12,area:true},
@@ -637,92 +835,228 @@ var SERVICES=[
   {id:'sapata',name:'Sapata 90x90cm — mão de obra',unit:'un',price:280},
   {id:'estaca-bloco',name:'Estaca + bloco — mão de obra',unit:'un',price:650},
   {id:'visita-tecnica',name:'Visita técnica / orçamento em obra',unit:'un',price:50}
- ]},{cat:'completa',catLabel:'Casa completa e profissionais',desc:'Todos os serviços de uma casa, mão de obra, valor mínimo de referência em Teresina. Material à parte.',items:[
-{id:'remover-caixa-gordura',name:'Remover caixa de gordura antiga',unit:'un',price:200},
-{id:'instalar-caixa-tigre',name:'Instalar caixa de gordura Tigre DN100',unit:'un',price:350},
-{id:'conectar-tubulacao-caixa',name:'Conectar tubulação na caixa de gordura',unit:'un',price:150},
-{id:'levantar-nivel-caixa',name:'Levantar nível da caixa 10 cm e acabamento',unit:'un',price:200},
-{id:'retirar-entulho-caixa',name:'Retirar entulho da troca de caixa',unit:'un',price:100},
-{id:'colocacao-grama',name:'Colocação de grama esmeralda — só mão de obra',unit:'m²',price:20,area:true},
-{id:'emassamento',name:'Emassamento de parede — massa corrida/acrílica',unit:'m²',price:12,area:true},
-{id:'pintura-esmalte',name:'Pintura esmalte — portas, grades e madeira',unit:'m²',price:25,area:true},
-{id:'selador',name:'Selador acrílico — aplicação',unit:'m²',price:6,area:true},
-{id:'chapisco',name:'Chapisco',unit:'m²',price:10,area:true},
-{id:'reboco-novo',name:'Reboco novo / emboço',unit:'m²',price:25,area:true},
-{id:'ceramica-parede',name:'Cerâmica/azulejo em parede',unit:'m²',price:40,area:true},
-{id:'porcelanato',name:'Porcelanato piso/parede',unit:'m²',price:50,area:true},
-{id:'rejunte',name:'Rejuntamento',unit:'m²',price:10,area:true},
-{id:'rodape',name:'Rodapé cerâmico/PVC/madeira',unit:'m',price:15},
-{id:'goteira',name:'Tirar goteira / reparo de telhado',unit:'un',price:250},
-{id:'calha',name:'Calha e rufo — instalação',unit:'m',price:45},
-{id:'impermeabilizacao-banheiro',name:'Impermeabilização banheiro/área molhada',unit:'m²',price:45,area:true},
-{id:'laje',name:'Laje pré-moldada — montagem e concretagem',unit:'m²',price:80,area:true},
-{id:'pilar-viga',name:'Pilar/viga de concreto — forma, armação e concretagem',unit:'m',price:120},
-{id:'escavacao',name:'Escavação manual de vala/sapata',unit:'m³',price:80},
-{id:'aterro',name:'Aterro, espalhamento e compactação',unit:'m³',price:45},
-{id:'calcada',name:'Calçada de concreto',unit:'m²',price:45,area:true},
-{id:'intertravado',name:'Piso intertravado',unit:'m²',price:35,area:true},
-{id:'porta',name:'Instalação de porta e batente',unit:'un',price:180},
-{id:'janela',name:'Instalação de janela/esquadria',unit:'un',price:180},
-{id:'vidro',name:'Instalação de vidro/box',unit:'m²',price:80,area:true},
-{id:'louca',name:'Instalação de vaso, pia e louças',unit:'un',price:150},
-{id:'torneira',name:'Troca de torneira, registro e chuveiro',unit:'un',price:80},
-{id:'caixa-gordura',name:'Caixa de gordura/inspeção',unit:'un',price:350},
-{id:'fossa',name:'Fossa séptica e sumidouro — mão de obra',unit:'un',price:1800},
-{id:'ar-condicionado',name:'Instalação de ar-condicionado split',unit:'un',price:350},
-{id:'ventilador-teto',name:'Instalação ventilador de teto/luminária',unit:'un',price:100},
-{id:'aterramento',name:'Aterramento e DPS',unit:'un',price:350},
-{id:'carpinteiro',name:'Diária do carpinteiro',unit:'dia',price:200},
-{id:'armador',name:'Diária do armador/ferreiro',unit:'dia',price:200},
-{id:'gesseiro',name:'Diária do gesseiro',unit:'dia',price:200},
-{id:'forro-gesso',name:'Forro de gesso/drywall',unit:'m²',price:45,area:true},
-{id:'sanca',name:'Sanca/moldura de gesso',unit:'m',price:35},
-{id:'limpeza-obra',name:'Limpeza final de obra',unit:'m²',price:8,area:true},
-{id:'entulho',name:'Retirada de entulho — carregamento',unit:'m³',price:90},
-{id:'demolicao',name:'Demolição de parede/piso',unit:'m²',price:35,area:true}
-]}
+ ]}
 ];
+var EXTRA_SERVICES = [{"cat":"preparo","catLabel":"Preparação, demolição e limpeza","desc":"Serviços iniciais para liberar, proteger, medir e preparar o local antes da execução.","items":[{"id":"locacao-gabarito","name":"Locação e gabarito simples da obra","unit":"m²","price":7.0,"professional":"carpinteiro"},{"id":"limpeza-inicial","name":"Limpeza inicial e raspagem do local","unit":"m²","price":4.0,"professional":"servente"},{"id":"protecao-ambientes","name":"Proteção de pisos, portas e móveis","unit":"m²","price":4.5,"professional":"servente"},{"id":"demolicao-parede","name":"Demolição manual de parede de alvenaria","unit":"m²","price":28.0,"professional":"pedreiro e servente"},{"id":"remocao-revestimento-parede","name":"Remoção de revestimento cerâmico de parede","unit":"m²","price":18.0,"professional":"servente"},{"id":"remocao-loucas","name":"Retirada de louças e metais sanitários","unit":"un","price":35.0,"professional":"encanador"},{"id":"retirada-esquadria","name":"Retirada de porta ou janela existente","unit":"un","price":50.0,"professional":"carpinteiro"},{"id":"retirada-entulho","name":"Carga manual e organização de entulho","unit":"m³","price":95.0,"professional":"servente"},{"id":"rasgo-alvenaria","name":"Abertura de rasgo em alvenaria para instalações","unit":"m","price":16.0,"professional":"pedreiro"},{"id":"limpeza-pos-obra","name":"Limpeza fina pós-obra (sem produtos especiais)","unit":"m²","price":7.0,"professional":"equipe de limpeza"}]},{"cat":"fundacao","catLabel":"Terreno, fundação e infraestrutura","desc":"Preparação do terreno, escavações, fundações e proteção das bases da construção.","items":[{"id":"escavacao-valas","name":"Escavação manual de valas para fundação","unit":"m³","price":45.0,"professional":"servente"},{"id":"escavacao-sapatas","name":"Escavação manual para sapatas isoladas","unit":"m³","price":80.0,"professional":"servente"},{"id":"regularizacao-fundo","name":"Regularização e compactação do fundo da cava","unit":"m²","price":12.0,"professional":"servente"},{"id":"lastro-concreto-magro","name":"Execução de lastro de concreto magro","unit":"m²","price":12.0,"professional":"pedreiro e servente"},{"id":"forma-fundacao","name":"Montagem e desmontagem de formas de fundação","unit":"m²","price":45.0,"professional":"carpinteiro"},{"id":"armadura-fundacao","name":"Corte, dobra e montagem de aço para fundação","unit":"kg","price":2.6,"professional":"armador"},{"id":"concretagem-fundacao","name":"Lançamento, adensamento e acabamento de concreto em fundação","unit":"m³","price":75.0,"professional":"pedreiro e servente"},{"id":"reaterro-compactacao","name":"Reaterro manual em camadas e compactação","unit":"m³","price":30.0,"professional":"servente"},{"id":"dreno-fundacao","name":"Execução de dreno simples junto à fundação","unit":"m","price":35.0,"professional":"pedreiro"},{"id":"impermeabilizacao-baldrame","name":"Impermeabilização de viga baldrame (aplicação)","unit":"m","price":15.0,"professional":"impermeabilizador"}]},{"cat":"estrutura","catLabel":"Estrutura de concreto e aço","desc":"Formas, armaduras, concretagem e elementos estruturais. Dimensionamento deve seguir projeto estrutural.","items":[{"id":"forma-pilar","name":"Montagem e retirada de formas de pilares","unit":"m²","price":65.0,"professional":"carpinteiro"},{"id":"armadura-pilar-viga","name":"Montagem de armadura para pilares e vigas","unit":"kg","price":2.8,"professional":"armador"},{"id":"concretagem-pilar","name":"Concretagem e adensamento de pilares","unit":"m³","price":110.0,"professional":"pedreiro e servente"},{"id":"concretagem-viga","name":"Concretagem e acabamento de vigas","unit":"m³","price":100.0,"professional":"pedreiro e servente"},{"id":"escoramento-laje","name":"Montagem e retirada de escoramento de laje","unit":"m²","price":18.0,"professional":"carpinteiro"},{"id":"forma-laje","name":"Montagem e retirada de formas de laje","unit":"m²","price":45.0,"professional":"carpinteiro"},{"id":"concretagem-laje","name":"Lançamento e acabamento de concreto em laje","unit":"m³","price":85.0,"professional":"pedreiro e servente"},{"id":"escada-concreto","name":"Execução de escada de concreto (mão de obra)","unit":"un","price":350.0,"professional":"carpinteiro e pedreiro"},{"id":"verga-contraverga","name":"Execução de verga e contraverga em abertura","unit":"m","price":25.0,"professional":"pedreiro"},{"id":"demolicao-concreto","name":"Demolição controlada de elemento de concreto não estrutural","unit":"m²","price":60.0,"professional":"pedreiro e servente"}]},{"cat":"alvenaria","catLabel":"Alvenaria, chapisco, emboço e reboco","desc":"Elevação, fechamento e regularização de paredes. Conferir alinhamento, prumo, nível e amarrações.","items":[{"id":"alvenaria-bloco-ceramico","name":"Alvenaria de bloco cerâmico de vedação","unit":"m²","price":60.0,"professional":"pedreiro e servente"},{"id":"alvenaria-bloco-concreto","name":"Alvenaria de bloco de concreto","unit":"m²","price":65.0,"professional":"pedreiro e servente"},{"id":"chapisco-parede","name":"Chapisco em parede (aplicação manual)","unit":"m²","price":6.5,"professional":"pedreiro"},{"id":"emboço-parede","name":"Emboço para regularização de parede","unit":"m²","price":18.0,"professional":"pedreiro"},{"id":"reboco-interno","name":"Reboco interno desempenado","unit":"m²","price":20.0,"professional":"pedreiro"},{"id":"reboco-externo","name":"Reboco externo desempenado","unit":"m²","price":25.0,"professional":"pedreiro"},{"id":"reboco-teto","name":"Reboco de teto (execução manual)","unit":"m²","price":28.0,"professional":"pedreiro"},{"id":"cobogo","name":"Assentamento de elemento vazado (cobogó)","unit":"m²","price":55.0,"professional":"pedreiro"},{"id":"reparo-trinca-parede","name":"Tratamento localizado de trinca em parede (sem causa estrutural)","unit":"m","price":18.0,"professional":"pedreiro"},{"id":"enchimento-vao","name":"Fechamento de vão pequeno em alvenaria","unit":"un","price":90.0,"professional":"pedreiro e servente"}]},{"cat":"cobertura","catLabel":"Telhado, calhas e impermeabilização","desc":"Estrutura, telhas, arremates, drenagem pluvial e tratamento de infiltrações.","items":[{"id":"estrutura-madeira-telhado","name":"Montagem de estrutura de madeira para telhado","unit":"m²","price":48.0,"professional":"carpinteiro"},{"id":"estrutura-metalica-telhado","name":"Montagem de estrutura metálica leve para cobertura","unit":"m²","price":38.0,"professional":"serralheiro"},{"id":"troca-telha-unidade","name":"Substituição localizada de telha quebrada","unit":"un","price":7.0,"professional":"telhadista"},{"id":"cumeeira-telhado","name":"Assentamento e vedação de cumeeira","unit":"m","price":18.0,"professional":"telhadista"},{"id":"reparo-goteira","name":"Reparo de goteira com inspeção e correção localizada","unit":"un","price":120.0,"professional":"telhadista"},{"id":"rufo-telhado","name":"Instalação ou substituição de rufo","unit":"m","price":22.0,"professional":"telhadista"},{"id":"calha-instalacao","name":"Instalação de calha pluvial","unit":"m","price":30.0,"professional":"calheiro"},{"id":"condutor-pluvial","name":"Instalação de tubo condutor de água pluvial","unit":"m","price":25.0,"professional":"encanador"},{"id":"limpeza-calha","name":"Limpeza e desobstrução de calha","unit":"m","price":12.0,"professional":"telhadista"},{"id":"manta-laje-aplicacao","name":"Aplicação de sistema de manta asfáltica em laje (mão de obra)","unit":"m²","price":42.0,"professional":"impermeabilizador"}]},{"cat":"pintura","catLabel":"Pintura, massa e tratamento de superfícies","desc":"Preparação do substrato, seladores, massas, lixamento, esmalte e pintura de acabamento.","items":[{"id":"selador-parede-sinapi","name":"Fundo selador acrílico em parede — 1 demão","unit":"m²","price":2.49,"professional":"pintor","priceBasis":"SINAPI 88485 · parcela de mão de obra calculada"},{"id":"massa-corrida-duas","name":"Emassamento com massa látex em parede — 2 demãos","unit":"m²","price":13.48,"professional":"pintor e servente","priceBasis":"SINAPI 88497 · parcela de mão de obra calculada"},{"id":"massa-acrilica-externa","name":"Massa acrílica em parede externa — 2 demãos","unit":"m²","price":21.27,"professional":"pintor e servente","priceBasis":"SINAPI 96135 · parcela de mão de obra calculada"},{"id":"pintura-acrilica-duas","name":"Pintura látex acrílica premium em parede — 2 demãos","unit":"m²","price":6.09,"professional":"pintor e servente","priceBasis":"SINAPI 88489 · parcela de mão de obra calculada"},{"id":"pintura-teto-acrilica","name":"Pintura acrílica em teto — 2 demãos","unit":"m²","price":8.5,"professional":"pintor e servente"},{"id":"pintura-esmalte-madeira","name":"Pintura esmalte sintético acetinado em madeira — 3 demãos","unit":"m²","price":17.04,"professional":"pintor","priceBasis":"SINAPI 102229 · parcela de mão de obra calculada"},{"id":"pintura-esmalte-metal","name":"Pintura esmalte sintético em metal — preparação e demãos","unit":"m²","price":20.0,"professional":"pintor"},{"id":"fundo-anticorrosivo","name":"Lixamento e aplicação de fundo anticorrosivo em metal","unit":"m²","price":9.5,"professional":"pintor"},{"id":"pintura-piso-acrilica","name":"Pintura de piso cimentado com tinta acrílica — 2 demãos","unit":"m²","price":10.0,"professional":"pintor"},{"id":"verniz-madeira","name":"Lixamento e aplicação de verniz em madeira — 2 demãos","unit":"m²","price":18.0,"professional":"pintor"}]},{"cat":"acabamentos","catLabel":"Pisos, revestimentos e pedras","desc":"Assentamento, nivelamento, rejuntamento e acabamento de pisos, paredes e bancadas.","items":[{"id":"piso-ceramico-convencional","name":"Assentamento de piso cerâmico convencional","unit":"m²","price":38.0,"professional":"azulejista"},{"id":"piso-porcelanato","name":"Assentamento de porcelanato","unit":"m²","price":55.0,"professional":"azulejista"},{"id":"revestimento-parede","name":"Assentamento de revestimento cerâmico em parede","unit":"m²","price":45.0,"professional":"azulejista"},{"id":"rodape-ceramico","name":"Assentamento de rodapé cerâmico","unit":"m","price":12.0,"professional":"azulejista"},{"id":"rejuntamento-piso","name":"Aplicação ou renovação de rejunte em piso","unit":"m²","price":6.0,"professional":"azulejista"},{"id":"soleira-pedra","name":"Assentamento de soleira de pedra","unit":"m","price":35.0,"professional":"pedreiro"},{"id":"bancada-pedra","name":"Instalação de bancada de granito ou pedra (sem fornecimento)","unit":"m","price":80.0,"professional":"marmorista"},{"id":"polimento-piso","name":"Polimento manual de piso cimentado (pequenas áreas)","unit":"m²","price":18.0,"professional":"pedreiro"},{"id":"piso-podotatil","name":"Assentamento de piso tátil","unit":"m²","price":48.0,"professional":"azulejista"},{"id":"paver-piso","name":"Assentamento de piso intertravado/paver","unit":"m²","price":28.0,"professional":"calceteiro"}]},{"cat":"eletrica-extra","catLabel":"Elétrica, iluminação e proteção","desc":"Instalações, passagem de condutores, dispositivos e testes. Intervenções devem ser feitas por profissional qualificado.","items":[{"id":"eletroduto-embutido","name":"Instalação de eletroduto embutido","unit":"m","price":14.0,"professional":"eletricista"},{"id":"passagem-fios","name":"Passagem e identificação de fios em eletroduto existente","unit":"m","price":6.0,"professional":"eletricista"},{"id":"disjuntor-instalacao","name":"Instalação ou substituição de disjuntor","unit":"un","price":25.0,"professional":"eletricista"},{"id":"haste-aterramento","name":"Instalação de haste de aterramento e conexão","unit":"un","price":130.0,"professional":"eletricista"},{"id":"luminaria-instalacao","name":"Instalação de luminária simples","unit":"un","price":25.0,"professional":"eletricista"},{"id":"exaustor-instalacao","name":"Instalação de exaustor elétrico","unit":"un","price":40.0,"professional":"eletricista"},{"id":"ventilador-teto","name":"Instalação de ventilador de teto","unit":"un","price":80.0,"professional":"eletricista"},{"id":"interfone-instalacao","name":"Instalação de interfone simples","unit":"un","price":80.0,"professional":"eletricista"},{"id":"chuveiro-eletrico","name":"Instalação de chuveiro elétrico (ponto adequado existente)","unit":"un","price":65.0,"professional":"eletricista"},{"id":"teste-eletrico","name":"Verificação e testes básicos de circuito elétrico","unit":"visita","price":120.0,"professional":"eletricista"}]},{"cat":"hidraulica-extra","catLabel":"Hidráulica, louças e metais","desc":"Distribuição de água, esgoto, aparelhos e testes de estanqueidade.","items":[{"id":"ponto-agua-quente","name":"Execução de ponto de água quente","unit":"ponto","price":180.0,"professional":"encanador"},{"id":"vaso-sanitario","name":"Instalação de vaso sanitário com vedação","unit":"un","price":120.0,"professional":"encanador"},{"id":"lavatório","name":"Instalação de lavatório e sifão","unit":"un","price":90.0,"professional":"encanador"},{"id":"troca-torneira","name":"Substituição de torneira e flexíveis","unit":"un","price":45.0,"professional":"encanador"},{"id":"instalacao-chuveiro","name":"Instalação de chuveiro e acabamento hidráulico","unit":"un","price":60.0,"professional":"encanador"},{"id":"ralo-piso","name":"Instalação ou substituição de ralo de piso","unit":"un","price":50.0,"professional":"encanador"},{"id":"reparo-vazamento","name":"Reparo localizado de vazamento em tubulação acessível","unit":"un","price":90.0,"professional":"encanador"},{"id":"tubo-gas","name":"Instalação de tubulação de gás (mão de obra, com teste)","unit":"m","price":80.0,"professional":"encanador habilitado"},{"id":"caixa-gordura","name":"Instalação ou substituição de caixa de gordura","unit":"un","price":180.0,"professional":"encanador e pedreiro"},{"id":"teste-hidraulico","name":"Teste de estanqueidade em instalação hidráulica","unit":"visita","price":100.0,"professional":"encanador"}]},{"cat":"esquadrias","catLabel":"Portas, janelas, vidro e serralheria","desc":"Instalação, ajuste e reparo de esquadrias, ferragens, grades e componentes metálicos.","items":[{"id":"porta-madeira-instalar","name":"Instalação de porta de madeira com batente existente","unit":"un","price":120.0,"professional":"carpinteiro"},{"id":"porta-metal-instalar","name":"Instalação de porta metálica","unit":"un","price":150.0,"professional":"serralheiro"},{"id":"janela-aluminio","name":"Instalação de janela de alumínio","unit":"un","price":120.0,"professional":"serralheiro"},{"id":"vidro-troca","name":"Substituição de vidro em esquadria existente (sem vidro)","unit":"m²","price":45.0,"professional":"vidraceiro"},{"id":"portao-ajuste","name":"Ajuste e regulagem de portão","unit":"un","price":90.0,"professional":"serralheiro"},{"id":"grade-metalica","name":"Instalação de grade metálica pronta","unit":"m²","price":45.0,"professional":"serralheiro"},{"id":"fechadura-porta","name":"Instalação ou substituição de fechadura","unit":"un","price":35.0,"professional":"carpinteiro"},{"id":"dobradica-porta","name":"Substituição e ajuste de dobradiças","unit":"un","price":18.0,"professional":"carpinteiro"},{"id":"tela-mosquiteira","name":"Instalação de tela mosquiteira em esquadria","unit":"m²","price":30.0,"professional":"serralheiro"},{"id":"box-banheiro","name":"Instalação de box de vidro temperado (sem fornecimento)","unit":"un","price":180.0,"professional":"vidraceiro"}]},{"cat":"gesso-forros","catLabel":"Gesso, drywall e forros","desc":"Forros, sancas, divisórias e reparos em sistemas de gesso e drywall.","items":[{"id":"forro-drywall","name":"Execução de forro de drywall","unit":"m²","price":42.0,"professional":"gesseiro"},{"id":"forro-gesso","name":"Execução de forro de gesso liso","unit":"m²","price":38.0,"professional":"gesseiro"},{"id":"parede-drywall","name":"Execução de divisória em drywall (estrutura e placas)","unit":"m²","price":55.0,"professional":"gesseiro"},{"id":"sanca-gesso","name":"Execução de sanca simples de gesso","unit":"m","price":38.0,"professional":"gesseiro"},{"id":"moldura-gesso","name":"Instalação de moldura de gesso","unit":"m","price":12.0,"professional":"gesseiro"},{"id":"reparo-forro","name":"Reparo localizado em forro de gesso/drywall","unit":"un","price":90.0,"professional":"gesseiro"},{"id":"alcapao-forro","name":"Instalação de alçapão de inspeção em forro","unit":"un","price":55.0,"professional":"gesseiro"},{"id":"junta-drywall","name":"Tratamento de juntas e parafusos de drywall","unit":"m²","price":18.0,"professional":"gesseiro"},{"id":"rebaixo-gesso","name":"Execução de rebaixo simples em gesso","unit":"m²","price":45.0,"professional":"gesseiro"},{"id":"moldura-cortineiro","name":"Execução de cortineiro em drywall/gesso","unit":"m","price":45.0,"professional":"gesseiro"}]},{"cat":"manutencao","catLabel":"Manutenção e reparos residenciais","desc":"Pequenos reparos, correções e conservação. A causa do defeito deve ser identificada antes do reparo.","items":[{"id":"vedacao-janela","name":"Vedação de encontro de janela e parede","unit":"m","price":12.0,"professional":"pedreiro"},{"id":"reparo-infiltracao","name":"Reparo localizado de infiltração após identificar a origem","unit":"m²","price":35.0,"professional":"pedreiro e impermeabilizador"},{"id":"selagem-fissura","name":"Selagem de fissura superficial em parede (não estrutural)","unit":"m","price":16.0,"professional":"pedreiro"},{"id":"reparo-piso-solto","name":"Reassentamento localizado de peça de piso solta","unit":"un","price":25.0,"professional":"azulejista"},{"id":"reparo-rejunte","name":"Remoção e renovação de rejunte em área localizada","unit":"m²","price":8.0,"professional":"azulejista"},{"id":"desentupimento-ralo","name":"Desobstrução simples de ralo acessível","unit":"un","price":60.0,"professional":"encanador"},{"id":"reparo-descarga","name":"Reparo ou troca de mecanismo de descarga","unit":"un","price":55.0,"professional":"encanador"},{"id":"reparo-torneira","name":"Reparo de torneira ou registro simples","unit":"un","price":45.0,"professional":"encanador"},{"id":"reparo-telha-estrutura","name":"Reparo localizado de apoio de telha/caibro","unit":"un","price":150.0,"professional":"carpinteiro e telhadista"},{"id":"pintura-retoque","name":"Retoque de pintura em pequena área (mínimo de serviço)","unit":"un","price":60.0,"professional":"pintor"}]}];
+SERVICES = SERVICES.concat(EXTRA_SERVICES);
 var COMPANY={name:'VIANA CONSTRUÇÃO — Inteligência em Obras',owner:'Lindemberg Antonio Viana',cnpj:'40.232.119/0001-04',addr:'Real Copagri, Teresina/PI — CEP 64006-090',phone:'(86) 99496-9565',site:'www.vianaconstrucao.com.br',wa:'5586994969565'};
 function fmt(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function num(id){var e=document.getElementById(id);var v=e?parseFloat(String(e.value).replace(',','.'))||0:0;return v>0?v:0;}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function itemById(id){var found=null;SERVICES.forEach(function(s){s.items.forEach(function(i){if(i.id===id)found=i;});});return found;}
 
-/* ---------- Render da calculadora ---------- */
+/* ---------- Render da calculadora: 10 serviços por página ---------- */
 var container=document.getElementById('calcCards');
-var html='';
-SERVICES.forEach(function(sec){
-  html+='<div class="calc-sec" data-cat="'+sec.cat+'"><div class="calc-sec-head"><h3>'+esc(sec.catLabel)+'</h3><p>'+esc(sec.desc)+'</p></div><div class="calc-grid">';
-  sec.items.forEach(function(it){
-    html+='<article class="svc" data-cat="'+sec.cat+'" data-name="'+esc((it.name+' '+sec.catLabel).toLowerCase())+'">'
-      +'<div class="svc-top"><h4>'+esc(it.name)+'</h4><div class="svc-price"><strong>'+fmt(it.price)+'</strong><small>por '+esc(it.unit)+' · mão de obra</small></div></div>'
-      +''
-      +''
-      +'<div class="svc-controls">'
-      +'<div class="field"><label for="price-'+it.id+'">Preço (R$ / '+esc(it.unit)+')</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-'+it.id+'" value="'+it.price+'"></div>'
-      +'<div class="field"><label>Quantidade ('+esc(it.unit)+')</label><div class="stepper"><button type="button" data-step="-1" data-target="'+it.id+'" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-'+it.id+'" value="" placeholder="0" aria-label="Quantidade de '+esc(it.name)+'"><button type="button" data-step="1" data-target="'+it.id+'" aria-label="Aumentar quantidade">+</button></div></div>'
-      +'</div>';
-    if(it.area){
-      html+='<details class="area-calc"><summary>Não sabe a área? Calcule: largura × altura/comprimento</summary><div class="area-grid">'
-        +'<div class="field"><label for="w-'+it.id+'">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-'+it.id+'" placeholder="0"></div>'
-        +'<div class="field"><label for="h-'+it.id+'">Altura/Comp. (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-'+it.id+'" placeholder="0"></div>'
-        +'<button class="btn-sm" type="button" data-area="'+it.id+'">Usar esta área</button></div></details>';
-    }
-    if(it.note) html+='';
-    html+='<div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-'+it.id+'">R$ 0,00</strong></div>'
-      +'<button class="add-btn" type="button" data-add="'+it.id+'">+ Adicionar ao Caderno de Obras</button><button class="btn-sm" type="button" data-details="'+it.id+'">Detalhes e cronograma</button></div>'
-      +'</article>';
+var PAGE_SIZE=10, currentPage=1, activeFilter='all';
+var qtyDraft={}, priceDraft={}, modalServiceId=null;
+var categoryMap={};
+SERVICES.forEach(function(sec){categoryMap[sec.cat]={label:sec.catLabel,desc:sec.desc};});
+function allServices(){var a=[];SERVICES.forEach(function(sec){sec.items.forEach(function(it){a.push({item:it,cat:sec.cat,catLabel:sec.catLabel,desc:sec.desc});});});return a;}
+function normSearch(x){x=String(x||'').toLowerCase();return x.normalize?x.normalize('NFD').replace(/[\u0300-\u036f]/g,''):x;}
+function captureDrafts(){
+  SERVICES.forEach(function(sec){sec.items.forEach(function(it){
+    var q=document.getElementById('qty-'+it.id),p=document.getElementById('price-'+it.id);
+    if(q)qtyDraft[it.id]=q.value;
+    if(p)priceDraft[it.id]=p.value;
+  });});
+}
+function filteredServices(){
+  var q=normSearch(document.getElementById('calcSearch').value.trim());
+  return allServices().filter(function(x){
+    var c=(activeFilter==='all'||x.cat===activeFilter);
+    var text=normSearch(x.item.name+' '+x.catLabel+' '+(x.item.professional||''));
+    return c&&(!q||text.indexOf(q)>-1);
   });
-  html+='</div></div>';
-});
-/* Os cartões já vêm escritos no HTML da página (para o arquivo funcionar
-   mesmo em visualizadores que não executam o script até o fim).
-   O script só monta os cartões se a área estiver vazia. */
-if(!container.querySelector('.svc'))container.innerHTML=html;
-
+}
+function serviceCard(x){
+  var it=x.item, id=it.id;
+  var price=(priceDraft[id]!==undefined&&priceDraft[id]!==''?priceDraft[id]:it.price);
+  var qty=(qtyDraft[id]!==undefined?qtyDraft[id]:'');
+  var basis=it.priceBasis?'<span class="svc-source-tag">'+esc(it.priceBasis)+'</span>':'';
+  var h='<article class="svc" data-cat="'+x.cat+'" data-name="'+esc((it.name+' '+x.catLabel).toLowerCase())+'">'
+    +'<div class="svc-card-meta"><span class="svc-category">'+esc(x.catLabel)+'</span>'+basis+'</div>'
+    +'<div class="svc-top"><h4>'+esc(it.name)+'</h4><div class="svc-price"><strong>'+fmt(Number(price)||0)+'</strong><small>por '+esc(it.unit)+' · mão de obra</small></div></div>'
+    +'<div class="svc-controls">'
+    +'<div class="field"><label for="price-'+id+'">Preço (R$ / '+esc(it.unit)+')</label><input type="number" min="0" step="0.01" inputmode="decimal" id="price-'+id+'" value="'+esc(price)+'"></div>'
+    +'<div class="field"><label>Quantidade ('+esc(it.unit)+')</label><div class="stepper"><button type="button" data-step="-1" data-target="'+id+'" aria-label="Diminuir quantidade">−</button><input type="number" min="0" step="0.01" inputmode="decimal" id="qty-'+id+'" value="'+esc(qty)+'" placeholder="0" aria-label="Quantidade de '+esc(it.name)+'"><button type="button" data-step="1" data-target="'+id+'" aria-label="Aumentar quantidade">+</button></div></div></div>';
+  if(it.area){
+    h+='<details class="area-calc"><summary>Calcular área pela largura × comprimento/altura</summary><div class="area-grid">'
+      +'<div class="field"><label for="w-'+id+'">Largura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="w-'+id+'" placeholder="0"></div>'
+      +'<div class="field"><label for="h-'+id+'">Comprimento/altura (m)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="h-'+id+'" placeholder="0"></div>'
+      +'<button class="btn-sm" type="button" data-area="'+id+'">Usar área</button></div></details>';
+  }
+  h+='<div class="svc-foot"><div class="svc-sub">Subtotal do serviço<strong id="sub-'+id+'">'+fmt((Number(price)||0)*(Number(qty)||0))+'</strong></div>'
+    +'<div class="svc-card-actions"><button class="svc-detail-btn" type="button" data-detail="'+id+'">Detalhes</button><button class="add-btn" type="button" data-add="'+id+'">+ Adicionar ao Caderno</button></div></div></article>';
+  return h;
+}
+function renderPagination(total,page){
+  var totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  var nav=document.getElementById('calcPagination');
+  if(!nav){nav=document.createElement('nav');nav.id='calcPagination';nav.className='calc-pagination';nav.setAttribute('aria-label','Paginação dos serviços');container.parentNode.insertBefore(nav,container.nextSibling);}
+  var h='<button type="button" class="page-arrow" data-page="'+Math.max(1,page-1)+'" '+(page<=1?'disabled':'')+'>‹ Anterior</button>';
+  for(var n=1;n<=totalPages;n++){
+    if(totalPages>9&&n>2&&n<totalPages-1&&Math.abs(n-page)>1){if(n===3||n===totalPages-2)h+='<span class="page-dots">…</span>';continue;}
+    h+='<button type="button" class="page-number '+(n===page?'active':'')+'" data-page="'+n+'" aria-current="'+(n===page?'page':'false')+'">'+n+'</button>';
+  }
+  h+='<button type="button" class="page-arrow" data-page="'+Math.min(totalPages,page+1)+'" '+(page>=totalPages?'disabled':'')+'>Próxima ›</button>';
+  h+='<span class="page-summary">Página '+page+' de '+totalPages+'</span>';
+  nav.innerHTML=h;
+}
+function renderPage(){
+  captureDrafts();
+  var results=filteredServices(), total=results.length, totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(currentPage>totalPages)currentPage=totalPages;
+  var start=(currentPage-1)*PAGE_SIZE, pageItems=results.slice(start,start+PAGE_SIZE);
+  var h='';pageItems.forEach(function(x){h+=serviceCard(x);});
+  if(!h)h='<div class="calc-no-results"><strong>Nenhum serviço encontrado.</strong><span>Altere a busca ou selecione “Todos”.</span></div>';
+  container.innerHTML=h;
+  pageItems.forEach(function(x){var it=x.item;var sub=document.getElementById('sub-'+it.id);if(sub)sub.textContent=fmt((Number(document.getElementById('price-'+it.id).value)||0)*(Number(document.getElementById('qty-'+it.id).value)||0));});
+  document.getElementById('calcCount').textContent=total+' serviço'+(total===1?' encontrado':'s encontrados')+' · exibindo '+(total?start+1:0)+'–'+Math.min(start+PAGE_SIZE,total)+' de '+total+'.';
+  renderPagination(total,currentPage);
+}
+function buildCategoryChips(){
+  var wrap=document.getElementById('calcChips');
+  var h='<button class="calc-chip '+(activeFilter==='all'?'active':'')+'" data-filter="all" type="button">Todos ('+allServices().length+')</button>';
+  SERVICES.forEach(function(sec){h+='<button class="calc-chip '+(activeFilter===sec.cat?'active':'')+'" data-filter="'+sec.cat+'" type="button">'+esc(sec.catLabel)+'</button>';});
+  wrap.innerHTML=h;
+}
+function updateServicePriceDisplay(id){
+  var it=itemById(id);if(!it)return;
+  var price=document.getElementById('price-'+id),qty=document.getElementById('qty-'+id),sub=document.getElementById('sub-'+id);
+  if(sub)sub.textContent=fmt((price?Number(price.value)||0:it.price)*(qty?Number(qty.value)||0:0));
+}
+function ensureDetailModal(){
+  if(document.getElementById('serviceDetailModal'))return;
+  var m=document.createElement('div');m.id='serviceDetailModal';m.className='vc-detail-overlay';m.setAttribute('aria-hidden','true');
+  m.innerHTML='<div class="vc-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="vcDetailTitle"><div class="vc-detail-top"><div><span class="vc-detail-kicker">FICHA TÉCNICA DO SERVIÇO</span><h2 id="vcDetailTitle"></h2><p id="vcDetailIntro"></p></div><button type="button" class="vc-detail-close" data-close-detail aria-label="Fechar detalhes">×</button></div><div class="vc-detail-facts" id="vcDetailFacts"></div><div class="vc-detail-body" id="vcDetailBody"></div><div class="vc-detail-footer"><button type="button" class="btn-ghost" data-close-detail>Fechar</button><button type="button" class="btn btn-gold" id="saveScheduleBtn" data-save-schedule>Salvar cronograma no Caderno</button></div></div>';
+  document.body.appendChild(m);
+}
+function detailFor(id){
+  var it=itemById(id), sec=null;
+  SERVICES.forEach(function(s){s.items.forEach(function(x){if(x.id===id)sec=s;});});
+  if(!it)return null;
+  var cat=sec.cat, pro=it.professional||({equipe:'Pedreiro responsável e servente/ajudante',paredes:'Pedreiro, pintor ou assentador conforme o serviço',eletrica:'Eletricista qualificado',hidraulica:'Encanador/bombeiro hidráulico',obras:'Pedreiro ou profissional de cobertura/impermeabilização',preparo:'Pedreiro e servente',fundacao:'Pedreiro, armador e servente',estrutura:'Carpinteiro, armador e equipe de concretagem',alvenaria:'Pedreiro e servente',cobertura:'Telhadista/carpinteiro/impermeabilizador conforme o item',pintura:'Pintor e ajudante',acabamentos:'Azulejista/assentador', 'eletrica-extra':'Eletricista qualificado','hidraulica-extra':'Encanador/bombeiro hidráulico',esquadrias:'Carpinteiro, serralheiro ou vidraceiro conforme o item','gesso-forros':'Gesseiro ou instalador de drywall',manutencao:'Profissional especializado na causa do reparo'})[cat]||'Profissional especializado da atividade';
+  var description='Execução de '+it.name.toLowerCase()+'. A equipe deve conferir as condições reais do local, medir os quantitativos, proteger as áreas vizinhas e executar conforme as especificações do projeto e do fabricante.';
+  var stages;
+  if(cat==='pintura'||['pintura-int-simples','pintura-int-massa','pintura-ext','massa'].indexOf(id)>-1){
+    stages=[
+      {title:'Etapa 1 — Inspeção e preparação da superfície',days:'Tempo conforme área e estado da base',steps:['O pintor verifica umidade, poeira, partes soltas, fissuras e pinturas antigas; identifica a causa de infiltrações antes de cobrir qualquer defeito.','O servente protege pisos, esquadrias, tomadas e móveis; remove partes sem aderência e limpa a superfície.','O profissional corrige defeitos compatíveis com o serviço e aguarda a secagem necessária.']},
+      {title:'Etapa 2 — Fundo e regularização',days:'Respeitar secagem indicada pelo fabricante',steps:['Aplicar fundo preparador ou selador compatível com a base e com o sistema escolhido; uma segunda demão só quando a absorção ou a ficha técnica exigir.','Aplicar massa corrida em área interna seca ou massa acrílica em área externa/úmida, conforme indicação do produto.','Executar duas ou três demãos finas quando necessário, respeitando intervalo de secagem e lixando entre demãos para obter planeza.']},
+      {title:'Etapa 3 — Acabamento e conferência',days:'Duas demãos ou conforme cobertura do produto',steps:['Remover todo o pó do lixamento e conferir a uniformidade com iluminação lateral.','Aplicar a tinta ou esmalte em demãos uniformes, respeitando diluição, ferramenta e intervalo do fabricante.','Retirar as proteções, corrigir pequenos pontos, limpar o ambiente e registrar a entrega.']}
+    ];
+    if(id==='pintura-esmalte-madeira'||id==='pintura-esmalte-metal'){
+      stages=[
+        {title:'Etapa 1 — Preparar madeira ou metal',days:'1º período',steps:['Conferir se a peça está firme, seca e sem gordura, poeira ou tinta solta.','Lixar no sentido adequado; em metal, remover ferrugem e escamas sem deixar pontos ativos.','Proteger vidros, paredes, ferragens e pisos; eliminar o pó com pano adequado.']},
+        {title:'Etapa 2 — Fundo e correções',days:'1º/2º período, conforme secagem',steps:[id==='pintura-esmalte-madeira'?'Corrigir pequenos defeitos com massa própria para madeira e lixar após a cura.':'Aplicar fundo anticorrosivo compatível com o metal, cobrindo bordas, soldas e pontos lixados.','Aplicar fundo/primer recomendado pelo fabricante e aguardar secagem total.','Lixar suavemente quando indicado e remover o pó antes do esmalte.']},
+        {title:'Etapa 3 — Esmalte e entrega',days:'2º período ou mais, conforme intervalos',steps:['Aplicar a primeira demão fina e uniforme de esmalte sintético.','Após o intervalo indicado, aplicar a segunda demão; uma terceira pode ser necessária para cobertura e padrão de acabamento.','Conferir escorrimentos, falhas e aderência; liberar o uso somente após a secagem recomendada.']}
+      ];
+    }
+  } else if(cat==='cobertura'||['telhado-revisao','telhamento','impermeabilizacao-laje'].indexOf(id)>-1){
+    stages=[
+      {title:'Etapa 1 — Inspeção e segurança',days:'1º período',steps:['Inspecionar o telhado, laje, calhas, rufos, cumeeiras e pontos de encontro; localizar o caminho da água, não apenas a mancha interna.','Isolar a área inferior e planejar acesso seguro; não trabalhar em telhado molhado, sob chuva ou sem proteção contra queda.','O profissional registra telhas quebradas, madeiramento danificado, emendas abertas e pontos de infiltração.']},
+      {title:'Etapa 2 — Correção da origem',days:'1º ou 2º período',steps:['Remover apenas as peças e materiais comprometidos, preservando o que estiver em boas condições.','Corrigir apoio, caimento, rufo, cumeeira, sobreposição, calha ou condutor conforme a causa identificada.','Substituir telhas e executar vedação compatível; não usar silicone como solução universal para defeitos de cobertura.']},
+      {title:'Etapa 3 — Teste e liberação',days:'Após cura dos selantes',steps:['Realizar teste controlado com água quando as condições permitirem, observando a face inferior.','Conferir fixações, escoamento e limpeza de calhas e condutores.','Registrar os reparos, orientar sobre manutenção e liberar a área após a inspeção.']}
+    ];
+    if(id==='manta-laje-aplicacao'||id==='impermeabilizacao-laje'){
+      stages=[
+        {title:'Etapa 1 — Diagnóstico e preparo da laje',days:'1º período',steps:['Verificar origem da infiltração, fissuras, juntas, ralos, rodapés e caimentos.','Remover partes soltas, poeira, contaminantes e revestimentos sem aderência; regularizar a base e arredondar encontros quando o sistema exigir.','Conferir caimento e pontos de drenagem; a água não pode ficar represada sobre a impermeabilização.']},
+        {title:'Etapa 2 — Primer e sistema impermeável',days:'2º período ou conforme cura',steps:['Aplicar primer compatível e aguardar o tempo de secagem previsto na ficha técnica.','Aplicar a manta ou sistema especificado, com sobreposições, arremates, subidas em rodapés e reforços em ralos e cantos.','Executar os detalhes sem perfurar a manta e sem improvisar material incompatível.']},
+        {title:'Etapa 3 — Teste e proteção',days:'Após cura do sistema',steps:['Executar teste de estanqueidade pelo período especificado no projeto/fabricante, verificando a face inferior.','Corrigir qualquer falha antes de cobrir o sistema.','Executar camada de proteção mecânica ou acabamento previsto e registrar o serviço.']}
+      ];
+    }
+  } else if(cat==='eletrica'||cat==='eletrica-extra'){
+    stages=[
+      {title:'Etapa 1 — Levantamento e desligamento',days:'1º período',steps:['Conferir projeto, carga, circuitos, bitolas e dispositivos de proteção necessários.','Desligar e bloquear a alimentação do circuito; confirmar ausência de tensão com instrumento apropriado.','Marcar trajetos e pontos, verificando interferências com água, gás e estrutura.']},
+      {title:'Etapa 2 — Instalação',days:'Conforme extensão do circuito',steps:['Executar caixas, eletrodutos, conexões e passagens sem esmagamento ou emendas inadequadas.','Instalar condutores identificados, tomadas, interruptores, luminárias e dispositivos previstos.','Organizar quadro, identificação de circuitos, aterramento e proteções conforme projeto e normas aplicáveis.']},
+      {title:'Etapa 3 — Testes e entrega',days:'Antes de energizar',steps:['Conferir aperto, continuidade, isolamento, polaridade e funcionamento dos dispositivos.','Testar DR/DPS e aterramento quando previstos, usando instrumentos adequados.','Fechar caixas e quadro, identificar circuitos e entregar somente após inspeção do profissional qualificado.']}
+    ];
+  } else if(cat==='hidraulica'||cat==='hidraulica-extra'){
+    stages=[
+      {title:'Etapa 1 — Conferência e isolamento',days:'1º período',steps:['Localizar registros, pontos existentes e percurso das tubulações; confirmar medidas e alturas.','Fechar o abastecimento e proteger pisos, paredes e louças.','Marcar pontos de água, esgoto, ventilação e caimentos de acordo com o projeto.']},
+      {title:'Etapa 2 — Execução e montagem',days:'Conforme extensão',steps:['Abrir os acessos necessários e instalar tubos, conexões, registros, caixas e suportes compatíveis.','Respeitar diâmetros, declividades, juntas, fixações e afastamentos; não forçar conexões.','Montar aparelhos e metais com vedações adequadas e acesso para manutenção.']},
+      {title:'Etapa 3 — Teste e acabamento',days:'Antes de fechar paredes/pisos',steps:['Executar teste de pressão/estanqueidade e verificar vazamentos em todas as conexões.','Testar escoamento e sifonagem; corrigir retorno, ruído ou vazão insuficiente.','Somente depois dos testes fechar rasgos e recompor o acabamento.']}
+    ];
+  } else if(cat==='equipe'){
+    stages=[
+      {title:'Etapa 1 — Chegada, vistoria e organização',days:'Início da jornada',steps:['O pedreiro responsável confere o serviço combinado, as medidas, o prumo, o nível, os esquadros e as condições de segurança.','Enquanto faz essa conferência, orienta o servente a organizar ferramentas, separar materiais já disponíveis, proteger a área e preparar a frente de trabalho.','Verifica estoque, registra o que falta e define a sequência de produção para evitar tempo parado.']},
+      {title:'Etapa 2 — Produção coordenada',days:'Durante a jornada',steps:['O pedreiro executa as tarefas técnicas e mantém a conferência de medidas, alinhamento, nível e qualidade.','O servente abastece a frente, prepara argamassa dentro da orientação do responsável, transporta materiais e mantém o local organizado.','O responsável distribui as próximas tarefas, mede a produção e corrige desvios antes que sejam cobertos.']},
+      {title:'Etapa 3 — Conferência e encerramento',days:'Final da jornada',steps:['Conferir o que foi executado e comparar com o quantitativo previsto.','Organizar ferramentas, retirar resíduos da frente e proteger o serviço que precisa de cura ou secagem.','Registrar pendências, materiais necessários e a atividade prioritária do próximo dia.']}
+    ];
+  } else if(cat==='preparo'){
+    stages=[
+      {title:'Etapa 1 — Planejamento e proteção',days:'Antes de iniciar',steps:['Conferir o escopo, medir áreas, identificar instalações existentes e combinar o destino dos resíduos.','Desligar circuitos ou registros das áreas afetadas quando necessário.','Proteger elementos que serão mantidos e sinalizar o ambiente de trabalho.']},
+      {title:'Etapa 2 — Preparação ou remoção',days:'Conforme volume',steps:['O responsável orienta o servente sobre sequência, isolamento e transporte; começa pela atividade que libera a frente de serviço.','Executar remoção/demolição de forma controlada, sem atingir elementos estruturais ou instalações ocultas.','Separar resíduos, manter passagens livres e retirar entulho com segurança.']},
+      {title:'Etapa 3 — Conferência e limpeza',days:'Ao concluir a frente',steps:['Conferir se a área está liberada, nivelada e sem partes soltas.','Medir o que foi executado e informar necessidades adicionais antes de prosseguir.','Fazer limpeza e registrar a condição de entrega da etapa.']}
+    ];
+  } else if(cat==='fundacao'||cat==='estrutura'){
+    stages=[
+      {title:'Etapa 1 — Locação e preparação',days:'1º período',steps:['Conferir projeto estrutural, eixos, cotas, níveis e limites da escavação.','O pedreiro orienta o servente a preparar a frente e organizar ferramentas enquanto confere medidas, prumo, nível e condições do terreno.','Verificar interferências enterradas e manter escavações protegidas.']},
+      {title:'Etapa 2 — Formas, aço e concretagem',days:'Conforme projeto e equipe',steps:['Executar escavação, lastro e formas conforme dimensões de projeto.','Conferir bitolas, espaçamentos, cobrimento, amarração, travamento e limpeza antes da concretagem.','Lançar, adensar e nivelar o concreto sem deslocar armaduras ou formas.']},
+      {title:'Etapa 3 — Cura e conferência',days:'Respeitar prazo técnico de cura',steps:['Proteger e realizar cura do concreto conforme especificação; não aplicar cargas antes da liberação.','Desformar no prazo tecnicamente indicado e verificar falhas, dimensões e alinhamento.','Registrar resultados e liberar a próxima etapa após conferência técnica.']}
+    ];
+  } else if(cat==='alvenaria'){
+    stages=[
+      {title:'Etapa 1 — Medição e preparo',days:'1º período',steps:['Conferir planta, espessura, vãos, níveis, esquadros e amarrações com a estrutura.','O pedreiro orienta o servente a separar materiais e preparar argamassa enquanto mede, confere prumo e nível.','Limpar a base e marcar alinhamento das paredes.']},
+      {title:'Etapa 2 — Execução da parede/revestimento',days:'Conforme metragem e cura',steps:['Executar a primeira fiada ou ponte de aderência conforme o serviço.','Avançar por trechos, mantendo juntas, espessura, alinhamento, prumo e nível.','Executar vergas, contravergas, telas ou reforços quando previstos; no revestimento, respeitar cura entre camadas.']},
+      {title:'Etapa 3 — Acabamento e inspeção',days:'Após pega/cura',steps:['Conferir planeza, prumo, esquadro, espessura e ausência de partes ocas ou soltas.','Retirar excessos, limpar a frente e corrigir falhas ainda acessíveis.','Registrar metragem executada e liberar para a etapa seguinte.']}
+    ];
+  } else if(cat==='acabamentos'){
+    stages=[
+      {title:'Etapa 1 — Conferência da base',days:'1º período',steps:['Conferir contrapiso, planeza, nível, caimentos, paginação e alinhamento das peças.','Separar peças, identificar recortes e proteger ralos, soleiras e áreas prontas.','Corrigir defeitos da base antes de iniciar o assentamento.']},
+      {title:'Etapa 2 — Assentamento',days:'Conforme área e formato',steps:['Preparar argamassa e usar desempenadeira adequada ao tamanho da peça e à especificação.','Assentar com espaçadores, alinhamento e juntas uniformes; executar dupla colagem quando requerida.','Fazer cortes com equipamento adequado e preservar juntas de movimentação previstas.']},
+      {title:'Etapa 3 — Rejunte e entrega',days:'Após cura da argamassa',steps:['Retirar resíduos de argamassa sem deslocar as peças.','Aplicar rejunte compatível, limpar no tempo recomendado e proteger até a cura.','Conferir som cavo, alinhamento, caimentos e acabamento das bordas.']}
+    ];
+  } else if(cat==='gesso-forros'){
+    stages=[
+      {title:'Etapa 1 — Marcação e estrutura',days:'1º período',steps:['Conferir nível, altura final, instalações no plenum e pontos de inspeção.','Marcar perímetro e posições de perfis, tirantes e suportes.','Fixar estrutura de acordo com sistema e espaçamento definidos pelo fabricante.']},
+      {title:'Etapa 2 — Placas e tratamento',days:'Conforme área',steps:['Fixar placas sem forçar juntas e respeitando paginação.','Executar recortes de luminárias, alçapões e passagens sem comprometer a estrutura.','Tratar juntas, parafusos, cantos e encontros com fita e massa apropriadas.']},
+      {title:'Etapa 3 — Acabamento',days:'Após secagem',steps:['Lixar e remover pó sem danificar papel ou revestimento.','Conferir plano, alinhamento, fixação e acesso às instalações.','Liberar para selador e pintura depois da secagem completa.']}
+    ];
+  } else if(cat==='esquadrias'){
+    stages=[
+      {title:'Etapa 1 — Medição e preparação',days:'1º período',steps:['Conferir vão, esquadro, nível, prumo e medidas reais da peça.','Verificar sentido de abertura, folgas, ferragens e condições da alvenaria.','Proteger o entorno e preparar pontos de fixação.']},
+      {title:'Etapa 2 — Instalação e ajuste',days:'Conforme peça',steps:['Posicionar, calçar e fixar a esquadria sem torcer o quadro.','Conferir funcionamento, folgas, alinhamento e fixações.','Executar vedação periférica com produto adequado ao material e ao local.']},
+      {title:'Etapa 3 — Testes e entrega',days:'Após cura da vedação',steps:['Testar abertura, fechamento, trincos e drenagem.','Remover excesso de selante e limpar a peça sem riscar.','Entregar ferragens funcionando e orientar manutenção.']}
+    ];
+  } else {
+    stages=[
+      {title:'Etapa 1 — Diagnóstico e preparo',days:'1º período',steps:['Identificar a causa do defeito e conferir se o serviço exige outro profissional ou reparo complementar.','Medir a área/unidade, fotografar a condição inicial e proteger o ambiente.','Separar ferramentas e materiais corretos antes da execução.']},
+      {title:'Etapa 2 — Execução do serviço',days:'Conforme complexidade',steps:['O profissional organiza a frente de trabalho e orienta o ajudante/servente para preparar e abastecer o local.','Executar o reparo ou instalação de acordo com as boas práticas e especificações do produto.','Conferir medidas, nivelamento, fixação, vedação e acabamento durante o serviço.']},
+      {title:'Etapa 3 — Teste e entrega',days:'Ao finalizar',steps:['Testar o funcionamento e verificar se a causa inicial foi corrigida.','Limpar o local, retirar resíduos e corrigir pequenos defeitos.','Registrar o serviço executado e orientar o cliente sobre uso e manutenção.']}
+    ];
+  }
+  var duration=it.duration||'Prazo estimado após vistoria; depende da metragem, condições da base, clima, equipe e tempo de cura dos materiais.';
+  return {id:id,name:it.name,professional:pro,description:description,unit:it.unit,price:it.price,priceBasis:it.priceBasis||'Estimativa de mão de obra para Teresina/PI; preço editável e sujeito à vistoria.',duration:duration,stages:stages};
+}
+function openServiceDetails(id){
+  var d=detailFor(id);if(!d)return;modalServiceId=id;ensureDetailModal();
+  var modal=document.getElementById('serviceDetailModal');
+  document.getElementById('vcDetailTitle').textContent=d.name;
+  document.getElementById('vcDetailIntro').textContent=d.description;
+  document.getElementById('vcDetailFacts').innerHTML='<div><small>PROFISSIONAL</small><strong>'+esc(d.professional)+'</strong></div><div><small>UNIDADE</small><strong>'+esc(d.unit)+'</strong></div><div><small>MÃO DE OBRA / UN.</small><strong>'+fmt(d.price)+'</strong></div><div><small>REFERÊNCIA</small><strong>'+esc(d.priceBasis)+'</strong></div>';
+  var body='<div class="vc-duration"><strong>Cronograma de referência:</strong> '+esc(d.duration)+'</div>';
+  d.stages.forEach(function(stage,i){body+='<section class="vc-stage"><div class="vc-stage-head"><h3>'+esc(stage.title)+'</h3><span>'+esc(stage.days)+'</span></div><ol>';
+    stage.steps.forEach(function(step){body+='<li>'+esc(step)+'</li>';});body+='</ol></section>';});
+  body+='<p class="vc-technical-note">Este roteiro orienta a sequência do serviço, mas não substitui projeto, memorial, vistoria, normas técnicas, análise de segurança nem instruções dos fabricantes. Prazos e etapas devem ser ajustados ao local.</p>';
+  document.getElementById('vcDetailBody').innerHTML=body;
+  var save=document.getElementById('saveScheduleBtn');save.textContent=cart[id]&&cart[id].schedule?'✓ Cronograma salvo no Caderno':'Salvar cronograma no Caderno';
+  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
+}
+function closeServiceDetails(){var m=document.getElementById('serviceDetailModal');if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');}}
+function saveServiceSchedule(id){
+  var d=detailFor(id);if(!d)return;
+  if(!cart[id]){
+    var q=Number(qtyDraft[id])||0, p=Number(priceDraft[id]);
+    if(!q)q=1;if(!(p>0))p=d.price;
+    cart[id]={qty:q,price:p};
+  }
+  cart[id].schedule=d;
+  renderCart();
+  var b=document.getElementById('saveScheduleBtn');if(b)b.textContent='✓ Cronograma salvo no Caderno';
+}
 /* ---------- Caderno de Obras (estado em memória) ---------- */
 var cart={};
-function cartLines(){var lines=[];Object.keys(cart).forEach(function(id){var it=itemById(id);if(it&&cart[id].qty>0)lines.push({id:id,name:it.name,unit:it.unit,qty:cart[id].qty,price:cart[id].price,sub:cart[id].qty*cart[id].price});});return lines;}
+function cartLines(){var lines=[];Object.keys(cart).forEach(function(id){var it=itemById(id);if(it&&cart[id].qty>0)lines.push({id:id,name:it.name,unit:it.unit,qty:cart[id].qty,price:cart[id].price,sub:cart[id].qty*cart[id].price,schedule:cart[id].schedule||null});});return lines;}
 function cartTotal(){return cartLines().reduce(function(a,l){return a+l.sub;},0);}
 function clientData(){return {nome:document.getElementById('cliNome').value.trim(),fone:document.getElementById('cliFone').value.trim(),local:document.getElementById('cliLocal').value.trim(),obs:document.getElementById('cliObs').value.trim()};}
 function todayStr(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear();}
@@ -735,7 +1069,7 @@ function budgetText(){
   if(c.local)txt+='\nObra: '+c.local;
   if(c.obs)txt+='\nObservações: '+c.obs;
   txt+='\n\nITENS:\n';
-  lines.forEach(function(l){txt+='• '+l.name+': '+qtyFmt(l.qty)+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)+'\n';});
+  lines.forEach(function(l){txt+='• '+l.name+': '+qtyFmt(l.qty)+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)+'\n'; if(l.schedule){txt+='  CRONOGRAMA — '+l.schedule.professional+'\n';l.schedule.stages.forEach(function(st){txt+='  '+st.title+' ('+st.days+')\n';st.steps.forEach(function(stp,i){txt+='    '+(i+1)+'. '+stp+'\n';});});}});
   txt+='\nTOTAL (só mão de obra, sem materiais): '+fmt(cartTotal())+'\n\nTotal fechado após medir e vistoriar o local. Parcelamento em até 18 vezes, conforme condições combinadas.';
   return txt;
 }
@@ -751,7 +1085,7 @@ function renderCart(keepQtyId){
       h+='<li class="nb-item"><div class="nb-item-head"><h4>'+esc(l.name)+'</h4><button class="nb-remove" type="button" data-remove="'+l.id+'" aria-label="Remover '+esc(l.name)+'">×</button></div>'
         +'<div class="nb-item-meta">'+fmt(l.price)+' por '+esc(l.unit)+' · mão de obra</div>'
         +'<div class="nb-item-row"><div class="nb-qty"><button type="button" data-cart-step="-1" data-target="'+l.id+'" aria-label="Diminuir">−</button><input type="number" min="0" step="0.01" inputmode="decimal" data-cart-qty="'+l.id+'" value="'+l.qty+'" aria-label="Quantidade"><button type="button" data-cart-step="1" data-target="'+l.id+'" aria-label="Aumentar">+</button><small>'+esc(l.unit)+'</small></div>'
-        +'<div class="nb-sub">'+fmt(l.sub)+'</div></div></li>';
+        +'<div class="nb-sub">'+fmt(l.sub)+'</div></div>'+(l.schedule?'<div class="nb-schedule-saved">✓ Cronograma anexado · <button type="button" data-view-schedule="'+l.id+'">Ver etapas</button></div>':'')+'</li>';
     });
     h+='</ul>'; wrap.innerHTML=h;
   }
@@ -786,6 +1120,7 @@ function budgetDocHTML(standalone){
   if(c.fone)cli+='<div><strong>Telefone:</strong> '+esc(c.fone)+'</div>';
   if(c.local)cli+='<div><strong>Obra:</strong> '+esc(c.local)+'</div>';
   if(c.obs)cli+='<div><strong>Observações:</strong> '+esc(c.obs)+'</div>';
+  var scheduleHtml='';lines.forEach(function(l){if(l.schedule){scheduleHtml+='<section style="margin-top:18px;padding:12px;border:1px solid #dde4ee;border-radius:8px;page-break-inside:avoid"><h2 style="font-size:15px;color:#0a2242;margin:0 0 6px">Cronograma — '+esc(l.name)+'</h2><p style="font-size:12px"><strong>Responsável:</strong> '+esc(l.schedule.professional)+' · '+esc(l.schedule.duration)+'</p>';l.schedule.stages.forEach(function(st){scheduleHtml+='<h3 style="font-size:13px;margin:10px 0 4px">'+esc(st.title)+'</h3><ol style="font-size:12px;line-height:1.5;margin-top:3px">';st.steps.forEach(function(step){scheduleHtml+='<li>'+esc(step)+'</li>';});scheduleHtml+='</ol>';});scheduleHtml+='</section>';}});
   var body=''
   +'<div style="border-bottom:4px solid #f5b90d;padding-bottom:14px;margin-bottom:18px">'
   +'<div style="font-size:26px;font-weight:900;letter-spacing:-.5px;color:#0a2242">VIANA <span style="color:#b8860b">CONSTRUÇÃO</span></div>'
@@ -796,29 +1131,11 @@ function budgetDocHTML(standalone){
   +(cli?'<div style="font-size:13.5px;line-height:1.6;background:#f4f6fa;border:1px solid #dde4ee;padding:10px 12px;margin-bottom:16px">'+cli+'</div>':'')
   +'<table style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr style="background:#0a2242;color:#fff"><th style="padding:9px 10px;text-align:left">#</th><th style="padding:9px 10px;text-align:left">Serviço (mão de obra)</th><th style="padding:9px 10px;text-align:right">Qtd.</th><th style="padding:9px 10px;text-align:right">Preço unit.</th><th style="padding:9px 10px;text-align:right">Subtotal</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +'<div style="text-align:right;margin-top:14px;font-size:17px"><strong>TOTAL ESTIMADO (só mão de obra): '+fmt(cartTotal())+'</strong></div>'
+  +scheduleHtml
   +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> valor fechado após medição e vistoria no local. Materiais não incluídos. Parcelamento em até 18 vezes, conforme condições combinadas. Recomenda-se pagamento por etapa entregue.</div>'
   +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
   if(standalone){
-    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>
-<script>
-(function(){
- var page=1,per=10;
- var pager=document.createElement('div');pager.id='calcPager';pager.style.cssText='display:flex;gap:8px;justify-content:center;align-items:center;margin:18px 0;flex-wrap:wrap';
- var cards=document.getElementById('calcCards'); if(cards)cards.after(pager);
- function visible(){return Array.prototype.filter.call(document.querySelectorAll('#calcCards .svc'),function(e){return !e.classList.contains('hidden')&&e.offsetParent!==null||!e.classList.contains('hidden');});}
- function apply(){var list=Array.prototype.slice.call(document.querySelectorAll('#calcCards .svc:not(.hidden)'));var pages=Math.max(1,Math.ceil(list.length/per));if(page>pages)page=pages;list.forEach(function(e,i){e.style.display=(i>=(page-1)*per&&i<page*per)?'':'none';});document.querySelectorAll('#calcCards .calc-sec').forEach(function(sec){var any=Array.prototype.some.call(sec.querySelectorAll('.svc'),function(e){return e.style.display!=='none'&&!e.classList.contains('hidden');});sec.style.display=any?'':'none';});pager.innerHTML='';for(var i=1;i<=pages;i++){(function(n){var b=document.createElement('button');b.type='button';b.textContent='Página '+n;b.className='btn-sm';if(n===page)b.style.fontWeight='bold';b.onclick=function(){page=n;apply();window.scrollTo(0,cards.offsetTop);};pager.appendChild(b);})(i);}}
- setTimeout(apply,100);
- document.addEventListener('input',function(){page=1;setTimeout(apply,50);});
- document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-filter]')){page=1;setTimeout(apply,50);}});
- var modal=document.createElement('div');modal.id='svcModal';modal.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;overflow:auto;padding:16px';document.body.appendChild(modal);
- function etapas(name){var n=name.toLowerCase();
-  if(n.indexOf('pintura')>-1||n.indexOf('massa')>-1||n.indexOf('selador')>-1||n.indexOf('textura')>-1||n.indexOf('grafiato')>-1)return [['Preparação','Proteger piso e móveis','Conferir parede, umidade e trincas','Lixar e limpar poeira'],['Base','Aplicar selador','Emassar com massa corrida/acrílica, 2 a 3 demãos','Lixar e conferir no nível/luz'],['Acabamento','Aplicar demãos de tinta/esmalte','Conferir cobertura e recortes','Limpar e entregar']];
-  if(n.indexOf('pedreiro')>-1||n.indexOf('equipe')>-1)return [['Chegada e produção','Pedreiro orienta o servente e bota produção para andar','Conferir medidas, nível e prumo','Conferir material e o que falta'],['Execução','Executar o serviço por etapa','Conferir alinhamento e acabamento','Manter obra limpa e segura'],['Entrega','Revisar tudo com o cliente','Corrigir detalhes','Registrar no Caderno de Obras']];
-  return [['Preparação','Medir e conferir o local','Separar ferramentas e material','Proteger a área'],['Execução','Executar passo a passo com nível, prumo e alinhamento','Conferir quantidade e qualidade','Ajustar o que precisar'],['Acabamento e entrega','Limpar a área','Conferir com o cliente','Salvar no Caderno de Obras e gerar orçamento/contrato']];}
- document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-details]'):null;if(!b)return;var it=itemById(b.getAttribute('data-details'));if(!it)return;var html='<div style="background:#fff;color:#123;max-width:720px;margin:20px auto;padding:20px;border-radius:14px"><button type="button" id="closeModal" style="float:right">Fechar</button><h2>'+esc(it.name)+'</h2><p><strong>'+fmt(it.price)+' por '+esc(it.unit)+'</strong> · mão de obra · material à parte</p>';etapas(it.name).forEach(function(et,i){html+='<h3>Etapa '+(i+1)+' — '+et[0]+'</h3><ol>';et.slice(1).forEach(function(p,j){html+='<li>Passo '+(j+1)+': '+p+'</li>';});html+='</ol>';});html+='<p>Cronograma salvo junto ao item no Caderno de Obras ao adicionar o serviço.</p></div>';modal.innerHTML=html;modal.style.display='block';document.getElementById('closeModal').onclick=function(){modal.style.display='none';};});
-})();
-</script>
-</body></html>';
+    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p></body></html>';
   }
   return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
 }
@@ -844,16 +1161,21 @@ document.addEventListener('input',function(e){
     return;
   }
   if(!e.target.id)return;
-  if(e.target.id.indexOf('price-')===0||e.target.id.indexOf('qty-')===0)recalcSubs();
+  if(e.target.id.indexOf('price-')===0||e.target.id.indexOf('qty-')===0){var sid=e.target.id.replace(/^price-|^qty-/,'');if(e.target.id.indexOf('price-')===0)priceDraft[sid]=e.target.value;else qtyDraft[sid]=e.target.value;recalcSubs();}
 });
 document.addEventListener('click',function(e){
   var t=e.target;
+  var pageBtn=t.closest?t.closest('[data-page]'):null;if(pageBtn&&!pageBtn.disabled){captureDrafts();currentPage=Number(pageBtn.getAttribute('data-page'))||1;renderPage();var calc=document.getElementById('calculadora');if(calc)calc.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  var detailBtn=t.closest?t.closest('[data-detail]'):null;if(detailBtn){openServiceDetails(detailBtn.getAttribute('data-detail'));return;}
+  var closeBtn=t.closest?t.closest('[data-close-detail]'):null;if(closeBtn){closeServiceDetails();return;}
+  var saveBtn=t.closest?t.closest('[data-save-schedule]'):null;if(saveBtn&&modalServiceId){saveServiceSchedule(modalServiceId);return;}
+  var viewSchedule=t.closest?t.closest('[data-view-schedule]'):null;if(viewSchedule){openServiceDetails(viewSchedule.getAttribute('data-view-schedule'));return;}
   var stepBtn=t.closest?t.closest('[data-step]'):null;
-  if(stepBtn){var sid=stepBtn.getAttribute('data-target');var inp=document.getElementById('qty-'+sid);var d=parseFloat(stepBtn.getAttribute('data-step'));var cur=parseFloat(String(inp.value).replace(',','.'))||0;inp.value=Math.max(0,Math.round((cur+d)*100)/100);recalcSubs();return;}
+  if(stepBtn){var sid=stepBtn.getAttribute('data-target');var inp=document.getElementById('qty-'+sid);var d=parseFloat(stepBtn.getAttribute('data-step'));var cur=parseFloat(String(inp.value).replace(',','.'))||0;inp.value=Math.max(0,Math.round((cur+d)*100)/100);qtyDraft[sid]=inp.value;recalcSubs();return;}
   var cs=t.closest?t.closest('[data-cart-step]'):null;
   if(cs){var cid=cs.getAttribute('data-target');var cd=parseFloat(cs.getAttribute('data-cart-step'));if(cart[cid]){cart[cid].qty=Math.round((cart[cid].qty+cd)*100)/100;if(cart[cid].qty<=0)delete cart[cid];renderCart();}return;}
   var areaBtn=t.closest?t.closest('[data-area]'):null;
-  if(areaBtn){var aid=areaBtn.getAttribute('data-area');var a=num('w-'+aid)*num('h-'+aid);if(a>0){document.getElementById('qty-'+aid).value=Math.round(a*100)/100;recalcSubs();}return;}
+  if(areaBtn){var aid=areaBtn.getAttribute('data-area');var a=num('w-'+aid)*num('h-'+aid);if(a>0){document.getElementById('qty-'+aid).value=Math.round(a*100)/100;qtyDraft[aid]=document.getElementById('qty-'+aid).value;recalcSubs();}return;}
   var addBtn=t.closest?t.closest('[data-add]'):null;
   if(addBtn){
     var id=addBtn.getAttribute('data-add');var q=num('qty-'+id);
@@ -870,7 +1192,7 @@ document.addEventListener('click',function(e){
   if(rm){delete cart[rm.getAttribute('data-remove')];renderCart();return;}
 });
 ['cliNome','cliFone','cliLocal','cliObs'].forEach(function(id){document.getElementById(id).addEventListener('input',renderCart);});
-document.getElementById('clearBtn').addEventListener('click',function(){SERVICES.forEach(function(s){s.items.forEach(function(it){document.getElementById('qty-'+it.id).value='';});});recalcSubs();});
+document.getElementById('clearBtn').addEventListener('click',function(){SERVICES.forEach(function(s){s.items.forEach(function(it){qtyDraft[it.id]='';var q=document.getElementById('qty-'+it.id);if(q)q.value='';});});recalcSubs();});
 document.getElementById('clearCartBtn').addEventListener('click',function(){cart={};renderCart();});
 document.getElementById('toggleBudgetBtn').addEventListener('click',function(){var ta=document.getElementById('budgetText');if(!cartLines().length){ta.value='Adicione serviços ao Caderno de Obras para gerar o texto do orçamento.';}ta.classList.toggle('show');});
 document.getElementById('copyBudgetBtn').addEventListener('click',function(){
@@ -995,6 +1317,22 @@ function generateBudgetPDFInner(){
   LINE(M,y+14,RIGHT,y+14,BORD,0.8);
   TR('TOTAL ESTIMADO (só mão de obra):  '+fmt(cartTotal()),RIGHT,y,'F2',13,NAVY);
   y-=30;
+  /* Cronogramas salvos no Caderno de Obras */
+  var scheduled=lines.filter(function(l){return !!l.schedule;});
+  if(scheduled.length){
+    if(y-28<BOT)newPage();
+    T('CRONOGRAMAS DE EXECUÇÃO',M,y,'F2',11.5,NAVY);y-=17;
+    scheduled.forEach(function(l){
+      if(y-35<BOT)newPage();
+      T(l.name,M,y,'F2',10.2,NAVY);y-=13;
+      pdfWrap('Responsável: '+l.schedule.professional+' · '+l.schedule.duration,false,8.8,CW).forEach(function(ln){if(y-11<BOT)newPage();T(ln,M,y,'F1',8.8,GRAY);y-=11;});
+      l.schedule.stages.forEach(function(st){
+        if(y-16<BOT)newPage();pdfWrap(st.title+' — '+st.days,true,9.2,CW).forEach(function(ln){if(y-12<BOT)newPage();T(ln,M,y,'F2',9.2,INKC);y-=12;});
+        st.steps.forEach(function(step,si){pdfWrap((si+1)+'. '+step,false,8.5,CW-10).forEach(function(ln){if(y-10<BOT)newPage();T(ln,M+8,y,'F1',8.5,INKC);y-=10;});});
+      });
+      y-=8;
+    });
+  }
   /* Ressalvas */
   var notes=[
     'Valor fechado após medição e vistoria no local. Materiais não incluídos. Parcelamento em até 18 vezes, conforme condições combinadas.',
@@ -1054,29 +1392,12 @@ function generateBudgetPDFInner(){
 }
 document.getElementById('printBtn').addEventListener('click',generateBudgetPDF);
 
-/* ---------- Busca e filtros ---------- */
-var chips=document.querySelectorAll('.calc-chip');
-var activeFilter='all';
-function applyFilter(){
-  function norm(x){x=String(x).toLowerCase();return x.normalize?x.normalize('NFD').replace(/[\u0300-\u036f]/g,''):x;}
-  var q=norm(document.getElementById('calcSearch').value.trim());
-  var visible=0;
-  document.querySelectorAll('#calcCards .calc-sec').forEach(function(s){s.classList.remove('hidden');});
-  document.querySelectorAll('.svc').forEach(function(card){
-    var okCat=(activeFilter==='all'||card.getAttribute('data-cat')===activeFilter);
-    var okQ=(!q||norm(card.getAttribute('data-name')).indexOf(q)>-1);
-    var show=okCat&&okQ;card.classList.toggle('hidden',!show);if(show)visible++;
-  });
-  document.querySelectorAll('#calcCards .calc-sec').forEach(function(s){
-    var any=false;s.querySelectorAll('.svc').forEach(function(c){if(!c.classList.contains('hidden'))any=true;});
-    s.classList.toggle('hidden',!any);
-  });
-  document.getElementById('calcCount').textContent=visible+(visible===1?' serviço encontrado':' serviços encontrados')+(q?' para “'+q+'”':'')+'. Toque em “Adicionar ao Caderno de Obras” nos serviços que você quer.';
-}
-chips.forEach(function(ch){ch.addEventListener('click',function(){chips.forEach(function(c){c.classList.remove('active');});ch.classList.add('active');activeFilter=ch.getAttribute('data-filter');applyFilter();});});
-document.getElementById('calcSearch').addEventListener('input',applyFilter);
-
-
+/* ---------- Busca, filtros e paginação da calculadora ---------- */
+function applyFilter(resetPage){if(resetPage!==false)currentPage=1;buildCategoryChips();renderPage();}
+document.getElementById('calcChips').addEventListener('click',function(e){var ch=e.target.closest?e.target.closest('[data-filter]'):null;if(!ch)return;activeFilter=ch.getAttribute('data-filter');this.querySelectorAll('.calc-chip').forEach(function(b){b.classList.toggle('active',b===ch);});applyFilter(true);});
+document.getElementById('calcSearch').addEventListener('input',function(){applyFilter(true);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeServiceDetails();});
+document.getElementById('calcSearch').setAttribute('autocomplete','off');
 try{recalcSubs();}catch(e){}
 try{renderCart();}catch(e){}
 try{applyFilter();}catch(e){}
