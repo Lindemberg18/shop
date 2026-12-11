@@ -1463,7 +1463,7 @@ if(window.__vianaWatchdog)clearTimeout(window.__vianaWatchdog);
 </script>
 <script type="module">
 const painel=document.getElementById('painel-admin');
-if(location.hash==='#painel-admin'&&painel){painel.style.display='block';}
+if(location.hash==='#painel-admin'&&painel){painel.style.display='block';painel.scrollIntoView();}window.addEventListener('hashchange',function(){if(location.hash==='#painel-admin'&&painel){painel.style.display='block';painel.scrollIntoView();}});
 let db=null,auth=null,fs=null,authMod=null;
 async function ligarFirebase(){
   if(db)return true;
