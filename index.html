@@ -769,7 +769,7 @@ body.modal-open{overflow:hidden}
       <button type="button" class="back-btn" data-screen="projetos">← Voltar aos projetos</button>
       <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+saber+mais+sobre+o+projeto+Atendente+Virtual" target="_blank" rel="noopener">Falar no WhatsApp</a>
     </section>
-  <section id="painel-admin"><h2>Painel Administrativo — Orçamentos</h2><div id="listaOrcamentos">Carregando…</div></section></main>
+  <section id="painel-admin" style="display:none;padding:24px 16px"><h2>Painel Administrativo — Orçamentos</h2><p>Área só do Viana. Entre com o e-mail e a senha cadastrados no Firebase Authentication.</p><label>E-mail <input id="painelEmail" type="email" autocomplete="username"></label><label>Senha <input id="painelSenha" type="password" autocomplete="current-password"></label><button type="button" id="painelLoginBtn">Entrar no painel</button><div id="listaOrcamentos">Faça login para ver os orçamentos.</div></section></main>
 </div>
 
 <div class="nb-sticky" id="nbSticky">
@@ -1137,7 +1137,7 @@ function budgetDocHTML(standalone){
   +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> valor fechado após medição e vistoria no local. Materiais não incluídos. Parcelamento em até 18 vezes, conforme condições combinadas. Recomenda-se pagamento por etapa entregue.</div>'
   +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
   if(standalone){
-    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p><script type="module">import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";const app=initializeApp({apiKey:"AIzaSyBK_yu2GB-gPw20xfOtwzTcgdpaP22Pk9I",authDomain:"appconstrucao-3a5c1.firebaseapp.com",projectId:"appconstrucao-3a5c1",storageBucket:"appconstrucao-3a5c1.firebasestorage.app",messagingSenderId:"1021531066437",appId:"1:1021531066437:web:f8cdefd9ede0441e73132c"});const db=getFirestore(app);document.addEventListener('click',function(e){if(e.target.closest('[data-add]')){setTimeout(async()=>{try{await addDoc(collection(db,'orcamentos'),{texto:(document.getElementById('budgetText')||{}).value||document.body.innerText.slice(0,2000),criadoEm:serverTimestamp()});}catch(x){}},500);}});document.getElementById('printBtn').addEventListener('click',async()=>{try{await addDoc(collection(db,'orcamentos'),{texto:(document.getElementById('budgetText')||{}).value||'',criadoEm:serverTimestamp()});}catch(e){}});</script></body></html>';
+    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p></body></html>';
   }
   return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
 }
@@ -1461,5 +1461,51 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 window.__vianaReady=true;
 if(window.__vianaWatchdog)clearTimeout(window.__vianaWatchdog);
 </script>
-<script type="module">import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";const app=initializeApp({apiKey:"AIzaSyBK_yu2GB-gPw20xfOtwzTcgdpaP22Pk9I",authDomain:"appconstrucao-3a5c1.firebaseapp.com",projectId:"appconstrucao-3a5c1",storageBucket:"appconstrucao-3a5c1.firebasestorage.app",messagingSenderId:"1021531066437",appId:"1:1021531066437:web:f8cdefd9ede0441e73132c"});const db=getFirestore(app);document.addEventListener('click',function(e){if(e.target.closest('[data-add]')){setTimeout(async()=>{try{await addDoc(collection(db,'orcamentos'),{texto:(document.getElementById('budgetText')||{}).value||document.body.innerText.slice(0,2000),criadoEm:serverTimestamp()});}catch(x){}},500);}});document.getElementById('printBtn').addEventListener('click',async()=>{try{await addDoc(collection(db,'orcamentos'),{texto:(document.getElementById('budgetText')||{}).value||'',criadoEm:serverTimestamp()});}catch(e){}});</script></body>
+<script type="module">
+const painel=document.getElementById('painel-admin');
+if(location.hash==='#painel-admin'&&painel){painel.style.display='block';}
+let db=null,auth=null,fs=null,authMod=null;
+async function ligarFirebase(){
+  if(db)return true;
+  try{
+    const appMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    fs=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    authMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    const app=appMod.initializeApp({apiKey:"AIzaSyBK_yu2GB-gPw20xfOtwzTcgdpaP22Pk9I",authDomain:"appconstrucao-3a5c1.firebaseapp.com",projectId:"appconstrucao-3a5c1",storageBucket:"appconstrucao-3a5c1.firebasestorage.app",messagingSenderId:"1021531066437",appId:"1:1021531066437:web:f8cdefd9ede0441e73132c"});
+    db=fs.getFirestore(app);auth=authMod.getAuth(app);return true;
+  }catch(e){return false;}
+}
+const printBtn=document.getElementById('printBtn');
+if(printBtn){printBtn.addEventListener('click',async()=>{
+  try{
+    if(typeof cartLines!=='function'||!cartLines().length)return;
+    if(!(await ligarFirebase()))return;
+    const c=(typeof clientData==='function')?clientData():{};
+    const itens=cartLines().map(function(l){return {nome:l.name,unidade:l.unit,quantidade:l.qty,preco:l.price,subtotal:l.sub};});
+    const total=itens.reduce(function(a,l){return a+(l.subtotal||0);},0);
+    await fs.addDoc(fs.collection(db,'orcamentos_site'),{
+      nome:(c.nome||'').slice(0,80),whatsapp:(c.fone||'').slice(0,20),bairro:(c.local||'').slice(0,120),
+      itens:itens,total:total,origem:'calculadora',status:'novo',criadoEm:fs.serverTimestamp()
+    });
+  }catch(e){}
+});}
+const loginBtn=document.getElementById('painelLoginBtn');
+if(loginBtn){loginBtn.addEventListener('click',async()=>{
+  const lista=document.getElementById('listaOrcamentos');
+  lista.textContent='Entrando…';
+  if(!(await ligarFirebase())){lista.textContent='Não consegui ligar ao Firebase. Confira a internet e tente de novo.';return;}
+  try{
+    await authMod.signInWithEmailAndPassword(auth,document.getElementById('painelEmail').value.trim(),document.getElementById('painelSenha').value);
+    const snap=await fs.getDocs(fs.query(fs.collection(db,'orcamentos_site'),fs.orderBy('criadoEm','desc'),fs.limit(50)));
+    if(snap.empty){lista.textContent='Nenhum orçamento recebido ainda.';return;}
+    lista.innerHTML='';
+    snap.forEach(function(doc){
+      const d=doc.data();const div=document.createElement('div');
+      const quando=d.criadoEm&&d.criadoEm.toDate?d.criadoEm.toDate().toLocaleString('pt-BR'):'';
+      div.textContent=quando+' — '+(d.nome||'Sem nome')+' — '+(d.whatsapp||'')+' — Total R$ '+Number(d.total||0).toFixed(2).replace('.',',')+' — '+((d.itens||[]).map(function(i){return i.nome+' ('+i.quantidade+' '+i.unidade+')';}).join('; '));
+      lista.appendChild(div);
+    });
+  }catch(e){lista.textContent='Login ou leitura não liberados. Confira e-mail/senha e as regras do Firestore.';}
+});}
+</script></body>
 </html>
