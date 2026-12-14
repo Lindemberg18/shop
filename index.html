@@ -1579,9 +1579,20 @@ if(loginBtn){loginBtn.addEventListener('click',async()=>{
 #vc-chat button.vc-sec{background:#fff;color:#0b3d91}
 #vc-chat .vc-card{border:1px solid #ddd;border-radius:12px;padding:10px;margin:8px 0}
 #vc-chat .vc-on{color:#087f23;font-weight:700}#vc-chat .vc-busy{color:#b26a00;font-weight:700}#vc-chat .vc-off{color:#777;font-weight:700}
-#vc-msgs{max-height:38vh;overflow:auto;border:1px solid #ddd;border-radius:12px;padding:10px;margin:10px 0;background:#f7f9ff}
-#vc-msgs .vc-m{margin:6px 0;padding:8px;border-radius:10px;background:#fff;max-width:88%}
-#vc-msgs .vc-me{margin-left:auto;background:#e3f0ff}
+#vc-wa{border-radius:14px;overflow:hidden;border:1px solid #cfd8dc;margin:8px 0;font-family:inherit}
+#vc-wa-head{background:#075e54;color:#fff;display:flex;gap:10px;align-items:center;padding:10px 12px}
+#vc-wa-ava{width:40px;height:40px;border-radius:50%;background:#25d366;color:#075e54;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+#vc-wa-head b{font-size:16px;display:block}#vc-wa-status{font-size:12.5px;opacity:.92}
+#vc-msgs{max-height:42vh;min-height:180px;overflow:auto;padding:12px 10px;background:#ece5dd;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:14px 14px}
+#vc-msgs .vc-m{margin:4px 0;padding:7px 9px 5px;border-radius:8px;border-top-left-radius:0;background:#fff;max-width:82%;width:fit-content;box-shadow:0 1px 1px rgba(0,0,0,.13);font-size:14.5px;line-height:1.35;word-break:break-word}
+#vc-msgs .vc-me{margin-left:auto;background:#dcf8c6;border-top-left-radius:8px;border-top-right-radius:0}
+#vc-msgs .vc-nome{color:#128c7e;font-size:12px;font-weight:700}
+#vc-msgs .vc-hora{float:right;color:#8696a0;font-size:11px;margin:8px 0 0 10px}
+#vc-msgs .vc-me .vc-hora{color:#53bdeb}
+#vc-wa-bar{display:flex;gap:8px;align-items:flex-end;padding:8px;background:#f0f0f0}
+#vc-wa-bar textarea{flex:1;border:none;border-radius:22px;padding:11px 14px;font-size:15px;resize:none;max-height:90px;outline:none;background:#fff}
+#vc-wa-bar button{width:46px;height:46px;border-radius:50%;border:none;background:#128c7e;color:#fff;font-size:19px;flex:none;margin:0;padding:0}
+#vc-digitando{color:#e7ffdb;font-size:12.5px}
 #vc-chat .vc-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #vc-chat .vc-err{color:#b00020;font-weight:600}
 </style>
@@ -1728,28 +1739,29 @@ function meusPedidos(){db.ref('pedidos').orderByChild('clienteUid').equalTo(me.u
  if(!any)h+='<p>Você ainda não tem pedidos.</p>';$('vc-list').innerHTML=h;
  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})})}
 function abrirConversa(id,ped){currentPedido=id;var alvo=$('vc-conv')||body;
- alvo.innerHTML=audioBtn(myPro?'conversa-profissional':'conversa-cliente')+'<h4>Conversa — '+esc(ped.categoria)+'</h4><p>'+esc(ped.descricao||'')+'</p>'+(ped.status==='aguardando-profissional-online'?'<p class="vc-off">profissional não está online — sua mensagem fica aguardando.</p>':'')+'<div id="vc-msgs"></div><p id="vc-digitando" style="display:none;color:#0a7a42;font-weight:bold;font-size:16px;margin:6px 0">✍️ digitando…</p><label>Mensagem</label><textarea id="vc-text" rows="2"></textarea><div class="vc-row"><button id="vc-send">Enviar texto</button><button class="vc-sec" id="vc-rec">🎙 Gravar áudio (até 2 min)</button></div><div id="vc-preview"></div><div class="vc-card"><h4>Contrato e medição</h4>'+audioBtn('contrato')+'<button id="vc-contrato">Gerar contrato para medição</button><label>Enviar via assinada (foto ou PDF)</label><input type="file" id="vc-assinado" accept="image/*,application/pdf"><p id="vc-assinado-msg"></p></div>';
+ alvo.innerHTML=audioBtn(myPro?'conversa-profissional':'conversa-cliente')+'<div id="vc-wa"><div id="vc-wa-head"><div id="vc-wa-ava">VC</div><div><b>'+esc(ped.categoria)+' — Viana Construção</b><span id="vc-wa-status">'+(ped.status==='aguardando-profissional-online'?'profissional não está online — mensagem aguardando':'online')+'</span> <span id="vc-digitando" style="display:none">✍️ digitando…</span></div></div><div id="vc-msgs"></div><div id="vc-wa-bar"><textarea id="vc-text" rows="1" placeholder="Mensagem"></textarea><button id="vc-rec" title="Gravar áudio até 2 min">🎙</button><button id="vc-send" title="Enviar">➤</button></div></div><div id="vc-preview"></div><div class="vc-card"><h4>Contrato e medição</h4>'+audioBtn('contrato')+'<button id="vc-contrato">Gerar contrato para medição</button><label>Enviar via assinada (foto ou PDF)</label><input type="file" id="vc-assinado" accept="image/*,application/pdf"><p id="vc-assinado-msg"></p></div>';
  if(msgRef)msgRef.off();msgRef=db.ref('conversas/'+id+'/mensagens');
  msgRef.on('child_added',function(s){var m=s.val(),box=$('vc-msgs');if(!box)return;var d=document.createElement('div');d.className='vc-m'+(m.autorUid===me.uid?' vc-me':'');
-  if(m.tipo==='contrato-assinado'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a>'}else if(m.tipo==='audio'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br><audio controls src="'+m.audio+'"></audio>'}else{d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>'+esc(m.texto)}
+  var hora=m.criadoEm?new Date(m.criadoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';var tick=m.autorUid===me.uid?' ✓✓':'';
+  if(m.tipo==='contrato-assinado'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a><span class="vc-hora">'+hora+tick+'</span>'}else if(m.tipo==='audio'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br><audio controls src="'+m.audio+'"></audio><span class="vc-hora">'+hora+tick+'</span>'}else{d.innerHTML=(m.autorUid===me.uid?'':'<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>')+esc(m.texto)+'<span class="vc-hora">'+hora+tick+'</span>'}
   box.appendChild(d);box.scrollTop=box.scrollHeight});
  var digRef=db.ref('conversas/'+id+'/digitando');digRef.on('value',function(s){var v=s.val()||{},mostra=false;Object.keys(v).forEach(function(u){if(u!==me.uid&&Date.now()-v[u]<6000)mostra=true});var el=$('vc-digitando');if(el)el.style.display=mostra?'block':'none'});
  var digTimer=null;$('vc-text').addEventListener('keyup',function(){digRef.child(me.uid).set(Date.now())});$('vc-text').addEventListener('input',function(){digRef.child(me.uid).set(Date.now());clearTimeout(digTimer);digTimer=setTimeout(function(){digRef.child(me.uid).set(0)},3000)});
  $('vc-contrato').onclick=function(){gerarContrato(id,ped)};
  $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
- $('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})};
+ $('vc-text').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('vc-send').click()}});$('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})};
  var rec=null,chunks=[],t0=0,timer=null;
  $('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Gravação de áudio não disponível neste aparelho.');
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){chunks=[];rec=new MediaRecorder(stream);t0=Date.now();
    rec.ondataavailable=function(e){chunks.push(e.data)};
-   rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearTimeout(timer);$('vc-rec').textContent='🎙 Gravar áudio (até 2 min)';
+   rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearTimeout(timer);$('vc-rec').textContent='🎙';
     var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}),dur=Math.round((Date.now()-t0)/1000),r=new FileReader();
     r.onload=function(){var data=r.result;$('vc-preview').innerHTML='<p>Ouça antes de enviar ('+dur+'s):</p><audio controls src="'+data+'"></audio><div class="vc-row"><button id="vc-send-audio">Enviar áudio</button><button class="vc-sec" id="vc-del-audio">Apagar</button></div>';
      $('vc-send-audio').onclick=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'audio',audio:data,duracao:dur,criadoEm:Date.now()});$('vc-preview').innerHTML=''};
      $('vc-del-audio').onclick=function(){$('vc-preview').innerHTML=''}};
     r.readAsDataURL(blob)};
-   rec.start();$('vc-rec').textContent='⏹ Parar gravação';timer=setTimeout(function(){if(rec.state==='recording')rec.stop()},120000);
+   rec.start();$('vc-rec').textContent='⏹';timer=setTimeout(function(){if(rec.state==='recording')rec.stop()},120000);
   }).catch(function(){alert('Microfone não autorizado.')})}}
 function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profissional')+audioBtn('profissional')+'<p>Olá, '+esc(myProfile.nome)+'. Seu cadastro está <b>aguardando aprovação</b> da Viana Construção. Depois de aprovado, você aparece para os clientes e recebe chamados aqui.</p>';bindOut();return}
  body.innerHTML=header('Painel do profissional')+audioBtn('profissional')+'<p>'+esc(myPro.nome)+' — '+esc(myPro.categoria)+' • '+esc(myPro.bairro||'')+', '+esc(myPro.cidade||'')+'</p><label>Minha situação</label><select id="vc-status"><option value="disponivel">Disponível</option><option value="ocupado">Ocupado</option><option value="indisponivel">Indisponível</option></select><p>Enquanto este painel estiver aberto, você aparece online. Fechar o painel tira você do online.</p><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();
