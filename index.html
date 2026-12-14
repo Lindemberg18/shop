@@ -1734,8 +1734,8 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=$('vc-conv')||body;
   if(m.tipo==='contrato-assinado'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a>'}else if(m.tipo==='audio'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br><audio controls src="'+m.audio+'"></audio>'}else{d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>'+esc(m.texto)}
   box.appendChild(d);box.scrollTop=box.scrollHeight});
  $('vc-contrato').onclick=function(){gerarContrato(id,ped)};
- $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){msgRef.push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
- $('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;msgRef.push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:t,criadoEm:Date.now()});$('vc-text').value=''};
+ $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
+ $('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})};
  var rec=null,chunks=[],t0=0,timer=null;
  $('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Gravação de áudio não disponível neste aparelho.');
@@ -1744,7 +1744,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=$('vc-conv')||body;
    rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearTimeout(timer);$('vc-rec').textContent='🎙 Gravar áudio (até 2 min)';
     var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}),dur=Math.round((Date.now()-t0)/1000),r=new FileReader();
     r.onload=function(){var data=r.result;$('vc-preview').innerHTML='<p>Ouça antes de enviar ('+dur+'s):</p><audio controls src="'+data+'"></audio><div class="vc-row"><button id="vc-send-audio">Enviar áudio</button><button class="vc-sec" id="vc-del-audio">Apagar</button></div>';
-     $('vc-send-audio').onclick=function(){msgRef.push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'audio',audio:data,duracao:dur,criadoEm:Date.now()});$('vc-preview').innerHTML=''};
+     $('vc-send-audio').onclick=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'audio',audio:data,duracao:dur,criadoEm:Date.now()});$('vc-preview').innerHTML=''};
      $('vc-del-audio').onclick=function(){$('vc-preview').innerHTML=''}};
     r.readAsDataURL(blob)};
    rec.start();$('vc-rec').textContent='⏹ Parar gravação';timer=setTimeout(function(){if(rec.state==='recording')rec.stop()},120000);
