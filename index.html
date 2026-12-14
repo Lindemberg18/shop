@@ -1630,7 +1630,42 @@ function errPt(e){var c=(e&&e.code)||'';
  if(c.indexOf('unauthorized-domain')>=0)return 'Este endereço do site ainda não está autorizado no Firebase. Avise a Viana Construção.';
  return 'Não consegui concluir. Tente de novo em instantes.'}
 function busy(on){Array.prototype.forEach.call(body.querySelectorAll('button'),function(b){b.disabled=on;b.style.opacity=on?'.55':'1'})}
-function renderLogin(){body.innerHTML='<h3>Entrar</h3><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button></div><div class="vc-row"><button class="vc-sec" id="vc-gosignup">Criar conta</button><button class="vc-sec" id="vc-forgot">Esqueci minha senha</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
+
+var AUDIO_BASE='https://curso-d5596.web.app/audios-telas/';
+function audioBtn(tela){return '<button class="vc-sec" type="button" onclick="var a=this.nextElementSibling;if(a.paused){a.play();this.textContent=\'⏸ Pausar orientação\'}else{a.pause();this.textContent=\'🔊 Ouvir orientação desta tela\'}" >🔊 Ouvir orientação desta tela</button><audio preload="none" src="'+AUDIO_BASE+tela+'.mp3" onended="this.previousElementSibling.textContent=\'🔊 Ouvir orientação desta tela\'"></audio>'}
+function renderDados(){var pro=!!myPro;var d=(myProfile&&myProfile.dados)||{};
+ body.innerHTML=header(pro?'Meus dados de profissional':'Meus dados')+audioBtn(pro?'dados-profissional':'dados-cliente')
+ +'<label>Nome completo</label><input id="vc-d-nome" value="'+esc(d.nome||myProfile.nome||'')+'">'
+ +'<label>Documento (CPF ou CNPJ) — não fica público</label><input id="vc-d-doc" value="'+esc(d.documento||'')+'">'
+ +'<label>Telefone / WhatsApp</label><input id="vc-d-tel" value="'+esc(d.telefone||'')+'">'
+ +'<label>Endereço completo — não fica público</label><input id="vc-d-end" value="'+esc(d.endereco||'')+'">'
+ +'<label>Cidade</label><input id="vc-d-cid" value="'+esc(d.cidade||(myPro?myPro.cidade:'Teresina')||'')+'">'
+ +(pro?'<label>Categoria</label><input id="vc-d-cat" value="'+esc(myPro.categoria||'')+'" disabled><label>Recebimento (Pix/conta) — só para contrato</label><input id="vc-d-rec" value="'+esc(d.recebimento||'')+'">':'')
+ +'<div class="vc-row"><button id="vc-d-save">Salvar dados</button><button class="vc-sec" id="vc-d-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';bindOut();
+ $('vc-d-back').onclick=render;
+ $('vc-d-save').onclick=function(){var dados={nome:$('vc-d-nome').value.trim(),documento:$('vc-d-doc').value.trim(),telefone:$('vc-d-tel').value.trim(),endereco:$('vc-d-end').value.trim(),cidade:$('vc-d-cid').value.trim()};
+  if(pro)dados.recebimento=$('vc-d-rec').value.trim();
+  db.ref('usuarios/'+me.uid+'/dados').set(dados).then(function(){myProfile.dados=dados;$('vc-err').style.color='#087f23';$('vc-err').textContent='Dados salvos. Eles já entram no orçamento e no contrato.'}).catch(function(e){$('vc-err').textContent=errPt(e)})}}
+function dadosDe(uid){return db.ref('usuarios/'+uid+'/dados').once('value').then(function(s){return s.val()||{}}).catch(function(){return{}})}
+function gerarContrato(id,ped){Promise.all([dadosDe(ped.clienteUid),dadosDe(ped.profissionalUid),db.ref('pedidos/'+id+'/contratoVersao').once('value')]).then(function(res){
+ var cli=res[0],pro=res[1],versao=(res[2].val()||0)+1;
+ var w=window.open('','_blank');if(!w){alert('Permita abrir a janela do contrato para imprimir.');return}
+ function linha(rot,val){return '<p><b>'+rot+':</b> '+(val?esc(val):'______________________________')+'</p>'}
+ w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Contrato para Medição — Viana Construção</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#000}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px;height:28px}h1{font-size:20px}.assin{margin-top:48px;display:flex;gap:40px}.assin div{flex:1;border-top:1px solid #000;padding-top:6px;text-align:center}</style></head><body>'
+ +'<h1>Contrato para Medição — Viana Construção</h1><p>Versão '+versao+' • Pedido '+esc(id)+' • '+new Date().toLocaleString('pt-BR')+'</p>'
+ +'<h2>Cliente</h2>'+linha('Nome',cli.nome||ped.clienteNome)+linha('Documento',cli.documento)+linha('Telefone',cli.telefone)+linha('Endereço da obra',cli.endereco||((ped.bairro||'')+', '+(ped.cidade||'')))
+ +'<h2>Profissional</h2>'+linha('Nome',pro.nome||ped.profissionalNome)+linha('Documento',pro.documento)+linha('Telefone',pro.telefone)+linha('Categoria',ped.categoria)+linha('Recebimento',pro.recebimento)
+ +'<h2>Serviço</h2>'+linha('Descrição',ped.descricao)+(ped.resumoCaderno?linha('Resumo do orçamento',ped.resumoCaderno):'')
+ +'<h2>Medição no local</h2><table><tr><th>Item / medida</th><th>Quantidade</th><th>Unidade</th><th>Observação</th></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></table>'
+ +'<h2>Condições preenchidas no local</h2>'+linha('Escopo incluído','')+linha('Materiais (quem fornece)','')+linha('Valor total (R$)','')+linha('Forma de pagamento','')+linha('Prazo','')+linha('Garantia','')+linha('Exclusões (o que não está incluído)','')
+ +'<p><b>Não assine em branco.</b> Confira medidas, valor e prazo antes de assinar.</p>'
+ +'<div class="assin"><div>Cliente<br>'+esc(cli.nome||ped.clienteNome||'')+'</div><div>Profissional<br>'+esc(pro.nome||ped.profissionalNome||'')+'</div></div>'
+ +'<script>window.onload=function(){window.print()}<\/script></body></html>');
+ w.document.close();
+ db.ref('pedidos/'+id).update({contratoVersao:versao,contratoGeradoEm:Date.now()});
+ alert('Contrato versão '+versao+' gerado para imprimir. Depois de assinado, envie a foto ou PDF da via assinada na conversa.')})}
+
+function renderLogin(){body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button></div><div class="vc-row"><button class="vc-sec" id="vc-gosignup">Criar conta</button><button class="vc-sec" id="vc-forgot">Esqueci minha senha</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
  function err(e){busy(false);$('vc-err').textContent=errPt(e)}
  $('vc-back').onclick=function(){$('vc-chat').style.display='none'};
  $('vc-gosignup').onclick=renderSignup;
@@ -1663,16 +1698,16 @@ function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-p
   }).then(render)}}
 function header(t){return '<div class="vc-row" style="justify-content:space-between"><h3>'+t+'</h3><button class="vc-sec" id="vc-out">Sair</button></div>'}
 function bindOut(){$('vc-out').onclick=function(){stopPresence();auth.signOut()}}
-function renderClient(){body.innerHTML=header('Painel do cliente')+'<p>Olá, '+esc(myProfile.nome)+'. Informe onde é o serviço e escolha a categoria.</p><label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro</label><input id="vc-bairro" placeholder="Ex.: Lourival Parente"><button class="vc-sec" id="vc-geo">Autorizar minha localização</button><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><button id="vc-buscar">Ver profissionais mais próximos</button><button class="vc-sec" id="vc-meus">Meus pedidos</button><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();
+function renderClient(){body.innerHTML=header('Painel do cliente')+audioBtn('cliente')+'<p>Olá, '+esc(myProfile.nome)+'. Informe onde é o serviço e escolha a categoria.</p><label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro</label><input id="vc-bairro" placeholder="Ex.: Lourival Parente"><button class="vc-sec" id="vc-geo">Autorizar minha localização</button><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><button id="vc-buscar">Ver profissionais mais próximos</button><button class="vc-sec" id="vc-meus">Meus pedidos</button><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();
  $('vc-geo').onclick=function(){if(!navigator.geolocation)return alert('Localização não disponível neste aparelho.');navigator.geolocation.getCurrentPosition(function(p){clientPos=[p.coords.latitude,p.coords.longitude];alert('Localização autorizada.')},function(){alert('Localização não autorizada. Informe cidade e bairro.')})};
- $('vc-buscar').onclick=buscar;$('vc-meus').onclick=meusPedidos}
+ $('vc-buscar').onclick=buscar;$('vc-meus').onclick=meusPedidos;$('vc-dados').onclick=renderDados}
 function buscar(){var cat=$('vc-cat').value,cidade=$('vc-cidade').value.trim(),bairro=$('vc-bairro').value.trim();
  if(!clientPos&&BAIRROS[bairro])clientPos=BAIRROS[bairro];
  db.ref('profissionais').once('value').then(function(s){var arr=[];s.forEach(function(c){var p=c.val();p.uid=c.key;if(p.aprovado&&p.categoria===cat)arr.push(p)});
   arr.forEach(function(p){p.dist=(clientPos&&p.lat)?distKm(clientPos,[p.lat,p.lng]):null});
   arr.sort(function(a,b){var sa=statusOf(a)[0]==='online'?0:1,sb=statusOf(b)[0]==='online'?0:1;if(sa!==sb)return sa-sb;return (a.dist==null?999:a.dist)-(b.dist==null?999:b.dist)});
   var online=arr.filter(function(p){return statusOf(p)[0]==='online'});
-  var h='<h4>Profissionais de '+esc(cat)+'</h4>';
+  var h=audioBtn('lista')+'<h4>Profissionais de '+esc(cat)+'</h4>';
   if(online.length)h+='<button id="vc-nearest">Chamar o mais próximo online</button>';
   if(!arr.length)h+='<p>Nenhum profissional aprovado nesta categoria ainda.</p>';
   h+=arr.map(function(p,i){var st=statusOf(p);return '<div class="vc-card"><b>'+esc(p.nome)+'</b> — '+esc(p.categoria)+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+(p.dist!=null?' • a '+p.dist.toFixed(1).replace('.',',')+' km':'')+'<br><span class="'+st[1]+'">'+st[2]+'</span><br><button data-pro="'+p.uid+'">'+(st[0]==='online'?'Falar com este profissional':'Deixar mensagem aguardando')+'</button></div>'}).join('');
@@ -1690,11 +1725,13 @@ function meusPedidos(){db.ref('pedidos').orderByChild('clienteUid').equalTo(me.u
  if(!any)h+='<p>Você ainda não tem pedidos.</p>';$('vc-list').innerHTML=h;
  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})})}
 function abrirConversa(id,ped){currentPedido=id;var alvo=$('vc-conv')||body;
- alvo.innerHTML='<h4>Conversa — '+esc(ped.categoria)+'</h4><p>'+esc(ped.descricao||'')+'</p>'+(ped.status==='aguardando-profissional-online'?'<p class="vc-off">profissional não está online — sua mensagem fica aguardando.</p>':'')+'<div id="vc-msgs"></div><label>Mensagem</label><textarea id="vc-text" rows="2"></textarea><div class="vc-row"><button id="vc-send">Enviar texto</button><button class="vc-sec" id="vc-rec">🎙 Gravar áudio (até 2 min)</button></div><div id="vc-preview"></div>';
+ alvo.innerHTML=audioBtn('conversa')+'<h4>Conversa — '+esc(ped.categoria)+'</h4><p>'+esc(ped.descricao||'')+'</p>'+(ped.status==='aguardando-profissional-online'?'<p class="vc-off">profissional não está online — sua mensagem fica aguardando.</p>':'')+'<div id="vc-msgs"></div><label>Mensagem</label><textarea id="vc-text" rows="2"></textarea><div class="vc-row"><button id="vc-send">Enviar texto</button><button class="vc-sec" id="vc-rec">🎙 Gravar áudio (até 2 min)</button></div><div id="vc-preview"></div>';
  if(msgRef)msgRef.off();msgRef=db.ref('conversas/'+id+'/mensagens');
  msgRef.on('child_added',function(s){var m=s.val(),box=$('vc-msgs');if(!box)return;var d=document.createElement('div');d.className='vc-m'+(m.autorUid===me.uid?' vc-me':'');
-  if(m.tipo==='audio'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br><audio controls src="'+m.audio+'"></audio>'}else{d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>'+esc(m.texto)}
+  if(m.tipo==='contrato-assinado'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a>'}else if(m.tipo==='audio'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br><audio controls src="'+m.audio+'"></audio>'}else{d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>'+esc(m.texto)}
   box.appendChild(d);box.scrollTop=box.scrollHeight});
+ $('vc-contrato').onclick=function(){gerarContrato(id,ped)};
+ $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){msgRef.push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
  $('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;msgRef.push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:t,criadoEm:Date.now()});$('vc-text').value=''};
  var rec=null,chunks=[],t0=0,timer=null;
  $('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
@@ -1709,9 +1746,9 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=$('vc-conv')||body;
     r.readAsDataURL(blob)};
    rec.start();$('vc-rec').textContent='⏹ Parar gravação';timer=setTimeout(function(){if(rec.state==='recording')rec.stop()},120000);
   }).catch(function(){alert('Microfone não autorizado.')})}}
-function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profissional')+'<p>Olá, '+esc(myProfile.nome)+'. Seu cadastro está <b>aguardando aprovação</b> da Viana Construção. Depois de aprovado, você aparece para os clientes e recebe chamados aqui.</p>';bindOut();return}
- body.innerHTML=header('Painel do profissional')+'<p>'+esc(myPro.nome)+' — '+esc(myPro.categoria)+' • '+esc(myPro.bairro||'')+', '+esc(myPro.cidade||'')+'</p><label>Minha situação</label><select id="vc-status"><option value="disponivel">Disponível</option><option value="ocupado">Ocupado</option><option value="indisponivel">Indisponível</option></select><p>Enquanto este painel estiver aberto, você aparece online. Fechar o painel tira você do online.</p><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();
- var sel=$('vc-status');sel.value=myPro.statusManual||'disponivel';
+function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profissional')+audioBtn('profissional')+'<p>Olá, '+esc(myProfile.nome)+'. Seu cadastro está <b>aguardando aprovação</b> da Viana Construção. Depois de aprovado, você aparece para os clientes e recebe chamados aqui.</p>';bindOut();return}
+ body.innerHTML=header('Painel do profissional')+audioBtn('profissional')+'<p>'+esc(myPro.nome)+' — '+esc(myPro.categoria)+' • '+esc(myPro.bairro||'')+', '+esc(myPro.cidade||'')+'</p><label>Minha situação</label><select id="vc-status"><option value="disponivel">Disponível</option><option value="ocupado">Ocupado</option><option value="indisponivel">Indisponível</option></select><p>Enquanto este painel estiver aberto, você aparece online. Fechar o painel tira você do online.</p><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();
+ $('vc-dados').onclick=renderDados;var sel=$('vc-status');sel.value=myPro.statusManual||'disponivel';
  sel.onchange=function(){myPro.statusManual=sel.value;db.ref('profissionais/'+me.uid).update({statusManual:sel.value,ultimoVisto:Date.now()})};
  db.ref('pedidos').orderByChild('profissionalUid').equalTo(me.uid).on('value',function(s){var h='<h4>Chamados para você</h4>';var any=false;
   s.forEach(function(c){any=true;var p=c.val();h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> — '+esc(p.clienteNome||'')+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br>'+esc(p.descricao||'')+(p.resumoCaderno?'<br><small>Caderno: '+esc(p.resumoCaderno)+'</small>':'')+'<br>Status: '+esc(p.status)+'<br><button data-acc="'+c.key+'">Aceitar</button><button class="vc-sec" data-ped="'+c.key+'">Abrir conversa</button></div>'});
