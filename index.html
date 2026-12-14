@@ -1617,12 +1617,41 @@ function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.u
 function stopPresence(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(me&&myPro)db.ref('profissionais/'+me.uid).update({presenca:false,ultimoVisto:Date.now()})}
 window.addEventListener('beforeunload',stopPresence);
 function render(){if(!me)return renderLogin();if(!myProfile)return renderProfile();if(isAdmin())return renderAdmin();if(myPro)return renderPro();renderClient()}
-function renderLogin(){body.innerHTML='<h3>Entrar</h3><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button><button class="vc-sec" id="vc-signup">Criar conta</button></div><p class="vc-err" id="vc-err"></p>';
- $('vc-login').onclick=function(){auth.signInWithEmailAndPassword($('vc-email').value,$('vc-pass').value).catch(err)};
- $('vc-signup').onclick=function(){auth.createUserWithEmailAndPassword($('vc-email').value,$('vc-pass').value).catch(err)};
- $('vc-google').onclick=function(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err)};
- function err(e){$('vc-err').textContent='Não consegui entrar. Confira e-mail e senha.'}}
-function renderProfile(){body.innerHTML='<h3>Complete seu cadastro</h3><label>Nome</label><input id="vc-nome"><label>Você é</label><select id="vc-tipo"><option value="cliente">Cliente</option><option value="profissional">Profissional (passa por aprovação)</option></select><div id="vc-pro-fields" style="display:none"><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro/base</label><input id="vc-bairro" placeholder="Ex.: Real Copagri"></div><button id="vc-save">Salvar</button><button class="vc-sec" id="vc-out">Sair</button>';
+function errPt(e){var c=(e&&e.code)||'';
+ if(c.indexOf('email-already-in-use')>=0)return 'Este e-mail já tem conta. Toque em Entrar ou em Esqueci minha senha.';
+ if(c.indexOf('weak-password')>=0)return 'Senha fraca. Use pelo menos 6 caracteres, com letras e números.';
+ if(c.indexOf('wrong-password')>=0||c.indexOf('invalid-credential')>=0||c.indexOf('invalid-login')>=0)return 'E-mail ou senha errados. Confira e tente de novo.';
+ if(c.indexOf('user-not-found')>=0)return 'Não achei conta com este e-mail. Crie a conta primeiro.';
+ if(c.indexOf('invalid-email')>=0)return 'E-mail inválido. Confira o endereço digitado.';
+ if(c.indexOf('popup-closed')>=0)return 'A janela do Google foi fechada antes de terminar. Toque de novo para entrar.';
+ if(c.indexOf('popup-blocked')>=0)return 'O navegador bloqueou a janela do Google. Vou tentar pelo redirecionamento.';
+ if(c.indexOf('network')>=0)return 'Sem internet no momento. Confira a conexão e tente de novo.';
+ if(c.indexOf('too-many-requests')>=0)return 'Muitas tentativas seguidas. Espere um pouco e tente de novo.';
+ if(c.indexOf('unauthorized-domain')>=0)return 'Este endereço do site ainda não está autorizado no Firebase. Avise a Viana Construção.';
+ return 'Não consegui concluir. Tente de novo em instantes.'}
+function busy(on){Array.prototype.forEach.call(body.querySelectorAll('button'),function(b){b.disabled=on;b.style.opacity=on?'.55':'1'})}
+function renderLogin(){body.innerHTML='<h3>Entrar</h3><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button></div><div class="vc-row"><button class="vc-sec" id="vc-gosignup">Criar conta</button><button class="vc-sec" id="vc-forgot">Esqueci minha senha</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
+ function err(e){busy(false);$('vc-err').textContent=errPt(e)}
+ $('vc-back').onclick=function(){$('vc-chat').style.display='none'};
+ $('vc-gosignup').onclick=renderSignup;
+ $('vc-login').onclick=function(){busy(true);auth.signInWithEmailAndPassword($('vc-email').value.trim(),$('vc-pass').value).catch(err)};
+ $('vc-forgot').onclick=function(){var em=$('vc-email').value.trim();if(!em){$('vc-err').textContent='Digite seu e-mail acima e toque de novo em Esqueci minha senha.';return}
+  busy(true);auth.sendPasswordResetEmail(em).then(function(){busy(false);$('vc-err').style.color='#087f23';$('vc-err').textContent='Enviamos o link de recuperação para '+em+'. Confira a caixa de entrada e o spam.'}).catch(err)};
+ $('vc-google').onclick=function(){busy(true);var prov=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(prov).catch(function(e){var c=(e&&e.code)||'';
+   if(c.indexOf('popup-blocked')>=0||c.indexOf('popup-closed')>=0||c.indexOf('cancelled-popup')>=0){$('vc-err').textContent=errPt(e);auth.signInWithRedirect(prov).catch(err)}
+   else err(e)})}}
+function renderSignup(){body.innerHTML='<h3>Criar conta</h3><label>Nome completo</label><input id="vc-nome" autocomplete="name"><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha (mínimo 6 caracteres)</label><input id="vc-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-pass2" type="password" autocomplete="new-password"><label style="font-weight:400"><input type="checkbox" id="vc-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o profissional.</label><div class="vc-row"><button id="vc-signup">Criar conta</button><button class="vc-sec" id="vc-gologin">Já tenho conta — Entrar</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
+ $('vc-back').onclick=renderLogin;$('vc-gologin').onclick=renderLogin;
+ $('vc-signup').onclick=function(){var nome=$('vc-nome').value.trim(),em=$('vc-email').value.trim(),p1=$('vc-pass').value,p2=$('vc-pass2').value;
+  if(!nome){$('vc-err').textContent='Informe seu nome.';return}
+  if(p1.length<6){$('vc-err').textContent='Senha fraca. Use pelo menos 6 caracteres, com letras e números.';return}
+  if(p1!==p2){$('vc-err').textContent='As senhas não conferem. Digite a mesma senha nos dois campos.';return}
+  if(!$('vc-aceite').checked){$('vc-err').textContent='Marque o aceite das regras para criar a conta.';return}
+  busy(true);try{sessionStorage.setItem('vc-pending-name',nome)}catch(e){}
+  auth.createUserWithEmailAndPassword(em,p1).then(function(cred){return cred.user.updateProfile({displayName:nome})}).catch(function(e){busy(false);$('vc-err').textContent=errPt(e)})}}
+auth.getRedirectResult().catch(function(e){setTimeout(function(){var el=$('vc-err');if(el)el.textContent=errPt(e)},500)});
+function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-pending-name')||''}catch(e){}body.innerHTML='<h3>Complete seu cadastro</h3><label>Nome</label><input id="vc-nome" value="'+esc(pending||me.displayName||'')+'"><label>Você é</label><select id="vc-tipo"><option value="cliente">Cliente</option><option value="profissional">Profissional (passa por aprovação)</option></select><div id="vc-pro-fields" style="display:none"><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro/base</label><input id="vc-bairro" placeholder="Ex.: Real Copagri"></div><button id="vc-save">Salvar</button><button class="vc-sec" id="vc-out">Sair</button>';
  $('vc-tipo').onchange=function(){$('vc-pro-fields').style.display=this.value==='profissional'?'block':'none'};
  $('vc-out').onclick=function(){auth.signOut()};
  $('vc-save').onclick=function(){var tipo=$('vc-tipo').value,nome=$('vc-nome').value.trim();if(!nome)return alert('Informe seu nome.');
