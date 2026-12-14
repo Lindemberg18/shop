@@ -1711,11 +1711,13 @@ function buscar(){var cat=$('vc-cat').value,cidade=$('vc-cidade').value.trim(),b
   var h=audioBtn('lista')+'<h4>Profissionais de '+esc(cat)+'</h4>';
   if(online.length)h+='<button id="vc-nearest">Chamar o mais próximo online</button>';
   if(!arr.length)h+='<p>Nenhum profissional aprovado nesta categoria ainda.</p>';
-  h+=arr.map(function(p,i){var st=statusOf(p);return '<div class="vc-card"><b>'+esc(p.nome)+'</b> — '+esc(p.categoria)+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+(p.dist!=null?' • a '+p.dist.toFixed(1).replace('.',',')+' km':'')+'<br><span class="'+st[1]+'">'+st[2]+'</span><br><button data-pro="'+p.uid+'">'+(st[0]==='online'?'Falar com este profissional':'Deixar mensagem aguardando')+'</button></div>'}).join('');
+  h+=arr.map(function(p,i){var st=statusOf(p);var mapa='';if(p.lat&&p.lng){var d=0.02;mapa='<br><button class="vc-sec" data-mapa="'+p.uid+'">Ver localização no mapa</button><div id="vc-mapa-'+p.uid+'" style="display:none;margin-top:8px"><iframe title="Mapa da localização do profissional" loading="lazy" style="width:100%;height:260px;border:0;border-radius:10px" src="https://www.openstreetmap.org/export/embed.html?bbox='+(p.lng-d)+'%2C'+(p.lat-d)+'%2C'+(p.lng+d)+'%2C'+(p.lat+d)+'&layer=mapnik&marker='+p.lat+'%2C'+p.lng+'"></iframe><br><small>Localização aproximada da base do profissional: '+esc(p.bairro||'')+', '+esc(p.cidade||'')+'</small><br><a href="https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Abrir rota no mapa</a></div>'}
+   return '<div class="vc-card"><b>'+esc(p.nome)+'</b> — '+esc(p.categoria)+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+(p.dist!=null?' • a '+p.dist.toFixed(1).replace('.',',')+' km':'')+'<br><span class="'+st[1]+'">'+st[2]+'</span><br><button data-pro="'+p.uid+'">'+(st[0]==='online'?'Falar com este profissional':'Deixar mensagem aguardando')+'</button>'+mapa+'</div>'}).join('');
   $('vc-list').innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mapa]'),function(b){b.onclick=function(){var m=$('vc-mapa-'+b.getAttribute('data-mapa'));if(m){var aberto=m.style.display!=='none';m.style.display=aberto?'none':'block';b.textContent=aberto?'Ver localização no mapa':'Esconder mapa'}}});
   if(online.length)$('vc-nearest').onclick=function(){criarPedido(online[0],cat,cidade,bairro)};
   Array.prototype.forEach.call(document.querySelectorAll('[data-pro]'),function(b){b.onclick=function(){var p=arr.filter(function(x){return x.uid===b.getAttribute('data-pro')})[0];criarPedido(p,cat,cidade,bairro)}});
- })}
+ }).catch(function(){$('vc-list').innerHTML='<p>Não consegui carregar os profissionais agora. Tente de novo em instantes.</p>'})}
 function resumoCaderno(){try{var els=document.querySelectorAll('#caderno [class*=item], #caderno li, #caderno tr');var t=[];els.forEach(function(e){var x=e.textContent.trim();if(x)t.push(x)});return t.slice(0,30).join('\n')}catch(e){return ''}}
 function criarPedido(p,cat,cidade,bairro){var desc=prompt('Descreva o serviço que você precisa:');if(desc===null)return;
  var id=db.ref('pedidos').push().key;
@@ -1764,7 +1766,7 @@ function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<div id
    h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> — cliente '+esc(p.clienteNome||'')+' → profissional '+esc(p.profissionalNome||'')+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status)+'<br><button class="vc-sec" data-ped="'+c.key+'">Abrir conversa</button></div>'});
   $('vc-list').innerHTML=h;
   Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})})}).catch(function(e){var l=$('vc-list');if(l)l.innerHTML='<p>Não consegui carregar os dados agora. Feche e abra o chat de novo. Se continuar, avise a Viana Construção pelo WhatsApp (86) 99496-9565.</p>'})}
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})}).catch(function(e){var l=$('vc-list');if(l)l.innerHTML='<p>Não consegui carregar os dados agora. Feche e abra o chat de novo. Se continuar, avise a Viana Construção pelo WhatsApp (86) 99496-9565.</p>'})}
 })();
 </script>
 </body>
