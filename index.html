@@ -1615,7 +1615,10 @@ var ADMIN_EMAIL='consertteresina@gmail.com';
 var CATS=['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante'];
 var BAIRROS={'Centro':[-5.0892,-42.8019],'Real Copagri':[-5.135,-42.815],'Lourival Parente':[-5.14,-42.79],'Angelim':[-5.125,-42.775],'Esplanada':[-5.15,-42.8],'Primavera':[-5.06,-42.83],'Ininga':[-5.07,-42.76],'Horto':[-5.065,-42.775],'Novo Horizonte':[-5.16,-42.81],'São Cristóvão':[-5.075,-42.815],'Dirceu':[-5.115,-42.745],'Mocambinho':[-5.03,-42.825],'Parque Piauí':[-5.145,-42.785],'Promorar':[-5.155,-42.775],'Timon':[-5.094,-42.836]};
 var app=firebase.initializeApp(CFG,'vianaChat'),auth=app.auth(),db=app.database();
-var me=null,myProfile=null,myPro=null,clientPos=null,currentPedido=null,msgRef=null,heartbeat=null;
+var me=null,myProfile=null,myPro=null,clientPos=null,currentPedido=null,msgRef=null,heartbeat=null,authReady=false;
+try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+function guardarIntencao(){try{localStorage.setItem('vc-intencao',JSON.stringify({chat:true,cat:($('vc-cat')||{}).value||'',quando:Date.now()}))}catch(e){}}
+function reabrirSeIntencao(){try{var i=JSON.parse(localStorage.getItem('vc-intencao')||'null');if(i&&i.chat&&Date.now()-i.quando<86400000){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';return true}}catch(e){}return false}
 var $=function(id){return document.getElementById(id)};
 var body=$('vc-body');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -1624,14 +1627,14 @@ function distKm(a,b){if(!a||!b)return null;var R=6371,dLa=(b[0]-a[0])*Math.PI/18
 function statusOf(p){var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
 $('vc-chat-btn').onclick=function(){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';render()};
 $('vc-close').onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()});$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
-auth.onAuthStateChanged(function(u){me=u;myProfile=null;myPro=null;stopPresence();if(!u){render();return}
+auth.onAuthStateChanged(function(u){authReady=true;me=u;myProfile=null;myPro=null;stopPresence();if(u)reabrirSeIntencao();if(!u){if(reabrirSeIntencao())body.innerHTML='<h3>Verificando sua conta…</h3><p>Aguarde um instante.</p>';setTimeout(function(){if(!me)render()},2500);return}
  db.ref('usuarios/'+u.uid).once('value').then(function(s){myProfile=s.val();return db.ref('profissionais/'+u.uid).once('value')}).then(function(s){myPro=s.val();if(myPro&&myPro.aprovado)startPresence();render()}).catch(function(){render()})});
 function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.update({presenca:true,ultimoVisto:Date.now()});r.onDisconnect().update({presenca:false,ultimoVisto:Date.now()});
  heartbeat=setInterval(function(){r.update({presenca:true,ultimoVisto:Date.now()})},30000)}
 function stopPresence(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(me&&myPro)db.ref('profissionais/'+me.uid).update({presenca:false,ultimoVisto:Date.now()})}
 window.addEventListener('beforeunload',stopPresence);
 function stopAudios(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()})}
-function render(){stopAudios();var sub=$('vc-sub');if(sub)sub.style.display=me?'none':'block';if(!me)return renderLogin();if(isAdmin())return renderAdmin();if(!myProfile)return renderProfile();if(myPro)return renderPro();renderClient()}
+function render(){stopAudios();var sub=$('vc-sub');if(sub)sub.style.display=me?'none':'block';if(!authReady){body.innerHTML='<h3>Verificando sua conta…</h3>';return}if(!me)return renderLogin();if(isAdmin())return renderAdmin();if(!myProfile)return renderProfile();if(myPro)return renderPro();renderClient()}
 function errPt(e){var c=(e&&e.code)||'';
  if(c.indexOf('email-already-in-use')>=0)return 'Este e-mail já tem conta. Toque em Entrar ou em Esqueci minha senha.';
  if(c.indexOf('weak-password')>=0)return 'Senha fraca. Use pelo menos 6 caracteres, com letras e números.';
@@ -1689,8 +1692,8 @@ function renderLogin(){body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<labe
   busy(true);auth.sendPasswordResetEmail(em).then(function(){busy(false);$('vc-err').style.color='#087f23';$('vc-err').textContent='Enviamos o link de recuperação para '+em+'. Confira a caixa de entrada e o spam.'}).catch(err)};
  $('vc-google').onclick=function(){busy(true);$('vc-google').textContent='Abrindo o Google… aguarde';$('vc-err').textContent='Carregando o login do Google. Não feche esta tela.';
   var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
-  if(window.matchMedia&&matchMedia('(pointer:coarse)').matches){auth.signInWithRedirect(prov).catch(function(e){busy(false);$('vc-google').textContent='Entrar com Google — tentar de novo';$('vc-err').textContent='O login do Google não terminou. Toque para tentar de novo.'});return}auth.signInWithPopup(prov).then(function(){$('vc-err').textContent='Entrando…'}).catch(function(e){busy(false);$('vc-google').textContent='Entrar com Google — tentar de novo';
-   $('vc-err').textContent='O login do Google não terminou. Toque em Entrar com Google para tentar de novo. Se continuar, entre com e-mail e senha.'})}}
+  guardarIntencao();auth.signInWithPopup(prov).then(function(){$('vc-err').textContent='Entrando…'}).catch(function(e){busy(false);$('vc-google').textContent='Entrar com Google — tentar de novo';
+   if(((e&&e.code)||'').indexOf('popup-blocked')>=0){$('vc-err').textContent='Abrindo o Google nesta página…';auth.signInWithRedirect(prov);return}$('vc-err').textContent='O login do Google não terminou. Toque em Entrar com Google para tentar de novo. Se continuar, entre com e-mail e senha.'})}}
 function renderSignup(){body.innerHTML='<h3>Criar conta</h3><label>Nome completo</label><input id="vc-nome" autocomplete="name"><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha (mínimo 6 caracteres)</label><input id="vc-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-pass2" type="password" autocomplete="new-password"><label style="font-weight:400"><input type="checkbox" id="vc-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o profissional.</label><div class="vc-row"><button id="vc-signup">Criar conta</button><button class="vc-sec" id="vc-gologin">Já tenho conta — Entrar</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
  $('vc-back').onclick=renderLogin;$('vc-gologin').onclick=renderLogin;
  $('vc-signup').onclick=function(){var nome=$('vc-nome').value.trim(),em=$('vc-email').value.trim(),p1=$('vc-pass').value,p2=$('vc-pass2').value;
@@ -1700,7 +1703,7 @@ function renderSignup(){body.innerHTML='<h3>Criar conta</h3><label>Nome completo
   if(!$('vc-aceite').checked){$('vc-err').textContent='Marque o aceite das regras para criar a conta.';return}
   busy(true);try{sessionStorage.setItem('vc-pending-name',nome)}catch(e){}
   auth.createUserWithEmailAndPassword(em,p1).then(function(cred){return cred.user.updateProfile({displayName:nome})}).catch(function(e){busy(false);$('vc-err').textContent=errPt(e)})}}
-auth.getRedirectResult().catch(function(e){setTimeout(function(){var el=$('vc-err');if(el)el.textContent=errPt(e)},500)});
+auth.getRedirectResult().then(function(r){if(r&&r.user){reabrirSeIntencao();body.innerHTML='<h3>Verificando sua conta…</h3>'}}).catch(function(e){reabrirSeIntencao();setTimeout(function(){var el=$('vc-err');if(el)el.textContent='O retorno do Google falhou. Toque em Entrar com Google para tentar de novo.'},800)});
 function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-pending-name')||''}catch(e){}body.innerHTML='<h3>Complete seu cadastro</h3><label>Nome</label><input id="vc-nome" value="'+esc(pending||me.displayName||'')+'"><label>Você é</label><select id="vc-tipo"><option value="cliente">Cliente</option><option value="profissional">Profissional (passa por aprovação)</option></select><div id="vc-pro-fields" style="display:none"><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro/base</label><input id="vc-bairro" placeholder="Ex.: Real Copagri"></div><button id="vc-save">Salvar</button><button class="vc-sec" id="vc-out">Sair</button>';
  $('vc-tipo').onchange=function(){$('vc-pro-fields').style.display=this.value==='profissional'?'block':'none'};
  $('vc-out').onclick=function(){auth.signOut()};
