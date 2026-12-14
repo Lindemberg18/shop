@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- VIANA CONSTRUÇÃO — código de teste atualizado em 13/12/2026: base = último código de teste (v2, painel-admin + calculadora de 162 serviços); descrições, contexto, equipe, etapas e passo a passo específicos de cada um dos 162 serviços. Quantidade escolhida na calculadora leva descrição/equipe/etapas ao pedido do Caderno, ao PDF e à cópia em texto para o grupo do WhatsApp. Preços e unidades preservados. Não publicado: aguardando conferência do gerente no visualizador. -->
+<!-- VIANA CONSTRUÇÃO — código de teste atualizado em 13/12/2026: base = último código de teste (v2, painel-admin + calculadora de 162 serviços); descrições, contexto, equipe, etapas e passo a passo específicos de cada um dos 162 serviços. Quantidade escolhida na calculadora leva descrição/equipe/etapas ao pedido do Caderno, ao PDF e ao compartilhamento no grupo Profissionais Disponíveis do WhatsApp: ao compartilhar, o texto completo do orçamento é copiado junto e o cliente só cola no grupo Profissionais Disponíveis. Relógio online de Brasília atualizado a cada segundo; orçamento/PDF/texto com data e hora da solicitação do cliente em horário de Brasília. Preços e unidades preservados. Não publicado: aguardando conferência do gerente no visualizador. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -270,6 +270,8 @@ body{background:#f3f5f8;letter-spacing:-.012em}
 .brand-mark{width:48px;height:48px;object-fit:cover;border-radius:13px;box-shadow:0 5px 18px rgba(0,0,0,.2)}
 .brand{font-size:clamp(21px,4vw,29px);letter-spacing:-1px;line-height:1.04}
 .brand-sub{font-size:10px;letter-spacing:1.55px;margin-top:6px;color:#c4d4e8}
+.brasilia-clock{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:6px 11px;border:1px solid rgba(245,185,13,.65);border-radius:999px;background:rgba(4,18,38,.55);color:#ffe9a8;font-size:12.5px;font-weight:800;letter-spacing:.4px}
+.brasilia-clock time{font-variant-numeric:tabular-nums;color:#fff}
 .status{padding:8px 13px;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);font-size:11px;backdrop-filter:blur(8px)}
 .hero-copy{max-width:720px;margin-top:48px}
 .hero-copy h1{font-size:clamp(34px,5.3vw,54px);line-height:1.08;letter-spacing:-1.5px;max-width:700px}
@@ -465,6 +467,7 @@ body.modal-open{overflow:hidden}
             <div class="brand-copy">
               <div class="brand">VIANA <em>CONSTRUÇÃO</em></div>
               <div class="brand-sub">Reforma e Construção · Inteligência em Obras</div>
+              <div class="brasilia-clock" aria-label="Horário de Brasília atualizado online">Horário de Brasília <time class="brasiliaClock">--:--:--</time></div>
             </div>
           </div>
         </div>
@@ -561,7 +564,7 @@ body.modal-open{overflow:hidden}
     <section class="notebook" id="caderno" aria-label="Caderno de Obras">
       <p class="sec-kicker">Caderno de Obras · Viana Construção</p>
       <h2>Resumo do seu orçamento</h2>
-      <p class="nb-sub">Preencha seus dados (opcional) para eles saírem no orçamento. Depois revise os itens e gere o PDF.</p>
+      <p class="nb-sub">Preencha seus dados (opcional) para eles saírem no orçamento. Depois revise os itens e gere o PDF.<br><span class="brasilia-clock">Horário de Brasília <time class="brasiliaClock">--:--:--</time></span></p>
 
       <div class="nb-client">
         <div class="field"><label for="cliNome">Seu nome</label><input id="cliNome" type="text" placeholder="Ex.: Maria Silva" autocomplete="name"></div>
@@ -577,14 +580,14 @@ body.modal-open{overflow:hidden}
       <div class="nb-actions">
         <button class="btn btn-gold" type="button" data-screen="calculadora">Continuar fazendo orçamento</button><button class="btn" id="printBtn" type="button">Gerar orçamento em PDF</button>
         <a class="btn btn-wa" id="waSendBtn" href="https://wa.me/5586994969565" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
-        <button class="btn btn-wa" id="waGroupBtn" type="button">Enviar cópia do pedido para o grupo do WhatsApp</button>
+        <button class="btn btn-wa" id="waGroupBtn" type="button">Compartilhar no grupo Profissionais Disponíveis — texto copiado, só colar</button>
         <button class="btn btn-outline-w" id="copyBudgetBtn" type="button">Copiar texto do orçamento</button>
         <button class="btn btn-outline-w" id="toggleBudgetBtn" type="button">Ver texto do orçamento</button>
         <button class="btn btn-outline-w" id="clearCartBtn" type="button">Esvaziar o caderno</button>
       </div>
       <p id="pdfNotice" style="display:none;background:rgba(245,185,13,.14);border:1px solid rgba(245,185,13,.55);border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.55;color:#ffe9a8;margin:12px 0 0"></p>
       <textarea id="budgetText" readonly aria-label="Texto do orçamento"></textarea>
-      <p class="nb-fineprint">Ao tocar em “Gerar orçamento em PDF”, o arquivo orcamento-viana-construcao.pdf é gerado e baixado na hora, com quantidade, descrição, equipe e etapas de cada serviço. Ao tocar em “Enviar cópia do pedido para o grupo do WhatsApp”, o texto completo do pedido é copiado e o grupo abre: é só colar na conversa e enviar (o WhatsApp não deixa o site escrever direto no grupo). Confira antes de colar: a cópia leva nome, telefone e local da obra que estiverem preenchidos acima. Valores de referência de mão de obra. Orçamento fechado somente após medição e vistoria no local. Recomendação: pagamento por etapa entregue e tudo por escrito. Não economize cortando impermeabilização de área molhada, argamassa correta no piso sobre piso, DR/aterramento na elétrica e caimento/ventilação do esgoto.</p>
+      <p class="nb-fineprint">Ao tocar em “Gerar orçamento em PDF”, o arquivo orcamento-viana-construcao.pdf é gerado e baixado na hora, com quantidade, descrição, equipe e etapas de cada serviço. Ao tocar em “Compartilhar no grupo Profissionais Disponíveis”, o texto completo do orçamento é copiado junto e o grupo Profissionais Disponíveis abre: o cliente só cola na conversa e envia (o WhatsApp não deixa o site escrever direto no grupo). Confira antes de colar: a cópia leva nome, telefone e local da obra que estiverem preenchidos acima. Valores de referência de mão de obra. Orçamento fechado somente após medição e vistoria no local. Recomendação: pagamento por etapa entregue e tudo por escrito. Não economize cortando impermeabilização de área molhada, argamassa correta no piso sobre piso, DR/aterramento na elétrica e caimento/ventilação do esgoto.</p>
     </section>
 
     <div class="sec-head">
@@ -977,11 +980,25 @@ var cart={};
 function cartLines(){var lines=[];Object.keys(cart).forEach(function(id){var it=itemById(id);if(it&&cart[id].qty>0)lines.push({id:id,name:it.name,unit:it.unit,qty:cart[id].qty,price:cart[id].price,sub:cart[id].qty*cart[id].price,schedule:cart[id].schedule||detailFor(id)});});return lines;}
 function cartTotal(){return cartLines().reduce(function(a,l){return a+l.sub;},0);}
 function clientData(){return {nome:document.getElementById('cliNome').value.trim(),fone:document.getElementById('cliFone').value.trim(),local:document.getElementById('cliLocal').value.trim(),obs:document.getElementById('cliObs').value.trim()};}
-function todayStr(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear();}
+function brasiliaParts(d){
+  try{
+    var parts=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(d||new Date());
+    var o={};parts.forEach(function(p){o[p.type]=p.value;});
+    if(o.hour==='24')o.hour='00';
+    return o;
+  }catch(e){
+    var x=d||new Date();function p(n){return (n<10?'0':'')+n;}
+    return {day:p(x.getDate()),month:p(x.getMonth()+1),year:String(x.getFullYear()),hour:p(x.getHours()),minute:p(x.getMinutes()),second:p(x.getSeconds())};
+  }
+}
+function todayStr(){var o=brasiliaParts();return o.day+'/'+o.month+'/'+o.year;}
+function nowBrasiliaStr(){var o=brasiliaParts();return o.day+'/'+o.month+'/'+o.year+' às '+o.hour+':'+o.minute+':'+o.second;}
+function updateBrasiliaClocks(){var o=brasiliaParts();var txt=o.day+'/'+o.month+'/'+o.year+' · '+o.hour+':'+o.minute+':'+o.second;document.querySelectorAll('.brasiliaClock').forEach(function(el){el.textContent=txt;el.setAttribute('datetime',o.year+'-'+o.month+'-'+o.day+'T'+o.hour+':'+o.minute+':'+o.second+'-03:00');});}
+updateBrasiliaClocks();setInterval(updateBrasiliaClocks,1000);
 
 function budgetText(){
   var lines=cartLines(), c=clientData();
-  var txt='ORÇAMENTO — MÃO DE OBRA (REFORMA)\n'+COMPANY.name+'\n'+COMPANY.owner+' · CNPJ '+COMPANY.cnpj+'\n'+COMPANY.addr+'\nWhatsApp '+COMPANY.phone+' · '+COMPANY.site+'\nData: '+todayStr()+'\n';
+  var txt='ORÇAMENTO — MÃO DE OBRA (REFORMA)\nPedido para o grupo Profissionais Disponíveis\n'+COMPANY.name+'\n'+COMPANY.owner+' · CNPJ '+COMPANY.cnpj+'\n'+COMPANY.addr+'\nWhatsApp '+COMPANY.phone+' · '+COMPANY.site+'\nSolicitado pelo cliente em: '+nowBrasiliaStr()+' (horário de Brasília)\n';
   if(c.nome)txt+='\nCliente: '+c.nome;
   if(c.fone)txt+='\nTelefone: '+c.fone;
   if(c.local)txt+='\nObra: '+c.local;
@@ -1046,7 +1063,7 @@ function budgetDocHTML(standalone){
   +'<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#555;font-weight:bold;margin-top:3px">Inteligência em Obras</div>'
   +'<div style="font-size:12.5px;color:#333;margin-top:10px;line-height:1.6">'+esc(COMPANY.owner)+' · CNPJ '+esc(COMPANY.cnpj)+'<br>'+esc(COMPANY.addr)+'<br>WhatsApp '+esc(COMPANY.phone)+' · '+esc(COMPANY.site)+'</div></div>'
   +'<h1 style="font-size:19px;margin:0 0 4px;color:#0a2242">ORÇAMENTO DE MÃO DE OBRA — REFORMA</h1>'
-  +'<div style="font-size:12.5px;color:#555;margin-bottom:14px">Emitido em '+todayStr()+' · Teresina/PI · Somente mão de obra (materiais não incluídos)</div>'
+  +'<div style="font-size:12.5px;color:#555;margin-bottom:14px">Solicitado pelo cliente em '+nowBrasiliaStr()+' (horário de Brasília) · Teresina/PI · Somente mão de obra (materiais não incluídos)</div>'
   +(cli?'<div style="font-size:13.5px;line-height:1.6;background:#f4f6fa;border:1px solid #dde4ee;padding:10px 12px;margin-bottom:16px">'+cli+'</div>':'')
   +'<table style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr style="background:#0a2242;color:#fff"><th style="padding:9px 10px;text-align:left">#</th><th style="padding:9px 10px;text-align:left">Serviço (mão de obra)</th><th style="padding:9px 10px;text-align:right">Qtd.</th><th style="padding:9px 10px;text-align:right">Preço unit.</th><th style="padding:9px 10px;text-align:right">Subtotal</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +'<div style="text-align:right;margin-top:14px;font-size:17px"><strong>TOTAL ESTIMADO (só mão de obra): '+fmt(cartTotal())+'</strong></div>'
@@ -1061,6 +1078,16 @@ function budgetDocHTML(standalone){
 function buildPrintSheet(){document.getElementById('printSheet').innerHTML=budgetDocHTML(false);}
 
 /* ---------- Cópia do orçamento ---------- */
+function copyTextSync(text){
+  var ta=document.getElementById('budgetText');
+  var ok=false;
+  try{
+    if(ta){ta.value=text;ta.classList.add('show');ta.focus();ta.select();try{ta.setSelectionRange(0,text.length);}catch(e){}}
+    ok=document.execCommand('copy');
+  }catch(e){ok=false;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).catch(function(){});}
+  return ok;
+}
 function copyText(text, btn, doneLabel){
   function done(){var old=btn.textContent;btn.textContent=doneLabel;setTimeout(function(){btn.textContent=old;},1800);}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});}
@@ -1115,11 +1142,16 @@ document.getElementById('clearBtn').addEventListener('click',function(){SERVICES
 document.getElementById('clearCartBtn').addEventListener('click',function(){cart={};renderCart();});
 document.getElementById('toggleBudgetBtn').addEventListener('click',function(){var ta=document.getElementById('budgetText');if(!cartLines().length){ta.value='Adicione serviços ao Caderno de Obras para gerar o texto do orçamento.';}ta.classList.toggle('show');});
 document.getElementById('waGroupBtn').addEventListener('click',function(){
-  if(!cartLines().length){var ta=document.getElementById('budgetText');ta.value='Escolha a quantidade na calculadora e adicione o serviço ao Caderno de Obras antes de enviar a cópia para o grupo.';ta.classList.add('show');return;}
-  document.getElementById('budgetText').classList.add('show');
-  copyText(budgetText(),this,'Cópia pronta ✓ cole no grupo');
+  if(!cartLines().length){var ta=document.getElementById('budgetText');ta.value='Escolha a quantidade na calculadora e adicione o serviço ao Caderno de Obras antes de compartilhar no grupo Profissionais Disponíveis.';ta.classList.add('show');return;}
+  var txt=budgetText();
+  var copiado=copyTextSync(txt);
   var notice=document.getElementById('pdfNotice');
-  if(notice){notice.textContent='Cópia do pedido pronta: o texto completo (quantidade, descrição, equipe, etapas e total) foi copiado e o grupo do WhatsApp vai abrir. Cole na conversa do grupo e envie. Confira antes: a cópia leva nome, telefone e local da obra preenchidos no Caderno.';notice.style.display='block';}
+  if(!copiado){
+    if(notice){notice.textContent='O texto completo do orçamento está selecionado logo abaixo. Segure sobre ele, toque em Copiar e depois toque de novo em compartilhar para abrir o grupo Profissionais Disponíveis e colar.';notice.style.display='block';}
+    return;
+  }
+  this.textContent='Texto copiado ✓ só colar no grupo Profissionais Disponíveis';
+  if(notice){notice.textContent='Texto completo do orçamento copiado junto com o compartilhamento. O grupo Profissionais Disponíveis vai abrir: é só colar na conversa e enviar. Confira antes: a cópia leva nome, telefone e local da obra preenchidos no Caderno.';notice.style.display='block';}
   window.open(COMPANY.waGroup,'_blank','noopener');
 });
 document.getElementById('copyBudgetBtn').addEventListener('click',function(){
@@ -1205,7 +1237,7 @@ function generateBudgetPDFInner(){
   T('WhatsApp '+COMPANY.phone+'  ·  '+COMPANY.site,M,y,'F1',10,INKC);
   y-=10;LINE(M,y,RIGHT,y,GOLD,2.4);y-=30;
   T('ORÇAMENTO DE MÃO DE OBRA — REFORMA',M,y,'F2',14.5,NAVY);y-=16;
-  T('Emitido em '+todayStr()+' · Teresina/PI · Somente mão de obra (materiais não incluídos)',M,y,'F1',9.8,GRAY);y-=14;
+  T('Solicitado pelo cliente em '+nowBrasiliaStr()+' (horário de Brasília) · Teresina/PI · Somente mão de obra (materiais não incluídos)',M,y,'F1',9.8,GRAY);y-=14;
   /* Dados do cliente, quando preenchidos */
   var cli=[];
   if(c.nome)cli.push(['Cliente: ',c.nome]);
