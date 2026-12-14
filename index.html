@@ -1609,14 +1609,15 @@ function isAdmin(){return me&&me.email===ADMIN_EMAIL}
 function distKm(a,b){if(!a||!b)return null;var R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function statusOf(p){var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
 $('vc-chat-btn').onclick=function(){$('vc-chat').style.display='flex';render()};
-$('vc-close').onclick=function(){$('vc-chat').style.display='none'};
+$('vc-close').onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()});$('vc-chat').style.display='none'};
 auth.onAuthStateChanged(function(u){me=u;myProfile=null;myPro=null;stopPresence();if(!u){render();return}
  db.ref('usuarios/'+u.uid).once('value').then(function(s){myProfile=s.val();return db.ref('profissionais/'+u.uid).once('value')}).then(function(s){myPro=s.val();if(myPro&&myPro.aprovado)startPresence();render()}).catch(function(){render()})});
 function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.update({presenca:true,ultimoVisto:Date.now()});r.onDisconnect().update({presenca:false,ultimoVisto:Date.now()});
  heartbeat=setInterval(function(){r.update({presenca:true,ultimoVisto:Date.now()})},30000)}
 function stopPresence(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(me&&myPro)db.ref('profissionais/'+me.uid).update({presenca:false,ultimoVisto:Date.now()})}
 window.addEventListener('beforeunload',stopPresence);
-function render(){if(!me)return renderLogin();if(!myProfile)return renderProfile();if(isAdmin())return renderAdmin();if(myPro)return renderPro();renderClient()}
+function stopAudios(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()})}
+function render(){stopAudios();if(!me)return renderLogin();if(!myProfile)return renderProfile();if(isAdmin())return renderAdmin();if(myPro)return renderPro();renderClient()}
 function errPt(e){var c=(e&&e.code)||'';
  if(c.indexOf('email-already-in-use')>=0)return 'Este e-mail já tem conta. Toque em Entrar ou em Esqueci minha senha.';
  if(c.indexOf('weak-password')>=0)return 'Senha fraca. Use pelo menos 6 caracteres, com letras e números.';
@@ -1725,7 +1726,7 @@ function meusPedidos(){db.ref('pedidos').orderByChild('clienteUid').equalTo(me.u
  if(!any)h+='<p>Você ainda não tem pedidos.</p>';$('vc-list').innerHTML=h;
  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})})}
 function abrirConversa(id,ped){currentPedido=id;var alvo=$('vc-conv')||body;
- alvo.innerHTML=audioBtn('conversa')+'<h4>Conversa — '+esc(ped.categoria)+'</h4><p>'+esc(ped.descricao||'')+'</p>'+(ped.status==='aguardando-profissional-online'?'<p class="vc-off">profissional não está online — sua mensagem fica aguardando.</p>':'')+'<div id="vc-msgs"></div><label>Mensagem</label><textarea id="vc-text" rows="2"></textarea><div class="vc-row"><button id="vc-send">Enviar texto</button><button class="vc-sec" id="vc-rec">🎙 Gravar áudio (até 2 min)</button></div><div id="vc-preview"></div>';
+ alvo.innerHTML=audioBtn(myPro?'conversa-profissional':'conversa-cliente')+'<h4>Conversa — '+esc(ped.categoria)+'</h4><p>'+esc(ped.descricao||'')+'</p>'+(ped.status==='aguardando-profissional-online'?'<p class="vc-off">profissional não está online — sua mensagem fica aguardando.</p>':'')+'<div id="vc-msgs"></div><label>Mensagem</label><textarea id="vc-text" rows="2"></textarea><div class="vc-row"><button id="vc-send">Enviar texto</button><button class="vc-sec" id="vc-rec">🎙 Gravar áudio (até 2 min)</button></div><div id="vc-preview"></div>';
  if(msgRef)msgRef.off();msgRef=db.ref('conversas/'+id+'/mensagens');
  msgRef.on('child_added',function(s){var m=s.val(),box=$('vc-msgs');if(!box)return;var d=document.createElement('div');d.className='vc-m'+(m.autorUid===me.uid?' vc-me':'');
   if(m.tipo==='contrato-assinado'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a>'}else if(m.tipo==='audio'){d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br><audio controls src="'+m.audio+'"></audio>'}else{d.innerHTML='<b>'+esc(m.autorNome||'')+'</b><br>'+esc(m.texto)}
