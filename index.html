@@ -1704,7 +1704,7 @@ function renderClient(){body.innerHTML=header('Painel do cliente')+audioBtn('cli
  $('vc-buscar').onclick=buscar;$('vc-meus').onclick=meusPedidos;$('vc-dados').onclick=renderDados}
 function buscar(){var cat=$('vc-cat').value,cidade=$('vc-cidade').value.trim(),bairro=$('vc-bairro').value.trim();
  if(!clientPos&&BAIRROS[bairro])clientPos=BAIRROS[bairro];
- db.ref('profissionais').once('value').then(function(s){var arr=[];s.forEach(function(c){var p=c.val();p.uid=c.key;if(p.aprovado&&p.categoria===cat)arr.push(p)});
+ db.ref('profissionais').once('value').then(function(s){var arr=[];s.forEach(function(c){var p=c.val();p.uid=c.key;if(p.aprovado&&(p.categoria===cat||(p.categorias&&p.categorias.indexOf(cat)>=0)))arr.push(p)});
   arr.forEach(function(p){p.dist=(clientPos&&p.lat)?distKm(clientPos,[p.lat,p.lng]):null});
   arr.sort(function(a,b){var sa=statusOf(a)[0]==='online'?0:1,sb=statusOf(b)[0]==='online'?0:1;if(sa!==sb)return sa-sb;return (a.dist==null?999:a.dist)-(b.dist==null?999:b.dist)});
   var online=arr.filter(function(p){return statusOf(p)[0]==='online'});
