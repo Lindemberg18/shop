@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- VIANA CONSTRUÇÃO — código de teste atualizado em 13/12/2026: base = último código de teste (v2, painel-admin + calculadora de 162 serviços); descrições, contexto, equipe, etapas e passo a passo específicos de cada um dos 162 serviços. Quantidade escolhida na calculadora leva descrição/equipe/etapas ao pedido do Caderno, ao PDF e ao compartilhamento no grupo Profissionais Disponíveis do WhatsApp: ao compartilhar, o texto completo do orçamento é copiado junto e o cliente só cola no grupo Profissionais Disponíveis. Relógio online de Brasília atualizado a cada segundo; orçamento/PDF/texto com data e hora da solicitação do cliente em horário de Brasília. Preços e unidades preservados. Não publicado: aguardando conferência do gerente no visualizador. -->
+<!-- VIANA CONSTRUÇÃO — código de teste atualizado em 13/12/2026: base = último código de teste (v2, painel-admin + calculadora de 162 serviços); descrições, contexto, equipe, etapas e passo a passo específicos de cada um dos 162 serviços. Quantidade escolhida na calculadora leva descrição/equipe/etapas ao pedido do Caderno, ao PDF e ao compartilhamento no grupo Profissionais Disponíveis do WhatsApp: ao compartilhar, o texto completo do orçamento é copiado junto e o cliente só cola no grupo Profissionais Disponíveis. No site, só a hora de Brasília no cantinho superior direito, atualizada a cada segundo; no orçamento/PDF/texto, data e hora da solicitação do cliente em horário de Brasília. Preços e unidades preservados. Não publicado: aguardando conferência do gerente no visualizador. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -270,7 +270,8 @@ body{background:#f3f5f8;letter-spacing:-.012em}
 .brand-mark{width:48px;height:48px;object-fit:cover;border-radius:13px;box-shadow:0 5px 18px rgba(0,0,0,.2)}
 .brand{font-size:clamp(21px,4vw,29px);letter-spacing:-1px;line-height:1.04}
 .brand-sub{font-size:10px;letter-spacing:1.55px;margin-top:6px;color:#c4d4e8}
-.brasilia-clock{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:6px 11px;border:1px solid rgba(245,185,13,.65);border-radius:999px;background:rgba(4,18,38,.55);color:#ffe9a8;font-size:12.5px;font-weight:800;letter-spacing:.4px}
+.top-right{display:flex;flex-direction:column;align-items:flex-end;gap:7px;margin-left:auto}
+.brasilia-clock{display:inline-flex;align-items:center;gap:7px;margin-top:0;padding:6px 11px;border:1px solid rgba(245,185,13,.65);border-radius:999px;background:rgba(4,18,38,.55);color:#ffe9a8;font-size:12.5px;font-weight:800;letter-spacing:.4px}
 .brasilia-clock time{font-variant-numeric:tabular-nums;color:#fff}
 .status{padding:8px 13px;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);font-size:11px;backdrop-filter:blur(8px)}
 .hero-copy{max-width:720px;margin-top:48px}
@@ -467,11 +468,10 @@ body.modal-open{overflow:hidden}
             <div class="brand-copy">
               <div class="brand">VIANA <em>CONSTRUÇÃO</em></div>
               <div class="brand-sub">Reforma e Construção · Inteligência em Obras</div>
-              <div class="brasilia-clock" aria-label="Horário de Brasília atualizado online">Horário de Brasília <time class="brasiliaClock">--:--:--</time></div>
             </div>
           </div>
         </div>
-        <div class="status"><span class="dot"></span> Atendendo agora</div>
+        <div class="top-right"><div class="status"><span class="dot"></span> Atendendo agora</div><div class="brasilia-clock"><time class="brasiliaClock">--:--:--</time></div></div>
       </div>
       <div class="hero-copy">
         <h1>Sua obra ou reforma com <span class="hl">orçamento claro</span>, antes de começar.</h1>
@@ -564,7 +564,7 @@ body.modal-open{overflow:hidden}
     <section class="notebook" id="caderno" aria-label="Caderno de Obras">
       <p class="sec-kicker">Caderno de Obras · Viana Construção</p>
       <h2>Resumo do seu orçamento</h2>
-      <p class="nb-sub">Preencha seus dados (opcional) para eles saírem no orçamento. Depois revise os itens e gere o PDF.<br><span class="brasilia-clock">Horário de Brasília <time class="brasiliaClock">--:--:--</time></span></p>
+      <p class="nb-sub">Preencha seus dados (opcional) para eles saírem no orçamento. Depois revise os itens e gere o PDF.</p>
 
       <div class="nb-client">
         <div class="field"><label for="cliNome">Seu nome</label><input id="cliNome" type="text" placeholder="Ex.: Maria Silva" autocomplete="name"></div>
@@ -993,7 +993,7 @@ function brasiliaParts(d){
 }
 function todayStr(){var o=brasiliaParts();return o.day+'/'+o.month+'/'+o.year;}
 function nowBrasiliaStr(){var o=brasiliaParts();return o.day+'/'+o.month+'/'+o.year+' às '+o.hour+':'+o.minute+':'+o.second;}
-function updateBrasiliaClocks(){var o=brasiliaParts();var txt=o.day+'/'+o.month+'/'+o.year+' · '+o.hour+':'+o.minute+':'+o.second;document.querySelectorAll('.brasiliaClock').forEach(function(el){el.textContent=txt;el.setAttribute('datetime',o.year+'-'+o.month+'-'+o.day+'T'+o.hour+':'+o.minute+':'+o.second+'-03:00');});}
+function updateBrasiliaClocks(){var o=brasiliaParts();var txt=o.hour+':'+o.minute+':'+o.second;document.querySelectorAll('.brasiliaClock').forEach(function(el){el.textContent=txt;el.setAttribute('datetime',o.year+'-'+o.month+'-'+o.day+'T'+o.hour+':'+o.minute+':'+o.second+'-03:00');});}
 updateBrasiliaClocks();setInterval(updateBrasiliaClocks,1000);
 
 function budgetText(){
