@@ -1764,7 +1764,7 @@ function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<div id
    h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> — cliente '+esc(p.clienteNome||'')+' → profissional '+esc(p.profissionalNome||'')+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status)+'<br><button class="vc-sec" data-ped="'+c.key+'">Abrir conversa</button></div>'});
   $('vc-list').innerHTML=h;
   Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})})}
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})})}).catch(function(e){var l=$('vc-list');if(l)l.innerHTML='<p>Não consegui carregar os dados agora. Feche e abra o chat de novo. Se continuar, avise a Viana Construção pelo WhatsApp (86) 99496-9565.</p>'})}
 })();
 </script>
 </body>
