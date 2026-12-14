@@ -1571,7 +1571,10 @@ if(loginBtn){loginBtn.addEventListener('click',async()=>{
 <style>
 #vc-chat-btn{position:fixed;right:14px;bottom:86px;z-index:9998;background:#0b3d91;color:#fff;border:2px solid #ffd400;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer}
 #vc-chat{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
-#vc-chat .vc-box{background:#fff;color:#111;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;font-family:inherit}
+#vc-chat .vc-box{background:#fff;color:#111;width:100%;max-width:560px;height:100dvh;max-height:100dvh;overflow:auto;overscroll-behavior:contain;border-radius:0;padding:16px 16px 90px;font-family:inherit;box-sizing:border-box}
+#vc-wa-bar{position:sticky;bottom:0;z-index:5}
+body.vc-travado{overflow:hidden!important;position:fixed;width:100%}
+#vc-chat input,#vc-chat select,#vc-chat textarea{font-size:16px}
 #vc-chat h2{margin:0 0 4px;color:#0b3d91}#vc-chat .vc-sub{color:#444;margin:0 0 12px}
 #vc-chat label{display:block;font-weight:600;margin:10px 0 4px}
 #vc-chat input,#vc-chat select,#vc-chat textarea{width:100%;padding:10px;border:1px solid #bbb;border-radius:10px;box-sizing:border-box}
@@ -1599,7 +1602,7 @@ if(loginBtn){loginBtn.addEventListener('click',async()=>{
 <button id="vc-chat-btn" type="button">💬 Falar com profissional</button>
 <div id="vc-chat" role="dialog" aria-label="Chat Viana Construção"><div class="vc-box">
 <div class="vc-row" style="justify-content:space-between"><h2>Chat Viana Construção</h2><button class="vc-sec" id="vc-close" type="button">Fechar</button></div>
-<p class="vc-sub">Calculadora gratuita, sem login. Para falar com profissional, entre na sua conta.</p>
+<p class="vc-sub" id="vc-sub">Calculadora gratuita, sem login. Para falar com profissional, entre na sua conta.</p>
 <div id="vc-body"></div>
 </div></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1619,8 +1622,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function isAdmin(){return me&&me.email===ADMIN_EMAIL}
 function distKm(a,b){if(!a||!b)return null;var R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function statusOf(p){var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
-$('vc-chat-btn').onclick=function(){$('vc-chat').style.display='flex';render()};
-$('vc-close').onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()});$('vc-chat').style.display='none'};
+$('vc-chat-btn').onclick=function(){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';render()};
+$('vc-close').onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()});$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
 auth.onAuthStateChanged(function(u){me=u;myProfile=null;myPro=null;stopPresence();if(!u){render();return}
  db.ref('usuarios/'+u.uid).once('value').then(function(s){myProfile=s.val();return db.ref('profissionais/'+u.uid).once('value')}).then(function(s){myPro=s.val();if(myPro&&myPro.aprovado)startPresence();render()}).catch(function(){render()})});
 function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.update({presenca:true,ultimoVisto:Date.now()});r.onDisconnect().update({presenca:false,ultimoVisto:Date.now()});
@@ -1628,7 +1631,7 @@ function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.u
 function stopPresence(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(me&&myPro)db.ref('profissionais/'+me.uid).update({presenca:false,ultimoVisto:Date.now()})}
 window.addEventListener('beforeunload',stopPresence);
 function stopAudios(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()})}
-function render(){stopAudios();if(!me)return renderLogin();if(isAdmin())return renderAdmin();if(!myProfile)return renderProfile();if(myPro)return renderPro();renderClient()}
+function render(){stopAudios();var sub=$('vc-sub');if(sub)sub.style.display=me?'none':'block';if(!me)return renderLogin();if(isAdmin())return renderAdmin();if(!myProfile)return renderProfile();if(myPro)return renderPro();renderClient()}
 function errPt(e){var c=(e&&e.code)||'';
  if(c.indexOf('email-already-in-use')>=0)return 'Este e-mail já tem conta. Toque em Entrar ou em Esqueci minha senha.';
  if(c.indexOf('weak-password')>=0)return 'Senha fraca. Use pelo menos 6 caracteres, com letras e números.';
@@ -1679,15 +1682,15 @@ function gerarContrato(id,ped){Promise.all([dadosDe(ped.clienteUid),dadosDe(ped.
 
 function renderLogin(){body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button></div><div class="vc-row"><button class="vc-sec" id="vc-gosignup">Criar conta</button><button class="vc-sec" id="vc-forgot">Esqueci minha senha</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
  function err(e){busy(false);$('vc-err').textContent=errPt(e)}
- $('vc-back').onclick=function(){$('vc-chat').style.display='none'};
+ $('vc-back').onclick=function(){$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
  $('vc-gosignup').onclick=renderSignup;
  $('vc-login').onclick=function(){busy(true);auth.signInWithEmailAndPassword($('vc-email').value.trim(),$('vc-pass').value).catch(err)};
  $('vc-forgot').onclick=function(){var em=$('vc-email').value.trim();if(!em){$('vc-err').textContent='Digite seu e-mail acima e toque de novo em Esqueci minha senha.';return}
   busy(true);auth.sendPasswordResetEmail(em).then(function(){busy(false);$('vc-err').style.color='#087f23';$('vc-err').textContent='Enviamos o link de recuperação para '+em+'. Confira a caixa de entrada e o spam.'}).catch(err)};
- $('vc-google').onclick=function(){busy(true);var prov=new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(prov).catch(function(e){var c=(e&&e.code)||'';
-   if(c.indexOf('popup-blocked')>=0||c.indexOf('popup-closed')>=0||c.indexOf('cancelled-popup')>=0){$('vc-err').textContent=errPt(e);auth.signInWithRedirect(prov).catch(err)}
-   else err(e)})}}
+ $('vc-google').onclick=function(){busy(true);$('vc-google').textContent='Abrindo o Google… aguarde';$('vc-err').textContent='Carregando o login do Google. Não feche esta tela.';
+  var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+  auth.signInWithPopup(prov).then(function(){$('vc-err').textContent='Entrando…'}).catch(function(e){busy(false);$('vc-google').textContent='Entrar com Google — tentar de novo';
+   $('vc-err').textContent='O login do Google não terminou. Toque em Entrar com Google para tentar de novo. Se continuar, entre com e-mail e senha.'})}}
 function renderSignup(){body.innerHTML='<h3>Criar conta</h3><label>Nome completo</label><input id="vc-nome" autocomplete="name"><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha (mínimo 6 caracteres)</label><input id="vc-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-pass2" type="password" autocomplete="new-password"><label style="font-weight:400"><input type="checkbox" id="vc-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o profissional.</label><div class="vc-row"><button id="vc-signup">Criar conta</button><button class="vc-sec" id="vc-gologin">Já tenho conta — Entrar</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
  $('vc-back').onclick=renderLogin;$('vc-gologin').onclick=renderLogin;
  $('vc-signup').onclick=function(){var nome=$('vc-nome').value.trim(),em=$('vc-email').value.trim(),p1=$('vc-pass').value,p2=$('vc-pass2').value;
@@ -1719,36 +1722,44 @@ function buscar(){var cat=$('vc-cat').value,cidade=$('vc-cidade').value.trim(),b
   arr.forEach(function(p){p.dist=(clientPos&&p.lat)?distKm(clientPos,[p.lat,p.lng]):null});
   arr.sort(function(a,b){var sa=statusOf(a)[0]==='online'?0:1,sb=statusOf(b)[0]==='online'?0:1;if(sa!==sb)return sa-sb;return (a.dist==null?999:a.dist)-(b.dist==null?999:b.dist)});
   var online=arr.filter(function(p){return statusOf(p)[0]==='online'});
-  var h=audioBtn('lista')+'<h4>Profissionais de '+esc(cat)+'</h4>';
-  if(online.length)h+='<button id="vc-nearest">Chamar o mais próximo online</button>';
+  var h=audioBtn('lista')+'<h4>Profissionais de '+esc(cat)+'</h4>'+((bairro||clientPos)?'<p>Ordenado por online e distância da sua base.</p>':'<p>Informe o bairro ou autorize a localização para ordenar por proximidade. Por enquanto, profissionais da cidade.</p>');
+  if(online.length)h+='<button id="vc-nearest">'+((bairro||clientPos)?'Chamar o mais próximo online':'Chamar profissional online da cidade')+'</button>';
   if(!arr.length)h+='<p>Nenhum profissional aprovado nesta categoria ainda.</p>';
   h+=arr.map(function(p,i){var st=statusOf(p);var mapa='';if(p.lat&&p.lng){var d=0.02;mapa='<br><button class="vc-sec" data-mapa="'+p.uid+'">Ver localização no mapa</button><div id="vc-mapa-'+p.uid+'" style="display:none;margin-top:8px"><iframe title="Mapa da localização do profissional" loading="lazy" style="width:100%;height:260px;border:0;border-radius:10px" src="https://www.openstreetmap.org/export/embed.html?bbox='+(p.lng-d)+'%2C'+(p.lat-d)+'%2C'+(p.lng+d)+'%2C'+(p.lat+d)+'&layer=mapnik&marker='+p.lat+'%2C'+p.lng+'"></iframe><br><small>Localização aproximada da base do profissional: '+esc(p.bairro||'')+', '+esc(p.cidade||'')+'</small><br><a href="https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Abrir rota no mapa</a></div>'}
-   return '<div class="vc-card"><b>'+esc(p.nome)+'</b> — '+esc(p.categoria)+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+(p.dist!=null?' • a '+p.dist.toFixed(1).replace('.',',')+' km':'')+'<br><span class="'+st[1]+'">'+st[2]+'</span><br><button data-pro="'+p.uid+'">'+(st[0]==='online'?'Falar com este profissional':'Deixar mensagem aguardando')+'</button>'+mapa+'</div>'}).join('');
+   return '<div class="vc-card"><b>'+esc(p.nome)+'</b> — '+esc(cat)+' online'+((p.categorias&&p.categorias.length)?'<br><small>Também atende: '+esc(p.categorias.join(', '))+'</small>':'')+'<br>'+esc((p.bairro||'').replace(/atende todo o Brasil e o mundo/i,'').trim()||'Base em Teresina')+', Teresina/PI'+(p.dist!=null?' • a '+p.dist.toFixed(1).replace('.',',')+' km':'')+'<br><span class="'+st[1]+'">'+st[2]+'</span><br><button data-pro="'+p.uid+'">'+(st[0]==='online'?'Falar com este profissional':'Deixar mensagem aguardando')+'</button>'+mapa+'</div>'}).join('');
   $('vc-list').innerHTML=h;
   Array.prototype.forEach.call(document.querySelectorAll('[data-mapa]'),function(b){b.onclick=function(){var m=$('vc-mapa-'+b.getAttribute('data-mapa'));if(m){var aberto=m.style.display!=='none';m.style.display=aberto?'none':'block';b.textContent=aberto?'Ver localização no mapa':'Esconder mapa'}}});
   if(online.length)$('vc-nearest').onclick=function(){criarPedido(online[0],cat,cidade,bairro)};
   Array.prototype.forEach.call(document.querySelectorAll('[data-pro]'),function(b){b.onclick=function(){var p=arr.filter(function(x){return x.uid===b.getAttribute('data-pro')})[0];criarPedido(p,cat,cidade,bairro)}});
  }).catch(function(){$('vc-list').innerHTML='<p>Não consegui carregar os profissionais agora. Tente de novo em instantes.</p>'})}
 function resumoCaderno(){try{var els=document.querySelectorAll('#caderno [class*=item], #caderno li, #caderno tr');var t=[];els.forEach(function(e){var x=e.textContent.trim();if(x)t.push(x)});return t.slice(0,30).join('\n')}catch(e){return ''}}
-function criarPedido(p,cat,cidade,bairro){var desc=prompt('Descreva o serviço que você precisa:');if(desc===null)return;
- db.ref('pedidos').orderByChild('clienteUid').equalTo(me.uid).once('value').then(function(s){var exist=null;s.forEach(function(c){var q=c.val();if(q.profissionalUid===p.uid&&(!exist||q.criadoEm>exist.ped.criadoEm))exist={id:c.key,ped:q}});
-  if(exist){abrirConversa(exist.id,exist.ped);if(desc.trim())db.ref('conversas/'+exist.id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:desc,criadoEm:Date.now()});return}
-  var id=db.ref('pedidos').push().key;
-  var ped={clienteUid:me.uid,clienteNome:myProfile.nome,categoria:cat,cidade:cidade,bairro:bairro,descricao:desc,resumoCaderno:resumoCaderno(),profissionalUid:p.uid,profissionalNome:p.nome,status:statusOf(p)[0]==='online'?'aguardando-aceite':'aguardando-profissional-online',criadoEm:Date.now()};
-  db.ref('pedidos/'+id).set(ped).then(function(){abrirConversa(id,ped)})})}
+function criarPedido(p,cat,cidade,bairro){
+ $('vc-list').innerHTML='<div class="vc-card"><h4>Pedido para '+esc(p.nome)+' — '+esc(cat)+'</h4><label>Serviço que você precisa</label><textarea id="vc-ped-desc" rows="3" placeholder="Ex.: trocar telhas quebradas e reparar goteira"></textarea><label>Bairro</label><input id="vc-ped-bairro" value="'+esc(bairro||'')+'" placeholder="Seu bairro"><label>Urgência</label><select id="vc-ped-urg"><option>Normal</option><option>Urgente</option><option>Emergência</option></select><label>Foto do local (opcional)</label><input type="file" id="vc-ped-foto" accept="image/*"><p class="vc-err" id="vc-ped-err"></p><button id="vc-ped-enviar">Enviar pedido</button></div>';
+ $('vc-ped-enviar').onclick=function(){var desc=$('vc-ped-desc').value.trim(),bai=$('vc-ped-bairro').value.trim(),urg=$('vc-ped-urg').value;
+  if(desc.length<8){$('vc-ped-err').textContent='Descreva o serviço com um pouco mais de detalhe.';return}
+  if(!bai){$('vc-ped-err').textContent='Informe o bairro do serviço.';return}
+  busy(true);
+  function enviar(foto){db.ref('pedidos').orderByChild('clienteUid').equalTo(me.uid).once('value').then(function(sn){var exist=null;sn.forEach(function(c){var q=c.val();if(q.profissionalUid===p.uid&&(!exist||q.criadoEm>exist.ped.criadoEm))exist={id:c.key,ped:q}});
+   var texto=desc+' (Bairro: '+bai+'; Urgência: '+urg+')';
+   if(exist){abrirConversa(exist.id,exist.ped);db.ref('conversas/'+exist.id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:texto,criadoEm:Date.now()});if(foto)db.ref('conversas/'+exist.id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'imagem',imagem:foto,criadoEm:Date.now()});return}
+   var id=db.ref('pedidos').push().key;
+   var ped={clienteUid:me.uid,clienteNome:myProfile.nome,categoria:cat,cidade:cidade,bairro:bai,descricao:texto,urgencia:urg,resumoCaderno:resumoCaderno(),profissionalUid:p.uid,profissionalNome:p.nome,status:statusOf(p)[0]==='online'?'aguardando-aceite':'aguardando-profissional-online',criadoEm:Date.now()};
+   db.ref('pedidos/'+id).set(ped).then(function(){abrirConversa(id,ped);if(foto)db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'imagem',imagem:foto,criadoEm:Date.now()})})})}
+  var f=$('vc-ped-foto').files[0];
+  if(f){var r=new FileReader();r.onload=function(){enviar(r.result)};r.readAsDataURL(f)}else enviar(null)}}
 function meusPedidos(){db.ref('pedidos').orderByChild('clienteUid').equalTo(me.uid).once('value').then(function(s){var h='<h4>Minhas conversas</h4><p>Suas conversas ficam guardadas aqui. Toque para continuar a mesma conversa.</p>';var any=false;var ultima=null;
  s.forEach(function(c){any=true;var p=c.val();if(!ultima||p.criadoEm>ultima.ped.criadoEm)ultima={id:c.key,ped:p};h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> com '+esc(p.profissionalNome||'')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status)+'<br><button data-ped="'+c.key+'">Abrir conversa</button></div>'});
  if(ultima&&!currentPedido)abrirConversa(ultima.id,ultima.ped);
  if(!any)h+='<p>Você ainda não tem pedidos.</p>';$('vc-list').innerHTML=h;
  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})})}
 function abrirConversa(id,ped){currentPedido=id;var alvo=$('vc-conv')||body;
- alvo.innerHTML=audioBtn(myPro?'conversa-profissional':'conversa-cliente')+'<div id="vc-wa"><div id="vc-wa-head"><div id="vc-wa-ava">VC</div><div><b>'+esc(ped.categoria)+' — Viana Construção</b><span id="vc-wa-status">'+(ped.status==='aguardando-profissional-online'?'profissional não está online — mensagem aguardando':'online')+'</span> <span id="vc-digitando" style="display:none">✍️ digitando…</span></div></div><div id="vc-msgs"></div><div id="vc-wa-bar"><textarea id="vc-text" rows="1" placeholder="Mensagem"></textarea><button id="vc-rec" title="Gravar áudio até 2 min">🎙</button><button id="vc-send" title="Enviar">➤</button></div></div><div id="vc-preview"></div><div class="vc-card"><h4>Contrato e medição</h4>'+audioBtn('contrato')+'<button id="vc-contrato">Gerar contrato para medição</button><label>Enviar via assinada (foto ou PDF)</label><input type="file" id="vc-assinado" accept="image/*,application/pdf"><p id="vc-assinado-msg"></p></div>';
+ alvo.innerHTML=audioBtn(myPro?'conversa-profissional':'conversa-cliente')+'<div id="vc-wa"><div id="vc-wa-head"><div id="vc-wa-ava">VC</div><div><b>'+esc(ped.categoria)+' — Viana Construção</b><span id="vc-wa-status">'+(ped.status==='aguardando-profissional-online'?'profissional não está online — mensagem aguardando':'online')+'</span> <span id="vc-digitando" style="display:none">✍️ digitando…</span></div></div><p style="background:#fff3cd;border:1px solid #ffd400;padding:6px 10px;margin:0;font-weight:700">Status: '+(ped.status==='aceito'?'Aceito — conversa aberta':'Aguardando aceite do profissional')+'</p><div id="vc-msgs"></div><div id="vc-wa-bar"><textarea id="vc-text" rows="1" placeholder="Mensagem"></textarea><button id="vc-img" title="Enviar imagem">🖼</button><input type="file" id="vc-img-file" accept="image/*" style="display:none"><button id="vc-rec" title="Gravar áudio até 2 min">🎙</button><button id="vc-send" title="Enviar">➤</button></div></div><div id="vc-preview"></div><div class="vc-card"><h4>Contrato e medição</h4>'+audioBtn('contrato')+'<button id="vc-contrato">Gerar contrato para medição</button><label>Enviar via assinada (foto ou PDF)</label><input type="file" id="vc-assinado" accept="image/*,application/pdf"><p id="vc-assinado-msg"></p></div>';
  if((myPro||isAdmin())&&ped.status&&ped.status.indexOf('aguardando')===0){db.ref('pedidos/'+id+'/status').set('aceito');ped.status='aceito'}
  if(ped.profissionalUid){db.ref('profissionais/'+ped.profissionalUid).on('value',function(s3){var pr=s3.val()||{},el=$('vc-wa-status');if(!el)return;var on=pr.presenca&&Date.now()-pr.ultimoVisto<90000;el.textContent=on?(pr.statusManual==='ocupado'?'ocupado':'online'):'profissional não está online — mensagem aguardando'})}
  if(msgRef)msgRef.off();msgRef=db.ref('conversas/'+id+'/mensagens');
  msgRef.on('child_added',function(s){var m=s.val(),box=$('vc-msgs');if(!box)return;var d=document.createElement('div');d.className='vc-m'+(m.autorUid===me.uid?' vc-me':'');
   var hora=m.criadoEm?new Date(m.criadoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';var tick=m.autorUid===me.uid?' ✓✓':'';
-  if(m.tipo==='contrato-assinado'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a><span class="vc-hora">'+hora+tick+'</span>'}else if(m.tipo==='audio'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br><audio controls src="'+m.audio+'"></audio><span class="vc-hora">'+hora+tick+'</span>'}else{d.innerHTML=(m.autorUid===me.uid?'':'<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>')+esc(m.texto)+'<span class="vc-hora">'+hora+tick+'</span>'}
+  if(m.tipo==='contrato-assinado'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a><span class="vc-hora">'+hora+tick+'</span>'}else if(m.tipo==='audio'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br><audio controls src="'+m.audio+'"></audio><span class="vc-hora">'+hora+tick+'</span>'}else if(m.tipo==='imagem'){d.innerHTML=(m.autorUid===me.uid?'':'<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>')+'<img src="'+m.imagem+'" style="max-width:220px;border-radius:8px;display:block"><span class="vc-hora">'+hora+tick+'</span>'}else{d.innerHTML=(m.autorUid===me.uid?'':'<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>')+esc(m.texto)+'<span class="vc-hora">'+hora+tick+'</span>'}
   box.appendChild(d);box.scrollTop=box.scrollHeight});
  var digRef=db.ref('conversas/'+id+'/digitando');digRef.on('value',function(s){var v=s.val()||{},mostra=false;Object.keys(v).forEach(function(u){if(u!==me.uid&&Date.now()-v[u]<6000)mostra=true});var el=$('vc-digitando');if(el){el.style.display=mostra?'inline':'none';el.textContent='✍️ digitando…'}var st=$('vc-wa-status');if(st&&mostra)st.textContent='digitando…'});
  var digTimer=null;$('vc-text').addEventListener('keyup',function(){digRef.child(me.uid).set(Date.now())});$('vc-text').addEventListener('input',function(){digRef.child(me.uid).set(Date.now());clearTimeout(digTimer);digTimer=setTimeout(function(){digRef.child(me.uid).set(0)},3000)});
@@ -1756,7 +1767,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=$('vc-conv')||body;
  $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
  $('vc-text').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('vc-send').click()}});$('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})};
  var rec=null,chunks=[],t0=0,timer=null;
- $('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
+ $('vc-img').onclick=function(){$('vc-img-file').click()};$('vc-img-file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'imagem',imagem:r.result,criadoEm:Date.now()})};r.readAsDataURL(f)};$('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Gravação de áudio não disponível neste aparelho.');
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){chunks=[];rec=new MediaRecorder(stream);t0=Date.now();
    rec.ondataavailable=function(e){chunks.push(e.data)};
