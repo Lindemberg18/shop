@@ -1161,8 +1161,7 @@ function budgetDocHTML(standalone){
   +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> valor fechado após medição e vistoria no local. Materiais não incluídos. Parcelamento em até 18 vezes, conforme condições combinadas. Recomenda-se pagamento por etapa entregue.</div>'
   +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
   if(standalone){
-    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p><script>/* vc-limpar-cache */if(window.caches){caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}</script>
-</body></html>';
+    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p></body></html>';
   }
   return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
 }
@@ -1828,5 +1827,6 @@ function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<div id
   Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})}).catch(function(e){var l=$('vc-list');if(l)l.innerHTML='<p>Não consegui carregar os dados agora. Feche e abra o chat de novo. Se continuar, avise a Viana Construção pelo WhatsApp (86) 99496-9565.</p>'})}
 })();
 </script>
+<script>/* vc-limpar-cache */if(window.caches){caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}</script>
 </body>
 </html>
