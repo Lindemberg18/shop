@@ -811,7 +811,8 @@ if(window.Element&&!Element.prototype.closest){Element.prototype.closest=functio
 if(window.NodeList&&!NodeList.prototype.forEach){NodeList.prototype.forEach=function(cb,ctx){for(var i=0;i<this.length;i++)cb.call(ctx,this[i],i,this);};}
 var SERVICES=[
  {cat:'piscina',catLabel:'Piscina',desc:'Piscina acabada, altura padrão 1,40 m. Informe comprimento x largura para calcular a área; valor final após vistoria.',items:[
-  {id:'piscina-mao-obra-m2',name:'Piscina acabada — somente mão de obra (já cavada, só borda)',unit:'m²',price:126,area:true},
+  {id:'piscina-mao-obra-m2',name:'Piscina alvenaria bloco estrutural — somente mão de obra (já cavada, só borda)',unit:'m²',price:126,area:true},
+  {id:'piscina-concreto-m2',name:'Piscina concreto armado — somente mão de obra (já cavada, só borda)',unit:'m²',price:140,area:true},
   {id:'piscina-completa-m2',name:'Piscina acabada — material + mão de obra (já cavada, só borda)',unit:'m²',price:1067,area:true},
   {id:'piscina-mao-obra-m3',name:'Piscina acabada — somente mão de obra por volume',unit:'m³',price:90}
  ]},
