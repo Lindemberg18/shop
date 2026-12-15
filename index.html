@@ -807,6 +807,11 @@ body.modal-open{overflow:hidden}
 if(window.Element&&!Element.prototype.closest){Element.prototype.closest=function(sel){var el=this;while(el&&el.nodeType===1){if(el.matches&&el.matches(sel))return el;el=el.parentElement||el.parentNode;}return null;};}
 if(window.NodeList&&!NodeList.prototype.forEach){NodeList.prototype.forEach=function(cb,ctx){for(var i=0;i<this.length;i++)cb.call(ctx,this[i],i,this);};}
 var SERVICES=[
+ {cat:'piscina',catLabel:'Piscina',desc:'Piscina acabada, altura padrão 1,40 m. Informe comprimento x largura para calcular a área; valor final após vistoria.',items:[
+  {id:'piscina-mao-obra-m2',name:'Piscina acabada — somente mão de obra (já cavada, só borda)',unit:'m²',price:386,area:true},
+  {id:'piscina-completa-m2',name:'Piscina acabada — material + mão de obra (já cavada, só borda)',unit:'m²',price:1067,area:true},
+  {id:'piscina-mao-obra-m3',name:'Piscina acabada — somente mão de obra por volume',unit:'m³',price:276}
+ ]},
  {cat:'equipe',catLabel:'Equipe e diárias',desc:'Para reparo indefinido, diária. Para escopo claro, feche por m²/empreitada — sai mais barato.',items:[
   {id:'equipe2',name:'Equipe econômica — pedreiro polivalente + ajudante',unit:'dia',price:250},
   {id:'diaria-pedreiro',name:'Diária do pedreiro (avulso)',unit:'dia',price:180},
