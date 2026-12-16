@@ -505,7 +505,7 @@ body.modal-open{overflow:hidden}
 #vc-mu-acoes button,#vc-mu-acoes a{flex:1;min-height:54px;border-radius:16px;border:0;background:#0b2343;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 14px}
 #vc-mu-acoes .vc-mu-amarelo{background:#ffd400;color:#0b2343}
 #vc-mu-msg{margin:10px 0 0;color:#455a6b;font-size:15px}
-#vc-mu-visita{background:#fff8db;border:2px solid #ffd400;border-radius:16px;padding:12px 14px;margin-top:12px;color:#0b2343;font-size:16px;line-height:1.45}
+#vc-mu-visita{background:#f4f8fc;border:1px solid #d7e3ef;border-radius:14px;padding:10px 12px;margin-top:10px;color:#0b2343;font-size:15px;line-height:1.4}#vc-mu-visita:empty{display:none}.vc-centrar{position:absolute;right:14px;top:96px;z-index:1001;width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#0b2343;font-size:26px;box-shadow:0 4px 16px rgba(11,35,67,.35);cursor:pointer}.vc-centrar.ativo{background:#ffd400}.vc-legenda-det{margin-top:8px;color:#455a6b;font-size:13px}.vc-legenda-det summary{cursor:pointer;font-weight:800;color:#0b2343;padding:6px 0}.vc-legenda-det .vc-legenda-capacetes{max-height:110px;border:1px solid #d7e3ef;margin:4px 0}
 #vc-mu-visita b{font-size:20px}
 #vc-mu-link{word-break:break-all;font-size:14px;color:#0b2343;background:#eef3f9;border-radius:12px;padding:10px;margin-top:10px;display:none}
 .vc-mu-pin{background:#0b2343;color:#ffd400;border:3px solid #ffd400;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
@@ -2013,6 +2013,8 @@ function vcEfetivoPublico(d){
   var f=FILIAIS.filter(function(x){return (d.filialNome&&x.nome===d.filialNome)||(d.profissionalNome&&x.nome===d.profissionalNome)||(d.filialBairro&&x.bairro===d.filialBairro)})[0]||null;
   if(f)pro={lat:f.lat,lng:f.lng,nome:f.nome+' — '+f.bairro,aproximado:true,filial:true};
  }
+ if(!pro){var m=FILIAIS[2];pro={lat:m.lat,lng:m.lng,nome:(d.profissionalNome||m.nome)+' — '+m.bairro,aproximado:true,legado:true}}
+ if(!cli)cli={lat:-5.0892,lng:-42.8016,nome:'Destino — Teresina',aproximado:true,legado:true};
  return {cli:cli,pro:pro};
 }
 /* Link público da rota (gerente 2026-12-16): ?rota=TOKEN abre o mapa em tempo real,
@@ -2022,19 +2024,21 @@ function vcEfetivoPublico(d){
  var token=m[1];
  function abre(){
   var el=document.createElement('div');el.id='vc-mapa-uber';el.className='aberto';
-  el.innerHTML='<div id="vc-mu-top"><div><b>Viana Construção</b><span id="vc-mu-status">Carregando rota…</span></div><button id="vc-mu-fechar" type="button">Fechar</button></div><div id="vc-mu-map"></div><div id="vc-mu-card"><div id="vc-mu-eta">—</div><div id="vc-mu-dist">Acompanhamento em tempo real</div><div id="vc-mu-visita"></div>'+vcProgressoHtml()+vcLegendaCapacetesHtml()+'<p id="vc-mu-msg">Quem compartilhou pode encerrar este link a qualquer momento.</p></div>';
+  el.innerHTML='<div id="vc-mu-top"><div><b>Viana Construção</b><span id="vc-mu-status">Carregando rota…</span></div><button id="vc-mu-fechar" type="button">Fechar</button></div><div id="vc-mu-map"></div><button class="vc-centrar" id="vc-mu-centrar" type="button" title="Centralizar no profissional" aria-label="Centralizar no profissional">◎</button><div id="vc-mu-card"><div id="vc-mu-eta">—</div><div id="vc-mu-dist">Acompanhamento em tempo real</div><div id="vc-mu-visita"></div>'+vcProgressoHtml()+'<details class="vc-legenda-det"><summary>⛑️ Cor do capacete</summary>'+vcLegendaCapacetesHtml()+'</details><p id="vc-mu-msg" style="font-size:13px">Quem compartilhou pode encerrar este link a qualquer momento.</p></div>';
   document.body.appendChild(el);
   document.getElementById('vc-mu-fechar').onclick=function(){el.classList.remove('aberto')};vcLigaAlca(el.querySelector('#vc-mu-card'));
-  var map=null,rotaLayer=null,pins=[],ultima=0,distInicial=null,avisado={};
+  var map=null,rotaLayer=null,pins=[],ultima=0,distInicial=null,avisado={},seguindo=true,ultimoD=null;
+   document.getElementById('vc-mu-centrar').onclick=function(){seguindo=!seguindo;this.classList.toggle('ativo',seguindo);if(seguindo&&map&&ultimoD&&ultimoD.profissional)map.setView([ultimoD.profissional.lat,ultimoD.profissional.lng],Math.max(map.getZoom(),14))};document.getElementById('vc-mu-centrar').classList.add('ativo');
   function desenha(d){
    var st=document.getElementById('vc-mu-status'),eta=document.getElementById('vc-mu-eta'),dist=document.getElementById('vc-mu-dist'),vis=document.getElementById('vc-mu-visita');
    if(!d||!d.ativo){st.textContent='Compartilhamento encerrado';eta.textContent='Rota encerrada';dist.textContent='Quem compartilhou parou de mostrar a localização.';vis.innerHTML='';return}
    st.textContent='Profissional a caminho — tempo real';
-   var ef=vcEfetivoPublico(d);d=Object.assign({},d,{cliente:ef.cli,profissional:ef.pro});
+   var ef=vcEfetivoPublico(d);d=Object.assign({},d,{cliente:ef.cli,profissional:ef.pro});ultimoD=d;
    vcCarregaLeaflet(function(){if(!map){var cxp=document.getElementById('vc-mu-map');if(cxp){cxp.innerHTML='';delete cxp._leaflet_id}map=L.map('vc-mu-map',{zoomControl:false}).setView([-5.089,-42.802],12);vcTiles(map)}setTimeout(function(){map.invalidateSize()},250)},function(){st.textContent='Mapa em modo reserva — rota em tempo real';if(d.cliente&&d.profissional)vcMapaReserva('vc-mu-map',[{lat:d.profissional.lat,lng:d.profissional.lng,nome:d.profissionalNome||'Profissional',foto:d.profissionalFoto||'',categoria:d.categoria||'',categorias:d.categorias||[]},{lat:d.cliente.lat,lng:d.cliente.lng,nome:'Cliente — '+(d.bairro||''),cli:true}],[[d.profissional.lat,d.profissional.lng],[d.cliente.lat,d.cliente.lng]])});
    if(!d.cliente||!d.profissional){eta.textContent='Aguardando localização';dist.textContent='O mapa já está aberto. A rota aparece quando os dois lados compartilharem a localização.';return}
    if(d.distanciaInicialM)distInicial=d.distanciaInicialM;
-   var agora=Date.now();if(agora-ultima<4000)return;ultima=agora;
+   if(window.L&&map){pins.forEach(function(x){map.removeLayer(x)});pins=[];pins.push(L.marker([d.profissional.lat,d.profissional.lng],{icon:vcIconePro(d.profissionalNome,d.profissionalFoto,{categoria:d.categoria,categorias:d.categorias})}).addTo(map));pins.push(L.marker([d.cliente.lat,d.cliente.lng],{icon:vcIconeCli()}).addTo(map));if(seguindo)map.setView([d.profissional.lat,d.profissional.lng],Math.max(map.getZoom(),13));}
+    var agora=Date.now();if(agora-ultima<4000)return;ultima=agora;
    fetch('https://router.project-osrm.org/route/v1/driving/'+d.profissional.lng+','+d.profissional.lat+';'+d.cliente.lng+','+d.cliente.lat+'?overview=full&geometries=geojson').then(function(r){return r.json()}).then(function(j){
     if(!j.routes||!j.routes[0])throw 0;var rota=j.routes[0],km=rota.distance/1000,total=1*km;try{localStorage.setItem('vc-visita-km',String(km));}catch(e){}
     eta.textContent=(rota.distance<300?'Chegou ao destino':Math.max(1,Math.round(rota.duration/60))+' min para chegar');
@@ -2050,7 +2054,7 @@ function vcEfetivoPublico(d){
      rotaLayer=L.polyline(pts,{color:'#0b2343',weight:8}).addTo(map);L.polyline(pts,{color:'#ffd400',weight:3}).addTo(map);
      pins.push(L.marker([d.profissional.lat,d.profissional.lng],{icon:vcIconePro(d.profissionalNome,d.profissionalFoto,{categoria:d.categoria,categorias:d.categorias})}).addTo(map).bindPopup('<b>'+esc(d.profissionalNome||'Profissional')+'</b> — '+esc(d.categoria||'')+'<br>'+vcCapaceteChipHtml({categoria:d.categoria,categorias:d.categorias})+'<br>Profissional a caminho'));
      pins.push(L.marker([d.cliente.lat,d.cliente.lng],{icon:vcIconeCli()}).addTo(map).bindPopup('<b>🏠 Casa da obra do cliente</b> — '+esc(d.bairro||'')));
-     map.fitBounds(rotaLayer.getBounds(),{padding:[40,40]});setTimeout(function(){map.invalidateSize()},300);
+     if(seguindo)map.panTo([d.profissional.lat,d.profissional.lng]);else map.fitBounds(rotaLayer.getBounds(),{padding:[40,40]});setTimeout(function(){map.invalidateSize()},300);
     }
    }).catch(function(){var km2=distKm([d.profissional.lat,d.profissional.lng],[d.cliente.lat,d.cliente.lng])*1.25;eta.textContent=Math.max(1,Math.round(km2/28*60))+' min para chegar (estimado)';dist.textContent=km2.toFixed(1).replace('.',',')+' km aproximados • destino: '+(d.bairro||'')+', '+(d.cidade||'Teresina');vis.innerHTML='💰 <b>Visita técnica: R$ '+km2.toFixed(2).replace('.',',')+'</b><br>Conta aproximada: '+km2.toFixed(1).replace('.',',')+' km × R$ 1,00';if(!distInicial)distInicial=km2*1000;vcAtualizaProgresso(document.getElementById('vc-mu-card'),distInicial,km2*1000,avisado);st.textContent='Rota aproximada — confira a internet para a rota exata';if(window.L&&map){if(rotaLayer)map.removeLayer(rotaLayer);pins.forEach(function(x){map.removeLayer(x)});pins=[];rotaLayer=L.polyline([[d.profissional.lat,d.profissional.lng],[d.cliente.lat,d.cliente.lng]],{color:'#0b2343',weight:6,dashArray:'10 8'}).addTo(map);pins.push(L.marker([d.profissional.lat,d.profissional.lng],{icon:vcIconePro(d.profissionalNome,d.profissionalFoto,{categoria:d.categoria,categorias:d.categorias})}).addTo(map));pins.push(L.marker([d.cliente.lat,d.cliente.lng],{icon:vcIconeCli()}).addTo(map));map.fitBounds(rotaLayer.getBounds(),{padding:[40,40]});setTimeout(function(){map.invalidateSize()},300)}});
   }
@@ -2410,7 +2414,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
   var el=document.getElementById('vc-mapa-uber');if(el)return el;
   el=document.createElement('div');el.id='vc-mapa-uber';
   el.innerHTML='<div id="vc-mu-top"><div><b>Viana Construção</b><span id="vc-mu-status">Aguardando…</span></div><button id="vc-mu-fechar" type="button">Voltar</button></div>'
-   +'<div id="vc-mu-map"></div>'
+   +'<div id="vc-mu-map"></div><button class="vc-centrar" id="vc-mu-centrar2" type="button" title="Centralizar" aria-label="Centralizar">◎</button>'
    +'<div id="vc-mu-card"><div id="vc-mu-eta">—</div><div id="vc-mu-dist">Destino: '+esc(ped.bairro||'')+', '+esc(ped.cidade||'Teresina')+'</div>'
    +'<div class="vc-mu-pro">'+vcAvatarHtml(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome:ped.profissionalNome,ped.profissionalFoto,'vc-mu-ava',{categoria:(ped.filialEscolhida&&ped.filialEscolhida.categoria)||ped.categoria,categorias:(ped.filialEscolhida&&ped.filialEscolhida.categorias)||ped.categorias})+'<div><b id="vc-mu-nome">'+esc(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome+' — '+ped.filialEscolhida.bairro:(ped.profissionalNome||'Profissional'))+'</b><span>'+esc(ped.categoria||'')+'</span>'+vcCapaceteChipHtml({categoria:(ped.filialEscolhida&&ped.filialEscolhida.categoria)||ped.categoria,categorias:(ped.filialEscolhida&&ped.filialEscolhida.categorias)||ped.categorias})+'<span class="vc-mu-online" id="vc-mu-online">● online</span></div></div>'+vcLegendaCapacetesHtml()
    +vcProgressoHtml()
@@ -2423,7 +2427,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
    +'<p id="vc-mu-msg">A localização exata só aparece depois do aceite e com o consentimento de cada um.</p></div>';
   document.body.appendChild(el);
   document.getElementById('vc-mu-fechar').onclick=function(){el.classList.remove('aberto')};vcLigaAlca(el.querySelector('#vc-mu-card'));
-  document.getElementById('vc-mu-share').onclick=muShareToggle;document.getElementById('vc-mu-rota-share').onclick=muRotaShareToggle;
+  var bc=document.getElementById('vc-mu-centrar2');if(bc)bc.onclick=function(){var ef=muLocEfetiva();var alvo=ef.pro||ef.cli;if(mu.map&&alvo)mu.map.setView([alvo.lat,alvo.lng],Math.max(mu.map.getZoom(),14));bc.classList.add('ativo')};document.getElementById('vc-mu-share').onclick=muShareToggle;document.getElementById('vc-mu-rota-share').onclick=muRotaShareToggle;
   document.getElementById('vc-mu-add-caderno').onclick=function(){
    if(mu.distM==null){muMsg('Aguarde a rota calcular a distância para adicionar a visita ao Caderno.');return}
    var r=window.adicionarVisitaAoCaderno?window.adicionarVisitaAoCaderno(mu.distM/1000):null;
