@@ -1730,9 +1730,9 @@ function statusOf(p){var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoV
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',abre);else abre();
 })();
-$('vc-chat-btn').onclick=function(){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';render()};
+$('vc-chat-btn').onclick=function(){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';if(!(currentPedido&&$('vc-wa')))render()};
 $('vc-close').onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()});$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
-auth.onAuthStateChanged(function(u){authReady=true;me=u;myProfile=null;myPro=null;stopPresence();if(u)reabrirSeIntencao();if(!u){if(reabrirSeIntencao())body.innerHTML='<h3>Verificando sua conta…</h3><p>Aguarde um instante.</p>';setTimeout(function(){if(!me)render()},2500);return}
+auth.onAuthStateChanged(function(u){if(u&&me&&u.uid===me.uid&&currentPedido&&$('vc-wa'))return;authReady=true;me=u;myProfile=null;myPro=null;stopPresence();if(u)reabrirSeIntencao();if(!u){if(reabrirSeIntencao())body.innerHTML='<h3>Verificando sua conta…</h3><p>Aguarde um instante.</p>';setTimeout(function(){if(!me)render()},2500);return}
  db.ref('usuarios/'+u.uid).once('value').then(function(s){myProfile=s.val();return db.ref('profissionais/'+u.uid).once('value')}).then(function(s){myPro=s.val();if(myPro&&myPro.aprovado)startPresence();render()}).catch(function(){render()})});
 function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.update({presenca:true,ultimoVisto:Date.now()});r.onDisconnect().update({presenca:false,ultimoVisto:Date.now()});
  heartbeat=setInterval(function(){r.update({presenca:true,ultimoVisto:Date.now()})},30000)}
@@ -1852,7 +1852,7 @@ function header(t){return '<div class="vc-row" style="justify-content:space-betw
 function bindOut(){$('vc-out').onclick=function(){stopPresence();auth.signOut()}}
 function renderClient(){body.innerHTML=header('Painel do cliente')+audioBtn('cliente')+'<p>Olá, '+esc(myProfile.nome)+'. Quer rápido? Veja os profissionais no mapa ou escolha a categoria.</p><button id="vc-mapa-direto" type="button" style="width:100%;min-height:60px;font-size:18px">🗺️ Ver profissionais no mapa</button>'+'<label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro</label><input id="vc-bairro" placeholder="Ex.: Lourival Parente"><button class="vc-sec" id="vc-geo">Autorizar minha localização</button><p id="vc-geo-msg"></p><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><button id="vc-buscar">Ver profissionais mais próximos</button><button class="vc-sec" id="vc-meus">Minhas conversas</button><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();
  $('vc-geo').onclick=function(){var msg=$('vc-geo-msg');if(!navigator.geolocation){if(msg)msg.textContent='Localização não disponível neste aparelho. Informe o bairro.';return}navigator.geolocation.getCurrentPosition(function(p){clientPos=[p.coords.latitude,p.coords.longitude];var best='',bd=1e9;Object.keys(BAIRROS).forEach(function(b){var c=BAIRROS[b],d=(c[0]-clientPos[0])*(c[0]-clientPos[0])+(c[1]-clientPos[1])*(c[1]-clientPos[1]);if(d<bd){bd=d;best=b}});if(best&&$('vc-bairro'))$('vc-bairro').value=best;if(msg)msg.textContent='Localização autorizada. Bairro aproximado: '+(best||'não identificado')+'. Confira e corrija se precisar.'},function(){if(msg)msg.textContent='Localização não autorizada. Informe cidade e bairro.'})};
- $('vc-mapa-direto').onclick=function(){abrirMapaFiliais($('vc-cat').value,$('vc-cidade').value.trim(),$('vc-bairro').value.trim())};$('vc-buscar').onclick=buscar;$('vc-meus').onclick=meusPedidos;meusPedidos();$('vc-dados').onclick=renderDados}
+ $('vc-mapa-direto').onclick=function(){abrirMapaFiliais($('vc-cat').value,$('vc-cidade').value.trim(),$('vc-bairro').value.trim())};$('vc-buscar').onclick=buscar;$('vc-meus').onclick=function(){meusPedidos()};$('vc-dados').onclick=renderDados}
 function buscar(){var cat=$('vc-cat').value,cidade=$('vc-cidade').value.trim(),bairro=$('vc-bairro').value.trim();
  if(!clientPos&&BAIRROS[bairro])clientPos=BAIRROS[bairro];
  db.ref('profissionais').once('value').then(function(s){var arr=[];s.forEach(function(c){var p=c.val();p.uid=c.key;if(p.aprovado&&!p.filial&&(p.universal||p.categoria===cat||(p.categorias&&p.categorias.indexOf(cat)>=0)))arr.push(p)});
@@ -1913,14 +1913,66 @@ function criarPedido(p,cat,cidade,bairro){busy(false);var EX={'Telhador':'Ex.: t
    var id=db.ref('pedidos').push().key;
    var ped={clienteUid:me.uid,clienteNome:myProfile.nome,categoria:cat,cidade:cidade,bairro:bai,descricao:texto,urgencia:urg,resumoCaderno:resumoCaderno(),profissionalUid:p.filial?ADMIN_UID:p.uid,profissionalNome:p.filial?'Viana Construção — matriz (administrador)':p.nome,filialEscolhida:p.filial?{uid:p.uid,nome:p.nome,categoria:p.categoria,bairro:p.bairro,servicos:p.servicos||''}:null,viaFilial:!!p.filial,status:'aguardando-aceite',criadoEm:Date.now()};
    var prazo2=setTimeout(function(){falhou('tempo')},15000);
-   db.ref('pedidos/'+id).set(ped).then(function(){clearTimeout(prazo2);try{var a=JSON.parse(localStorage.getItem('vc-meus-pedidos')||'[]');if(a.indexOf(id)<0)a.push(id);localStorage.setItem('vc-meus-pedidos',JSON.stringify(a))}catch(e){} abrirConversa(id,ped);db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:texto,criadoEm:Date.now()});if(foto)db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'imagem',imagem:foto,criadoEm:Date.now()}).catch(function(){alert('Pedido enviado. A foto não subiu; envie de novo pelo botão de imagem na conversa.')})}).catch(function(e){clearTimeout(prazo2);falhou((e&&e.code)||'permissao')})}
+   db.ref('pedidos/'+id).set(ped).then(function(){clearTimeout(prazo2);try{var a=JSON.parse(localStorage.getItem('vc-meus-pedidos')||'[]');if(a.indexOf(id)<0)a.push(id);localStorage.setItem('vc-meus-pedidos',JSON.stringify(a));try{var b=JSON.parse(localStorage.getItem('vc-meus-pedidos-'+me.uid)||'[]');if(b.indexOf(id)<0)b.push(id);localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(b))}catch(e2){}}catch(e){} abrirConversa(id,ped);db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:texto,criadoEm:Date.now()});if(foto)db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'imagem',imagem:foto,criadoEm:Date.now()}).catch(function(){alert('Pedido enviado. A foto não subiu; envie de novo pelo botão de imagem na conversa.')})}).catch(function(e){clearTimeout(prazo2);falhou((e&&e.code)||'permissao')})}
   var f=$('vc-ped-foto').files[0];if(f&&(!/^image\//.test(f.type)||f.size>2500000)){$('vc-ped-err').textContent='Foto inválida: envie imagem até 2,5 MB.';$('vc-ped-enviar').disabled=false;$('vc-ped-enviar').textContent='Enviar pedido';return}
   if(f){var r=new FileReader();r.onload=function(){enviar(r.result)};r.readAsDataURL(f)}else enviar(null)}}
-function meusPedidos(){var ids=[];try{ids=JSON.parse(localStorage.getItem('vc-meus-pedidos')||'[]')}catch(e){} var prom=ids.length?Promise.all(ids.map(function(id){return db.ref('pedidos/'+id).once('value')})):db.ref('pedidos').orderByChild('clienteUid').equalTo(me.uid).once('value').then(function(s){var a=[];s.forEach(function(c){a.push(c)});return a}); prom.then(function(snaps){var s={forEach:function(cb){snaps.forEach(function(c){if(c&&c.exists())cb(c)})}};var h='<h4>Minhas conversas</h4><p>Suas conversas ficam guardadas aqui. Toque para continuar a mesma conversa.</p>';var any=false;var ultima=null;
- s.forEach(function(c){any=true;var p=c.val();if(!ultima||p.criadoEm>ultima.ped.criadoEm)ultima={id:c.key,ped:p};h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> com '+esc(p.profissionalNome||'')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status)+'<br><button data-ped="'+c.key+'">Abrir conversa</button></div>'});
- if(ultima&&!currentPedido)abrirConversa(ultima.id,ultima.ped);
- if(!any)h+='<p>Você ainda não tem pedidos.</p>';body.innerHTML=h;
- Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})}).catch(function(e){body.innerHTML='<h4>Minhas conversas</h4><p>Não consegui carregar agora. Confira a internet e tente de novo.</p><button onclick="meusPedidos()">Tentar de novo</button>'})}
+var vcMeusSeq=0;
+function meusPedidos(){
+ if(!me)return render();
+ /* Conversa aberta (resposta chegando) nunca e sobrescrita pela lista. */
+ if(currentPedido&&$('vc-wa'))return;
+ var seq=++vcMeusSeq, aberto=currentPedido;
+ function lerIds(chave){try{var a=JSON.parse(localStorage.getItem(chave)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+ var ids=[];
+ lerIds('vc-meus-pedidos-'+me.uid).concat(lerIds('vc-meus-pedidos')).forEach(function(id){
+   if(typeof id==='string'&&/^[A-Za-z0-9_-]{5,80}$/.test(id)&&ids.indexOf(id)<0)ids.push(id)});
+ function vazio(extra){
+   if(seq!==vcMeusSeq||(currentPedido&&currentPedido!==aberto)||$('vc-wa'))return;
+   body.innerHTML=header('Painel do cliente')+audioBtn('cliente')
+     +'<h4>Minhas conversas</h4><p>Você ainda não tem conversa nesta conta neste aparelho. Escolha um profissional no mapa ou pela categoria para começar.</p>'
+     +(extra?'<p>'+extra+'</p>':'')
+     +'<button id="vc-vazio-mapa" type="button" style="width:100%;min-height:60px;font-size:18px">🗺️ Ver profissionais no mapa</button>'
+     +'<button class="vc-sec" id="vc-vazio-buscar" type="button">Buscar por categoria</button>'
+     +'<button class="vc-sec" id="vc-vazio-tentar" type="button">Tentar de novo</button><div id="vc-list"></div><div id="vc-conv"></div>';
+   bindOut();
+   $('vc-vazio-mapa').onclick=function(){abrirMapaFiliais('Pedreiro','Teresina','')};
+   $('vc-vazio-buscar').onclick=function(){renderClient()};
+   $('vc-vazio-tentar').onclick=function(){meusPedidos()};
+   var d=$('vc-dados');if(d)d.onclick=renderDados;
+ }
+ if(!ids.length){vazio('');return}
+ body.innerHTML='<h4>Minhas conversas</h4><p>Carregando suas conversas…</p>';
+ var falhas=0;
+ Promise.all(ids.map(function(id){
+   return db.ref('pedidos/'+id).once('value').then(function(snap){return{id:id,snap:snap}})
+     .catch(function(){falhas++;return{id:id,snap:null}});
+ })).then(function(res){
+   /* Se outra tela/conversa abriu enquanto carregava, nao troca a tela. */
+   if(seq!==vcMeusSeq||(currentPedido&&currentPedido!==aberto)||$('vc-wa'))return;
+   var validos=[];
+   res.forEach(function(r){
+     if(!r.snap||!r.snap.exists())return;
+     var ped=r.snap.val()||{};
+     if(isAdmin()||ped.clienteUid===me.uid||ped.profissionalUid===me.uid)validos.push({id:r.id,ped:ped});
+   });
+   try{localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(validos.map(function(v){return v.id})))}catch(e){}
+   if(!validos.length){vazio(falhas?'Algumas conversas antigas deste aparelho não pertencem a esta conta e foram ignoradas.':'');return}
+   validos.sort(function(a,b){return (b.ped.criadoEm||0)-(a.ped.criadoEm||0)});
+   var h='<h4>Minhas conversas</h4><p>Suas conversas ficam guardadas aqui. Toque para continuar a mesma conversa.</p>';
+   validos.forEach(function(v){var p=v.ped;
+     h+='<div class="vc-card"><b>'+esc(p.categoria||'Serviço')+'</b> com '+esc(p.profissionalNome||'Viana Construção')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status||'')+'<br><button data-ped="'+v.id+'">Abrir conversa</button></div>'});
+   h+='<button class="vc-sec" id="vc-meus-voltar" type="button">Voltar ao painel</button>';
+   body.innerHTML=h;
+   $('vc-meus-voltar').onclick=function(){renderClient()};
+   Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){
+     b.onclick=function(){var id=b.getAttribute('data-ped');
+       db.ref('pedidos/'+id).once('value').then(function(s2){if(s2.exists())abrirConversa(id,s2.val());else meusPedidos()})
+       .catch(function(){meusPedidos()})}});
+ }).catch(function(){
+   if(seq!==vcMeusSeq||$('vc-wa'))return;
+   vazio('Não consegui conferir as conversas antigas agora. Você pode continuar pelo mapa ou tentar de novo.');
+ });
+}
 function abrirConversa(id,ped){currentPedido=id;var alvo=body;
  alvo.innerHTML=audioBtn(myPro?'conversa-profissional':'conversa-cliente')+'<div id="vc-wa"><div id="vc-wa-head"><div id="vc-wa-ava">VC</div><div><b>'+esc(ped.categoria)+' — Viana Construção</b><span id="vc-wa-status">'+(ped.status==='aguardando-profissional-online'?'profissional não está online — mensagem aguardando':'online')+'</span> <span id="vc-digitando" style="display:none">✍️ digitando…</span></div></div><p style="background:#fff3cd;border:1px solid #ffd400;padding:6px 10px;margin:0;font-weight:700">Status: '+(ped.status==='aceito'?'Aceito — conversa aberta':'Aguardando aceite do profissional')+' <button class="vc-sec" id="vc-denunciar" type="button">Denunciar/bloquear</button></p><p><small>Termos e privacidade — suporte WhatsApp (86) 99496-9565</small></p><div id="vc-msgs"></div><div id="vc-wa-bar"><textarea id="vc-text" rows="1" placeholder="Mensagem"></textarea><button id="vc-img" title="Enviar imagem">🖼</button><input type="file" id="vc-img-file" accept="image/*" style="display:none"><button id="vc-ligar-voz" title="Ligar (voz)">📞</button><button id="vc-ligar-video" title="Ligar (vídeo)">🎥</button><button id="vc-rec" title="Gravar áudio até 2 min">🎙</button><button id="vc-send" title="Enviar">➤</button></div></div><div id="vc-preview"></div><div class="vc-card" id="vc-mapa-box"><b>🗺️ Acompanhar no mapa</b><p id="vc-mapa-msg">A localização exata só aparece depois do aceite e com o consentimento de cada um.</p><button id="vc-mapa-abrir" type="button" style="width:100%;min-height:56px;font-size:17px">Ver profissional no mapa</button></div><details class="vc-card"><summary><b>Contrato e medição</b></summary>'+audioBtn('contrato')+'<button id="vc-contrato">Gerar contrato para medição</button><label>Enviar via assinada (foto ou PDF)</label><input type="file" id="vc-assinado" accept="image/*,application/pdf"><p id="vc-assinado-msg"></p></div>';
  if((myPro||isAdmin())&&ped.status&&ped.status.indexOf('aguardando')===0){db.ref('pedidos/'+id+'/status').set('aceito');ped.status='aceito'}
