@@ -2368,9 +2368,9 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
  }
  function vcNovaVisita(){
   if(!confirm('Pedir nova visita com este profissional? A rota e o valor serão calculados de novo.'))return;
-  ped.status=ped.viaFilial?'aceito':'aguardando-aceite';ped.visitaStatus='ativa';delete ped.visitaCanceladaEm;
+  ped.status=ped.viaFilial?'aceito':'aguardando-aceite';ped.visitaStatus='aguardando-pagamento';ped.visitaPaga=false;ped.visitaLiberada=false;delete ped.visitaCanceladaEm;
   try{localStorage.removeItem('vc-visita-cancelada')}catch(e){}
-  db.ref('pedidos/'+id).update({status:ped.status,visitaStatus:'ativa',visitaCanceladaEm:null,visitaReativadaEm:Date.now()}).catch(function(){alert('Não consegui reativar agora. Confira a internet e tente de novo.')});
+  db.ref('pedidos/'+id).update({status:ped.status,visitaStatus:'aguardando-pagamento',visitaPaga:false,visitaLiberada:false,visitaCanceladaEm:null,visitaReativadaEm:Date.now()}).catch(function(){alert('Não consegui reativar agora. Confira a internet e tente de novo.')});
   var ba=document.getElementById('vc-mu-add-caderno');if(ba){ba.disabled=true;ba.textContent='➕ Adicionar visita ao Caderno de Obras'}
   vcAtualizaBotoesVisita();
   var bmap=$('vc-mapa-abrir');if(bmap&&ped.status==='aceito')bmap.click();
@@ -2381,7 +2381,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
  if(vcVisitaCancelada()){var ac=document.createElement('p');ac.style.cssText='background:#fdecea;border:1px solid #f2b8b5;padding:10px 12px;border-radius:12px;margin:0 12px 8px';ac.innerHTML='✕ <b>Visita cancelada.</b> Rota e compartilhamento encerrados, valor fora do Caderno. Toque em <b>Pedir nova visita</b> ou escolha outro profissional.';var wac=$('vc-wa');if(wac)wac.insertBefore(ac,wac.children[1]||null)}
  vcAtualizaBotoesVisita();
  if(ped.viaFilial&&ped.status!=='aceito'&&ped.status!=='cancelado'&&ped.visitaStatus!=='cancelada'){ped.status='aceito';try{db.ref('pedidos/'+id).update({status:'aceito',aceiteAutomaticoFilial:true})}catch(e){}}
- if(ped.viaFilial&&ped.status==='aceito'){var av=document.createElement('p');av.style.cssText='background:#e6f4ea;border:1px solid #b7dfc2;padding:8px 12px;border-radius:12px;margin:0 12px 8px';av.innerHTML='✅ <b>Serviço aceito por'+(ped.filialEscolhida?' '+esc(ped.filialEscolhida.nome)+' ('+esc(ped.filialEscolhida.bairro)+')':'')+'.</b> Mapa, rota e compartilhar localização já estão liberados.';var wa=$('vc-wa');if(wa)wa.insertBefore(av,wa.children[1]||null)}
+ if(ped.viaFilial&&ped.status==='aceito'){var av=document.createElement('p');av.style.cssText='background:#e6f4ea;border:1px solid #b7dfc2;padding:8px 12px;border-radius:12px;margin:0 12px 8px';av.innerHTML='✅ <b>Serviço aceito por'+(ped.filialEscolhida?' '+esc(ped.filialEscolhida.nome)+' ('+esc(ped.filialEscolhida.bairro)+')':'')+'.</b> Mapa e rota já aparecem. A saída do profissional libera depois do pagamento da visita via Pix.';var wa=$('vc-wa');if(wa)wa.insertBefore(av,wa.children[1]||null)}
  if(!ped.viaFilial&&ped.status!=='aceito'&&!myPro){var ag=document.createElement('div');ag.style.cssText='background:#fff3cd;border:2px solid #ffd400;padding:14px;border-radius:12px;margin:8px 0';ag.innerHTML='<b style="font-size:19px">⏳ Aguardando a confirmação do profissional</b><p style="font-size:16px;line-height:1.5">Você não se perdeu. <b>Este profissional aceita na hora.</b> Já o <b>profissional parceiro precisa confirmar</b> primeiro. Assim que ele confirmar, avisamos aqui nesta conversa e o <b>mapa, a rota e o compartilhar localização</b> ficam liberados. Enquanto espera, já pode mandar foto, vídeo, medidas e o bairro.</p><button type="button" id="vc-voz-aguardando" style="width:100%;min-height:56px;font-size:17px">🔊 Ouvir orientação desta tela</button>';var wa2=$('vc-wa');if(wa2)wa2.insertBefore(ag,wa2.children[1]||null);var ba=$('vc-voz-aguardando');if(ba)ba.onclick=function(){tocarOrientacao('aguardando',ba)}}
  if((myPro||isAdmin())&&ped.status&&ped.status.indexOf('aguardando')===0){db.ref('pedidos/'+id+'/status').set('aceito');ped.status='aceito'}
  if(ped.profissionalUid){db.ref('profissionais/'+ped.profissionalUid).on('value',function(s3){var pr=s3.val()||{},el=$('vc-wa-status');if(!el)return;var on=pr.presenca&&Date.now()-pr.ultimoVisto<90000;el.textContent=on?(pr.statusManual==='ocupado'?'ocupado':'online'):'profissional não está online — mensagem aguardando'})}
@@ -2481,6 +2481,69 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
  function fmtKm(m){return (m/1000).toFixed(1).replace('.',',')+' km'}
  function fmtMin(sec){var min=Math.max(1,Math.round(sec/60));return min<60?min+' min':Math.floor(min/60)+'h'+('0'+(min%60)).slice(-2)}
  function inicial(n){return esc(((n||'V').trim()[0]||'V').toUpperCase())}
+
+  /* Pagamento Pix da visita (gerente 2026-12-16): rota e local do profissional visíveis;
+     a saída só libera depois do Pix da visita no CNPJ da empresa. Sem confirmação
+     bancária automática: cliente confirma "já paguei" e o escritório confere o Pix. */
+  function vcVisitaPaga(){return ped.visitaPaga===true||ped.visitaStatus==='paga'||ped.visitaStatus==='liberada'}
+  function vcPixCrc16(str){var crc=0xFFFF;for(var i=0;i<str.length;i++){crc^=str.charCodeAt(i)<<8;for(var j=0;j<8;j++){crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF}}return ('0000'+crc.toString(16).toUpperCase()).slice(-4)}
+  function vcPixCampo(id,v){return id+('00'+v.length).slice(-2)+v}
+  function vcPixPayload(valor){
+   var txid=('VISITA'+String(id||'').replace(/[^A-Za-z0-9]/g,'')).slice(0,25);
+   var mai=vcPixCampo('00','br.gov.bcb.pix')+vcPixCampo('01','40232119000104');
+   var p=vcPixCampo('00','01')+vcPixCampo('26',mai)+vcPixCampo('52','0000')+vcPixCampo('53','986')
+    +vcPixCampo('54',valor.toFixed(2))+vcPixCampo('58','BR')+vcPixCampo('59','LINDEMBERG ANTONIO VIANA')
+    +vcPixCampo('60','TERESINA')+vcPixCampo('62',vcPixCampo('05',txid))+'6304';
+   return p+vcPixCrc16(p);
+  }
+  function vcPixValor(){return mu.distM!=null?Math.round(mu.distM/1000*2*100)/100:null}
+  function vcAtualizaPagamento(){
+   var box=document.getElementById('vc-mu-pix');if(!box)return;
+   var valor=vcPixValor(),souCliente=me.uid===ped.clienteUid;
+   if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){box.innerHTML='✕ <b>Visita cancelada.</b> Nenhum pagamento é devido por esta rota.';return}
+   if(vcVisitaPaga()){box.innerHTML='✅ <b>Visita paga — saída do profissional liberada.</b><br><small>Pix no CNPJ 40.232.119/0001-04 (Empresa PJ). O escritório confere o recebimento. Rota em tempo real e compartilhar liberados.</small>';return}
+   if(valor==null){box.innerHTML='⏳ <b>Profissional aguardando pagamento da visita.</b><br><small>A rota e o local do profissional já aparecem. Assim que a distância calcular, o valor e o botão de Pix entram aqui. A saída só libera depois do pagamento.</small>';return}
+   var vtxt='R$ '+valor.toFixed(2).replace('.',',');
+   if(!souCliente){box.innerHTML='⏳ <b>Aguardando pagamento da visita: '+vtxt+'</b><br><small>Saída liberada depois que o cliente pagar o Pix no CNPJ da empresa.</small>';return}
+   box.innerHTML='⏳ <b>Profissional aguardando pagamento da visita: '+vtxt+'</b><br><small>Rota e local já visíveis. Pague o Pix para liberar a saída do profissional.</small>'
+    +'<button id="vc-mu-pagar-pix" type="button" style="width:100%;min-height:58px;margin-top:10px;border:0;border-radius:16px;background:#1a9e4b;color:#fff;font-weight:900;font-size:17px">💳 Pagar visita via Pix — '+vtxt+'</button>'
+    +'<div id="vc-mu-pix-detalhe" style="display:none;margin-top:12px;text-align:center">'
+    +'<b>Empresa PJ — Viana Construção</b><br>Chave Pix (CNPJ): <b>40.232.119/0001-04</b><br>Valor exato: <b>'+vtxt+'</b>'
+    +'<div id="vc-mu-pix-qr" style="display:flex;justify-content:center;margin:12px 0"></div>'
+    +'<label style="display:block;text-align:left;font-weight:800">Pix copia e cola</label>'
+    +'<textarea id="vc-mu-pix-copia" readonly rows="4" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #b9c9da;padding:8px;font-size:13px"></textarea>'
+    +'<button id="vc-mu-pix-copiar" type="button" style="width:100%;min-height:52px;margin-top:8px;border:0;border-radius:14px;background:#0b2343;color:#fff;font-weight:900;font-size:16px">Copiar código Pix</button>'
+    +'<button id="vc-mu-pix-ja-paguei" type="button" style="width:100%;min-height:58px;margin-top:10px;border:0;border-radius:16px;background:#ffd400;color:#0b2343;font-weight:900;font-size:17px">✅ Já paguei — liberar saída do profissional</button>'
+    +'<p style="font-size:13px;color:#455a6b;text-align:left">Ao tocar em “Já paguei”, a saída e a rota em tempo real liberam aqui. O escritório confere o Pix recebido no CNPJ da empresa.</p></div>';
+   var bp=document.getElementById('vc-mu-pagar-pix');
+   if(bp)bp.onclick=function(){
+    var det=document.getElementById('vc-mu-pix-detalhe');det.style.display='block';bp.style.display='none';
+    var payload=vcPixPayload(valor);
+    document.getElementById('vc-mu-pix-copia').value=payload;
+    var qr=document.getElementById('vc-mu-pix-qr');qr.innerHTML='';
+    function desenhaQr(){try{new QRCode(qr,{text:payload,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){qr.innerHTML='<small>QR não carregou — use o Pix copia e cola abaixo.</small>'}}
+    if(window.QRCode)desenhaQr();
+    else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=desenhaQr;sc.onerror=function(){qr.innerHTML='<small>QR não carregou — use o Pix copia e cola abaixo.</small>'};document.head.appendChild(sc)}
+    det.scrollIntoView({behavior:'smooth',block:'center'});
+   };
+   var bcop=document.getElementById('vc-mu-pix-copiar');
+   if(bcop)bcop.onclick=function(){var t=document.getElementById('vc-mu-pix-copia');t.select();
+    function ok(){bcop.textContent='✓ Código Pix copiado'}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(function(){try{document.execCommand('copy');ok()}catch(e){}});
+    else{try{document.execCommand('copy');ok()}catch(e){}}};
+   var bj=document.getElementById('vc-mu-pix-ja-paguei');
+   if(bj)bj.onclick=function(){
+    if(!confirm('Confirmar que você pagou '+vtxt+' no Pix do CNPJ 40.232.119/0001-04? A saída do profissional será liberada e o escritório confere o recebimento.'))return;
+    bj.disabled=true;bj.textContent='Liberando saída…';
+    var agora=Date.now();
+    db.ref('pedidos/'+id).update({visitaStatus:'paga',visitaPaga:true,visitaLiberada:true,visitaValor:valor,visitaKm:Math.round(mu.distM/100)/10,visitaPixChave:'40.232.119/0001-04',visitaPagamentoConfirmadoClienteEm:agora,visitaPagamentoConferencia:'pendente-escritorio'}).then(function(){
+     ped.visitaStatus='paga';ped.visitaPaga=true;ped.visitaLiberada=true;ped.visitaValor=valor;
+     db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Cliente',tipo:'texto',texto:'✅ Paguei a visita técnica de '+vtxt+' via Pix no CNPJ 40.232.119/0001-04. Saída do profissional liberada; escritório confere o recebimento.',criadoEm:Date.now()}).catch(function(){});
+     vcAtualizaPagamento();muStatus('✅ Visita paga — profissional liberado para sair');
+     muMsg('Pagamento confirmado por você. Saída do profissional liberada: rota em tempo real e compartilhar já funcionam. O escritório confere o Pix no CNPJ.');
+    }).catch(function(){bj.disabled=false;bj.textContent='✅ Já paguei — liberar saída do profissional';muMsg('Não consegui registrar o pagamento agora. Confira a internet e toque de novo — não pague outra vez.')});
+   };
+  }
  function muOverlay(){
   var el=document.getElementById('vc-mapa-uber');if(el)return el;
   el=document.createElement('div');el.id='vc-mapa-uber';
@@ -2490,7 +2553,8 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
    +'<div class="vc-mu-pro">'+vcAvatarHtml(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome:ped.profissionalNome,ped.profissionalFoto,'vc-mu-ava',{categoria:(ped.filialEscolhida&&ped.filialEscolhida.categoria)||ped.categoria,categorias:(ped.filialEscolhida&&ped.filialEscolhida.categorias)||ped.categorias})+'<div><b id="vc-mu-nome">'+esc(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome+' — '+ped.filialEscolhida.bairro:(ped.profissionalNome||'Profissional'))+'</b><span>'+esc(ped.categoria||'')+'</span>'+vcCapaceteChipHtml({categoria:(ped.filialEscolhida&&ped.filialEscolhida.categoria)||ped.categoria,categorias:(ped.filialEscolhida&&ped.filialEscolhida.categorias)||ped.categorias})+'<span class="vc-mu-online" id="vc-mu-online">● online</span></div></div>'+vcLegendaCapacetesHtml()
    +vcProgressoHtml()
    +'<div id="vc-mu-visita">Visita técnica: <b>R$ 2,00 por km</b> da rota, sem base fixa. O total aparece quando a rota calcular.</div>'
-   +'<button id="vc-mu-add-caderno" type="button" disabled>➕ Adicionar visita ao Caderno de Obras</button><button id="vc-mu-ver-caderno" type="button" style="display:none">Ver no Caderno de Obras e gerar JPEG</button><button id="vc-mu-cancelar-visita" type="button" style="width:100%;min-height:54px;margin-top:10px;border:0;border-radius:16px;background:#d32f2f;color:#fff;font-weight:900;font-size:16px">✕ Cancelar visita e rota</button><button id="vc-mu-nova-visita" type="button" style="display:none;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:16px;background:#1a9e4b;color:#fff;font-weight:900;font-size:16px">Pedir nova visita</button>'
+    +'<div id="vc-mu-pix" style="background:#fff8d6;border:2px solid #ffd400;border-radius:14px;padding:12px;margin-top:10px;color:#0b2343"></div>'
+    +'<button id="vc-mu-add-caderno" type="button" disabled>➕ Adicionar visita ao Caderno de Obras</button><button id="vc-mu-ver-caderno" type="button" style="display:none">Ver no Caderno de Obras e gerar JPEG</button><button id="vc-mu-cancelar-visita" type="button" style="width:100%;min-height:54px;margin-top:10px;border:0;border-radius:16px;background:#d32f2f;color:#fff;font-weight:900;font-size:16px">✕ Cancelar visita e rota</button><button id="vc-mu-nova-visita" type="button" style="display:none;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:16px;background:#1a9e4b;color:#fff;font-weight:900;font-size:16px">Pedir nova visita</button>'
    +'<div id="vc-mu-acoes"><button id="vc-mu-share" class="vc-mu-amarelo" type="button">📍 Compartilhar minha localização (GPS exato)</button><a id="vc-mu-abrir" target="_blank" rel="noopener" href="#" style="display:none">Abrir rota</a></div>'
    +'<div id="vc-mu-acoes2" style="display:flex;gap:10px;margin-top:10px"><button id="vc-mu-rota-share" type="button" style="flex:1;min-height:56px;border-radius:16px;border:0;background:#1a9e4b;color:#fff;font-weight:800;font-size:16px">📍 Compartilhar rota em tempo real</button></div>'
    +'<div id="vc-mu-link"></div>'
@@ -2507,7 +2571,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
    var ver=document.getElementById('vc-mu-ver-caderno');if(ver)ver.style.display='block';
    muMsg('Visita técnica adicionada ao Caderno de Obras: '+r.km.toFixed(1).replace('.',',')+' km × R$ 2,00 = R$ '+r.valor.toFixed(2).replace('.',',')+'. Total do orçamento: R$ '+r.total.toFixed(2).replace('.',',')+' (só mão de obra, material separado).');
   };
-  document.getElementById('vc-mu-cancelar-visita').onclick=function(){if(window.__vcCancelarVisita)window.__vcCancelarVisita()};document.getElementById('vc-mu-nova-visita').onclick=function(){if(window.__vcNovaVisita)window.__vcNovaVisita()};if(window.__vcAtualizaBotoesVisita)window.__vcAtualizaBotoesVisita();
+  vcAtualizaPagamento();document.getElementById('vc-mu-cancelar-visita').onclick=function(){if(window.__vcCancelarVisita)window.__vcCancelarVisita()};document.getElementById('vc-mu-nova-visita').onclick=function(){if(window.__vcNovaVisita)window.__vcNovaVisita()};if(window.__vcAtualizaBotoesVisita)window.__vcAtualizaBotoesVisita();
    document.getElementById('vc-mu-ver-caderno').onclick=function(){
    el.classList.remove('aberto');var chat=document.getElementById('vc-chat');if(chat)chat.style.display='none';
    document.body.classList.remove('vc-travado');
@@ -2562,9 +2626,9 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
   mu.avisado=mu.avisado||{};
   var prMu=vcAtualizaProgresso(document.getElementById('vc-mu-card'),mu.distInicialM,distM,mu.avisado);
   mu.progresso=prMu;
-  muStatus(perto?'✅ Profissional chegou':(prMu.estado==='chegando'?'🔔 Profissional chegando — '+prMu.pct+'%':(durS<300?'Chegando':'Profissional a caminho — '+prMu.pct+'% da rota')));
+  vcAtualizaPagamento();muStatus(!vcVisitaPaga()?'⏳ Aguardando pagamento da visita — saída não liberada':(perto?'✅ Profissional chegou':(prMu.estado==='chegando'?'🔔 Profissional chegando — '+prMu.pct+'%':(durS<300?'Chegando':'Profissional a caminho — '+prMu.pct+'% da rota'))));
   var abrir=document.getElementById('vc-mu-abrir');
-  if(abrir){abrir.style.display='flex';abrir.href='https://www.google.com/maps/dir/?api=1&origin='+pro.lat+','+pro.lng+'&destination='+cli.lat+','+cli.lng+'&travelmode=driving'}
+  if(abrir){abrir.style.display=vcVisitaPaga()?'flex':'none';abrir.href='https://www.google.com/maps/dir/?api=1&origin='+pro.lat+','+pro.lng+'&destination='+cli.lat+','+cli.lng+'&travelmode=driving'}
   if(!window.L){vcMapaReserva('vc-mu-map',[{lat:pro.lat,lng:pro.lng,nome:(pro.nome||ped.profissionalNome||'Profissional'),foto:pro.foto||ped.profissionalFoto||'',categoria:pro.categoria||ped.categoria||'',categorias:pro.categorias||ped.categorias||[]},{lat:cli.lat,lng:cli.lng,nome:'Cliente — '+(ped.bairro||''),cli:true}],pts)}
   if(mu.map&&window.L){
    if(mu.rota)mu.map.removeLayer(mu.rota);
@@ -2616,7 +2680,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
    if(box){box.style.display='block';box.textContent='Compartilhamento encerrado. Quem abrir o link não vê mais a localização.'}
    muMsg('Link da rota encerrado.');return;
   }
-  if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){muStatus('✕ Visita cancelada');muMsg('Visita cancelada. Toque em Pedir nova visita para reativar.');return}if(ped.status!=='aceito'){muStatus('Aguardando aceite do profissional');muMsg('Compartilhar a rota libera depois do aceite.');return}
+  if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){muStatus('✕ Visita cancelada');muMsg('Visita cancelada. Toque em Pedir nova visita para reativar.');return}if(ped.status!=='aceito'){muStatus('Aguardando aceite do profissional');muMsg('Compartilhar a rota libera depois do aceite.');return}if(!vcVisitaPaga()){muStatus('⏳ Aguardando pagamento da visita');muMsg('A rota em tempo real e o compartilhar liberam depois do pagamento da visita via Pix. Toque em Pagar visita via Pix aqui no cartão.');vcAtualizaPagamento();return}
   var ef2=muLocEfetiva();if(!ef2.cli||!ef2.pro){muMsg('Primeiro compartilhe a localização aqui no mapa. Depois toque em Compartilhar rota em tempo real.');return}
   mu.rotaToken=mu.rotaToken||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));
   mu.rotaAtiva=true;
@@ -2631,6 +2695,12 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
   }).catch(function(){mu.rotaAtiva=false;muMsg('Não consegui gerar o link agora. Confira a internet e tente de novo; se continuar, avise a administração para liberar as rotas públicas.')});
  }
  mapaRef.on('value',function(s){desenhaMapa(s.val()||{})});
+  db.ref('pedidos/'+id).on('value',function(s){var p2=s.val();if(!p2)return;
+   ped.visitaStatus=p2.visitaStatus;ped.visitaPaga=p2.visitaPaga;ped.visitaLiberada=p2.visitaLiberada;ped.visitaValor=p2.visitaValor;
+   if(p2.status)ped.status=p2.status;
+   try{vcAtualizaPagamento();if(window.__vcAtualizaBotoesVisita)window.__vcAtualizaBotoesVisita()}catch(e){}
+   if(vcVisitaPaga()&&ped.status==='aceito')muStatus('✅ Visita paga — profissional liberado para sair');
+  });
  function muGrava(lat,lng,aprox,precisao){
   var papel=(me.uid===ped.profissionalUid)?'profissional':'cliente';
   return mapaRef.child(me.uid).set({lat:lat,lng:lng,nome:(myProfile&&myProfile.nome)||me.displayName||'',papel:papel,consentimento:true,aproximado:!!aprox,fonte:aprox?'aproximado':'gps',precisao:precisao||null,atualizadoEm:Date.now()});
