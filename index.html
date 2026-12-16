@@ -1827,6 +1827,11 @@ body.vc-travado{overflow:hidden!important;position:fixed;width:100%}
 <script>
 (function(){
 var CFG={"apiKey": "AIzaSyARIL-QlipK_k7y_RzRmpgOc-i6b97AF_A", "authDomain": "curso-d5596.firebaseapp.com", "databaseURL": "https://curso-d5596.firebaseio.com", "projectId": "curso-d5596", "storageBucket": "curso-d5596.firebasestorage.app", "messagingSenderId": "7003265608", "appId": "1:7003265608:web:87c46693ffe82493f0d67d"};
+/* Login Google no proprio dominio (gerente 2026-12-16): no site oficial o
+   retorno do Google usa www/sem www, servido pelo rewrite /__/auth/* do
+   vercel.json (proxy transparente para curso-d5596.firebaseapp.com). Fora do
+   dominio oficial (visualizador/localhost) mantem o authDomain do Firebase. */
+if(/(^|\.)vianaconstrucao\.com\.br$/i.test(location.hostname))CFG.authDomain=location.hostname;
 var ADMIN_EMAIL='consertteresina@gmail.com';
 var CATS=['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante'];
 var BAIRROS={'Centro':[-5.0892,-42.8019],'Real Copagri':[-5.135,-42.815],'Lourival Parente':[-5.14,-42.79],'Angelim':[-5.125,-42.775],'Esplanada':[-5.15,-42.8],'Primavera':[-5.06,-42.83],'Ininga':[-5.07,-42.76],'Horto':[-5.065,-42.775],'Novo Horizonte':[-5.16,-42.81],'São Cristóvão':[-5.075,-42.815],'Dirceu':[-5.115,-42.745],'Mocambinho':[-5.03,-42.825],'Parque Piauí':[-5.145,-42.785],'Promorar':[-5.155,-42.775],'Timon':[-5.094,-42.836]};
