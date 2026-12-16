@@ -1858,6 +1858,12 @@ function sairLimpo(){vcAuthSeq++;vcSaindo=true;vcEntrando=false;stopPresence();t
 function lerIntencao(){try{return JSON.parse(localStorage.getItem('vc-intencao')||sessionStorage.getItem('vc-intencao')||'null')}catch(e){return null}}
 function reabrirSeIntencao(){var i=lerIntencao();if((i&&i.chat&&Date.now()-i.quando<86400000)||location.hash==='#chat'){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';return true}return false}
 function dentroDeApp(){return /FBAN|FBAV|Instagram|Meta|Messenger|WhatsApp/i.test(navigator.userAgent||'')}
+function vcEhCelular(){var ua=navigator.userAgent||'';return /Android|iPhone|iPad|iPod|Mobile/i.test(ua)||dentroDeApp()||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(screen.width||9999,screen.height||9999)<900)}
+function vcMarcarRedirectGoogle(){guardarIntencao();try{localStorage.setItem('vc-google-redirect',String(Date.now()));sessionStorage.setItem('vc-google-redirect',String(Date.now()))}catch(e){}}
+function vcGoogleRedirect(prov){vcMarcarRedirectGoogle();busy(true);var g=$('vc-google');if(g)g.textContent='Abrindo o Google… aguarde';var el=$('vc-err');if(el)el.textContent='Escolha sua conta do Google. Você volta para esta página e o chat abre no seu painel.';
+ /* Redirect direto no toque: no celular nao depende de janela popup, que o
+    navegador pode fechar/bloquear (erro visto pelo gerente). */
+ return auth.signInWithRedirect(prov).catch(function(e){vcEntrando=false;busy(false);limparIntencao();var g2=$('vc-google');if(g2)g2.textContent='Entrar com Google — tentar de novo';var el2=$('vc-err');if(el2)el2.textContent='Não consegui abrir o Google: '+errPt(e)+' Toque de novo ou entre com e-mail e senha.'})}
 var $=function(id){return document.getElementById(id)};
 var body=$('vc-body');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -2153,19 +2159,19 @@ function renderLogin(){body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<labe
  $('vc-forgot').onclick=function(){var em=$('vc-email').value.trim();if(!em){$('vc-err').textContent='Digite seu e-mail acima e toque de novo em Esqueci minha senha.';return}
   busy(true);auth.sendPasswordResetEmail(em).then(function(){busy(false);$('vc-err').style.color='#087f23';$('vc-err').textContent='Enviamos o link de recuperação para '+em+'. Confira a caixa de entrada e o spam.'}).catch(err)};
  $('vc-google').onclick=function(){if(vcEntrando)return;vcEntrando=true;vcSaindo=false;
-  if(dentroDeApp()){vcEntrando=false;$('vc-google').textContent='Entrar com Google — abrir no navegador';$('vc-err').innerHTML='Você abriu o site dentro de outro aplicativo e o Google não volta para cá. Toque nos três pontinhos e escolha <b>Abrir no navegador/Chrome</b>, ou entre aqui com e-mail e senha. <button type="button" id="vc-copiar-link">Copiar link do site</button>';var cl=$('vc-copiar-link');if(cl)cl.onclick=function(){try{navigator.clipboard.writeText(location.origin+location.pathname+'#chat')}catch(e){}cl.textContent='Link copiado — cole no Chrome'};return}
   var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+  /* Celular/Android/in-app: redirect e o caminho principal. Popup so no
+     computador, onde a janela do Google e confiavel. */
+  if(vcEhCelular()){vcGoogleRedirect(prov);return}
   guardarIntencao();
-  /* Popup chamado direto no toque, sem espera antes: espera assincrona faz o
-     celular bloquear a janela do Google e o retorno se perde. */
   var promessa;
   try{promessa=auth.signInWithPopup(prov)}catch(e){promessa=Promise.reject(e)}
   busy(true);$('vc-google').textContent='Abrindo o Google… aguarde';$('vc-err').textContent='Escolha sua conta do Google. Não feche esta tela.';
   setTimeout(function(){if(vcEntrando&&!me){vcEntrando=false;busy(false);var g=$('vc-google');if(g)g.textContent='Entrar com Google — tentar de novo';var el=$('vc-err');if(el&&!$('vc-google-redirect'))el.textContent='Demorou para confirmar o Google. Toque de novo para entrar, ou entre com e-mail e senha.'}},60000);
   promessa.then(function(cred){vcEntrando=false;busy(false);vcAposLogin(cred&&cred.user)}).catch(function(e){var cod=(e&&e.code)||'';vcEntrando=false;busy(false);
-   if(cod.indexOf('popup-blocked')>=0||cod.indexOf('operation-not-supported')>=0||cod.indexOf('cancelled-popup')>=0){
+   if(cod.indexOf('popup-blocked')>=0||cod.indexOf('operation-not-supported')>=0||cod.indexOf('cancelled-popup')>=0||cod.indexOf('popup-closed')>=0){
     var el=$('vc-err');el.innerHTML=errPt(e)+' <button type="button" id="vc-google-redirect" style="width:100%;min-height:52px;margin-top:8px">Continuar com Google nesta página</button>';
-    var rb=$('vc-google-redirect');if(rb)rb.onclick=function(){guardarIntencao();try{localStorage.setItem('vc-google-redirect',String(Date.now()));sessionStorage.setItem('vc-google-redirect',String(Date.now()))}catch(e2){}rb.disabled=true;rb.textContent='Abrindo o Google…';auth.signInWithRedirect(prov).catch(function(e3){rb.disabled=false;rb.textContent='Continuar com Google nesta página';el.textContent='Não consegui abrir o Google: '+errPt(e3)+' Entre com e-mail e senha.'})};return}
+    var rb=$('vc-google-redirect');if(rb)rb.onclick=function(){if(vcEntrando)return;vcEntrando=true;rb.disabled=true;rb.textContent='Abrindo o Google…';vcGoogleRedirect(prov)};return}
    var g=$('vc-google');if(g)g.textContent='Entrar com Google — tentar de novo';var el2=$('vc-err');if(el2)el2.textContent=errPt(e)+' Se continuar, entre com e-mail e senha.'})}}
 function renderSignup(){body.innerHTML='<h3>Criar conta</h3><label>Nome completo</label><input id="vc-nome" autocomplete="name"><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha (mínimo 6 caracteres)</label><input id="vc-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-pass2" type="password" autocomplete="new-password"><label style="font-weight:400"><input type="checkbox" id="vc-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o profissional.</label><div class="vc-row"><button id="vc-signup">Criar conta</button><button class="vc-sec" id="vc-gologin">Já tenho conta — Entrar</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
  $('vc-back').onclick=renderLogin;$('vc-gologin').onclick=renderLogin;
@@ -2177,11 +2183,25 @@ function renderSignup(){body.innerHTML='<h3>Criar conta</h3><label>Nome completo
   busy(true);try{sessionStorage.setItem('vc-pending-name',nome)}catch(e){}
   vcPersistencia.then(function(){return auth.createUserWithEmailAndPassword(em,p1)}).then(function(cred){return cred.user.updateProfile({displayName:nome})}).catch(function(e){busy(false);$('vc-err').textContent=errPt(e)})}}
 if(lerIntencao()||location.hash==='#chat'){reabrirSeIntencao();body.innerHTML='<h3>Verificando sua conta…</h3><p>Você voltou para a Viana Construção. Aguarde um instante, não feche esta tela.</p>'}
-auth.getRedirectResult().then(function(r){if(r&&r.user){vcAposLogin(r.user);return}
- var marca=0;try{marca=parseInt(localStorage.getItem('vc-google-redirect')||sessionStorage.getItem('vc-google-redirect')||'0',10)}catch(e){}
- if(marca&&Date.now()-marca<900000){setTimeout(function(){if(!me){limparIntencao();reabrirSeIntencao();renderLogin();var el=$('vc-err');if(el)el.textContent='O Google voltou sem confirmar a conta neste navegador. Toque em Entrar com Google de novo (escolha a mesma conta), ou entre com e-mail e senha.'}},2500)}
-}).catch(function(e){limparIntencao();reabrirSeIntencao();renderLogin();setTimeout(function(){var el=$('vc-err');if(el)el.textContent='O retorno do Google falhou: '+errPt(e)+' Toque em Entrar com Google para tentar de novo, ou entre com e-mail e senha.'},300)});
-setTimeout(function(){if(!me&&authReady&&document.body.textContent.indexOf('Verificando sua conta')>=0){renderLogin();var el=$('vc-err');if(el)el.textContent='Não consegui confirmar a conta. Toque em Entrar com Google de novo, ou entre com e-mail e senha.'}},10000);
+/* Retorno do Google (redirect): confirma pela credencial, pela sessao atual
+   ou pelo onAuthStateChanged, esperando a sessao assentar antes de dar erro.
+   A intencao (chat aberto) fica guardada ate o painel abrir. */
+(function(){var marca=0;try{marca=parseInt(localStorage.getItem('vc-google-redirect')||sessionStorage.getItem('vc-google-redirect')||'0',10)}catch(e){}
+ var esperando=!!(marca&&Date.now()-marca<900000);
+ if(esperando){reabrirSeIntencao();body.innerHTML='<h3>Verificando sua conta…</h3><p>Você voltou do Google para a Viana Construção. Aguarde um instante, o chat abre no seu painel.</p>'}
+ var resolvido=false;
+ function confirmar(u){if(resolvido||!u)return;resolvido=true;vcAposLogin(u)}
+ auth.getRedirectResult().then(function(r){if(r&&r.user){confirmar(r.user);return}
+  if(auth.currentUser){confirmar(auth.currentUser);return}
+  if(!esperando)return;
+  var tentativas=0;var timer=setInterval(function(){tentativas++;
+   if(me){clearInterval(timer);confirmar(me);return}
+   if(auth.currentUser){clearInterval(timer);confirmar(auth.currentUser);return}
+   if(tentativas>=24){clearInterval(timer);if(resolvido||me)return;limparIntencao();reabrirSeIntencao();renderLogin();var el=$('vc-err');if(el)el.textContent='O Google voltou sem confirmar a conta neste navegador. Toque em Entrar com Google de novo e escolha a mesma conta, ou entre com e-mail e senha.'}
+  },500);
+ }).catch(function(e){if(me||auth.currentUser){confirmar(me||auth.currentUser);return}limparIntencao();reabrirSeIntencao();renderLogin();setTimeout(function(){var el=$('vc-err');if(el)el.textContent='O retorno do Google falhou: '+errPt(e)+' Toque em Entrar com Google para tentar de novo, ou entre com e-mail e senha.'},300)});
+})();
+setTimeout(function(){if(!me&&authReady&&document.body.textContent.indexOf('Verificando sua conta')>=0&&!localStorage.getItem('vc-google-redirect')){renderLogin();var el=$('vc-err');if(el)el.textContent='Não consegui confirmar a conta. Toque em Entrar com Google de novo, ou entre com e-mail e senha.'}},10000);
 function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-pending-name')||''}catch(e){}body.innerHTML='<h3>Complete seu cadastro</h3><label>Nome</label><input id="vc-nome" value="'+esc(pending||me.displayName||'')+'"><label>Você é</label><select id="vc-tipo"><option value="cliente">Cliente</option><option value="profissional">Profissional (passa por aprovação)</option></select><div id="vc-pro-fields" style="display:none"><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro/base</label><input id="vc-bairro" placeholder="Ex.: Real Copagri"><button type="button" class="vc-sec" id="vc-pro-geo">📍 Usar meu GPS como base do profissional</button><p id="vc-pro-geo-msg"></p></div><button id="vc-save">Salvar</button><button class="vc-sec" id="vc-out">Sair</button>';
  $('vc-tipo').onchange=function(){$('vc-pro-fields').style.display=this.value==='profissional'?'block':'none'};var proPos=null;var pg=$('vc-pro-geo');if(pg)pg.onclick=function(){var m=$('vc-pro-geo-msg');if(!navigator.geolocation){if(m)m.textContent='GPS não disponível neste aparelho.';return}if(m)m.textContent='Pedindo permissão de localização… toque em Permitir.';navigator.geolocation.getCurrentPosition(function(p){proPos={lat:p.coords.latitude,lng:p.coords.longitude,precisao:Math.round(p.coords.accuracy||0)};if(m)m.textContent='✅ GPS da base capturado (precisão ±'+proPos.precisao+' m). Toque em Salvar.'},function(e){if(m)m.textContent=(e&&e.code===1?'❌ Localização negada. Permita Localização para este site nos ajustes do navegador e toque de novo.':'❌ GPS indisponível/demorou. Confira a localização do aparelho e toque de novo.')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
  $('vc-out').onclick=confirmarSair;
