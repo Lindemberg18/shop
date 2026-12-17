@@ -2759,30 +2759,66 @@ function vcPixPayloadCredito(valor,txid){
  return p+vcPixCrc16Geral(p);
 }
 function vcDataHora(ts){if(!ts)return 'data não registrada';try{return new Date(ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return new Date(ts).toLocaleString('pt-BR')}}
+
+/* ===== Carteiras compactas (gerente 17/12/2026): painel de pagamento,
+   informações importantes no cartão, apertou aparece uma seção por vez ===== */
+function vcGraficoBarrasHtml(titulo,itens){
+ var max=0;itens.forEach(function(x){max=Math.max(max,Number(x.valor)||0)});
+ return '<div class="vc-grafico"><h5>📊 '+esc(titulo)+'</h5>'+itens.map(function(x){
+  var v=Number(x.valor)||0,pct=max>0?Math.max(4,Math.round(v/max*100)):4;
+  return '<div class="vc-barra"><span>'+esc(x.rotulo)+'</span><div class="vc-barra-trilho"><div class="vc-barra-fill" style="width:'+pct+'%;background:'+(x.cor||'#ffd400')+'"></div></div><b>'+vcMoeda(v)+'</b></div>';
+ }).join('')+'</div>';
+}
+function vcAccHtml(grupo,id,titulo,badge,conteudo,aberto){
+ return '<div class="vc-acc" data-vc-acc-grupo="'+grupo+'"><button type="button" class="vc-acc-btn" data-vc-acc="'+id+'" aria-expanded="'+(aberto?'true':'false')+'"><span>'+titulo+'</span><span class="vc-acc-badge">'+esc(badge||'')+' '+(aberto?'▾':'▸')+'</span></button>'
+ +'<div class="vc-acc-painel" id="'+id+'"'+(aberto?'':' hidden')+'>'+conteudo+'</div></div>';
+}
+function vcLigaAccordions(){
+ Array.prototype.forEach.call(document.querySelectorAll('[data-vc-acc]:not([data-vc-acc-ligado])'),function(b){
+  b.setAttribute('data-vc-acc-ligado','1');
+  b.onclick=function(){
+   var painel=$(b.getAttribute('data-vc-acc'));if(!painel)return;
+   var grupo=b.closest?b.closest('[data-vc-acc-grupo]'):null;
+   var vaiAbrir=painel.hidden;
+   if(grupo){Array.prototype.forEach.call(grupo.parentNode.querySelectorAll('[data-vc-acc-grupo="'+grupo.getAttribute('data-vc-acc-grupo')+'"]'),function(g){
+     var btn=g.querySelector('[data-vc-acc]'),pan=btn?$(btn.getAttribute('data-vc-acc')):null;
+     if(pan)pan.hidden=true;if(btn){btn.setAttribute('aria-expanded','false');
+      var bd=btn.querySelector('.vc-acc-badge');if(bd)bd.textContent=bd.textContent.replace(/[▾▸]\s*$/,'▸');}
+   });}
+   painel.hidden=!vaiAbrir;b.setAttribute('aria-expanded',vaiAbrir?'true':'false');
+   var badge=b.querySelector('.vc-acc-badge');if(badge)badge.textContent=badge.textContent.replace(/[▾▸]\s*$/,(vaiAbrir?'▾':'▸'));
+  };
+ });
+}
+function vcWalletTile(rotulo,id,valor){return '<div class="vc-wallet-tile"><small>'+rotulo+'</small><strong'+(id?' id="'+id+'"':'')+'>'+valor+'</strong></div>'}
 function vcCarteiraHtml(){
- var _audioCli='<button type="button" id="vc-voz-painel-cliente" style="width:100%;min-height:64px;font-size:18px;font-weight:800;background:#ffd400;color:#0b2343;border-radius:14px;margin:4px 0 12px">🔊 Ouvir explicação — trava, carteira, desconto e etapas</button>'
+ var _audioCli='<button type="button" id="vc-voz-painel-cliente">🔊 Ouvir explicação — trava, carteira, desconto e etapas</button>'
  +'<audio id="vc-voz-painel-cliente-audio" preload="none" src="'+VC_AUDIO_PAINEL_CLIENTE+'"></audio>';
  if(!vcTravaAberta('cliente'))return _audioCli+vcTravaHtml('cliente');
  return _audioCli+vcTravaBotaoBloquearHtml('cliente')
- +'<div class="vc-cli-perfil"><p class="vc-cli-ola">Olá, <b>'+esc(myProfile.nome||'cliente')+'</b> 👋</p>'
- +'<p>Seu dinheiro de obra organizado: saldo, gastos com profissionais e desconto de fidelidade num lugar só. Ao adicionar crédito você ajuda na <b>manutenção do site</b>: cada <b>R$ 1,00</b> confirmado no Pix do CNPJ da empresa gera <b>R$ 0,30 de bônus</b>, com desconto automático de até <b>30%</b> — o profissional já vê e aceita o valor líquido, já descontado.</p>'
- +'<div class="vc-cli-saldo"><span>💰 Meu saldo de crédito</span><strong id="vc-cli-saldo">carregando…</strong><small id="vc-cli-pendente"></small></div>'
- +'<div class="vc-pro-stats"><span class="vc-pro-stat" id="vc-cli-bonus">🎁 Bônus de desconto: …</span>'
- +'<span class="vc-pro-stat" id="vc-cli-gasto">🧾 Total gasto: …</span>'
- +'<span class="vc-pro-stat" id="vc-cli-desc-usado">🏷️ Desconto já usado: …</span></div>'
- +'<button type="button" id="vc-cli-mapa" style="width:100%;min-height:60px;font-size:18px;margin-top:12px">🗺️ Ver profissionais no mapa</button>'
- +'<button type="button" class="vc-sec" id="vc-cli-conversas" style="width:100%;min-height:54px;margin-top:8px">💬 Minhas conversas</button></div>'
- +'<div class="vc-pro-secao"><h4>➕ Adicionar crédito</h4>'
- +'<p>Escolha o valor, pague o <b>Pix no CNPJ da empresa '+VC_CREDITO_CONFIG.cnpjTexto+'</b> e toque em <b>Já paguei</b>. O escritório confere o recebimento e o saldo entra na carteira — <b>não entra automático</b>.</p>'
- +'<div class="vc-cli-valores">'+[1,10,30,50,100].map(function(v){return '<button type="button" class="vc-sec" data-credito-valor="'+v+'">'+vcMoeda(v)+'</button>'}).join('')+'</div>'
- +'<label>Outro valor (R$)</label><input id="vc-cli-credito-valor" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Ex.: 30,00">'
- +'<button type="button" id="vc-cli-gerar-pix" style="width:100%;min-height:58px;margin-top:10px">💳 Gerar Pix de crédito</button>'
- +'<div id="vc-cli-pix-box"></div><p id="vc-cli-credito-msg" class="vc-pro-msg"></p></div>'
- +'<div class="vc-pro-secao"><h4>🎁 Desconto de fidelidade — até 30%</h4>'
- +'<p class="vc-pro-aviso">✅ <b>Regra aprovada:</b> cada <b>R$ 1,00</b> de crédito confirmado pelo escritório gera <b>R$ 0,30</b> de bônus na sua carteira. Ao pagar um serviço pelo saldo, o bônus abate <b>até 30% da mão de obra</b> daquele serviço; o restante sai do seu saldo de crédito. O bônus só entra depois que o escritório conferir o Pix.</p>'
- +'<div id="vc-cli-simulador"><label>Simular: valor da mão de obra (R$)</label><input id="vc-cli-sim-valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 500,00"><p id="vc-cli-sim-resultado"></p></div>'
- +'<p><small>Exemplo:  juntou '+vcMoeda(100)+' confirmados → bônus de '+vcMoeda(30)+'. Num serviço de '+vcMoeda(100)+', o desconto chega a '+vcMoeda(30)+' (30%). Num serviço de '+vcMoeda(500)+', usa os '+vcMoeda(30)+' de bônus e o resto sai do saldo/Pix.</small></p></div>'
- +vcAgendaClienteHtml()+'<div class="vc-pro-secao"><h4>🧾 Meu extrato</h4><div id="vc-cli-extrato"><p>Carregando extrato…</p></div></div>';
+ +'<div class="vc-wallet"><div class="vc-wallet-top"><div><div class="vc-wallet-rotulo">💰 Saldo de crédito</div>'
+ +'<div class="vc-wallet-saldo" id="vc-cli-saldo">…</div><div class="vc-wallet-sub" id="vc-cli-pendente">carregando…</div></div>'
+ +'<span class="vc-wallet-selo">até 30% OFF</span></div>'
+ +'<div class="vc-wallet-grade">'
+ +vcWalletTile('🎁 Bônus de desconto','vc-cli-bonus','…')
+ +vcWalletTile('🧾 Total gasto','vc-cli-gasto','…')
+ +vcWalletTile('🏷️ Desconto já usado','vc-cli-desc-usado','…')
+ +vcWalletTile('👋 Olá','',esc(myProfile.nome||'cliente'))
+ +'</div><div id="vc-cli-grafico"></div>'
+ +'<div class="vc-wallet-acoes"><button type="button" id="vc-cli-mapa">🗺️ Profissionais no mapa</button>'
+ +'<button type="button" class="vc-sec" id="vc-cli-conversas">💬 Minhas conversas</button></div></div>'
+ +vcAccHtml('cli','vc-acc-cli-credito','➕ Adicionar crédito','Pix CNPJ',
+   '<p>Escolha o valor, pague o <b>Pix no CNPJ da empresa '+VC_CREDITO_CONFIG.cnpjTexto+'</b> e toque em <b>Já paguei</b>. O escritório confere e o saldo entra — <b>não entra automático</b>. Cada <b>R$ 1,00</b> confirmado gera <b>R$ 0,30 de bônus</b> (manutenção do site).</p>'
+   +'<div class="vc-cli-valores">'+[1,10,30,50,100].map(function(v){return '<button type="button" class="vc-sec" data-credito-valor="'+v+'">'+vcMoeda(v)+'</button>'}).join('')+'</div>'
+   +'<label>Outro valor (R$)</label><input id="vc-cli-credito-valor" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Ex.: 30,00">'
+   +'<button type="button" id="vc-cli-gerar-pix" style="width:100%;min-height:54px;margin-top:10px">💳 Gerar Pix de crédito</button>'
+   +'<div id="vc-cli-pix-box"></div><p id="vc-cli-credito-msg" class="vc-pro-msg"></p>',true)
+ +vcAccHtml('cli','vc-acc-cli-desconto','🎁 Desconto de fidelidade','até 30%',
+   '<p class="vc-pro-aviso">✅ Cada <b>R$ 1,00</b> confirmado gera <b>R$ 0,30</b> de bônus. Ao pagar pelo saldo, o bônus abate <b>até 30% da mão de obra</b>; o profissional já vê e aceita o valor líquido, já descontado.</p>'
+   +'<label>Simular: valor da mão de obra (R$)</label><input id="vc-cli-sim-valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 500,00"><p id="vc-cli-sim-resultado"></p>'
+   +'<p><small>Exemplo: juntou '+vcMoeda(100)+' → bônus '+vcMoeda(30)+'. Serviço de '+vcMoeda(100)+': desconto de '+vcMoeda(30)+' (30%). Serviço de '+vcMoeda(500)+': usa '+vcMoeda(30)+' e o resto sai do saldo/Pix.</small></p>',false)
+ +vcAccHtml('cli','vc-acc-cli-agenda','🗓️ Agenda e Caderno','etapas',vcAgendaClienteHtml(),false)
+ +vcAccHtml('cli','vc-acc-cli-extrato','🧾 Meu extrato','histórico','<div id="vc-cli-extrato"><p>Carregando extrato…</p></div>',false);
 }
 function vcExtratoHtml(c){
  var r=vcCarteiraResumo(c);
@@ -2798,7 +2834,7 @@ function vcExtratoHtml(c){
 function vcLigaCarteira(){
  var b=$('vc-voz-painel-cliente'),a=$('vc-voz-painel-cliente-audio');
  if(!vcTravaAberta('cliente')){if(b&&a){b.onclick=function(){if(a.paused){a.play();b.textContent='⏸ Pausar explicação'}else{a.pause();b.textContent='🔊 Ouvir explicação — trava, carteira, desconto e etapas'}};a.onended=function(){b.textContent='🔊 Ouvir explicação — trava, carteira, desconto e etapas'}}vcLigaTrava('cliente',renderClient);return}
- vcLigaBotaoBloquear('cliente',renderClient);
+ vcLigaBotaoBloquear('cliente',renderClient);vcLigaAccordions();
  if(b&&a)b.onclick=function(){if(a.paused){a.play();b.textContent='⏸ Pausar explicação'}else{a.pause();b.textContent='🔊 Ouvir explicação — trava, carteira, desconto e etapas'}};
  if(a)a.onended=function(){if(b)b.textContent='🔊 Ouvir explicação — trava, carteira, desconto e etapas'};
  var carteiraAtual={};
@@ -2806,9 +2842,10 @@ function vcLigaCarteira(){
   carteiraAtual=c||{};var r=vcCarteiraResumo(carteiraAtual);
   if($('vc-cli-saldo'))$('vc-cli-saldo').textContent=vcMoeda(r.saldo);
   if($('vc-cli-pendente'))$('vc-cli-pendente').textContent=r.pendente?('⏳ '+vcMoeda(r.pendente)+' aguardando conferência do escritório'):'Saldo confirmado pelo escritório';
-  if($('vc-cli-bonus'))$('vc-cli-bonus').textContent='🎁 Bônus de desconto: '+vcMoeda(r.bonus);
-  if($('vc-cli-gasto'))$('vc-cli-gasto').textContent='🧾 Total gasto: '+vcMoeda(r.totalGasto);
-  if($('vc-cli-desc-usado'))$('vc-cli-desc-usado').textContent='🏷️ Desconto já usado: '+vcMoeda(r.totalDesconto);
+  if($('vc-cli-bonus'))$('vc-cli-bonus').textContent=vcMoeda(r.bonus);
+  if($('vc-cli-gasto'))$('vc-cli-gasto').textContent=vcMoeda(r.totalGasto);
+  if($('vc-cli-desc-usado'))$('vc-cli-desc-usado').textContent=vcMoeda(r.totalDesconto);
+  if($('vc-cli-grafico'))$('vc-cli-grafico').innerHTML=vcGraficoBarrasHtml('Minha carteira',[{rotulo:'Saldo',valor:r.saldo,cor:'#ffd400'},{rotulo:'Bônus',valor:r.bonus,cor:'#35d07f'},{rotulo:'Gasto',valor:r.totalGasto,cor:'#5aa2ff'},{rotulo:'Desconto',valor:r.totalDesconto,cor:'#ff9f43'}]);
   if($('vc-cli-extrato'))$('vc-cli-extrato').innerHTML=vcExtratoHtml(carteiraAtual);
   simula();
  }
@@ -3284,25 +3321,34 @@ function vcFormPagarServico(v){
 /* ---- Profissional: carteira disponível / a liberar / saque ---- */
 function vcCarteiraProHtml(){
  if(!vcTravaAberta('profissional'))return vcTravaHtml('profissional');
- return vcTravaBotaoBloquearHtml('profissional')+'<div class="vc-pro-secao"><h4>💰 Minha carteira</h4>'+
-  '<p>O cliente paga e o valor fica <b>retido com o administrador</b> por segurança. A <b>entrada fica disponível no início</b>; cada etapa concluída e confirmada libera o valor aqui. No chamado você já vê <b>original − desconto do cliente = líquido</b> e aceita já descontado.</p>'
-   +'<p>🏦 <b>Saque:</b> taxa de manutenção de <b>R$ 1,00 por saque</b>, descontada do seu saldo disponível para a empresa. Você recebe o <b>líquido</b> (ex.: sacar R$ 100,00 → recebe R$ 99,00). Saque mínimo: <b>R$ 2,00</b> (recebe pelo menos R$ 1,00).</p>'+
-  '<div class="vc-pro-stats"><span class="vc-pro-stat" id="vc-pro-disponivel">✅ Disponível: …</span>'+
-  '<span class="vc-pro-stat" id="vc-pro-aliberar">🔒 A liberar: …</span>'+
-  '<span class="vc-pro-stat" id="vc-pro-saque-pend">🏦 Saque solicitado: …</span></div>'+
-  '<div id="vc-pro-ultimo-servico"></div>'+
-  '<label>Valor bruto do saque (R$) — mínimo R$ 2,00</label><input id="vc-pro-saque-valor" type="number" min="2" step="0.01" inputmode="decimal" placeholder="Ex.: 100,00">'+
-  '<button type="button" id="vc-pro-solicitar-saque" style="width:100%;min-height:56px;margin-top:10px;background:#1a9e4b;color:#fff;border:0;border-radius:14px;font-weight:900">🏦 Solicitar saque</button>'+
-  '<p id="vc-pro-carteira-msg" class="vc-pro-msg"></p>'+
-  '<h4>🧾 Extrato da carteira</h4><div id="vc-pro-extrato"><p>Carregando…</p></div></div>';
+ return vcTravaBotaoBloquearHtml('profissional')
+ +'<div class="vc-wallet"><div class="vc-wallet-top"><div><div class="vc-wallet-rotulo">✅ Disponível para saque</div>'
+ +'<div class="vc-wallet-saldo" id="vc-pro-disponivel">…</div><div class="vc-wallet-sub">entrada no início + etapas liberadas</div></div>'
+ +'<span class="vc-wallet-selo">taxa saque R$ 1,00</span></div>'
+ +'<div class="vc-wallet-grade">'
+ +vcWalletTile('🔒 A liberar (etapas)','vc-pro-aliberar','…')
+ +vcWalletTile('🏦 Saque solicitado','vc-pro-saque-pend','…')
+ +vcWalletTile('🛠️ Taxa por saque','','R$ 1,00')
+ +vcWalletTile('💵 Saque mínimo','','R$ 2,00')
+ +'</div><div id="vc-pro-grafico"></div></div>'
+ +vcAccHtml('pro','vc-acc-pro-saque','🏦 Solicitar saque','líquido − R$ 1,00',
+   '<p>Taxa de manutenção de <b>R$ 1,00 por saque</b> para a empresa. Você recebe o <b>líquido</b> (ex.: sacar R$ 100,00 → recebe R$ 99,00). Mínimo <b>R$ 2,00</b>.</p>'
+   +'<label>Valor bruto do saque (R$)</label><input id="vc-pro-saque-valor" type="number" min="2" step="0.01" inputmode="decimal" placeholder="Ex.: 100,00">'
+   +'<button type="button" id="vc-pro-solicitar-saque" style="width:100%;min-height:54px;margin-top:10px;background:#1a9e4b;color:#fff;border:0;border-radius:14px;font-weight:900">🏦 Solicitar saque</button>'
+   +'<p id="vc-pro-carteira-msg" class="vc-pro-msg"></p>',true)
+ +vcAccHtml('pro','vc-acc-pro-ultimo','📌 Último serviço fechado','etapas',
+   '<p>O cliente paga e o valor fica <b>retido com o administrador</b>. A <b>entrada fica disponível no início</b>; cada etapa confirmada libera aqui. No chamado: <b>original − desconto = líquido</b>, aceito já descontado.</p><div id="vc-pro-ultimo-servico"><p>Carregando…</p></div>',false)
+ +vcAccHtml('pro','vc-acc-pro-extrato','🧾 Extrato da carteira','histórico','<div id="vc-pro-extrato"><p>Carregando…</p></div>',false);
 }
+var vcProGraficoDados={disponivel:0,aLiberar:0,saque:0};
+function vcPintaGraficoPro(){var g=$('vc-pro-grafico');if(g)g.innerHTML=vcGraficoBarrasHtml('Minha carteira',[{rotulo:'Disponível',valor:vcProGraficoDados.disponivel,cor:'#35d07f'},{rotulo:'A liberar',valor:vcProGraficoDados.aLiberar,cor:'#ffd400'},{rotulo:'Saque',valor:vcProGraficoDados.saque,cor:'#5aa2ff'}])}
 function vcLigaCarteiraPro(){
  if(!vcTravaAberta('profissional')){vcLigaTrava('profissional',renderPro);return}
- vcLigaBotaoBloquear('profissional',renderPro);
+ vcLigaBotaoBloquear('profissional',renderPro);vcLigaAccordions();
  var disp=$('vc-pro-disponivel');if(!disp)return;
  function pintaCart(c){c=c||{};
-  disp.textContent='✅ Disponível: '+vcMoeda(c.disponivel);
-  var sp=$('vc-pro-saque-pend');if(sp)sp.textContent='🏦 Saque solicitado: '+vcMoeda(c.saqueSolicitado);
+  disp.textContent=vcMoeda(c.disponivel);vcProGraficoDados.disponivel=Number(c.disponivel)||0;vcProGraficoDados.saque=Number(c.saqueSolicitado)||0;vcPintaGraficoPro();
+  var sp=$('vc-pro-saque-pend');if(sp)sp.textContent=vcMoeda(c.saqueSolicitado);
   var ex=vcExtratoLista(c),box=$('vc-pro-extrato');
   if(box)box.innerHTML=ex.length?ex.slice(0,50).map(function(x){
    return '<div class="vc-cli-lanc"><div><b>'+esc(x.descricao||x.tipo)+'</b><br><small>'+vcDataHora(x.criadoEm)+
@@ -3320,7 +3366,7 @@ function vcLigaCarteiraPro(){
   var lista=Object.keys(escrows).map(function(k){return escrows[k]})
    .sort(function(a,b){return (b.criadoEm||0)-(a.criadoEm||0)});
   var aLiberar=lista.reduce(function(t,e){return t+vcEscrowResumo(e).retido},0);
-  var el=$('vc-pro-aliberar');if(el)el.textContent='🔒 A liberar: '+vcMoeda(aLiberar);
+  var el=$('vc-pro-aliberar');if(el)el.textContent=vcMoeda(aLiberar);vcProGraficoDados.aLiberar=aLiberar;vcPintaGraficoPro();
   var ult=$('vc-pro-ultimo-servico');
   if(ult)ult.innerHTML=lista.length?('<div class="vc-card"><b>📌 Último serviço fechado</b><br>'+
    esc(lista[0].descricao||'Serviço')+' • cliente '+esc(lista[0].clienteNome||'')+
@@ -4352,20 +4398,29 @@ function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<button
     var totalAguardando=escrowsAdmin.filter(function(e){return e.status==='aguardando-conferencia'}).reduce(function(t,e){return t+(Number(e.valorTotal)||0)},0);
     var totalSaques=saquesAdmin.reduce(function(t,x){return t+(Number(x.valor)||0)},0);
      var totalTaxasSaque=financeiros.filter(function(x){return x.tipo==='saque'}).reduce(function(t,x){return t+(Number(x.taxaManutencao)||0)},0);
-    h=vcTravaBotaoBloquearHtml('admin')+'<h4 class="vc-admin-titulo">Carteira do administrador <span>todo valor do profissional passa por aqui e libera por etapa</span></h4>'
-     +'<div class="vc-pro-stats"><span class="vc-pro-stat">🔒 Retido: '+vcMoeda(totalRetido)+'</span>'
-     +'<span class="vc-pro-stat">⏳ Pix a conferir: '+vcMoeda(totalAguardando+creditosPendentes.reduce(function(t,x){return t+x.valor},0))+'</span>'
-     +'<span class="vc-pro-stat">🏦 Saques a pagar (líquido): '+vcMoeda(totalSaques)+'</span>'
-      +'<span class="vc-pro-stat">🛠️ Taxas de saque p/ empresa: '+vcMoeda(totalTaxasSaque)+'</span></div>'
-     +'<h4>⏳ Créditos de clientes aguardando conferência</h4>';
+    var totalLiberado=escrowsAdmin.reduce(function(t,e){return t+vcEscrowResumo(e).liberado},0);
+    var totalEntradas=escrowsAdmin.reduce(function(t,e){return t+(Number(e.valorTotal)||0)},0);
+    var totalPixConferir=totalAguardando+creditosPendentes.reduce(function(t,x){return t+x.valor},0);
+    h=vcTravaBotaoBloquearHtml('admin')
+     +'<div class="vc-wallet"><div class="vc-wallet-top"><div><div class="vc-wallet-rotulo">🔒 Retido com o administrador</div>'
+     +'<div class="vc-wallet-saldo">'+vcMoeda(totalRetido)+'</div><div class="vc-wallet-sub">todo valor do profissional passa por aqui e libera por etapa</div></div>'
+     +'<span class="vc-wallet-selo">'+(creditosPendentes.length+saquesAdmin.length)+' pendente(s)</span></div>'
+     +'<div class="vc-wallet-grade">'
+     +vcWalletTile('⏳ Pix a conferir','',vcMoeda(totalPixConferir))
+     +vcWalletTile('🏦 Saques a pagar','',vcMoeda(totalSaques))
+     +vcWalletTile('✅ Já liberado','',vcMoeda(totalLiberado))
+     +vcWalletTile('🛠️ Taxas p/ empresa','',vcMoeda(totalTaxasSaque))
+     +'</div>'+vcGraficoBarrasHtml('Movimento da carteira',[{rotulo:'Entradas',valor:totalEntradas,cor:'#5aa2ff'},{rotulo:'Retido',valor:totalRetido,cor:'#ffd400'},{rotulo:'Liberado',valor:totalLiberado,cor:'#35d07f'},{rotulo:'Saques',valor:totalSaques,cor:'#ff9f43'}])
+     +'</div>';
      var acessosAdmin=[];try{var _ac=(res[2]&&res[2].val()&&res[2].val().acessos)||{};acessosAdmin=Object.keys(_ac).map(function(k){return _ac[k]}).sort(function(a,b){return (b.criadoEm||0)-(a.criadoEm||0)}).slice(0,12)}catch(e){}
-     h+='<h4>📷 Acessos recentes à carteira (conferência visual)</h4>';
+     h+='<div class="vc-acc" data-vc-acc-grupo="adm"><button type="button" class="vc-acc-btn" data-vc-acc="vc-acc-adm-acessos" aria-expanded="false"><span>📷 Acessos à carteira</span><span class="vc-acc-badge">'+acessosAdmin.length+' ▸</span></button><div class="vc-acc-painel" id="vc-acc-adm-acessos" hidden>';
      if(!acessosAdmin.length)h+='<p>Nenhum acesso registrado ainda. Cada destrave com PIN e selfie aparece aqui.</p>';
      acessosAdmin.forEach(function(x){h+='<div class="vc-card" style="display:flex;gap:12px;align-items:center">'+(x.fotoSelfie?'<img src="'+esc(x.fotoSelfie)+'" alt="Selfie de acesso" style="width:64px;height:80px;object-fit:cover;border-radius:10px">':'<span style="font-size:34px">⚠️</span>')+'<div><b>'+esc(x.nome||'Sem nome')+'</b> • '+esc(x.papel||'')+'<br><small>'+vcDataHora(x.criadoEm)+' • '+(x.metodo==='pin+selfie'?'PIN + selfie ao vivo':'⚠️ só PIN, sem câmera')+'</small></div></div>'});
 
+    h+='</div></div><div class="vc-acc" data-vc-acc-grupo="adm"><button type="button" class="vc-acc-btn" data-vc-acc="vc-acc-adm-creditos" aria-expanded="'+(creditosPendentes.length?'true':'false')+'"><span>⏳ Créditos a conferir</span><span class="vc-acc-badge">'+creditosPendentes.length+' '+(creditosPendentes.length?'▾':'▸')+'</span></button><div class="vc-acc-painel" id="vc-acc-adm-creditos"'+(creditosPendentes.length?'':' hidden')+'>';
     if(!creditosPendentes.length)h+='<p>Nenhum crédito pendente. Quando um cliente tocar em “Já paguei”, aparece aqui.</p>';
     creditosPendentes.forEach(function(v){h+='<div class="vc-card"><b>💰 '+esc(v.clienteNome)+'</b> — crédito de <b>'+vcMoeda(v.valor)+'</b><br><small>🕐 '+vcDataHora(v.criadoEm)+' • bônus ao confirmar: '+vcMoeda(vcBonusDeposito(v.valor))+(v.txid?' • código '+esc(v.txid):'')+'</small><br><span class="vc-cli-tag-pendente">⏳ aguardando conferência</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" data-cred-ok="'+esc(v.clienteUid)+'|'+esc(v.extratoId)+'">✓ Confirmar recebido</button><button type="button" class="vc-sec" data-cred-no="'+esc(v.clienteUid)+'|'+esc(v.extratoId)+'">✕ Recusar</button></div></div>'});
-    h+='<h4>🔒 Valores retidos por serviço/etapa</h4>';
+    h+='</div></div><div class="vc-acc" data-vc-acc-grupo="adm"><button type="button" class="vc-acc-btn" data-vc-acc="vc-acc-adm-retidos" aria-expanded="'+(creditosPendentes.length?'false':'true')+'"><span>🔒 Valores retidos / etapas</span><span class="vc-acc-badge">'+escrowsAdmin.length+' '+(creditosPendentes.length?'▸':'▾')+'</span></button><div class="vc-acc-painel" id="vc-acc-adm-retidos"'+(creditosPendentes.length?' hidden':'')+'>';
     if(!escrowsAdmin.length)h+='<p>Nenhum valor retido ainda. Pagamento de visita/serviço do cliente aparece aqui.</p>';
     escrowsAdmin.slice().reverse().forEach(function(e){var r=vcEscrowResumo(e);
      h+='<div class="vc-card"><b>💰 '+esc(e.descricao||'Serviço')+'</b><br><small>Cliente '+esc(e.clienteNome||'')+' → profissional '+esc(e.profissionalNome||'')+' • '+vcDataHora(e.criadoEm)+' • origem '+esc(e.origem||'')+'</small>'
@@ -4374,15 +4429,16 @@ function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<button
       +(r.retido>0&&r.liberado===0&&r.disponivel===0?'<button type="button" class="vc-sec" data-escrow-estornar="'+esc(e.id)+'" style="width:100%;min-height:50px;margin-top:6px">↩️ Estornar valor retido ao cliente</button>':'')
       +(e.pedidoId?'<button type="button" data-ped="'+esc(e.pedidoId)+'" style="width:100%;min-height:50px;margin-top:6px">💬 Abrir chat cliente/profissional</button>':'')
       +'</div>'});
-    h+='<h4>🏦 Saques solicitados pelos profissionais</h4>';
+    h+='</div></div><div class="vc-acc" data-vc-acc-grupo="adm"><button type="button" class="vc-acc-btn" data-vc-acc="vc-acc-adm-saques" aria-expanded="false"><span>🏦 Saques a pagar</span><span class="vc-acc-badge">'+saquesAdmin.length+' ▸</span></button><div class="vc-acc-painel" id="vc-acc-adm-saques" hidden>';
     if(!saquesAdmin.length)h+='<p>Nenhum saque aguardando pagamento.</p>';
     saquesAdmin.forEach(function(x){h+='<div class="vc-card"><b>👷 '+esc(x.profissionalNome||'Profissional')+'</b> — transferir líquido de <b>'+vcMoeda(x.valor)+'</b>'+((Number(x.taxaManutencao)||0)?'<br><small>Bruto '+vcMoeda(x.valorBruto)+' − taxa de manutenção '+vcMoeda(x.taxaManutencao)+' (empresa) = líquido '+vcMoeda(x.valor)+'</small>':'')+'<br><small>🕐 '+vcDataHora(x.criadoEm)+'</small><button type="button" data-saque-pago="'+esc(x.id)+'" style="width:100%;min-height:52px;margin-top:8px">✓ Marcar saque líquido como pago</button></div>'});
+    h+='</div></div>';
    }
    else if(vcAdminAba==='atividades'){h='<h4 class="vc-admin-titulo">Últimas atividades <span>'+itens.length+' pedidos • da mensagem mais recente para a mais antiga</span></h4>';if(!itens.length)h+='<p>Nenhuma atividade ainda.</p>';itens.forEach(function(v){h+=vcCartaoPedidoAdmin(v)})}
    else{h='<h4 class="vc-admin-titulo">Profissionais <span>'+pros.length+' cadastros • '+on+' online</span></h4>';if(!pros.length)h+='<p>Nenhum profissional cadastrado ainda.</p>';pros.forEach(function(v){h+=vcCartaoProAdmin(v)})}
    var list=$('vc-list');if(!list)return;list.innerHTML=h;
    if(vcAdminAba==='creditos'&&!vcTravaAberta('admin'))vcLigaTrava('admin',renderAdmin);
-   vcLigaBotaoBloquear('admin',renderAdmin);
+   vcLigaBotaoBloquear('admin',renderAdmin);vcLigaAccordions();
    Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-ok').split('|');if(!confirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){if(!res.committed)alert('Este crédito já foi confirmado ou recusado. Atualizando a lista.');renderAdmin()}).catch(function(){b.disabled=false;alert('Não consegui confirmar agora. Confira a conexão e tente de novo — nada foi alterado.')})}});
@@ -4567,6 +4623,41 @@ body.modal-open #vc-chat-btn,body.modal-open .bottom,body.modal-open .nb-sticky{
 .vc-cli-lanc small{color:#455a6b}
 .vc-cli-tag-pendente{background:#fff3cd;border:1px solid #ffd400;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;color:#4a3b00}
 .vc-cli-tag-ok{background:#e6f6ec;border:1px solid #1a9e4b;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;color:#087f23}
+</style>
+<style id="vc-carteiras-compacto-20261217">
+/* Carteiras estilo painel de pagamento: compacto, apertou aparece */
+#vc-voz-painel-cliente,#vc-voz-painel-pro,#vc-voz-painel-admin{min-height:48px!important;font-size:15px!important;margin:2px 0 8px!important;border-radius:12px!important}
+[id^="vc-trava-"][id$="-bloquear"]{min-height:42px!important;margin:0 0 8px!important;font-size:14px!important}
+.vc-wallet{background:linear-gradient(135deg,#0b2343,#143d70);color:#fff;border-radius:18px;padding:13px 14px;margin:6px 0 10px;border-left:6px solid #ffd400;box-shadow:0 6px 18px rgba(11,35,67,.25)}
+.vc-wallet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vc-wallet-rotulo{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#cfe0f5}
+.vc-wallet-saldo{font-size:32px;font-weight:900;color:#ffd400;line-height:1.05}
+.vc-wallet-sub{font-size:13px;color:#eaf1fb}
+.vc-wallet-selo{background:rgba(255,212,0,.18);border:1px solid #ffd400;color:#ffd400;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;white-space:nowrap}
+.vc-wallet-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.vc-wallet-tile{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:13px;padding:9px 11px;min-width:0}
+.vc-wallet-tile small{display:block;color:#cfe0f5;font-size:12px;font-weight:700}
+.vc-wallet-tile strong{display:block;font-size:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-grafico{margin-top:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:13px;padding:10px 11px}
+.vc-grafico h5{margin:0 0 8px;font-size:13px;color:#cfe0f5;text-transform:uppercase;letter-spacing:.04em}
+.vc-barra{display:grid;grid-template-columns:74px 1fr 82px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
+.vc-barra span{color:#eaf1fb;font-weight:700;white-space:nowrap}
+.vc-barra b{text-align:right;color:#fff;white-space:nowrap;font-size:12px}
+.vc-barra-trilho{height:12px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden}
+.vc-barra-fill{height:100%;border-radius:999px;min-width:4px;transition:width .35s}
+.vc-wallet-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.vc-wallet-acoes button{min-height:48px!important;margin:0!important;font-size:15px!important}
+.vc-acc{margin:8px 0}
+.vc-acc-btn{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#0b2343;border:1px solid #dbe5f2;border-left:5px solid #ffd400;border-radius:14px;padding:10px 13px;font-size:16px;font-weight:900;text-align:left;box-shadow:0 2px 8px rgba(11,35,67,.07);margin:0!important}
+.vc-acc-btn .vc-acc-badge{background:#0b2343;color:#ffd400;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;white-space:nowrap}
+.vc-acc-btn[aria-expanded="true"]{background:#0b2343;color:#fff}
+.vc-acc-btn[aria-expanded="true"] .vc-acc-badge{background:#ffd400;color:#0b2343}
+.vc-acc-painel{background:#fff;border:1px solid #dbe5f2;border-top:0;border-radius:0 0 14px 14px;padding:12px;max-height:44dvh;overflow:auto;overscroll-behavior:contain}
+.vc-acc-painel[hidden]{display:none!important}
+.vc-acc-painel .vc-pro-secao{box-shadow:none;border:0;border-left:0;margin:0;padding:0}
+.vc-acc-painel h4{margin:0 0 8px;color:#0b2343}
+.vc-acc-painel p{margin:6px 0}
+@media(max-width:380px){.vc-wallet-saldo{font-size:28px}.vc-barra{grid-template-columns:62px 1fr 74px}.vc-wallet-tile strong{font-size:16px}}
 </style>
 </body>
 </html>
