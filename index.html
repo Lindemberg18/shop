@@ -2105,9 +2105,9 @@ function vcIconeCli(){return L.divIcon({className:'',html:vcPinHtmlCli(),iconSiz
    segue o mesmo padrão de exibição. */
 function vcNomeLimpo(nome,alternativo){
  var n=String(nome||'').replace(/\s+/g,' ').trim();
- var interno=/\b(teste|test|gps|prova|mapa|rota|filial|matriz)\b/i.test(n)||/^[A-Za-z]\s*\d+$/.test(n)||/^(profissional|cliente)(\s+\d+)?$/i.test(n);
+ var interno=/\b(teste|test|gps|prova|mapa|rota|filial|matriz|administrador|administracao)\b/i.test(n)||/^[A-Za-z]\s*\d+$/.test(n)||/^(profissional|cliente)(\s+\d+)?$/i.test(n);
  if(!interno&&n)return n;
- var resto=n.replace(/\b(profissional|cliente|teste|test|gps|prova|mapa|rota|filial|matriz)\b/gi,' ').replace(/\b\d+\b/g,' ').replace(/\s+/g,' ').trim();
+ var resto=n.replace(/\b(profissional|cliente|teste|test|gps|prova|mapa|rota|filial|matriz|administrador|administracao)\b/gi,' ').replace(/[()—-]+/g,' ').replace(/\b\d+\b/g,' ').replace(/\s+/g,' ').trim();
  if(resto&&resto.length>2&&!/^[A-Za-z]$/.test(resto))return resto;
  return alternativo||'Profissional';
 }
@@ -2147,6 +2147,30 @@ function vcCartaoPedidoAdmin(v){
   +'<button class="vc-sec vc-pro-acao" data-ped="'+v.id+'">Abrir conversa</button></div>';
 }
 
+
+function vcSeloStatusPedido(p){
+ var st=String((p&&p.status)||'');
+ if(st==='aceito')return '<span class="vc-selo vc-selo-aprovado">✓ Aceito</span>';
+ if(st==='cancelado')return '<span class="vc-selo vc-selo-cancelado">✕ Cancelado</span>';
+ return '<span class="vc-selo vc-selo-aguardando">⏳ Aguardando confirmação</span>';
+}
+function vcCartaoConversa(v,modo){
+ var p=v.ped||{},chamado=modo==='chamado';
+ var nomePro=vcNomeLimpo((p.filialEscolhida&&p.filialEscolhida.nome)||p.profissionalNome,'Viana Construção');
+ var nomeCli=vcNomeLimpo(p.clienteNome,'Cliente');
+ var titulo=chamado?nomeCli:nomePro;
+ var sub=(p.categoria||'Serviço')+((p.filialEscolhida&&p.filialEscolhida.bairro)?' • '+p.filialEscolhida.bairro:([p.bairro,p.cidade].filter(Boolean).length?' • '+[p.bairro,p.cidade].filter(Boolean).join(', '):''));
+ var presenca=(!chamado&&v.pro)?vcSeloPresenca(v.pro):'';
+ return '<div class="vc-card vc-pro-card vc-conv-card">'
+  +'<div class="vc-pro-topo">'+vcAvatarHtml(titulo,chamado?'':p.profissionalFoto,'vc-ava-mini',{categoria:(p.filialEscolhida&&p.filialEscolhida.categoria)||p.categoria,categorias:(p.filialEscolhida&&p.filialEscolhida.categorias)||p.categorias})
+  +'<div class="vc-pro-id"><b>'+esc(titulo)+'</b><span>'+esc(sub)+'</span></div>'+presenca+'</div>'
+  +'<div class="vc-pro-selos">'+vcSeloStatusPedido(p)+'</div>'
+  +(p.descricao?'<p class="vc-pedido-desc">'+esc(vcTextoLimpo(p.descricao))+'</p>':'')
+  +(p.resumoCaderno?'<p class="vc-pedido-desc"><small>Caderno: '+esc(p.resumoCaderno)+'</small></p>':'')
+  +vcLinhaDatas(p,v.ult)
+  +(chamado&&p.status!=='aceito'&&p.status!=='cancelado'?'<button class="vc-pro-acao" data-acc="'+v.id+'">Aceitar chamado</button>':'')
+  +'<button class="'+(chamado?'vc-sec ':'')+'vc-pro-acao vc-abrir-conv" data-ped="'+v.id+'">💬 Abrir conversa</button></div>';
+}
 function statusOf(p){var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
 
 /* Leaflet: CSS+JS com reserva (gerente 2026-12-16: mapa não aparecia — faltava o CSS
@@ -2589,7 +2613,7 @@ function vcCmpRecente(a,b){
 function vcLinhaDatas(ped,ult){
  ult=ult||vcUltimaDoPedido(ped);
  var h='<br><span class="vc-datas">🕐 Última mensagem: <b>'+(ult.ts?vcFmtDataHora(ult.ts):'data não registrada')+'</b>';
- if(ult.autor)h+=' — '+esc(ult.autor);
+ if(ult.autor)h+=' — '+esc(vcNomeLimpo(ult.autor,'Cliente'));
  if(ult.texto)h+='<br>“'+esc(ult.texto)+'”';
  h+='<br>Pedido criado em: <b>'+(vcTs(ped&&ped.criadoEm)?vcFmtDataHora(ped.criadoEm):'data não registrada')+'</b></span>';
  return h;
@@ -2648,13 +2672,16 @@ function meusPedidos(){
    });
    try{localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(validos.map(function(v){return v.id})))}catch(e){}
    if(!validos.length){vazio(falhas?'Algumas conversas antigas deste aparelho não pertencem a esta conta e foram ignoradas.':'');return}
-   Promise.all(validos.map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
+   Promise.all(validos.map(function(v){
+     var pu=v.ped&&v.ped.profissionalUid;
+     var pres=pu?db.ref('profissionais/'+pu).once('value').then(function(s){v.pro=s.val()||null}).catch(function(){v.pro=null}):Promise.resolve();
+     return Promise.all([vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)}),pres]);
+   })).then(function(){
    if(seq!==vcMeusSeq||(currentPedido&&currentPedido!==aberto)||$('vc-wa'))return;
    validos.sort(vcCmpRecente);
-   var h=header('Minhas conversas')+'<p>Suas conversas ficam guardadas aqui, da mensagem mais recente para a mais antiga. Toque para continuar, ou escolha outro profissional sem perder esta conversa.</p><div class="vc-conv-acoes"><button id="vc-meus-outro" type="button">👷 Escolher outro profissional</button></div>';
-   validos.forEach(function(v){var p=v.ped;
-     h+='<div class="vc-card"><b>'+esc(p.categoria||'Serviço')+'</b> com '+esc(vcNomeLimpo(p.profissionalNome,'Viana Construção'))+'<br>'+esc(vcTextoLimpo(p.descricao||''))+'<br>Status: '+esc(p.status||'')+vcLinhaDatas(p,v.ult)+'<br><button data-ped="'+v.id+'">Abrir conversa</button></div>'});
-   h+='<button class="vc-sec" id="vc-meus-voltar" type="button">Voltar ao painel</button>';
+   var h=header('Minhas conversas')+'<p class="vc-conv-intro">Suas conversas ficam guardadas aqui, da mensagem mais recente para a mais antiga. Toque para continuar, ou escolha outro profissional sem perder esta conversa.</p><div class="vc-conv-acoes"><button id="vc-meus-outro" type="button">👷 Escolher outro profissional</button><button class="vc-sec" id="vc-meus-voltar" type="button">Voltar ao painel</button></div>';
+   h+='<h4 class="vc-admin-titulo">Conversas <span>'+validos.length+' guardada'+(validos.length===1?'':'s')+'</span></h4>';
+   validos.forEach(function(v){h+=vcCartaoConversa(v,'cliente')});
    body.innerHTML=h;bindOut();
    $('vc-meus-voltar').onclick=function(){renderClient()};var mo=$('vc-meus-outro');if(mo)mo.onclick=function(){renderClient();abrirMapaFiliais('Pedreiro','Teresina','')};
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){
@@ -3193,9 +3220,9 @@ function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profis
   Promise.all(itens.map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
    var list=$('vc-list');if(!list)return;
    itens.sort(vcCmpRecente);
-   var h='<h4>Chamados para você</h4><p>Da mensagem mais recente para a mais antiga.</p>';
+   var h='<h4 class="vc-admin-titulo">Chamados para você <span>da mensagem mais recente para a mais antiga</span></h4>';
    if(!itens.length)h+='<p>Nenhum chamado ainda.</p>';
-   itens.forEach(function(v){var p=v.ped;h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> — '+esc(vcNomeLimpo(p.clienteNome,'Cliente'))+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br>'+esc(vcTextoLimpo(p.descricao||''))+(p.resumoCaderno?'<br><small>Caderno: '+esc(p.resumoCaderno)+'</small>':'')+'<br>Status: '+esc(p.status)+vcLinhaDatas(p,v.ult)+'<br><button data-acc="'+v.id+'">Aceitar</button><button class="vc-sec" data-ped="'+v.id+'">Abrir conversa</button></div>'});
+   itens.forEach(function(v){h+=vcCartaoConversa(v,'chamado')});
    list.innerHTML=h;
    Array.prototype.forEach.call(list.querySelectorAll('[data-acc]'),function(b){b.onclick=function(){db.ref('pedidos/'+b.getAttribute('data-acc')).update({status:'aceito',aceitoEm:Date.now(),ultimaAtividadeEm:Date.now(),visitaStatus:'aguardando-pagamento'})}});
    Array.prototype.forEach.call(list.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
@@ -3322,6 +3349,12 @@ body.modal-open #vc-chat-btn,body.modal-open .bottom,body.modal-open .nb-sticky{
 @media(max-width:420px){#vc-chat .vc-pro-topo{align-items:flex-start}#vc-chat .vc-presenca{padding:6px 9px;font-size:11.5px}}
 </style>
 
+
+<style id="vc-minhas-conversas-20261217">
+#vc-chat .vc-conv-intro{color:#455a6b;line-height:1.5;margin:4px 0 10px}
+#vc-chat .vc-conv-card .vc-abrir-conv{min-height:56px;font-size:17px;font-weight:900}
+#vc-chat .vc-conv-acoes button{min-height:52px}
+</style>
 <!-- Contagem de visitas Vercel Web Analytics -->
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
