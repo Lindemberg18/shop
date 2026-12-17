@@ -461,6 +461,32 @@ body.modal-open{overflow:hidden}
 .calc-audio-btn.playing .calc-audio-bars i:nth-child(4){animation-delay:.36s}.calc-audio-btn.playing .calc-audio-bars i:nth-child(5){animation-delay:.48s}
 @keyframes vcBar{from{height:6px}to{height:26px}}
 .vc-speak-btn{margin:0 0 14px}
+
+/* Vídeo de orientação do serviço (gerente, 16/12/2026): narração da Raquel + animação das etapas, sem arquivo pesado */
+.vc-video{border-radius:18px;overflow:hidden;background:#071a33;color:#fff;margin:0 0 16px;box-shadow:0 14px 34px rgba(7,26,51,.25)}
+.vc-video-screen{position:relative;min-height:330px;padding:20px 18px 18px;background:radial-gradient(circle at 85% 12%,rgba(245,183,49,.28),transparent 34%),linear-gradient(145deg,#0b2343,#071a33 62%,#0d2c52)}
+.vc-video-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:34px 34px;pointer-events:none}
+.vc-video-screen:after{content:"";position:absolute;left:-20%;right:-20%;bottom:54px;height:2px;background:repeating-linear-gradient(90deg,#f5b731 0 14px,transparent 14px 26px);opacity:.55;animation:vcVideoLine 5s linear infinite}
+@keyframes vcVideoLine{to{transform:translateX(52px)}}
+.vc-video-top{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:11px;font-weight:900;letter-spacing:.12em;color:#ffd76a}
+.vc-video-scene{position:relative;z-index:1;display:grid;grid-template-columns:86px 1fr;gap:16px;align-items:center;margin-top:22px}
+.vc-video-avatar{width:86px;height:86px;border-radius:50%;background:#f5b731;display:flex;align-items:center;justify-content:center;font-size:46px;border:4px solid rgba(255,255,255,.85);box-shadow:0 10px 24px rgba(0,0,0,.28);animation:vcVideoPulse 2.2s ease-in-out infinite}
+@keyframes vcVideoPulse{50%{transform:translateY(-4px) scale(1.03)}}
+.vc-video-scene h3{margin:0 0 7px;font-size:clamp(21px,5vw,30px);line-height:1.15;color:#fff}
+.vc-video-scene p{margin:0;color:#dbe7f5;font-size:14px;line-height:1.5}
+.vc-video-caption{position:relative;z-index:1;margin-top:18px;background:rgba(255,255,255,.96);color:#10233d;border-radius:14px;padding:13px 15px;font-size:15px;line-height:1.55;font-weight:650;min-height:76px}
+.vc-video-steps{position:relative;z-index:1;display:flex;gap:6px;margin-top:16px}
+.vc-video-steps i{height:6px;flex:1;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.vc-video-steps i.on{background:#f5b731}
+.vc-video-controls{display:flex;align-items:center;gap:10px;padding:14px;background:#fff;color:#10233d}
+.vc-video-play{width:58px;height:58px;flex:0 0 auto;border:0;border-radius:50%;background:#f5b731;color:#071a33;font-size:24px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(245,183,49,.4)}
+.vc-video-nav{width:44px;height:44px;flex:0 0 auto;border:1px solid #d7e0ec;border-radius:50%;background:#f5f8fc;color:#0b2343;font-size:20px;cursor:pointer}
+.vc-video-progress{flex:1;min-width:70px;accent-color:#f5b731}
+.vc-video-time{font-size:12px;font-weight:800;color:#52657c;white-space:nowrap}
+.vc-video-roteiro{margin:0 0 16px;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:#f8fafc}
+.vc-video-roteiro summary{cursor:pointer;font-weight:900;color:var(--navy)}
+.vc-video-roteiro li{margin:8px 0;line-height:1.55;color:var(--ink-2);font-size:13.5px}
+@media(max-width:560px){.vc-video-screen{min-height:360px;padding:17px 14px}.vc-video-scene{grid-template-columns:64px 1fr;gap:12px}.vc-video-avatar{width:64px;height:64px;font-size:34px}.vc-video-controls{gap:7px;padding:11px}.vc-video-play{width:52px;height:52px}.vc-video-nav{width:40px;height:40px}.vc-video-time{display:none}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
@@ -539,6 +565,54 @@ body.modal-open{overflow:hidden}
 #vc-mu-add-caderno{width:100%;min-height:58px;margin-top:12px;border-radius:16px;border:0;background:#1a9e4b;color:#fff;font-weight:900;font-size:17px;padding:12px}
 #vc-mu-add-caderno:disabled{background:#9db3c6;color:#fff}
 #vc-mu-ver-caderno{width:100%;min-height:54px;margin-top:10px;border-radius:16px;border:2px solid #0b2343;background:#fff;color:#0b2343;font-weight:900;font-size:16px;padding:12px}
+</style>
+
+<style id="vc-design-calculadora-20261216">
+/* Design calculadora gerente 16/12: organizado, profissional, celular */
+#calculadora{background:linear-gradient(180deg,#eef3f9,#f7f9fc);padding-bottom:190px}
+#calculadora .calc-toolbar{top:8px;z-index:20;background:rgba(255,255,255,.97);border:1px solid #dbe5f0;border-radius:18px;padding:14px;box-shadow:0 10px 28px rgba(11,35,67,.10);backdrop-filter:blur(8px)}
+#calculadora .calc-search input{min-height:54px;border-radius:14px;border:1.5px solid #cbd9ea;background-color:#f4f8fc;font-size:16px}
+#calcChips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#calcChips::-webkit-scrollbar{display:none}
+#calculadora .calc-chip{flex:0 0 auto;border-radius:999px;min-height:44px;padding:10px 15px;background:#fff}
+#calculadora .calc-chip.active{background:#0b2343;color:#ffd400;border-color:#0b2343}
+#calculadora .calc-count{margin:8px 2px 0;color:#52657d}
+#calcCards{display:grid;gap:16px}
+#calcCards .svc{background:#fff;border:1px solid #dbe5f0;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(11,35,67,.07);gap:12px;overflow:hidden;position:relative}
+#calcCards .svc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#ffd400,#0b3d91)}
+#calcCards .svc-card-meta{justify-content:flex-start}
+#calcCards .svc-category{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#eaf1fa;color:#0b3d91;padding:6px 10px;font-size:11px}
+#calcCards .svc-source-tag{border-radius:999px;padding:5px 9px}
+#calcCards .svc-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+#calcCards .svc h4{font-size:18px;line-height:1.3;letter-spacing:-.01em;color:#0b2343}
+#calcCards .svc-price{background:#fff7cf;border:1px solid #ffe36e;border-radius:14px;padding:9px 11px;min-width:104px}
+#calcCards .svc-price strong{font-size:20px;color:#0b2343;white-space:nowrap}
+#calcCards .svc-price small{display:block;margin-top:3px;line-height:1.3;color:#5c6b80}
+#calcCards .svc-controls{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;margin-top:4px;padding-top:14px;border-top:1px solid #e6edf5}
+#calcCards .svc-controls:has([data-visita-chat]){grid-template-columns:1fr}
+#calcCards .field label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#52657d}
+#calcCards .field input,#calcCards .stepper input{min-height:54px;border-radius:13px;border:1.5px solid #cbd9ea;background:#f8fbfe;font-size:17px;font-weight:700;color:#0b2343}
+#calcCards .stepper{display:grid;grid-template-columns:48px 1fr 48px;gap:7px}
+#calcCards .stepper button{min-height:54px;border-radius:13px;border:1.5px solid #cbd9ea;background:#eef4fb;color:#0b2343;font-size:22px;font-weight:800}
+#calcCards .faixa{margin:0;background:#f4f8fc;border:1px solid #dbe5f0;border-radius:14px;padding:13px;font-size:14px;line-height:1.55;color:#33465f}
+#calcCards [data-visita-chat]{width:100%;min-height:58px;border-radius:15px;background:#0b3d91;color:#fff;border:2px solid #ffd400;font-size:16px;line-height:1.3;padding:13px 16px}
+#calcCards .svc-foot{display:grid;gap:12px;margin-top:2px;padding-top:14px;border-top:1px solid #e6edf5}
+#calcCards .svc-sub{display:flex;align-items:center;justify-content:space-between;background:#f4f8fc;border-radius:13px;padding:11px 13px}
+#calcCards .svc-sub strong{font-size:20px}
+#calcCards .svc-card-actions{display:grid;grid-template-columns:38% 1fr;gap:10px;min-width:0}
+#calcCards .svc-detail-btn,#calcCards .add-btn{min-height:54px;border-radius:14px;font-size:15px;padding:12px 10px}
+#calcCards .svc-detail-btn{background:#fff;border:1.5px solid #0b3d91;color:#0b3d91}
+#calcCards .add-btn{background:#0b2343;color:#ffd400;border:0;font-weight:800}
+#calcCards .area-calc{border:1px dashed #b9cadd;border-radius:14px;padding:11px 13px;background:#fbfdff}
+.calc-pagination{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:20px 0 8px}
+.calc-pagination button{min-height:46px;border-radius:12px;border:1px solid #cbd9ea;background:#fff;padding:9px 13px;font-weight:800;color:#0b2343}
+.calc-pagination button.active{background:#0b2343;color:#ffd400}
+#vc-chat-btn{right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));min-height:54px;padding:12px 15px;font-size:16px}
+body:has(.nb-sticky.show) #vc-chat-btn,body.vc-com-caderno #vc-chat-btn{bottom:calc(154px + env(safe-area-inset-bottom,0px))}
+.vc-detail-dialog{border-radius:22px 22px 0 0;overflow:hidden}
+.vc-detail-top{background:#0b2343;color:#fff;padding:20px}
+.vc-detail-body{padding:18px;line-height:1.65}
+@media(max-width:430px){#calcCards .svc{padding:16px 15px 16px 18px}#calcCards .svc-top{grid-template-columns:minmax(0,1fr) auto}#calcCards .svc-price{min-width:96px;padding:8px 9px}#calcCards .svc-price strong{font-size:18px}#calcCards .svc h4{font-size:17px}#calcCards .svc-controls{grid-template-columns:1fr 1.2fr;gap:10px}#vc-chat-btn{font-size:15px;padding:11px 13px}}
 </style>
 </head>
 <body>
@@ -1099,6 +1173,7 @@ function vcSetBtn(btn,on){
   var sm=btn.querySelector('.calc-audio-text small');if(sm)sm.textContent=on?'Falando… toque para pausar':'Toque para ouvir tudo';
 }
 function stopServiceSpeech(){
+  if(typeof vcVideoStopTimer==='function')vcVideoStopTimer();
   vcSpeakingId=null;
   if(vcAudio){try{vcAudio.pause();}catch(e){}}
   document.querySelectorAll('.vc-speak-btn.playing').forEach(function(b){vcSetBtn(b,false);});
@@ -1113,15 +1188,114 @@ function speakServiceDetails(id,btn){
   vcAudio.onerror=function(){vcSpeakingId=null;vcSetBtn(btn,false);};
   var p=vcAudio.play();if(p&&p.catch)p.catch(function(){vcSpeakingId=null;vcSetBtn(btn,false);});
 }
+
+/* Vídeo de orientação: cenas montadas da descrição/equipe/etapas de cada serviço.
+   A narração é o áudio já gravado na voz da Raquel; a animação acompanha o tempo do áudio. */
+var vcVideo=null,vcVideoTimer=null;
+function vcVideoIcon(text){
+  var t=(text||'').toLowerCase();
+  if(/telha|telhado|calha|rufo|cumeeira|goteira/.test(t))return '🏠';
+  if(/elétr|eletr|tomada|disjuntor|fio|cabo|ilumina/.test(t))return '⚡';
+  if(/hidrául|hidraul|encan|água|esgoto|cano|tubula|caixa/.test(t))return '💧';
+  if(/pintura|tinta|massa|verniz|esmalte/.test(t))return '🎨';
+  if(/piso|porcelanato|cerâmica|ceramica|azulejo|pastilha|rejunte/.test(t))return '🧱';
+  if(/ferro|armação|armacao|concreto|fundação|fundacao|viga|pilar|laje/.test(t))return '🏗️';
+  if(/madeira|carpint|porta|janela|vidro/.test(t))return '🪟';
+  if(/forro|gesso|drywall/.test(t))return '📐';
+  if(/teste|confer|entrega|limpeza|libera/.test(t))return '✅';
+  if(/segurança|seguranca|proteção|protecao|epi/.test(t))return '🦺';
+  return '👷';
+}
+function vcVideoScenes(d){
+  var scenes=[{title:d.name,sub:'Equipe: '+d.professional,caption:d.description,icon:'👷'}];
+  (d.stages||[]).forEach(function(stage){
+    scenes.push({title:stage.title,sub:stage.days||'Etapa do serviço',caption:(stage.steps||[]).join(' '),steps:stage.steps||[],icon:vcVideoIcon(stage.title+' '+(stage.steps||[]).join(' '))});
+  });
+  scenes.push({title:'Conferência final e entrega',sub:'Ordem certa, sem retrabalho',caption:'Cronograma de referência: '+d.duration+' Confira cada etapa antes de liberar a próxima. Material separado da mão de obra, salvo indicação contrária no nome do serviço.',icon:'✅'});
+  var total=0;scenes.forEach(function(sc){sc.weight=Math.max(80,(sc.title+' '+sc.caption).length);total+=sc.weight;});
+  var acc=0;scenes.forEach(function(sc){sc.start=acc/total;acc+=sc.weight;sc.end=acc/total;});
+  return scenes;
+}
+function vcVideoFmt(sec){if(!isFinite(sec)||sec<0)sec=0;var m=Math.floor(sec/60),ss=Math.floor(sec%60);return m+':'+(ss<10?'0':'')+ss;}
+function vcVideoRender(idx,frac){
+  if(!vcVideo)return;
+  idx=Math.max(0,Math.min(vcVideo.scenes.length-1,idx));vcVideo.idx=idx;
+  var sc=vcVideo.scenes[idx];
+  var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v;};
+  set('vcVideoCount','CENA '+(idx+1)+' DE '+vcVideo.scenes.length);
+  set('vcVideoIcon',sc.icon);set('vcVideoTitle',sc.title);set('vcVideoSub',sc.sub);
+  var cap=sc.caption;
+  if(sc.steps&&sc.steps.length&&typeof frac==='number'){
+    var local=(frac-sc.start)/Math.max(.0001,(sc.end-sc.start));
+    var si=Math.max(0,Math.min(sc.steps.length-1,Math.floor(local*sc.steps.length)));
+    cap=sc.steps[si];
+  }
+  set('vcVideoCaption',cap);
+  document.querySelectorAll('#vcVideoSteps i').forEach(function(el,i){el.classList.toggle('on',i<=idx);});
+}
+function vcVideoUpdate(){
+  if(!vcVideo||!vcAudio)return;
+  var dur=vcAudio.duration,cur=vcAudio.currentTime||0;
+  var frac=(dur&&isFinite(dur)&&dur>0)?cur/dur:(vcVideo.pendingFrac||0);
+  var idx=vcVideo.scenes.length-1;
+  for(var i=0;i<vcVideo.scenes.length;i++){if(frac<vcVideo.scenes[i].end){idx=i;break;}}
+  vcVideoRender(idx,frac);
+  var bar=document.getElementById('vcVideoProgress');if(bar&&document.activeElement!==bar)bar.value=Math.round(frac*1000);
+  var time=document.getElementById('vcVideoTime');if(time)time.textContent=vcVideoFmt(cur)+' / '+vcVideoFmt(dur);
+  var play=document.getElementById('vcVideoPlay');if(play)play.textContent=vcAudio.paused?'▶':'❚❚';
+}
+function vcVideoStopTimer(){if(vcVideoTimer){clearInterval(vcVideoTimer);vcVideoTimer=null;}}
+function vcVideoToggle(id){
+  if(vcSpeakingId===id&&vcAudio){
+    if(vcAudio.paused){var p=vcAudio.play();if(p&&p.catch)p.catch(function(){});}
+    else vcAudio.pause();
+    setTimeout(vcVideoUpdate,60);return;
+  }
+  stopServiceSpeech();
+  vcAudio=new Audio(serviceAudioUrl(id));vcSpeakingId=id;
+  if(vcVideo&&vcVideo.pendingFrac){vcAudio.addEventListener('loadedmetadata',function(){try{vcAudio.currentTime=vcVideo.pendingFrac*vcAudio.duration;}catch(e){}});}
+  vcAudio.addEventListener('timeupdate',vcVideoUpdate);
+  vcAudio.addEventListener('loadedmetadata',vcVideoUpdate);
+  vcAudio.addEventListener('ended',function(){vcSpeakingId=null;vcVideoStopTimer();vcVideoRender(vcVideo?vcVideo.scenes.length-1:0,1);var b=document.getElementById('vcVideoPlay');if(b)b.textContent='▶';});
+  vcAudio.addEventListener('error',function(){var c=document.getElementById('vcVideoCaption');if(c)c.textContent='Não consegui tocar a narração neste aparelho agora. O roteiro completo está logo abaixo do vídeo.';});
+  var p2=vcAudio.play();if(p2&&p2.catch)p2.catch(function(){});
+  vcVideoStopTimer();vcVideoTimer=setInterval(vcVideoUpdate,250);vcVideoUpdate();
+}
+function vcVideoSeek(frac){
+  if(!vcVideo)return;frac=Math.max(0,Math.min(1,frac));vcVideo.pendingFrac=frac;
+  if(vcAudio&&vcAudio.duration&&isFinite(vcAudio.duration)){try{vcAudio.currentTime=frac*vcAudio.duration;}catch(e){}}
+  var idx=vcVideo.scenes.length-1;for(var i=0;i<vcVideo.scenes.length;i++){if(frac<vcVideo.scenes[i].end){idx=i;break;}}
+  vcVideoRender(idx,frac);
+}
+function vcVideoGo(delta){
+  if(!vcVideo)return;var idx=Math.max(0,Math.min(vcVideo.scenes.length-1,(vcVideo.idx||0)+delta));
+  vcVideoSeek(vcVideo.scenes[idx].start+.001);
+}
+function vcVideoHtml(d,id){
+  vcVideo={id:id,scenes:vcVideoScenes(d),idx:0,pendingFrac:0};
+  var first=vcVideo.scenes[0];
+  var h='<section class="vc-video" aria-label="Vídeo de orientação do serviço"><div class="vc-video-screen">'
+    +'<div class="vc-video-top"><span>🎬 VÍDEO DE ORIENTAÇÃO</span><span id="vcVideoCount">CENA 1 DE '+vcVideo.scenes.length+'</span></div>'
+    +'<div class="vc-video-scene"><div class="vc-video-avatar" id="vcVideoIcon">'+first.icon+'</div><div><h3 id="vcVideoTitle">'+esc(first.title)+'</h3><p id="vcVideoSub">'+esc(first.sub)+'</p></div></div>'
+    +'<div class="vc-video-caption" id="vcVideoCaption">'+esc(first.caption)+'</div>'
+    +'<div class="vc-video-steps" id="vcVideoSteps">'+vcVideo.scenes.map(function(){return '<i></i>';}).join('')+'</div></div>'
+    +'<div class="vc-video-controls"><button type="button" class="vc-video-nav" data-video-prev aria-label="Cena anterior">‹</button>'
+    +'<button type="button" class="vc-video-play" id="vcVideoPlay" data-video-play="'+id+'" aria-label="Assistir vídeo de orientação narrado pela Raquel">▶</button>'
+    +'<button type="button" class="vc-video-nav" data-video-next aria-label="Próxima cena">›</button>'
+    +'<input class="vc-video-progress" id="vcVideoProgress" data-video-progress type="range" min="0" max="1000" value="0" aria-label="Progresso do vídeo">'
+    +'<span class="vc-video-time" id="vcVideoTime">0:00 / 0:00</span></div></section>'
+    +'<details class="vc-video-roteiro"><summary>Roteiro do vídeo — ordem certinha do trabalho</summary><ol>'
+    +vcVideo.scenes.map(function(sc){return '<li><strong>'+esc(sc.title)+'</strong> — '+esc(sc.caption)+'</li>';}).join('')
+    +'</ol></details>';
+  return h;
+}
 function openServiceDetails(id){
   var d=detailFor(id);if(!d)return;modalServiceId=id;ensureDetailModal();
   var modal=document.getElementById('serviceDetailModal');
   document.getElementById('vcDetailTitle').textContent=d.name;
   document.getElementById('vcDetailIntro').textContent=d.description;
   document.getElementById('vcDetailFacts').innerHTML='<div><small>PROFISSIONAL</small><strong>'+esc(d.professional)+'</strong></div><div><small>UNIDADE</small><strong>'+esc(d.unit)+'</strong></div><div><small>'+(id==='visita-tecnica'?'VALOR CONFORME A DISTÂNCIA':'MÃO DE OBRA / UN.')+'</small><strong>'+(id==='visita-tecnica'?'R$ 2,00/km':fmt(d.price))+'</strong></div><div><small>REFERÊNCIA</small><strong>'+esc(d.priceBasis)+'</strong></div>';
-  var body='<button type="button" class="calc-audio-btn vc-speak-btn" data-speak="'+id+'" aria-label="Ouvir descrição e passo a passo">'
-    +'<span class="calc-audio-icon">▶</span><span class="calc-audio-text"><strong>Ouvir descrição e passo a passo</strong><small>Toque para ouvir tudo</small></span>'
-    +'<span class="calc-audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>'
+  var body=vcVideoHtml(d,id)
     +'<div class="vc-duration"><strong>Cronograma de referência:</strong> '+esc(d.duration)+'</div>';
   d.stages.forEach(function(stage,i){body+='<section class="vc-stage"><div class="vc-stage-head"><h3>'+esc(stage.title)+'</h3><span>'+esc(stage.days)+'</span></div><ol>';
     stage.steps.forEach(function(step){body+='<li>'+esc(step)+'</li>';});body+='</ol></section>';});
@@ -1280,10 +1454,11 @@ document.addEventListener('input',function(e){
   if(e.target.id.indexOf('km-')===0){var kid=e.target.id.replace(/^km-/,'');kmDraft[kid]=e.target.value;var tot=visitaTotal(e.target.value);priceDraft[kid]=tot;var pf=document.getElementById('price-'+kid);if(pf)pf.value=tot;var nota=document.getElementById('rota-nota-'+kid);if(nota)nota.innerHTML='Conta: <strong>'+(parseFloat(String(e.target.value).replace(',','.'))||0)+' km × R$ 2,00 = '+fmt(tot)+'</strong>. O total fecha pela rota/localização do cliente no chat/mapa; sem rota calculada, ajuste os km para estimar.';recalcSubs();}
    else if(e.target.id.indexOf('price-')===0||e.target.id.indexOf('qty-')===0){var sid=e.target.id.replace(/^price-|^qty-/,'');if(e.target.id.indexOf('price-')===0)priceDraft[sid]=e.target.value;else qtyDraft[sid]=e.target.value;recalcSubs();}
 });
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-video-progress'))vcVideoSeek(Number(t.value)/1000);});
 document.addEventListener('click',function(e){
   var t=e.target;
   var pageBtn=t.closest?t.closest('[data-page]'):null;if(pageBtn&&!pageBtn.disabled){captureDrafts();currentPage=Number(pageBtn.getAttribute('data-page'))||1;renderPage();var calc=document.getElementById('calculadora');if(calc)calc.scrollIntoView({behavior:'smooth',block:'start'});return;}
-  var visitaBtn=t.closest?t.closest('[data-visita-chat]'):null;if(visitaBtn){try{localStorage.setItem('vc-intencao-visita','mapa')}catch(e){}var cb=document.getElementById('vc-chat-btn');if(cb)cb.click();return;} var speakBtn=t.closest?t.closest('[data-speak]'):null;if(speakBtn){speakServiceDetails(speakBtn.getAttribute('data-speak'),speakBtn);return;}
+  var visitaBtn=t.closest?t.closest('[data-visita-chat]'):null;if(visitaBtn){try{localStorage.setItem('vc-intencao-visita','mapa')}catch(e){}var cb=document.getElementById('vc-chat-btn');if(cb)cb.click();return;} var videoPlay=t.closest?t.closest('[data-video-play]'):null;if(videoPlay){vcVideoToggle(videoPlay.getAttribute('data-video-play'));return;} var videoPrev=t.closest?t.closest('[data-video-prev]'):null;if(videoPrev){vcVideoGo(-1);return;} var videoNext=t.closest?t.closest('[data-video-next]'):null;if(videoNext){vcVideoGo(1);return;} var speakBtn=t.closest?t.closest('[data-speak]'):null;if(speakBtn){speakServiceDetails(speakBtn.getAttribute('data-speak'),speakBtn);return;}
   var gotoBtn=t.closest?t.closest('[data-goto]'):null;if(gotoBtn){goToServiceTop(gotoBtn.getAttribute('data-goto'));return;}
   var detailBtn=t.closest?t.closest('[data-detail]'):null;if(detailBtn){openServiceDetails(detailBtn.getAttribute('data-detail'));return;}
   var closeBtn=t.closest?t.closest('[data-close-detail]'):null;if(closeBtn){closeServiceDetails();return;}
