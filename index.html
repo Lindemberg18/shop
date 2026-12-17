@@ -2397,7 +2397,33 @@ function vcTiles(map){
 /* Progresso da rota (gerente 2026-12-16): % pela distância inicial x atual.
    0% ainda não saiu; andando em direção; 80%+ chegando; chegou confirma.
    Sem movimento real, a % não sobe sozinha. */
-function vcProgressoRota(distInicialM,distAtualM){
+
+/* Última localização GPS (gerente 2026-12-17): desligar/fechar NÃO apaga o
+   último ponto consentido. Ele fica no mapa com data/hora e selo de GPS
+   desligado/desatualizado; ao religar, o watchPosition grava a nova posição
+   e a rota anda sozinha. Ponto velho nunca finge tempo real nem "chegou". */
+function vcGpsFmt(ts){if(!ts)return 'data não registrada';try{return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts)).replace(',',' •')}catch(e){return new Date(ts).toLocaleString('pt-BR')}}
+function vcGpsEstado(loc,agora){
+ if(!loc||loc.lat==null||loc.lng==null)return{vivo:false,desatualizado:false,texto:'sem localização registrada'};
+ var ts=Number(loc.atualizadoEm||loc.ultimaAtualizacaoEm||0)||0,idade=(agora||Date.now())-ts;
+ var vivo=loc.gpsLigado!==false&&ts>0&&idade<=120000;
+ if(vivo)return{vivo:true,desatualizado:false,atualizadoEm:ts,texto:'🟢 GPS ao vivo — atualizado em '+vcGpsFmt(ts)};
+ return{vivo:false,desatualizado:true,atualizadoEm:ts||null,texto:'⚠️ Última localização registrada — GPS desligado/desatualizado'+(ts?' • '+vcGpsFmt(ts):'')};
+}
+function vcUltimaLoc(loc,nome){
+ if(!loc||loc.lat==null||loc.lng==null)return null;
+ var est=vcGpsEstado(loc),o=Object.assign({},loc,{lat:+loc.lat,lng:+loc.lng,ultimaLocalizacao:true,gpsVivo:est.vivo,gpsDesatualizado:est.desatualizado,gpsTexto:est.texto,atualizadoEm:est.atualizadoEm||loc.atualizadoEm||null});
+ if(nome)o.nome=nome+(est.vivo?' — GPS ao vivo':' — última localização (GPS desligado)');
+ return o;
+}
+function vcGpsSeloHtml(loc,quem){
+ if(!loc||loc.lat==null||!loc.ultimaLocalizacao)return '';
+ var est=vcGpsEstado(loc);
+ return '<br><span style="display:inline-block;margin-top:4px;padding:3px 8px;border-radius:999px;font-weight:800;font-size:12px;background:'+(est.vivo?'#e6f7ec;color:#116b35':'#fff3cd;color:#7a5a00')+'">'+esc((quem?quem+': ':'')+est.texto)+'</span>';
+}
+function vcProgressoRota(distInicialM,distAtualM,locPro){
+ var estGps=locPro?vcGpsEstado(locPro):null;
+ if(estGps&&estGps.desatualizado){var ini0=(distInicialM&&distAtualM&&distInicialM>distAtualM)?distInicialM:(distAtualM||1);var pct0=Math.max(0,Math.min(99,Math.round((1-(distAtualM||ini0)/ini0)*100)));return{pct:pct0,estado:'gps-desligado',texto:estGps.texto+' — progresso pelo último ponto, sem confirmar chegada'}}
  if(distAtualM==null||isNaN(distAtualM))return {pct:0,estado:'aguardando',texto:'Aguardando a rota calcular…'};
  if(distAtualM<=300)return {pct:100,estado:'chegou',texto:'✅ Profissional chegou ao destino'};
  var ini=(distInicialM&&distInicialM>distAtualM)?distInicialM:distAtualM;
@@ -2407,8 +2433,8 @@ function vcProgressoRota(distInicialM,distAtualM){
  return {pct:0,estado:'aguardando-saida',texto:'⏳ Aguardando a saída do profissional'};
 }
 function vcProgressoHtml(){return '<div class="vc-progresso"><div class="vc-progresso-topo"><span>Linha do tempo da rota</span><b class="vc-progresso-pct">0%</b></div><div class="vc-progresso-trilho"><div class="vc-progresso-barra"></div></div><div class="vc-progresso-estado">⏳ Aguardando a saída do profissional</div></div><div class="vc-notifica" role="alert"></div>'}
-function vcAtualizaProgresso(raiz,distInicialM,distAtualM,avisado){
- var pr=vcProgressoRota(distInicialM,distAtualM);if(!raiz)return pr;
+function vcAtualizaProgresso(raiz,distInicialM,distAtualM,avisado,locPro){
+ var pr=vcProgressoRota(distInicialM,distAtualM,locPro);if(!raiz)return pr;
  var pctEl=raiz.querySelector('.vc-progresso-pct'),barra=raiz.querySelector('.vc-progresso-barra'),est=raiz.querySelector('.vc-progresso-estado'),not=raiz.querySelector('.vc-notifica');
  if(pctEl)pctEl.textContent=pr.pct+'%';if(barra)barra.style.width=pr.pct+'%';if(est)est.textContent=pr.texto;
  if(not&&(pr.estado==='chegando'||pr.estado==='chegou')){
@@ -2448,7 +2474,7 @@ function vcEfetivoPublico(d){
   function desenha(d){
    var st=document.getElementById('vc-mu-status'),eta=document.getElementById('vc-mu-eta'),dist=document.getElementById('vc-mu-dist'),vis=document.getElementById('vc-mu-visita');
    if(!d||!d.ativo){st.textContent='Compartilhamento encerrado';eta.textContent='Rota encerrada';dist.textContent='Quem compartilhou parou de mostrar a localização.';vis.innerHTML='';return}
-   st.textContent=(d.atualizadoEm&&Date.now()-d.atualizadoEm>1800000)?'⚠️ Localização desatualizada há '+Math.round((Date.now()-d.atualizadoEm)/60000)+' min':'Profissional a caminho — tempo real';
+   var proEstPub=d.profissional?vcGpsEstado(d.profissional):null;st.textContent=(proEstPub&&proEstPub.desatualizado)?proEstPub.texto+' — mostrando o último ponto; ao religar, atualiza sozinho':'Profissional a caminho — tempo real';
    var ef=vcEfetivoPublico(d);d=Object.assign({},d,{cliente:ef.cli,profissional:ef.pro});ultimoD=d;var pp=document.getElementById('vc-mu-pro-publico');if(pp)pp.innerHTML=vcAvatarHtml(d.profissionalNome||'Profissional',d.profissionalFoto,'vc-mu-ava',{categoria:d.categoria,categorias:d.categorias})+'<div><b>'+esc(d.profissionalNome||'Profissional')+'</b><span>'+esc(d.categoria||'Profissional Viana')+'</span><span class="vc-mu-online">● a caminho</span></div>';
    vcCarregaLeaflet(function(){if(!map){var cxp=document.getElementById('vc-mu-map');if(cxp){cxp.innerHTML='';delete cxp._leaflet_id}map=L.map('vc-mu-map',{zoomControl:false}).setView([-5.089,-42.802],12);vcTiles(map)}setTimeout(function(){map.invalidateSize()},250)},function(){st.textContent='Mapa em modo reserva — rota em tempo real';if(d.cliente&&d.profissional)vcMapaReserva('vc-mu-map',[{lat:d.profissional.lat,lng:d.profissional.lng,nome:d.profissionalNome||'Profissional',foto:d.profissionalFoto||'',categoria:d.categoria||'',categorias:d.categorias||[]},{lat:d.cliente.lat,lng:d.cliente.lng,nome:'Cliente — '+(d.bairro||''),cli:true}],[[d.profissional.lat,d.profissional.lng],[d.cliente.lat,d.cliente.lng]])});
    if(!d.cliente||!d.profissional){eta.textContent='Aguardando localização';dist.textContent='O mapa já está aberto. A rota aparece quando os dois lados compartilharem a localização.';return}
@@ -2457,11 +2483,11 @@ function vcEfetivoPublico(d){
     var agora=Date.now();if(agora-ultima<4000)return;ultima=agora;
    fetch('https://router.project-osrm.org/route/v1/driving/'+d.profissional.lng+','+d.profissional.lat+';'+d.cliente.lng+','+d.cliente.lat+'?overview=full&geometries=geojson').then(function(r){return r.json()}).then(function(j){
     if(!j.routes||!j.routes[0])throw 0;var rota=j.routes[0],km=rota.distance/1000,total=2*km;try{localStorage.setItem('vc-visita-km',String(km));}catch(e){}
-    eta.textContent=(rota.distance<300?'Chegou ao destino':Math.max(1,Math.round(rota.duration/60))+' min para chegar');
+    eta.textContent=(rota.distance<300&&proEstPub&&proEstPub.vivo?'Chegou ao destino':(proEstPub&&proEstPub.desatualizado?'Último ponto: ':'')+Math.max(1,Math.round(rota.duration/60))+' min para chegar'+(proEstPub&&proEstPub.desatualizado?' (pelo último ponto)':''));
     dist.textContent=km.toFixed(1).replace('.',',')+' km • rota mais rápida • destino: '+(d.bairro||'')+', '+(d.cidade||'Teresina')+' • '+(d.profissionalNome||'Profissional')+' — '+(d.categoria||'');
     vis.innerHTML='💰 <b>Visita técnica: R$ '+total.toFixed(2).replace('.',',')+'</b><br>Conta: '+km.toFixed(1).replace('.',',')+' km × R$ 2,00'+((d.cliente.aproximado||d.profissional.aproximado)?'<br><small>Pontos aproximados (localização do profissional / bairro) até o GPS exato entrar.</small>':'');
     if(!distInicial||rota.distance>distInicial)distInicial=distInicial||rota.distance;
-    var prPub=vcAtualizaProgresso(document.getElementById('vc-mu-card'),distInicial,rota.distance,avisado);
+    var prPub=vcAtualizaProgresso(document.getElementById('vc-mu-card'),distInicial,rota.distance,avisado,d.profissional);
     st.textContent=prPub.estado==='chegou'?'✅ Profissional chegou':(prPub.estado==='chegando'?'🔔 Profissional chegando — '+prPub.pct+'%':'Profissional a caminho — '+prPub.pct+'% da rota');
     if(window.L){
      if(!map){var cxp2=document.getElementById('vc-mu-map');if(cxp2){cxp2.innerHTML='';delete cxp2._leaflet_id}map=L.map('vc-mu-map',{zoomControl:false}).setView([d.profissional.lat,d.profissional.lng],13);vcTiles(map)}
@@ -3010,6 +3036,19 @@ function vcEstornarSaldoVisita(pedidoId,ciclo){
   c.atualizadoEm=Date.now();return c;
  });
 }
+function vcGravarAlgumaFonte(promessas){
+ /* Sucesso se pelo menos uma fonte gravou; erro só se TODAS falharem
+    (regra nova do Firebase ainda nao publicada nega carteiraAdmin/, mas
+    o espelho em pedidos/ grava). Antes era fire-and-forget: o painel
+    relia na hora o status velho e parecia que nada tinha acontecido. */
+ return Promise.all(promessas.map(function(x){return Promise.resolve(x).then(function(){return true},function(){return false})}))
+  .then(function(r){if(r.indexOf(true)<0)throw new Error('gravar-financeiro-falhou');return true});
+}
+function vcAdminFinCacheAtualizar(id,patch){
+ try{var c=vcAdminFinCacheLer();if(!c)return;
+  c.financeiros=(c.financeiros||[]).map(function(x){return x&&x.id===id?Object.assign({},x,patch):x});
+  c.em=Date.now();sessionStorage.setItem(vcAdminFinCacheChave(),JSON.stringify(c));}catch(e){}
+}
 /* Escritório confirma o Pix: crédito pendente vira saldo + bônus aprovado. */
 function vcConfirmarCreditoCliente(clienteUid,extratoId){
  var _p=db.ref('usuarios/'+clienteUid+'/carteira').transaction(function(c){
@@ -3021,7 +3060,15 @@ function vcConfirmarCreditoCliente(clienteUid,extratoId){
   c.totalDepositadoConfirmado=vcArred((Number(c.totalDepositadoConfirmado)||0)+(Number(ex.valor)||0));
   ex.saldoApos=c.saldoCredito;c.atualizadoEm=Date.now();return c;
  });
- return _p.then(function(res){if(res.committed){db.ref('creditosPendentes/'+extratoId).update({status:'confirmado',confirmadoEm:Date.now()}).catch(function(){});db.ref('pedidos/fin_cred_'+extratoId).update({status:'confirmado',confirmadoEm:Date.now()}).catch(function(){})}return res});
+ return _p.then(function(res){
+  if(!res.committed)return db.ref('usuarios/'+clienteUid+'/carteira/extrato/'+extratoId).once('value')
+   .then(function(sn){var ex=sn.val();res.motivo=!ex?'extrato-nao-encontrado':(ex.status||'ja-resolvido');return res})
+   .catch(function(){res.motivo='ja-resolvido';return res});
+  var agora=Date.now(),patch={status:'confirmado',statusFinanceiro:'confirmado',confirmadoEm:agora,atualizadoEm:agora};
+  return vcGravarAlgumaFonte([db.ref('creditosPendentes/'+extratoId).update(patch),
+   db.ref('pedidos/fin_cred_'+extratoId).update(patch)])
+   .then(function(){vcAdminFinCacheAtualizar(extratoId,patch);return res});
+ });
 }
 /* Escritório recusa o Pix não localizado: não entra saldo nem bônus. */
 function vcRecusarCreditoCliente(clienteUid,extratoId){
@@ -3030,7 +3077,15 @@ function vcRecusarCreditoCliente(clienteUid,extratoId){
   if(!ex||ex.tipo!=='credito'||ex.status!=='pendente-conferencia')return;
   ex.status='recusado';ex.recusadoEm=Date.now();c.atualizadoEm=Date.now();return c;
  });
- return _p.then(function(res){if(res.committed){db.ref('creditosPendentes/'+extratoId).update({status:'recusado',recusadoEm:Date.now()}).catch(function(){});db.ref('pedidos/fin_cred_'+extratoId).update({status:'recusado',recusadoEm:Date.now()}).catch(function(){})}return res});
+ return _p.then(function(res){
+  if(!res.committed)return db.ref('usuarios/'+clienteUid+'/carteira/extrato/'+extratoId).once('value')
+   .then(function(sn){var ex=sn.val();res.motivo=!ex?'extrato-nao-encontrado':(ex.status||'ja-resolvido');return res})
+   .catch(function(){res.motivo='ja-resolvido';return res});
+  var agora=Date.now(),patch={status:'recusado',statusFinanceiro:'recusado',recusadoEm:agora,atualizadoEm:agora};
+  return vcGravarAlgumaFonte([db.ref('creditosPendentes/'+extratoId).update(patch),
+   db.ref('pedidos/fin_cred_'+extratoId).update(patch)])
+   .then(function(){vcAdminFinCacheAtualizar(extratoId,patch);return res});
+ });
 }
 
 /* ===== Carteira do administrador (retenção/escrow) + etapas do contrato =====
@@ -3084,14 +3139,14 @@ function vcEspelhoFinanceiro(id,dados){
  var statusOriginal=(dados&&dados.status)||'financeiro';
  var esp=Object.assign({},dados,{tipoRegistro:'financeiro',status:statusOriginal,
   statusFinanceiro:statusOriginal,excluido:false});
- return db.ref('pedidos/fin_'+id).set(esp).catch(function(){});
+ return db.ref('pedidos/fin_'+id).set(esp);
 }
 function vcRegistrarCreditoPendente(extratoId,valor,txid){
  var dados={id:extratoId,tipo:'credito',clienteUid:me.uid,clienteNome:(myProfile&&myProfile.nome)||'Cliente',
   profissionalUid:ADMIN_UID,profissionalNome:'Viana Construção',valor:vcArred(valor),txid:txid||'',
   status:'pendente-conferencia',criadoEm:Date.now()};
  db.ref('creditosPendentes/'+extratoId).set(dados).catch(function(){});
- vcEspelhoFinanceiro('cred_'+extratoId,dados);
+ vcEspelhoFinanceiro('cred_'+extratoId,dados).catch(function(){});
 }
 function vcCreditarProDisponivel(proUid,valor,descricao,escrowId,etapaN){
  valor=vcArred(valor);if(!proUid||valor<=0)return Promise.resolve();
@@ -3119,23 +3174,25 @@ function vcCriarEscrow(o){
   if(atual)return atual;return dados;
  }).then(function(res){
   var atual=(res.snapshot&&res.snapshot.val())||dados;
-  vcEspelhoFinanceiro(id,atual);
+  vcEspelhoFinanceiro(id,atual).catch(function(){});
   if(!aguardando&&atual.etapas&&atual.etapas[0]&&atual.etapas[0].n===0&&atual.etapas[0].status==='retida')
    return vcLiberarEtapaEscrow(id,0,'entrada-inicio').then(function(){return atual});
   return atual;
  }).catch(function(){
   /* Sem a regra nova publicada: espelho em pedidos mantém admin/cliente/pro vendo. */
-  vcEspelhoFinanceiro(id,dados);
+  vcEspelhoFinanceiro(id,dados).catch(function(){});
   if(!aguardando&&etapas[0]&&etapas[0].n===0)return vcLiberarEtapaEscrow(id,0,'entrada-inicio').then(function(){return dados});
   return dados;
  });
 }
 function vcLerEscrow(id){
- return db.ref('carteiraAdmin/escrows/'+id).once('value').then(function(s){return s.val()})
-  .catch(function(){return null}).then(function(v){
-   if(v)return vcNormalizarFinanceiro(v);
-   return db.ref('pedidos/fin_'+id).once('value').then(function(s){return vcNormalizarFinanceiro(s.val())}).catch(function(){return null});
-  });
+ return Promise.all([
+  db.ref('carteiraAdmin/escrows/'+id).once('value').then(function(s){return s.val()}).catch(function(){return null}),
+  db.ref('pedidos/fin_'+id).once('value').then(function(s){return s.val()}).catch(function(){return null})
+ ]).then(function(r){
+  var lista=vcMesclarFinanceiros([],[r[0],r[1]].filter(Boolean));
+  return lista[0]?vcNormalizarFinanceiro(lista[0]):null;
+ });
 }
 function vcGravarEscrow(e){
  e=vcNormalizarFinanceiro(e);
@@ -3143,17 +3200,21 @@ function vcGravarEscrow(e){
  var r=vcEscrowResumo(e);
  e.status=(e.status==='aguardando-conferencia'||e.status==='estornado')?e.status:
   (r.retido>0?(r.liberado>0||r.disponivel>0?'parcial':'retido'):'liberado');
- db.ref('carteiraAdmin/escrows/'+e.id).set(e).catch(function(){});
- vcEspelhoFinanceiro(e.id,e);
- return e;
+ return vcGravarAlgumaFonte([db.ref('carteiraAdmin/escrows/'+e.id).set(e),
+  vcEspelhoFinanceiro(e.id,e)])
+  .then(function(){vcAdminFinCacheAtualizar(e.id,{status:e.status,statusFinanceiro:e.status,
+   atualizadoEm:e.atualizadoEm,pixConfirmadoEm:e.pixConfirmadoEm||null,
+   estornadoEm:e.estornadoEm||null,etapas:e.etapas});return e});
 }
 function vcConfirmarPixEscrow(id){
  return vcLerEscrow(id).then(function(e){
-  if(!e||e.status!=='aguardando-conferencia')return e;
-  e.status='retido';e.pixConfirmadoEm=Date.now();vcGravarEscrow(e);
+  if(!e)throw new Error('escrow-nao-encontrado');
+  if(e.status!=='aguardando-conferencia'){e._jaConfirmado=true;return e}
+  e.status='retido';e.pixConfirmadoEm=Date.now();
+  return vcGravarEscrow(e).then(function(){
   if(e.etapas&&e.etapas[0]&&e.etapas[0].n===0&&e.etapas[0].status==='retida')
    return vcLiberarEtapaEscrow(id,0,'entrada-inicio').then(function(){return vcLerEscrow(id)});
-  return e;});
+  return e;});});
 }
 function vcLiberarEtapaEscrow(id,etapaN,motivo){
  return vcLerEscrow(id).then(function(e){
@@ -3166,27 +3227,27 @@ function vcLiberarEtapaEscrow(id,etapaN,motivo){
   if(et.status==='liberada'||et.status==='disponivel')return e; /* idempotente */
   if(et.status!=='retida')throw new Error('etapa-nao-retida');
   et.status='disponivel';et.liberadaEm=Date.now();et.liberacaoMotivo=motivo||'etapa-concluida';
-  vcGravarEscrow(e);
-  return vcCreditarProDisponivel(e.profissionalUid,et.valor,
+  return vcGravarEscrow(e).then(function(){return vcCreditarProDisponivel(e.profissionalUid,et.valor,
    (et.n===0?'Entrada disponível — ':'Etapa '+et.n+' liberada — ')+(e.descricao||'serviço'),id,et.n)
    .then(function(){
-    et.status='liberada';vcGravarEscrow(e);
+    et.status='liberada';return vcGravarEscrow(e).then(function(){
     if(e.pedidoId)vcEnviarMensagem(e.pedidoId,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||'Viana Construção',
      tipo:'texto',texto:'💰 '+(et.n===0?'Entrada de ':'Etapa '+et.n+' de ')+vcMoeda(et.valor)+
      ' liberada na carteira do profissional '+(e.profissionalNome||'')+'. '+
      (vcEscrowResumo(e).retido>0?'Restam '+vcMoeda(vcEscrowResumo(e).retido)+' retidos nas próximas etapas.':'Contrato totalmente liberado.'),
      criadoEm:Date.now()}).catch(function(){});
-    return e;});
+    return e;});});});
  });
 }
 function vcEstornarEscrow(id){
  return vcLerEscrow(id).then(function(e){
-  if(!e||e.status==='estornado')return e;
+  if(!e)throw new Error('escrow-nao-encontrado');
+  if(e.status==='estornado'){e._jaEstornado=true;return e}
   var r=vcEscrowResumo(e);
   if(r.liberado>0||r.disponivel>0)throw new Error('ja-tem-etapa-liberada');
   e.status='estornado';e.estornadoEm=Date.now();
   (Array.isArray(e.etapas)?e.etapas:[]).forEach(function(x){if(x&&x.status==='retida')x.status='estornada'});
-  vcGravarEscrow(e);
+  return vcGravarEscrow(e).then(function(){
   if(e.origem==='saldo'&&e.clienteUid){
    return db.ref('usuarios/'+e.clienteUid+'/carteira').transaction(function(c){
     c=c||{};c.extrato=c.extrato||{};var chave='estesc'+String(id).replace(/[^A-Za-z0-9_-]/g,'');
@@ -3196,7 +3257,7 @@ function vcEstornarEscrow(id){
      pedidoId:e.pedidoId||null,saldoApos:c.saldoCredito,status:'confirmado',criadoEm:Date.now()};
     c.atualizadoEm=Date.now();return c;}).then(function(){return e});
   }
-  e.estornoPixPendente=true;vcGravarEscrow(e);return e;});
+  e.estornoPixPendente=true;return vcGravarEscrow(e);});});
 }
 function vcSolicitarSaquePro(valor){
  if(!vcTravaRecente('profissional'))return Promise.reject(new Error('trava-carteira'));
@@ -3222,7 +3283,7 @@ function vcSolicitarSaquePro(valor){
    valor:calc.valorLiquido,valorBruto:calc.valorBruto,taxaManutencao:calc.taxaManutencao,
    status:'aguardando-pagamento',criadoEm:Date.now()};
   db.ref('carteiraAdmin/saques/'+sid).set(dados).catch(function(){});
-  vcEspelhoFinanceiro(sid,dados);
+  vcEspelhoFinanceiro(sid,dados).catch(function(){});
   return dados;});
 }
 function vcPagarSaqueAdmin(saque){
@@ -3239,7 +3300,7 @@ function vcPagarSaqueAdmin(saque){
  }).then(function(){
   var dados=Object.assign({},saque,{status:'pago',pagoEm:Date.now()});
   db.ref('carteiraAdmin/saques/'+saque.id).set(dados).catch(function(){});
-  vcEspelhoFinanceiro(saque.id,dados);return dados;});
+  vcEspelhoFinanceiro(saque.id,dados).catch(function(){});return dados;});
 }
 function vcFinQuando(x){x=x||{};return Math.max(Number(x.atualizadoEm)||0,Number(x.confirmadoEm)||0,Number(x.recusadoEm)||0,Number(x.pagoEm)||0,Number(x.estornadoEm)||0,Number(x.pixConfirmadoEm)||0,Number(x.criadoEm)||0)}
 function vcMesclarFinanceiros(base,novos){
@@ -3802,9 +3863,10 @@ function vcRotaAdminStatus(ped,distM,proLive){
  var paga=ped.visitaPaga===true||ped.visitaStatus==='paga'||ped.visitaStatus==='liberada'||ped.visitaLiberada===true;
  if(ped.status!=='aceito')return{chave:'aguardando-confirmacao',texto:'⏳ Aguardando confirmação do profissional — saída não liberada'};
  if(!paga)return{chave:'aguardando-pagamento',texto:'⏳ Aguardando pagamento da visita — profissional ainda não liberado para sair'};
- if(distM!=null&&distM<300&&proLive&&!proLive.aproximado)return{chave:'chegou',texto:'✅ Profissional chegou à casa do cliente'};
- if(distM!=null&&distM<1200&&proLive&&!proLive.aproximado)return{chave:'chegando',texto:'🔔 Profissional chegando'};
- if(proLive&&!proLive.aproximado)return{chave:'a-caminho',texto:'🧭 Profissional saiu — a caminho da casa do cliente'};
+ if(distM!=null&&distM<300&&proLive&&!proLive.aproximado&&vcGpsEstado(proLive).vivo)return{chave:'chegou',texto:'✅ Profissional chegou à casa do cliente'};
+ if(distM!=null&&distM<1200&&proLive&&!proLive.aproximado&&vcGpsEstado(proLive).vivo)return{chave:'chegando',texto:'🔔 Profissional chegando'};
+ if(proLive&&!proLive.aproximado&&vcGpsEstado(proLive).vivo)return{chave:'a-caminho',texto:'🧭 Profissional saiu — a caminho da casa do cliente'};
+ if(proLive&&proLive.lat!=null)return{chave:'gps-desligado',texto:'⚠️ GPS do profissional desligado/desatualizado — mostrando a última localização registrada'+(proLive.atualizadoEm?' em '+vcGpsFmt(proLive.atualizadoEm):'')+'. Ao religar, o ponto atualiza sozinho.'};
  return{chave:'saiu',texto:'✅ Profissional liberado para sair — aguardando GPS dele entrar'};
 }
 function abrirRotaAdminLeitura(id,ped,voltar){
@@ -3841,35 +3903,35 @@ function abrirRotaAdminLeitura(id,ped,voltar){
  function fmtKmA(m){return (m/1000).toFixed(1).replace('.',',')+' km'}
  function fmtMinA(sec){var min=Math.max(1,Math.round(sec/60));return min<60?min+' min':Math.floor(min/60)+'h'+('0'+(min%60)).slice(-2)}
  function pontos(){
-  var proLive=st.locs[ped.profissionalUid]||null,cliLive=st.locs[ped.clienteUid]||null;
-  var proVelho=proLive&&proLive.atualizadoEm&&Date.now()-proLive.atualizadoEm>120000;
+  var proLive=st.locs[ped.profissionalUid]||ped.profissionalUltimaLocalizacao||null,cliLive=st.locs[ped.clienteUid]||ped.clienteUltimaLocalizacao||null;
+  var proVelho=!!(proLive&&proLive.lat!=null&&!vcGpsEstado(proLive).vivo);
   var cli=null,pro=null;
   if(ped.visitaEndereco&&ped.visitaEndereco.confirmado&&ped.visitaEndereco.lat!=null)cli={lat:+ped.visitaEndereco.lat,lng:+ped.visitaEndereco.lng,nome:'Casa do cliente — endereço confirmado',aproximado:false,enderecoConfirmado:true};
-  else if(cliLive&&!cliLive.aproximado&&cliLive.lat!=null)cli={lat:+cliLive.lat,lng:+cliLive.lng,nome:'Cliente — GPS exato',aproximado:false};
+  else if(cliLive&&!cliLive.aproximado&&cliLive.lat!=null)cli=vcUltimaLoc(cliLive,'Cliente');
   else if(ped.clienteGpsExato&&ped.clienteLat!=null)cli={lat:+ped.clienteLat,lng:+ped.clienteLng,nome:'Cliente — GPS exato',aproximado:false};
   else if(BAIRROS[ped.bairro])cli={lat:BAIRROS[ped.bairro][0],lng:BAIRROS[ped.bairro][1],nome:'Cliente — bairro aproximado '+ped.bairro,aproximado:true};
-  if(proLive&&proLive.lat!=null&&!proVelho)pro={lat:+proLive.lat,lng:+proLive.lng,nome:nomePro+(proLive.aproximado?' — localização aproximada':' — GPS ao vivo'),aproximado:!!proLive.aproximado,atualizadoEm:proLive.atualizadoEm||null,foto:ped.profissionalFoto||'',categoria:ped.categoria,categorias:ped.categorias};
+  if(proLive&&proLive.lat!=null)pro=Object.assign(vcUltimaLoc(proLive,nomePro),{aproximado:!!proLive.aproximado,foto:ped.profissionalFoto||'',categoria:ped.categoria,categorias:ped.categorias});
   else if(ped.profissionalLat!=null)pro={lat:+ped.profissionalLat,lng:+ped.profissionalLng,nome:nomePro+(ped.profissionalGpsBase?' — base GPS do cadastro':' — base aproximada do cadastro'),aproximado:!ped.profissionalGpsBase,foto:ped.profissionalFoto||'',categoria:ped.categoria,categorias:ped.categorias};
   else{var info=vcInfoMapaPro({},ped);if(info.lat!=null)pro={lat:info.lat,lng:info.lng,nome:info.nome+' — '+(info.bairro||'')+' (base aproximada)',aproximado:true,foto:info.foto||'',categoria:info.categoria,categorias:info.categorias}}
-  return{cli:cli,pro:pro,proLive:(proLive&&!proVelho)?proLive:null,proVelho:!!proVelho};
+  return{cli:cli,pro:pro,proLive:proLive||null,proVelho:!!proVelho};
  }
  function pins(cli,pro){
   if(!st.map||!window.L)return;
   if(st.pinPro){st.map.removeLayer(st.pinPro);st.pinPro=null}
   if(st.pinCli){st.map.removeLayer(st.pinCli);st.pinCli=null}
-  if(pro)st.pinPro=L.marker([pro.lat,pro.lng],{icon:vcIconePro(nomePro,pro.foto,{categoria:pro.categoria||ped.categoria,categorias:pro.categorias||ped.categorias})}).addTo(st.map).bindPopup('<b>'+esc(pro.nome)+'</b>'+(pro.atualizadoEm?'<br>Atualizado às '+esc(vcFmtDataHora(pro.atualizadoEm)):''));
-  if(cli)st.pinCli=L.marker([cli.lat,cli.lng],{icon:vcIconeCli()}).addTo(st.map).bindPopup('<b>🏠 '+esc(cli.nome)+'</b>'+((ped.visitaEndereco&&ped.visitaEndereco.texto)?'<br>'+esc(ped.visitaEndereco.texto):''));
+  if(pro)st.pinPro=L.marker([pro.lat,pro.lng],{icon:vcIconePro(nomePro,pro.foto,{categoria:pro.categoria||ped.categoria,categorias:pro.categorias||ped.categorias})}).addTo(st.map).bindPopup('<b>'+esc(pro.nome)+'</b>'+vcGpsSeloHtml(pro,'Profissional'));
+  if(cli)st.pinCli=L.marker([cli.lat,cli.lng],{icon:vcIconeCli()}).addTo(st.map).bindPopup('<b>🏠 '+esc(cli.nome)+'</b>'+((ped.visitaEndereco&&ped.visitaEndereco.texto)?'<br>'+esc(ped.visitaEndereco.texto):'')+vcGpsSeloHtml(cli,'Cliente'));
  }
  function mostra(cli,pro,distM,durS,pts,aprox,proLive){
   var eta=$('vc-admin-rota-eta'),dist=$('vc-admin-rota-dist');
   var stt=vcRotaAdminStatus(ped,distM,proLive);
   status(stt.texto);
-  if(eta)eta.textContent=stt.chave==='chegou'?'Chegou ao destino':fmtMinA(durS)+' para chegar'+(aprox?' (estimado)':'');
+  if(eta)eta.textContent=stt.chave==='chegou'?'Chegou ao destino':(stt.chave==='gps-desligado'?'Último ponto: ':'')+fmtMinA(durS)+' para chegar'+(aprox?' (estimado)':'')+(stt.chave==='gps-desligado'?' (pelo último ponto)':'');
   if(dist)dist.textContent=fmtKmA(distM)+(aprox?' aproximados':' • rota mais rápida');
   if(!st.distInicialM)st.distInicialM=distM;
-  vcAtualizaProgresso($('vc-admin-rota-card'),st.distInicialM,distM,st.avisado);
+  vcAtualizaProgresso($('vc-admin-rota-card'),st.distInicialM,distM,st.avisado,pro);
   var dest=$('vc-admin-rota-destino');if(dest)dest.textContent=(ped.visitaEndereco&&ped.visitaEndereco.texto)||[ped.bairro,ped.cidade].filter(Boolean).join(', ')||'endereço do cliente';
-  msg((cli.enderecoConfirmado?'🏠 Destino pelo endereço confirmado (rua e número). ':cli.aproximado?'⚠️ Destino pelo bairro aproximado — cliente ainda não confirmou rua e número. ':'🏠 Destino pelo GPS do cliente. ')+(proLive&&!proLive.aproximado?'✅ Profissional com GPS ao vivo'+(proLive.atualizadoEm?', atualizado às '+vcFmtDataHora(proLive.atualizadoEm):'')+'.':'⚠️ Profissional ainda sem GPS ao vivo nesta rota — ponto é a base dele. Assim que ele abrir a conversa/mapa, o ponto anda aqui.'));
+  msg((cli.enderecoConfirmado?'🏠 Destino pelo endereço confirmado (rua e número). ':cli.aproximado?'⚠️ Destino pelo bairro aproximado — cliente ainda não confirmou rua e número. ':'🏠 Destino pelo GPS do cliente. ')+(proLive&&proLive.lat!=null?vcGpsEstado(proLive).texto+'. O último ponto fica registrado; ao religar o GPS, a rota atualiza sozinha.':'⚠️ Profissional ainda sem localização registrada nesta rota — ponto é a base dele. Assim que ele abrir a conversa/mapa e permitir o GPS, o ponto anda aqui.'));
   if(!window.L){vcMapaReserva('vc-admin-rota-map',[{lat:pro.lat,lng:pro.lng,nome:nomePro,foto:pro.foto||'',categoria:pro.categoria||ped.categoria||'',categorias:pro.categorias||ped.categorias||[]},{lat:cli.lat,lng:cli.lng,nome:'Cliente — '+(ped.bairro||''),cli:true}],pts);return}
   if(!st.map){var cx=$('vc-admin-rota-map');if(cx){cx.innerHTML='';delete cx._leaflet_id}st.map=L.map('vc-admin-rota-map',{zoomControl:false}).setView([pro.lat,pro.lng],13);vcTiles(st.map)}
   if(st.rota)st.map.removeLayer(st.rota);
@@ -4168,7 +4230,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
  var mapaRef=db.ref('pedidos/'+id+'/localizacoes');
  var mu={map:null,rota:null,pinPro:null,pinCli:null,watch:null,locs:{},ultimaRota:0,compartilhando:false,rotaToken:ped.rotaToken||null,rotaAtiva:!!(ped.rotaAtiva&&ped.rotaToken),distM:null,durS:null,seguindo:true,centralizouRota:false,distInicialM:null,avisado:{},saidaMarcada:false};
  var vcPedidoRef=db.ref('pedidos/'+id);
- window.__vcRotaCleanup=function(){try{vcParaConfirmacao()}catch(e){}try{if(mu.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(mu.watch)}catch(e){}mu.watch=null;mu.compartilhando=false;try{mapaRef.off()}catch(e){}try{vcPedidoRef.off()}catch(e){}try{digRef.off()}catch(e){}var ov=document.getElementById('vc-mapa-uber');if(ov&&ov.getAttribute('data-pedido')===id)ov.remove();window.__vcRotaCleanup=null};
+ window.__vcRotaCleanup=function(){try{vcParaConfirmacao()}catch(e){}try{if(mu.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(mu.watch)}catch(e){}mu.watch=null;mu.compartilhando=false;try{if(mu.locs&&mu.locs[me.uid]&&mu.locs[me.uid].lat!=null)mapaRef.child(me.uid).update({gpsLigado:false,desligadoEm:Date.now(),motivoDesligado:'saiu'}).catch(function(){})}catch(e){}try{mapaRef.off()}catch(e){}try{vcPedidoRef.off()}catch(e){}try{digRef.off()}catch(e){}var ov=document.getElementById('vc-mapa-uber');if(ov&&ov.getAttribute('data-pedido')===id)ov.remove();window.__vcRotaCleanup=null};
  function fmtKm(m){return (m/1000).toFixed(1).replace('.',',')+' km'}
  function fmtMin(sec){var min=Math.max(1,Math.round(sec/60));return min<60?min+' min':Math.floor(min/60)+'h'+('0'+(min%60)).slice(-2)}
  function inicial(n){return esc(((n||'V').trim()[0]||'V').toUpperCase())}
@@ -4439,13 +4501,11 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   return L.divIcon({className:'',html:'<div class="vc-mu-pin '+classe+'">'+letra+'</div>',iconSize:[44,44],iconAnchor:[22,22]});
  }
  function muLocEfetiva(){
-  var cliLive=mu.locs[ped.clienteUid]||null,proLive=mu.locs[ped.profissionalUid]||null;
-  if(cliLive&&cliLive.atualizadoEm&&Date.now()-cliLive.atualizadoEm>120000)cliLive=null;
-  if(proLive&&proLive.atualizadoEm&&Date.now()-proLive.atualizadoEm>120000)proLive=null;
-  var cli=null,pro=(proLive&&!proLive.aproximado)?proLive:null;
+  var cliLive=mu.locs[ped.clienteUid]||ped.clienteUltimaLocalizacao||null,proLive=mu.locs[ped.profissionalUid]||ped.profissionalUltimaLocalizacao||null;
+  var cli=null,pro=(proLive&&!proLive.aproximado&&proLive.lat!=null)?Object.assign(vcUltimaLoc(proLive,ped.profissionalNome||'Profissional'),{foto:ped.profissionalFoto||'',categoria:ped.categoria,categorias:ped.categorias}):null;
    if(ped.visitaEndereco&&ped.visitaEndereco.confirmado&&ped.visitaEndereco.lat!=null)cli={lat:ped.visitaEndereco.lat,lng:ped.visitaEndereco.lng,nome:'Casa da obra — endereço confirmado',aproximado:false,enderecoConfirmado:true};
    else if(mu.enderecoPendente)cli={lat:mu.enderecoPendente.lat,lng:mu.enderecoPendente.lng,nome:'Casa da obra — confira o pino',aproximado:false,enderecoPendente:true};
-   else cli=(cliLive&&!cliLive.aproximado)?cliLive:null;
+   else cli=(cliLive&&!cliLive.aproximado&&cliLive.lat!=null)?vcUltimaLoc(cliLive,'Cliente'):null;
   if(!cli&&ped.clienteGpsExato&&ped.clienteLat!=null)cli={lat:ped.clienteLat,lng:ped.clienteLng,nome:'Cliente — GPS exato',aproximado:false,precisao:ped.clientePrecisao};
   if(!pro&&ped.profissionalLat!=null)pro={lat:ped.profissionalLat,lng:ped.profissionalLng,nome:(ped.profissionalNome||'Profissional')+(ped.profissionalGpsBase?' — base GPS do cadastro':' — base aproximada do cadastro'),aproximado:!ped.profissionalGpsBase,foto:ped.profissionalFoto||'',categoria:ped.categoria,categorias:ped.categorias};
   if(!pro&&ped.viaFilial){var f=filialPorUid(ped.filialEscolhida&&ped.filialEscolhida.uid)||FILIAIS.filter(function(x){return ped.filialEscolhida&&x.nome===ped.filialEscolhida.nome})[0]||null;
@@ -4458,15 +4518,15 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   if(!mu.map||!window.L)return;
   if(mu.pinPro){mu.map.removeLayer(mu.pinPro);mu.pinPro=null}
   if(mu.pinCli){mu.map.removeLayer(mu.pinCli);mu.pinCli=null}
-  if(pro)mu.pinPro=L.marker([pro.lat,pro.lng],{icon:vcIconePro(pro.nome||ped.profissionalNome,pro.foto||ped.profissionalFoto,{categoria:pro.categoria||ped.categoria,categorias:pro.categorias||ped.categorias})}).addTo(mu.map).bindPopup('<b>'+esc(pro.nome||ped.profissionalNome||'Profissional')+'</b> — '+esc(ped.categoria||'')+'<br>'+vcCapaceteChipHtml({categoria:pro.categoria||ped.categoria,categorias:pro.categorias||ped.categorias})+(pro.aproximado?'<br>Localização do profissional':'')+((pro.foto||ped.profissionalFoto)?'<br>Foto do profissional':'<br>Avatar Viana — a foto entra quando o profissional publicar no cadastro'));
-  if(cli){var souCliPin=me.uid===ped.clienteUid,podeArrastar=souCliPin&&!vcVisitaPaga()&&(mu.enderecoPendente||mu.enderecoEditando||!vcEnderecoConfirmado());mu.pinCli=L.marker([cli.lat,cli.lng],{icon:vcIconeCli(),draggable:podeArrastar}).addTo(mu.map).bindPopup('<b>🏠 Casa da obra do cliente</b>'+(vcEnderecoConfirmado()&&(souCliPin||vcVisitaPaga())?' — '+esc(vcEnderecoTexto(ped.visitaEndereco)):' — '+esc(ped.bairro||''))+(podeArrastar?'<br>Arraste este pino até a sua casa e confirme o endereço.':(cli.aproximado?'<br>Bairro aproximado — confirme rua e número para o ponto certo':'')));if(podeArrastar)mu.pinCli.on('dragend',function(){var ll=mu.pinCli.getLatLng();mu.enderecoPendente={lat:ll.lat,lng:ll.lng,fonte:'pin-ajustado'};mu.ultimaRota=0;vcPixAssinatura='';desenhaMapa(mu.locs);vcAtualizaPagamento();muMsg('📌 Pino ajustado. Confira a casa no mapa e toque em Confirmar este endereço e ponto.')})}
+  if(pro)mu.pinPro=L.marker([pro.lat,pro.lng],{icon:vcIconePro(pro.nome||ped.profissionalNome,pro.foto||ped.profissionalFoto,{categoria:pro.categoria||ped.categoria,categorias:pro.categorias||ped.categorias})}).addTo(mu.map).bindPopup('<b>'+esc(pro.nome||ped.profissionalNome||'Profissional')+'</b> — '+esc(ped.categoria||'')+'<br>'+vcCapaceteChipHtml({categoria:pro.categoria||ped.categoria,categorias:pro.categorias||ped.categorias})+vcGpsSeloHtml(pro,'Profissional')+(pro.aproximado?'<br>Localização do profissional':'')+((pro.foto||ped.profissionalFoto)?'<br>Foto do profissional':'<br>Avatar Viana — a foto entra quando o profissional publicar no cadastro'));
+  if(cli){var souCliPin=me.uid===ped.clienteUid,podeArrastar=souCliPin&&!vcVisitaPaga()&&(mu.enderecoPendente||mu.enderecoEditando||!vcEnderecoConfirmado());mu.pinCli=L.marker([cli.lat,cli.lng],{icon:vcIconeCli(),draggable:podeArrastar}).addTo(mu.map).bindPopup('<b>🏠 Casa da obra do cliente</b>'+(vcEnderecoConfirmado()&&(souCliPin||vcVisitaPaga())?' — '+esc(vcEnderecoTexto(ped.visitaEndereco)):' — '+esc(ped.bairro||''))+vcGpsSeloHtml(cli,'Cliente')+(podeArrastar?'<br>Arraste este pino até a sua casa e confirme o endereço.':(cli.aproximado?'<br>Bairro aproximado — confirme rua e número para o ponto certo':'')));if(podeArrastar)mu.pinCli.on('dragend',function(){var ll=mu.pinCli.getLatLng();mu.enderecoPendente={lat:ll.lat,lng:ll.lng,fonte:'pin-ajustado'};mu.ultimaRota=0;vcPixAssinatura='';desenhaMapa(mu.locs);vcAtualizaPagamento();muMsg('📌 Pino ajustado. Confira a casa no mapa e toque em Confirmar este endereço e ponto.')})}
   if(mu.seguindo!==false){if(pro&&mu.centralizouRota)mu.map.panTo([pro.lat,pro.lng]);else if(cli&&pro)mu.map.fitBounds(L.latLngBounds([[pro.lat,pro.lng],[cli.lat,cli.lng]]),{paddingTopLeft:[44,44],paddingBottomRight:[44,190]});else if(pro||cli)mu.map.setView([(pro||cli).lat,(pro||cli).lng],13)}
   setTimeout(function(){if(mu.map)mu.map.invalidateSize()},250);
  }
  function muMostraRota(cli,pro,distM,durS,pts,aprox){
   var eta=document.getElementById('vc-mu-eta'),dist=document.getElementById('vc-mu-dist');
-  var perto=distM<300&&!cli.aproximado&&!pro.aproximado,km=distM/1000;
-  if(eta)eta.textContent=perto?'Chegou ao destino':fmtMin(durS)+' para chegar'+(aprox?' (estimado)':'');
+  var proEst=vcGpsEstado(pro),perto=distM<300&&!cli.aproximado&&!pro.aproximado&&proEst.vivo,km=distM/1000;
+  if(eta)eta.textContent=perto?'Chegou ao destino':(proEst.desatualizado?'Último ponto: ':'')+fmtMin(durS)+' para chegar'+(aprox?' (estimado)':'')+(proEst.desatualizado?' (pelo último ponto)':'');
   if(dist)dist.textContent=fmtKm(distM)+(aprox?' aproximados':' • rota mais rápida')+' • destino: '+((vcEnderecoConfirmado()&&(me.uid===ped.clienteUid||vcVisitaPaga()))?vcEnderecoTexto(ped.visitaEndereco):((ped.bairro||'')+', '+(ped.cidade||'Teresina')))+(cli.aproximado?' • bairro aproximado':(cli.enderecoConfirmado?' • endereço confirmado':''));
   mu.distM=distM;mu.durS=durS;try{localStorage.setItem('vc-visita-km',String(km))}catch(e){}
   var btnCad=document.getElementById('vc-mu-add-caderno');
@@ -4476,7 +4536,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   if(mu.rotaAtiva&&mu.rotaToken)muPublicaRota();
   if(vcVisitaPaga()&&!mu.saidaMarcada){mu.saidaMarcada=true;mu.distInicialM=distM;mu.avisado={}}else if(!mu.distInicialM)mu.distInicialM=distM;
   mu.avisado=mu.avisado||{};
-  var prMu=vcAtualizaProgresso(document.getElementById('vc-mu-card'),mu.distInicialM,distM,mu.avisado);
+  var prMu=vcAtualizaProgresso(document.getElementById('vc-mu-card'),mu.distInicialM,distM,mu.avisado,pro);
   mu.progresso=prMu;
   vcAtualizaPagamento();muStatus(!vcVisitaPaga()?'⏳ Aguardando pagamento da visita — saída não liberada':(perto?'✅ Profissional chegou':(prMu.estado==='chegando'?'🔔 Profissional chegando — '+prMu.pct+'%':(durS<300?'Chegando':'Profissional a caminho — '+prMu.pct+'% da rota'))));
   var abrir=document.getElementById('vc-mu-abrir');
@@ -4504,7 +4564,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
    vcCarregaLeaflet(function(){mu.ultimaRota=0;desenhaMapa(mu.locs)},function(){muMsg('Mapa em modo reserva (sem o carregador principal). Os pontos e a rota estão aí; confira a internet para o mapa completo.')});
   }else{muEnsureMap(cli,pro);muPins(cli,pro)}
   if(!cli||!pro){muStatus('Aguardando localização: '+(!pro?'profissional':'cliente'));muMsg('O mapa já está aberto. Toque em Compartilhar minha localização para o ponto exato entrar.');return}
-   muMsg((cli.enderecoConfirmado?'🏠 Destino: endereço confirmado pelo cliente (GPS do cliente é opcional). ':(cli.enderecoPendente?'📌 Confira o pino da casa: arraste até o ponto certo e confirme o endereço. ':(cli.aproximado?'⚠️ Cliente: bairro aproximado ('+(ped.bairro||'')+'), NÃO é o ponto da casa. Confirme rua e número no cartão da visita. ':'✅ Cliente: GPS exato (opcional). ')))+(pro.aproximado?'⚠️ Profissional: base aproximada do cadastro, aguardando GPS dele.':'✅ Profissional: GPS exato/base GPS.'));
+   muMsg((cli.enderecoConfirmado?'🏠 Destino: endereço confirmado pelo cliente (GPS do cliente é opcional). ':(cli.enderecoPendente?'📌 Confira o pino da casa: arraste até o ponto certo e confirme o endereço. ':(cli.aproximado?'⚠️ Cliente: bairro aproximado ('+(ped.bairro||'')+'), NÃO é o ponto da casa. Confirme rua e número no cartão da visita. ':'✅ Cliente: GPS exato (opcional). ')))+(pro.ultimaLocalizacao?vcGpsEstado(pro).texto+'. O último ponto fica no mapa; ao religar, atualiza sozinho.':(pro.aproximado?'⚠️ Profissional: base aproximada do cadastro, aguardando GPS dele.':'✅ Profissional: GPS exato/base GPS.')));
 
   var agora=Date.now();if(agora-mu.ultimaRota<4000&&mu.rota)return;mu.ultimaRota=agora;
   var url='https://router.project-osrm.org/route/v1/driving/'+pro.lng+','+pro.lat+';'+cli.lng+','+cli.lat+'?overview=full&geometries=geojson';
@@ -4521,7 +4581,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
  function muPublicaRota(){
   if(!mu.rotaToken)return Promise.resolve();
   var ef=muLocEfetiva(),cli=ef.cli,pro=ef.pro;
-  return db.ref('rotasPublicas/'+mu.rotaToken).set({ativo:true,pedidoId:id,profissionalNome:(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome:ped.profissionalNome)||'',filialNome:(ped.filialEscolhida&&ped.filialEscolhida.nome)||'',filialBairro:(ped.filialEscolhida&&ped.filialEscolhida.bairro)||'',categoria:ped.categoria||'',categorias:ped.categorias||(ped.filialEscolhida&&ped.filialEscolhida.categorias)||[],bairro:ped.bairro||'',cidade:ped.cidade||'Teresina',cliente:cli?{lat:cli.lat,lng:cli.lng,nome:cli.nome||'',aproximado:!!cli.aproximado}:null,profissional:pro?{lat:pro.lat,lng:pro.lng,nome:pro.nome||ped.profissionalNome||'',aproximado:!!pro.aproximado,filial:!!pro.filial}:null,distanciaM:mu.distM,distanciaInicialM:mu.distInicialM||mu.distM,progressoPct:mu.progresso?mu.progresso.pct:0,progressoEstado:mu.progresso?mu.progresso.estado:'aguardando-saida',duracaoS:mu.durS,visitaTotal:mu.distM!=null?2*(mu.distM/1000):null,profissionalFoto:ped.profissionalFoto||'',atualizadoEm:Date.now(),criadoPor:me.uid});
+  return db.ref('rotasPublicas/'+mu.rotaToken).set({ativo:true,pedidoId:id,profissionalNome:(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome:ped.profissionalNome)||'',filialNome:(ped.filialEscolhida&&ped.filialEscolhida.nome)||'',filialBairro:(ped.filialEscolhida&&ped.filialEscolhida.bairro)||'',categoria:ped.categoria||'',categorias:ped.categorias||(ped.filialEscolhida&&ped.filialEscolhida.categorias)||[],bairro:ped.bairro||'',cidade:ped.cidade||'Teresina',cliente:cli?{lat:cli.lat,lng:cli.lng,nome:cli.nome||'',aproximado:!!cli.aproximado,gpsLigado:cli.gpsLigado!==false,atualizadoEm:cli.atualizadoEm||null}:null,profissional:pro?{lat:pro.lat,lng:pro.lng,nome:pro.nome||ped.profissionalNome||'',aproximado:!!pro.aproximado,filial:!!pro.filial,gpsLigado:pro.gpsLigado!==false&&vcGpsEstado(pro).vivo,atualizadoEm:pro.atualizadoEm||null,gpsTexto:vcGpsEstado(pro).texto}:null,distanciaM:mu.distM,distanciaInicialM:mu.distInicialM||mu.distM,progressoPct:mu.progresso?mu.progresso.pct:0,progressoEstado:mu.progresso?mu.progresso.estado:'aguardando-saida',duracaoS:mu.durS,visitaTotal:mu.distM!=null?2*(mu.distM/1000):null,profissionalFoto:ped.profissionalFoto||'',atualizadoEm:Date.now(),criadoPor:me.uid});
  }
  function muRotaShareToggle(){
   var btn=document.getElementById('vc-mu-rota-share'),box=document.getElementById('vc-mu-link');
@@ -4556,11 +4616,14 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   });
  function muGrava(lat,lng,aprox,precisao){
   var papel=(me.uid===ped.profissionalUid)?'profissional':'cliente';
-  return mapaRef.child(me.uid).set({lat:lat,lng:lng,nome:(myProfile&&myProfile.nome)||me.displayName||'',papel:papel,consentimento:true,aproximado:!!aprox,fonte:aprox?'aproximado':'gps',precisao:precisao||null,atualizadoEm:Date.now()});
+  var agora=Date.now(),reg={lat:lat,lng:lng,nome:(myProfile&&myProfile.nome)||me.displayName||'',papel:papel,consentimento:true,aproximado:!!aprox,fonte:aprox?'aproximado':'gps',precisao:precisao||null,gpsLigado:true,atualizadoEm:agora,ultimaAtualizacaoEm:agora};var esp={};esp[papel==='profissional'?'profissionalUltimaLocalizacao':'clienteUltimaLocalizacao']=reg;db.ref('pedidos/'+id).update(esp).catch(function(){});return mapaRef.child(me.uid).set(reg);
+ }
+ function muMarcaGpsDesligado(motivo){
+  try{if(mu.locs&&mu.locs[me.uid]&&mu.locs[me.uid].lat!=null){var papel=(me.uid===ped.profissionalUid)?'profissional':'cliente',up={gpsLigado:false,desligadoEm:Date.now(),motivoDesligado:motivo||'parou'};mapaRef.child(me.uid).update(up).catch(function(){});var esp={};var base=(papel==='profissional'?'profissionalUltimaLocalizacao':'clienteUltimaLocalizacao');esp[base+'/gpsLigado']=false;esp[base+'/desligadoEm']=up.desligadoEm;db.ref('pedidos/'+id).update(esp).catch(function(){})}}catch(e){}
  }
  function muShareToggle(){
   var btn=document.getElementById('vc-mu-share');
-  if(mu.compartilhando){if(mu.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(mu.watch);mu.watch=null;mu.compartilhando=false;if(btn)btn.textContent='📍 Compartilhar minha localização (GPS exato)';muMsg('Você parou de compartilhar. A última localização continua nesta conversa.');return}
+  if(mu.compartilhando){if(mu.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(mu.watch);mu.watch=null;mu.compartilhando=false;mu.gpsOk=false;muMarcaGpsDesligado('parou');if(btn)btn.textContent='📍 Religar GPS — atualizar minha localização';muMsg('GPS desligado. A última localização registrada continua no mapa com data e hora; ao religar, o ponto atualiza sozinho para a nova posição.');return}
   if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){muStatus('✕ Visita cancelada');muMsg('Visita cancelada. Toque em Pedir nova visita para reativar.');return}if(ped.status!=='aceito'){muStatus('Aguardando aceite do profissional');muMsg('Mapa liberado depois que o profissional aceitar o pedido.');return}
   if(!navigator.geolocation){muErroGps({code:2});return}
   mu.compartilhando=true;if(btn)btn.textContent='Pedindo permissão do GPS…';
@@ -4576,7 +4639,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   mu.watch=navigator.geolocation.watchPosition(okPos,function(e){if(!mu.gpsOk)muErroGps(e)},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
  }
  function muErroGps(e){
-  if(mu.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(mu.watch);mu.watch=null;mu.compartilhando=false;mu.gpsOk=false;
+  if(mu.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(mu.watch);mu.watch=null;mu.compartilhando=false;mu.gpsOk=false;try{muMarcaGpsDesligado('erro-gps')}catch(x){}
   var btn=document.getElementById('vc-mu-share');if(btn)btn.textContent='📍 Tentar de novo — ativar GPS exato';
   if(e&&e.code===1)muMsg('❌ Localização negada. Toque no cadeado/ajustes do navegador, permita Localização para este site, confira a localização do aparelho ligada e toque em Tentar de novo. O ponto do bairro é só aproximado, NÃO é seu GPS.');
   else if(e&&e.code===3)muMsg('❌ GPS demorou para responder. Saia para área aberta, confira a localização do aparelho e toque em Tentar de novo. O bairro continua só aproximado.');
@@ -4586,7 +4649,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   var el=muOverlay();el.classList.add('aberto');
   muStatus('Abrindo o mapa…');mu.ultimaRota=0;desenhaMapa(mu.locs);
   [150,450,900].forEach(function(t){setTimeout(function(){if(mu.map)mu.map.invalidateSize()},t)});
-  if(ped.status==='aceito'&&ped.visitaStatus!=='cancelada'&&!mu.compartilhando&&me.uid!==ped.clienteUid)muShareToggle();else if(ped.status==='aceito'&&me.uid===ped.clienteUid){muMsg('🏠 Confirme rua e número da casa no cartão da visita e confira o pino. O GPS é opcional: toque em Compartilhar minha localização só se quiser.');try{vcAtualizaPagamento()}catch(e){}}else if(ped.status!=='cancelado'&&ped.visitaStatus!=='cancelada'){muStatus('⏳ Aguardando confirmação do profissional');muMsg(ped.viaFilial?'O profissional está confirmando seu pedido. Assim que confirmar, a rota e o Pix da visita são liberados.':'O profissional parceiro precisa confirmar primeiro. Assim que confirmar, a rota e o Pix da visita são liberados.');try{vcAtualizaPagamento()}catch(e){}}
+  if(ped.status==='aceito'&&ped.visitaStatus!=='cancelada'&&!mu.compartilhando&&(me.uid!==ped.clienteUid||(mu.locs[me.uid]&&mu.locs[me.uid].consentimento)))muShareToggle();else if(ped.status==='aceito'&&me.uid===ped.clienteUid){muMsg('🏠 Confirme rua e número da casa no cartão da visita e confira o pino. O GPS é opcional: toque em Compartilhar minha localização só se quiser.');try{vcAtualizaPagamento()}catch(e){}}else if(ped.status!=='cancelado'&&ped.visitaStatus!=='cancelada'){muStatus('⏳ Aguardando confirmação do profissional');muMsg(ped.viaFilial?'O profissional está confirmando seu pedido. Assim que confirmar, a rota e o Pix da visita são liberados.':'O profissional parceiro precisa confirmar primeiro. Assim que confirmar, a rota e o Pix da visita são liberados.');try{vcAtualizaPagamento()}catch(e){}}
  };
  $('vc-contrato').onclick=function(){gerarContrato(id,ped)};
  $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
@@ -4762,7 +4825,7 @@ function vcChecaLinkProfissional(){
 function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profissional')+'<p>Olá, '+esc(myProfile.nome)+'. Seu cadastro está <b>aguardando aprovação</b> da Viana Construção. Depois de aprovado, você aparece para os clientes e recebe chamados aqui. Enquanto isso, capriche no seu perfil:</p>'+vcPerfilProHtml();bindOut();vcLigaPerfilPro();return}
  body.innerHTML=header('Painel do profissional')+vcPerfilProHtml()+'<div class="vc-pro-secao"><h4>🟢 Minha situação e chamados</h4>'+'<label>Minha situação</label><select id="vc-status"><option value="disponivel">Disponível</option><option value="ocupado">Ocupado</option><option value="indisponivel">Indisponível</option></select><p>Enquanto este painel estiver aberto, você aparece online. Fechar o painel tira você do online.</p><button type="button" id="vc-pro-gps-base" style="width:100%;min-height:56px">📍 Atualizar minha base com GPS exato</button><p id="vc-pro-gps-msg">'+(myPro.gpsBase?'✅ Base GPS do cadastro ativa.':'⚠️ Sua base ainda é aproximada pelo bairro. Atualize com GPS para a rota bater.')+'</p></div><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();vcLigaPerfilPro();
  var vd2=$('vc-dados');if(vd2)vd2.onclick=renderDados;var sel=$('vc-status');sel.value=myPro.statusManual||'disponivel';
- var pgb=$('vc-pro-gps-base');if(pgb)pgb.onclick=function(){var m=$('vc-pro-gps-msg');if(!navigator.geolocation){if(m)m.textContent='GPS não disponível neste aparelho.';return}if(m)m.textContent='Pedindo permissão de localização… toque em Permitir.';navigator.geolocation.getCurrentPosition(function(p){var up={lat:p.coords.latitude,lng:p.coords.longitude,gpsBase:true,localAproximado:false,precisao:Math.round(p.coords.accuracy||0),ultimoVisto:Date.now()};Object.assign(myPro,up);db.ref('profissionais/'+me.uid).update(up).then(function(){if(m)m.textContent='✅ Base GPS atualizada (precisão ±'+up.precisao+' m). A rota dos próximos pedidos usa este ponto.'}).catch(function(){if(m)m.textContent='GPS capturado, mas não salvou. Confira a internet e toque de novo.'})},function(e){if(m)m.textContent=(e&&e.code===1?'❌ Localização negada. Permita Localização para este site nos ajustes do navegador e toque de novo.':'❌ GPS indisponível/demorou. Confira a localização do aparelho e toque de novo.')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
+ var pgb=$('vc-pro-gps-base');if(pgb)pgb.onclick=function(){var m=$('vc-pro-gps-msg');if(!navigator.geolocation){if(m)m.textContent='GPS não disponível neste aparelho.';return}if(m)m.textContent='Pedindo permissão de localização… toque em Permitir.';navigator.geolocation.getCurrentPosition(function(p){var up={lat:p.coords.latitude,lng:p.coords.longitude,gpsBase:true,localAproximado:false,precisao:Math.round(p.coords.accuracy||0),ultimoVisto:Date.now(),gpsAtualizadoEm:Date.now(),ultimaLocalizacao:{lat:p.coords.latitude,lng:p.coords.longitude,consentimento:true,fonte:'gps',precisao:Math.round(p.coords.accuracy||0),gpsLigado:true,atualizadoEm:Date.now()}};Object.assign(myPro,up);db.ref('profissionais/'+me.uid).update(up).then(function(){if(m)m.textContent='✅ Base GPS atualizada (precisão ±'+up.precisao+' m). A rota dos próximos pedidos usa este ponto.'}).catch(function(){if(m)m.textContent='GPS capturado, mas não salvou. Confira a internet e toque de novo.'})},function(e){if(m)m.textContent=(e&&e.code===1?'❌ Localização negada. Permita Localização para este site nos ajustes do navegador e toque de novo.':'❌ GPS indisponível/demorou. Confira a localização do aparelho e toque de novo.')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
  sel.onchange=function(){myPro.statusManual=sel.value;db.ref('profissionais/'+me.uid).update({statusManual:sel.value,ultimoVisto:Date.now()})};
  db.ref('pedidos').orderByChild('profissionalUid').equalTo(me.uid).on('value',function(s){
   var itens=[];s.forEach(function(c){var pv=c.val()||{};if(pv.tipoRegistro!=='financeiro'&&!pv.excluido&&!vcOculto('pedidos',c.key)&&!(pv.ocultoPara&&pv.ocultoPara[me.uid]))itens.push({id:c.key,ped:pv})});
@@ -4871,11 +4934,11 @@ function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML=header('Painel
    Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-rota-admin]'),function(b){b.onclick=function(){var id=b.getAttribute('data-rota-admin');db.ref('pedidos/'+id).once('value').then(function(s2){abrirRotaAdminLeitura(id,s2.val()||{},renderAdmin)})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-ok').split('|');if(!confirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){if(!res.committed)alert('Este crédito já foi confirmado ou recusado. Atualizando a lista.');renderAdmin()}).catch(function(){b.disabled=false;alert('Não consegui confirmar agora. Confira a conexão e tente de novo — nada foi alterado.')})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-no').split('|');if(!confirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;vcRecusarCreditoCliente(p[0],p[1]).then(function(res){if(!res.committed)alert('Este crédito já foi confirmado ou recusado. Atualizando a lista.');renderAdmin()}).catch(function(){b.disabled=false;alert('Não consegui recusar agora. Confira a conexão e tente de novo — nada foi alterado.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-ok').split('|');if(!confirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){alert(res.committed?'✅ Crédito confirmado: saldo e bônus entraram na carteira do cliente.':(res.motivo==='extrato-nao-encontrado'?'⚠️ Não achei este crédito na carteira do cliente — nada foi alterado. Avise o escritório.':'ℹ️ Este crédito já estava '+(res.motivo||'resolvido')+'. Atualizando a lista.'));renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✓ Confirmar recebido';alert('Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-no').split('|');if(!confirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;b.textContent='Recusando…';vcRecusarCreditoCliente(p[0],p[1]).then(function(res){alert(res.committed?'✕ Crédito recusado: não entrou saldo nem bônus.':(res.motivo==='extrato-nao-encontrado'?'⚠️ Não achei este crédito na carteira do cliente — nada foi alterado.':'ℹ️ Este crédito já estava '+(res.motivo||'resolvido')+'. Atualizando a lista.'));renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✕ Recusar';alert('Não consegui recusar agora. Confira a conexão e tente de novo.')})}});
    vcLigaConfirmarEtapas(document,renderAdmin);
-   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-pix-ok]'),function(b){b.onclick=function(){if(!confirm('Confirmar que o Pix caiu na conta da empresa? O valor fica retido e a entrada libera ao profissional.'))return;b.disabled=true;vcConfirmarPixEscrow(b.getAttribute('data-escrow-pix-ok')).then(renderAdmin).catch(function(){b.disabled=false;alert('Não consegui confirmar agora.')})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-estornar]'),function(b){b.onclick=function(){if(!confirm('Estornar o valor retido ao cliente? Só faça se o serviço não vai acontecer.'))return;b.disabled=true;vcEstornarEscrow(b.getAttribute('data-escrow-estornar')).then(renderAdmin).catch(function(e){b.disabled=false;alert(e&&e.message==='ja-tem-etapa-liberada'?'Já existe etapa liberada; estorno precisa de conferência do escritório.':'Não consegui estornar agora.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-pix-ok]'),function(b){b.onclick=function(){if(!confirm('Confirmar que o Pix caiu na conta da empresa? O valor fica retido e a entrada libera ao profissional.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarPixEscrow(b.getAttribute('data-escrow-pix-ok')).then(function(e){alert(e&&e._jaConfirmado?'ℹ️ Este Pix já estava confirmado. Atualizando o painel.':'✅ Pix confirmado: valor retido com o administrador e entrada liberada ao profissional.');renderAdmin()}).catch(function(err){b.disabled=false;b.textContent='✓ Confirmar Pix recebido e reter';alert(err&&err.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-estornar]'),function(b){b.onclick=function(){if(!confirm('Estornar o valor retido ao cliente? Só faça se o serviço não vai acontecer.'))return;b.disabled=true;b.textContent='Estornando…';vcEstornarEscrow(b.getAttribute('data-escrow-estornar')).then(function(e){alert(e&&e._jaEstornado?'ℹ️ Este valor já estava estornado. Atualizando o painel.':(e&&e.origem==='saldo'?'↩️ Estorno feito: valor voltou para a carteira do cliente.':'↩️ Estorno registrado: o escritório devolve o Pix ao cliente.'));renderAdmin()}).catch(function(e){b.disabled=false;b.textContent='↩️ Estornar valor retido ao cliente';alert(e&&e.message==='ja-tem-etapa-liberada'?'Já existe etapa liberada; estorno precisa de conferência do escritório.':(e&&e.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui estornar agora. Confira a conexão e tente de novo.'))})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-saque-pago]'),function(b){b.onclick=function(){var x=saquesAdmin.filter(function(y){return y.id===b.getAttribute('data-saque-pago')})[0];if(!x)return;if(!confirm('Confirmar que o saque líquido de '+vcMoeda(x.valor)+' foi transferido ao profissional'+((Number(x.taxaManutencao)||0)?' (bruto '+vcMoeda(x.valorBruto)+' − taxa de manutenção '+vcMoeda(x.taxaManutencao)+' da empresa)':'')+'?'))return;b.disabled=true;vcPagarSaqueAdmin(x).then(renderAdmin).catch(function(){b.disabled=false;alert('Não consegui marcar o saque agora.')})}});
    vcLigaExclusoes(document,renderAdmin);vcLigaNomeMapa(document);
   });
