@@ -747,6 +747,28 @@ body:has(.nb-sticky.show) #vc-chat-btn,body.vc-com-caderno #vc-chat-btn{bottom:c
 .vc-escritorio-botoes button:nth-child(3){background:#16845e}
 @media(max-width:560px){.vc-escritorio-botoes{grid-template-columns:1fr}.vc-escritorio-botoes button{min-height:60px}.vc-escritorio-foto{height:145px}}
 </style>
+<style id="vc-entrada-engenheiro-20261217">
+/* Entrada: logo maior, escritório limpo, mensagem curta e 2 botões grandes */
+.brand-mark{width:76px!important;height:76px!important;border-radius:18px!important}
+.brand{font-size:clamp(26px,4.6vw,38px)!important}
+.brand-sub{font-size:15px!important;font-weight:800;color:#ffd400!important}
+.hero-copy{max-width:760px!important;margin-top:34px!important;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:28px;box-shadow:0 18px 44px rgba(0,0,0,.22);backdrop-filter:blur(4px)}
+.hero-copy h1{font-size:clamp(30px,5vw,46px)!important;margin:0 0 12px!important}
+.hero-copy p{font-size:18px!important;line-height:1.65!important;color:#e8f0fb!important}
+.vc-entrada-botoes{display:grid!important;grid-template-columns:1fr 1fr;gap:14px!important;margin-top:24px!important}
+.vc-entrada-btn{min-height:68px!important;font-size:19px!important;font-weight:900!important;letter-spacing:.3px;border-radius:16px!important;display:flex!important;align-items:center;justify-content:center;text-align:center;padding:14px 16px!important}
+.vc-entrada-calcular{background:#ffd400!important;color:#0b2343!important;box-shadow:0 10px 24px rgba(244,184,23,.28)}
+.vc-entrada-raquel{background:#fff!important;color:#0b2343!important;border:2px solid #ffd400!important;cursor:pointer}
+@media(max-width:560px){
+  .brand-mark{width:56px!important;height:56px!important;border-radius:14px!important}
+  .brand{font-size:21px!important}
+  .brand-sub{font-size:12px!important}
+  .hero-copy{margin-top:22px!important;padding:20px 16px;border-radius:20px}
+  .hero-copy p{font-size:16px!important}
+  .vc-entrada-botoes{grid-template-columns:1fr;gap:11px!important}
+  .vc-entrada-btn{min-height:64px!important;font-size:18px!important;width:100%}
+}
+</style>
 </head>
 <body>
 <div id="jsWarn" style="display:none;background:#fdf6e0;color:#5c4a08;border-bottom:2px solid #ecd28a;padding:13px 16px;font-size:14px;line-height:1.55;font-family:system-ui,Arial,sans-serif"><strong>As funções desta página não carregaram neste visualizador.</strong> A calculadora, Seu Pedido e o PDF precisam do JavaScript liberado. Abra este arquivo no <strong>Chrome</strong> (ou em outro navegador) que tudo funciona: buscar serviços, adicionar ao caderno e gerar o orçamento.</div>
@@ -762,27 +784,20 @@ body:has(.nb-sticky.show) #vc-chat-btn,body.vc-com-caderno #vc-chat-btn{bottom:c
             <img class="brand-mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAALKElEQVR4nO3daWwU5x3H8Wcv7+Vjd32AweCLw9iAjbFBhRYC4ao5SjiqHlRKUwW1TWmqFJW2edNUSisqNZVIpCglDS8qVWBal4JRSlwoECHsGGNjbPDBYYwvMN712nt413v0hSPkYGWeZ/dv1zPL7/MyGc8O9lczz8w8M6sy5axnANFST/cGgLIhICBBQECCgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJAgICBBQECCgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJAgICBBQECCgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAYl2ujcg9iXHB5ZluYsy3fNneGdb/bOso/GGoDEupNOEXT71kFcz7NU+HtLe6jY1d5ludplae4yh8HRvtDCVKWf9dG/DFxza1n1wa4/0Mh9dSjt0PJP+WTZzoOlwg04j9efyB1T5v1jm9GoiXXlWqm/PioHNSwYL57pVqgh+8Mmw7uMblrMN1k9bE/2BSH5yOsguoKxUX+1vG6WXsbu0BYeKAiHqL/f7ax7/4dsPpJc5fd32g6O5Ea12Td7Qaxv61uU7I+pmIrtbe+xS2ocX054M60grmkqyGwN19Otr78VLL2OLD6zLd9I/a8+KAe4yJ6qTxVeYl+4tP9D2j9db1xdQ62GM2cyBn5f1NLzd+JtdD6nrmjKyC4gxdqI6hbvM3pX8v720Ocm+0hyX9DJPhnUXmpNE1qZSsR9v6Dv/6+ZJKXs8vS60Y7l9ctc5ieQY0KlrNu6xf8vSQbM+RPmU3aV27k6iotYmcqA06UN//WH7W7sfxmmVM/qdJHIMyOnVnGu0SC9jjAttLXJQPkXo+FXD3xfazIHTb7RsXjpI2RjlkmNATOwvt4dwFFuc4VmY7pVepqXX2Nhpkl7GrA8dP9BWONcd9ZYonUwDOt+UxD31WLNwKDVxNLr1C+1+rnIiVqnYR6/eWZb5/NbDZHshMRBSVdTa9q9/JLGMRh1+qcT+5wszIl25WsV2lXKGpaEw+/tnnPOv1zf3ri+IYMgcDrPqOwnnm5Pq7ps7nhgGXFp/QJVkDFrMAYspOG/GyPJsV0m2Kz/Dq1UrZiwl04AYYydqUqQDYoztXTEQRUCr5g+lW/zSy1xqSepzSu0CF832HtreLfiJ4TA7UZ3yx49ndfTrn/lfdrfW7tYyxq53mMtrkhljScbg14sc+1b1r5zHOUmUA/kG1Nhput1jXDRLaqRSlOnOnTFy95EhojWLXAIo513+eXtvp+B+os+pe/XD3Oo7CUIbx5jTqzl+NeX41ZTFGZ6DW3vKCknnClNNpmOgMSdr+Bfx9pRGNpSO04a3LeP8SVwjmrMNVokF1uU7v7ZwSOTj7j4ybPx9gXg94zV1mV7+YN7mw/nXeFdWp5HMA0rh3lYUGQ6Pt2nJYKIxKL1MZb3V65f6zfxoA+fYOsbp1ew9slD6UMhV/8C8/y+R3Uv5f5J1QH1O3eWWROllslJ9JdkRjBXoty9y0kbWLRIaOx/8W9ZDe5zolimTrANijJUL3NbYLbwTSjIGNy4elF6myx53pV2q2h3FQoOSynrrqWs2wQ1TLrkHVNlgdY1wplK8VGIXHM9uL7Zz7zacrEkJSy5SJnYF/L2qdJHFlE7uAXn96sp6qfEsYyw5PvBCvtCQVuz2hdTxy6QPLZ3j4a6k7r657r5ZZJOUTu4BMbEJFSJlzLL6vzJ/WHqZuvtm6YsCRXPdGoG93am6CCaBKJoCArrSntjFG4qWFTq4N+d3ldjVvDvr5bx7cPkZ/N0PY4w7pSlmKCCgsMBdBWNciHvBjbuX8gdU/+QNezOTfdILMMZ8o2ruXdiYoYCAmNgUM+k+8tK9BbydR1WTxeHmXJrPsHHugTDG7vXrR4Nyn8s8WZQR0J1HhusdnDHp2kVSN+dF5n5wb18wxpJMnIuQjDGnR743iCadMgJiAheENOrwzi+Z+qlSsV28Ox52t7aqycLdDIOOPw1y0BPxIxzKpZiAKgTmuX7ZUWxl7vAc3qGnotYmctzRa/kBcS9cxRLFBOQQ2EMUZ7lz0kYm/neRk3yRS96MMX+Q/xsz6/mHuZihmICY2BhlYis6TZh786G9z1D/QOi6n/RN1jEWgXFSzFBSQFVNFjvvLGliQC8WOK3mgPRPcS//POUUGN9YeB8XS5QU0GiQf50mO9W3PPsLk5S5x69QWGji0RjuJc2xbZB+XDqWKCkgJjZSGT/FLN4Q5D5wc6UtsdshOumic+DZOakTGXShJQL3y2KDwgK63mFu7+NMYN057ub8tiIH98RbZGj11K1uoUvM3GdeY4bCAmIC45WUhNG1iz6/Oc+9fujxqc/URzBrp+GBOSjwrOrOEvk+jDy5lBfQyZpkwXmuaYmjX13Auf1e2WB1+yL4Jbh96psP+TuhkmxXcdZz8byY8gLqdsRdaePMcy0rdJj0oV2ldu7UC8HLP+NJz7d/6icbeyNdsxIpLyAmMGox6UNlhQ7u+VfvYNynrZwWJzrDm+A2ZnuxY7vY5FdFU2RAZ+ptHt5x52dbermPrJ/8jH80nOjuI8PF20LZvfPdjtlW/t17RVNkQG6f+uwNzm6A++4EFuH513jvn58pspjFFCj/aVtatA/wjynKdH/wyl3KGqaUIgNiUY1dnnGj09zaa4zuZy80J11pE3pWcMFMb9Uvb0V3Vl+Q4Tm2/84nh26V5sr3ooBSA7rcktg7SHrkKqJ31030q/JMwZc0zrL6Kw/e/tO+jswU/mxGxliCIfjNlQP/eqPl4pvN25Y56K/Km1JKnfo09vaMA5uiPNMZDaoqakkB3e42Hj4z+81vdIksrFaxfav7v7Oq/2p7wn+aLNc7zB1P9HaXdjSoSjQGk0xBqymQkzayPNtdnOVaMsejoDedKTUgxtiJ6ugDOt+cNOCi/tuPnEtfNX9Y/KWIahVbvWB4Ne/SlLIo9RDGGGvtNd7ojPLZK5FJ1lyhMHvlaK7gPJBYpeCAWLTjmEGP9pOblknZANeI5lvvLoi64xig7IAqapOjeP5B5C2w4uxu7Y538iarSMVRdkADLq3ge5zHKxee/SPI41N/7/35b1XMkf83E0w6ZQfExN7nOt69x4apeGw0FGbvVc188XcFghepxflG1afr5PuWDwWfhY0512gZ9GgtJtFZpJO++xmvpde498jCtXlDr23qeyGP+m0HDrf22OW0o/+V9XdlKD4gf0B16prt5TWPRRYOh6c2oDGXWhIvtSRmp/r2rBjYstSxdG5ksxMHXNp/37BWNlgvt+DbeoCxlITR4ix34VzPgpne2TZ/usUfbwgZdSGtJuz+/PvCNI+Hdbe6TM3dxpsPTS09JnxfGDwvFD+IhumFgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJAgICBBQECCgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJAgICBBQECCgIAEAQEJAgISBAQkCAhIEBCQICAgQUBAgoCABAEBCQICEgQEJAgISBAQkCAgIEFAQIKAgAQBAQkCAhIEBCQICEgQEJAgICD5H2ELXCYzwpX/AAAAAElFTkSuQmCC" alt="" width="48" height="48">
             <div class="brand-copy">
               <div class="brand">VIANA <em>CONSTRUÇÃO</em></div>
-              <div class="brand-sub">Construção e Reforma em Teresina/PI</div>
+              <div class="brand-sub">Pedreiro em Teresina/PI</div>
             </div>
           </div>
         </div>
         <div class="top-right"><div class="status"><span class="dot"></span> Atendendo agora</div><div class="brasilia-clock"><time class="brasiliaClock">--:--:--</time></div></div>
       </div>
       <div class="hero-copy">
-        <h1>Sua obra ou reforma com <span class="hl">orçamento claro</span>, antes de começar.</h1>
-        <p>Escolha os serviços, informe as quantidades e monte seu orçamento de mão de obra no Seu Pedido. Sem surpresa: você vê cada item e o total na hora.</p>
-        <div class="hero-ctas">
-          <button class="btn btn-gold vc-voz-pulsa" id="vc-voz-entrada" type="button" style="font-size:18px;min-height:60px">🔊 Ouvir orientação da Raquel</button>
-          <button class="btn btn-gold" id="vc-hero-chat" type="button" style="font-size:18px;min-height:60px;background:#ffd400;color:#0b2343">💬 Falar com profissional</button>
-          <a class="btn btn-gold" href="#calculadora">Montar meu orçamento</a>
-          <a class="btn btn-wa" href="https://wa.me/5586994969565?text=Ol%C3%A1%2C+quero+um+or%C3%A7amento+com+a+Viana+Constru%C3%A7%C3%A3o" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        <h1>Bem-vindo à Viana Construção! 🏗️</h1>
+        <p>Você quer construir ou reformar sem dor de cabeça?<br>Aqui a gente calcula sua obra, mostra o preço de Teresina e agenda sua visita.</p>
+        <div class="hero-ctas vc-entrada-botoes">
+          <a class="btn btn-gold vc-entrada-btn vc-entrada-calcular" href="#calculadora">🧮 CALCULAR MINHA OBRA</a>
+          <button class="btn vc-entrada-btn vc-entrada-raquel" id="vc-hero-chat" type="button">💬 FALAR COM A RAQUEL</button>
         </div>
-        <button class="install-btn" id="installBtn" type="button">Instalar o aplicativo</button><p id="vc-voz-roteiro" style="display:none;background:rgba(255,255,255,.12);border:1px solid #ffd400;border-radius:14px;padding:14px;color:#fff;max-width:640px">Olá, eu sou a Raquel. Para encontrar um profissional rapidamente, toque em <b>Falar com profissional</b>, escolha o serviço e veja os profissionais no mapa. Para preço, use a calculadora de mão de obra. Obra ou serviço em até 18 vezes.</p><div class="hero-facts">
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Teresina – Piauí</span>
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg> Orçamento por escrito</span>
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg> Pagamento por etapa entregue</span>
-        </div>
-      </div>
+        <button class="install-btn" id="installBtn" type="button">Instalar o aplicativo</button></div>
     </div>
   </header>
 
