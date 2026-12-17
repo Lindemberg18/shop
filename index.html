@@ -2869,6 +2869,114 @@ function vcPixPayloadCredito(valor,txid){
 }
 function vcDataHora(ts){if(!ts)return 'data não registrada';try{return new Date(ts).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return new Date(ts).toLocaleString('pt-BR')}}
 
+/* ===== Comprovante Pix tipo cupom (gerente 17/12/2026) =====
+   Gerado quando o cliente confirma "Já paguei" (crédito/bônus, visita ou
+   serviço). É comprovante do registro no site: a conferência do recebimento
+   continua sendo do escritório; não afirma confirmação bancária automática. */
+function vcComprovanteDados(d){
+ d=d||{};var agora=d.criadoEm||Date.now();
+ var itens=(d.itens&&d.itens.length?d.itens:[{descricao:d.descricao||'Pagamento Pix',quantidade:1,unidade:'un',valorUnitario:d.total,valor:d.total}]).map(function(x){
+  var q=Number(x.quantidade)||1,vu=vcArred(x.valorUnitario!=null?x.valorUnitario:(x.valor||0)/q);
+  return {descricao:String(x.descricao||'Item'),quantidade:q,unidade:String(x.unidade||'un'),valorUnitario:vu,valor:vcArred(x.valor!=null?x.valor:q*vu)}});
+ var subtotal=vcArred(d.subtotal!=null?d.subtotal:itens.reduce(function(t,x){return t+x.valor},0));
+ var desconto=vcArred(d.desconto||0),total=vcArred(d.total!=null?d.total:subtotal-desconto);
+ return {tipo:d.tipo||'Pagamento Pix',codigo:d.codigo||('VC-'+agora.toString(36).toUpperCase()),cliente:d.cliente||'Cliente',
+  profissional:d.profissional||'',descricao:d.descricao||'',itens:itens,subtotal:subtotal,desconto:desconto,total:total,
+  bonus:d.bonus!=null?vcArred(d.bonus):null,detalhe:d.detalhe||'',criadoEm:agora,
+  status:d.status||'Aguardando conferência do escritório'};
+}
+function vcComprovanteHtml(d){
+ d=vcComprovanteDados(d);
+ var linhas=d.itens.map(function(x){return '<tr><td><b>'+esc(x.descricao)+'</b><br><small>'+String(x.quantidade).replace('.',',')+' '+esc(x.unidade)+' × '+vcMoeda(x.valorUnitario)+'</small></td><td>'+vcMoeda(x.valor)+'</td></tr>'}).join('');
+ return '<div class="vc-comp" id="vc-comp-folha"><div class="vc-comp-logo">VC</div><h3>VIANA CONSTRUÇÃO</h3>'
+ +'<div class="vc-comp-sub">Empresa PJ<br>Rua Francisco Sampaio, 2447 — Real Copagri<br>Teresina/PI — CEP 64006-090<br>www.vianaconstrucao.com.br</div>'
+ +'<div class="vc-comp-status">🧾 COMPROVANTE DE PAGAMENTO PIX<br>'+esc(d.status)+'<br><small>Registro feito pelo cliente no site. O escritório confere o recebimento no CNPJ.</small></div>'
+ +'<div class="vc-comp-meta"><div>Tipo <b>'+esc(d.tipo)+'</b></div><div>Data/hora <b>'+esc(vcDataHora(d.criadoEm))+'</b></div>'
+ +'<div>Cliente <b>'+esc(d.cliente)+'</b></div>'+(d.profissional?'<div>Profissional <b>'+esc(d.profissional)+'</b></div>':'')
+ +(d.detalhe?'<div>Referência <b>'+esc(d.detalhe)+'</b></div>':'')+'<div>Forma <b>Pix — CNPJ da empresa</b></div></div>'
+ +'<div class="vc-comp-linha"></div><table><thead><tr><th>Item / quantidade</th><th>Valor</th></tr></thead><tbody>'+linhas+'</tbody></table>'
+ +'<div class="vc-comp-totais"><div><span>Subtotal</span><b>'+vcMoeda(d.subtotal)+'</b></div>'
+ +(d.desconto>0?'<div><span>Desconto bônus (até 30%)</span><b>- '+vcMoeda(d.desconto)+'</b></div>':'')
+ +(d.bonus!=null?'<div><span>Bônus a gerar após conferência</span><b>'+vcMoeda(d.bonus)+'</b></div>':'')
+ +'<div class="vc-comp-total"><span>TOTAL PIX</span><span>'+vcMoeda(d.total)+'</span></div></div>'
+ +'<div class="vc-comp-linha"></div><div class="vc-comp-sub"><b>CNPJ 40.232.119/0001-04</b><br>Chave Pix: CNPJ da empresa<br>Obra ou serviço em até 18 vezes<br><small>Comprovante do registro no site — não é confirmação bancária automática.</small></div>'
+ +'<div class="vc-comp-barras"></div><div class="vc-comp-codigo">'+esc(d.codigo)+'</div></div>';
+}
+function vcComprovanteTexto(d){d=vcComprovanteDados(d);return '🧾 Comprovante Pix — Viana Construção\n'+d.tipo+'\nCliente: '+d.cliente+'\nTotal: '+vcMoeda(d.total)+'\nData/hora: '+vcDataHora(d.criadoEm)+'\nCódigo: '+d.codigo+'\nCNPJ 40.232.119/0001-04\nStatus: '+d.status+'\nwww.vianaconstrucao.com.br'}
+function vcComprovanteCanvas(d){
+ d=vcComprovanteDados(d);var W=900,rows=[];
+ function add(t,size,bold,align,gap){rows.push({t:String(t),size:size||30,bold:!!bold,align:align||'left',gap:gap||12})}
+ add('VIANA CONSTRUÇÃO',46,true,'center',8);add('Empresa PJ',28,false,'center',4);
+ add('Rua Francisco Sampaio, 2447 — Real Copagri',25,false,'center',4);add('Teresina/PI — CEP 64006-090',25,false,'center',4);
+ add('www.vianaconstrucao.com.br',27,true,'center',22);add('COMPROVANTE DE PAGAMENTO PIX',34,true,'center',8);
+ add(d.status,28,true,'center',8);add('Escritório confere o recebimento no CNPJ',24,false,'center',24);
+ add('Tipo: '+d.tipo,27);add('Data/hora: '+vcDataHora(d.criadoEm),27);add('Cliente: '+d.cliente,27);
+ if(d.profissional)add('Profissional: '+d.profissional,27);if(d.detalhe)add('Referência: '+d.detalhe,27);
+ add('Forma: Pix — CNPJ da empresa',27,false,'left',24);add('ITENS',30,true,'left',10);
+ d.itens.forEach(function(x){add(x.descricao,27,true);add(String(x.quantidade).replace('.',',')+' '+x.unidade+' × '+vcMoeda(x.valorUnitario)+'  =  '+vcMoeda(x.valor),26,false,'left',16)});
+ add('Subtotal: '+vcMoeda(d.subtotal),29,false,'right',8);
+ if(d.desconto>0)add('Desconto bônus: - '+vcMoeda(d.desconto),29,false,'right',8);
+ if(d.bonus!=null)add('Bônus após conferência: '+vcMoeda(d.bonus),27,false,'right',8);
+ add('TOTAL PIX: '+vcMoeda(d.total),44,true,'right',28);
+ add('CNPJ 40.232.119/0001-04',34,true,'center',8);add('Obra ou serviço em até 18 vezes',27,false,'center',8);
+ add('Não é confirmação bancária automática',23,false,'center',24);add(d.codigo,25,false,'center',8);
+ var H=150+rows.reduce(function(t,r){return t+r.size+r.gap},0)+90,c=document.createElement('canvas');c.width=W;c.height=H;
+ var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#0b2343';x.fillRect(0,0,W,22);x.fillStyle='#ffd400';x.fillRect(0,22,W,10);
+ var y=82;x.fillStyle='#111';
+ rows.forEach(function(r){x.font=(r.bold?'900 ':'400 ')+r.size+'px Arial';x.textAlign=r.align;
+  var tx=r.align==='center'?W/2:(r.align==='right'?W-55:55);
+  var txt=r.t;while(x.measureText(txt).width>W-110&&txt.length>8)txt=txt.slice(0,-2);
+  x.fillText(txt,tx,y);y+=r.size+r.gap});
+ x.fillStyle='#111';var bx=180;for(var i=0;i<90;i++){var bw=(i*7)%5+2;x.fillRect(bx,y,bw,58);bx+=bw+4}
+ return c;
+}
+function vcBaixarBlob(blob,nome){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
+function vcComprovantePdfBlob(d){
+ var c=vcComprovanteCanvas(d),jpg=c.toDataURL('image/jpeg',.92),bin=atob(jpg.split(',')[1]),bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ var pw=595,ph=Math.round(pw*c.height/c.width),objs=[],off=[0],out='';
+ function obj(n,body){objs[n]=body}
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>');
+ obj(5,'<< /Length '+(('q '+pw+' 0 0 '+ph+' 0 0 cm /Im1 Do Q').length)+' >>\nstream\nq '+pw+' 0 0 '+ph+' 0 0 cm /Im1 Do Q\nendstream');
+ var head='%PDF-1.4\n',parts=[head];
+ for(var n=1;n<=5;n++){off[n]=parts.reduce(function(t,p){return t+(typeof p==='string'?p.length:p.length)},0);
+  if(n===4){parts.push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');parts.push(bytes);parts.push('\nendstream\nendobj\n')}
+  else parts.push(n+' 0 obj\n'+objs[n]+'\nendobj\n')}
+ var xref=parts.reduce(function(t,p){return t+(typeof p==='string'?p.length:p.length)},0);
+ var tail='xref\n0 6\n0000000000 65535 f \n';
+ for(var k=1;k<=5;k++)tail+=('0000000000'+off[k]).slice(-10)+' 00000 n \n';
+ tail+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';parts.push(tail);
+ return new Blob(parts,{type:'application/pdf'});
+}
+function vcMostrarComprovantePix(dados){
+ var d=vcComprovanteDados(dados);try{localStorage.setItem('vc-ultimo-comprovante-pix',JSON.stringify(d))}catch(e){}
+ var old=document.getElementById('vc-comp-overlay');if(old)old.remove();
+ var ov=document.createElement('div');ov.id='vc-comp-overlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Comprovante de pagamento Pix');
+ ov.innerHTML='<div class="vc-comp-wrap">'+vcComprovanteHtml(d)+'<div class="vc-comp-acoes">'
+ +'<button type="button" class="vc-comp-print" id="vc-comp-imprimir">🖨️ Imprimir</button>'
+ +'<button type="button" class="vc-comp-img" id="vc-comp-imagem">🖼️ Baixar imagem</button>'
+ +'<button type="button" class="vc-comp-pdf" id="vc-comp-pdf">📄 Baixar PDF</button>'
+ +'<button type="button" class="vc-comp-share" id="vc-comp-compartilhar">📤 Compartilhar</button>'
+ +'<button type="button" class="vc-comp-fechar" id="vc-comp-fechar">Fechar comprovante</button></div></div>';
+ document.body.appendChild(ov);
+ document.getElementById('vc-comp-fechar').onclick=function(){ov.remove()};
+ document.getElementById('vc-comp-imprimir').onclick=function(){
+  var w=window.open('','_blank');if(w){w.document.write('<html><head><title>Comprovante Pix Viana Construção</title><style>body{font-family:Arial;margin:20px}.vc-comp{max-width:430px;margin:auto}</style><style>'+((document.getElementById('vc-comprovante-pix-20261217')||{}).textContent||'')+'</style></head><body>'+vcComprovanteHtml(d)+'<script>window.onload=function(){window.print()}<\/script></body></html>');w.document.close()}
+  else window.print()};
+ document.getElementById('vc-comp-imagem').onclick=function(){vcComprovanteCanvas(d).toBlob(function(b){vcBaixarBlob(b,'comprovante-pix-viana-'+d.codigo+'.png')},'image/png')};
+ document.getElementById('vc-comp-pdf').onclick=function(){vcBaixarBlob(vcComprovantePdfBlob(d),'comprovante-pix-viana-'+d.codigo+'.pdf')};
+ document.getElementById('vc-comp-compartilhar').onclick=function(){
+  var texto=vcComprovanteTexto(d);
+  vcComprovanteCanvas(d).toBlob(function(b){
+   var f=null;try{f=new File([b],'comprovante-pix-viana-'+d.codigo+'.png',{type:'image/png'})}catch(e){}
+   if(navigator.share&&f&&(!navigator.canShare||navigator.canShare({files:[f]})))navigator.share({title:'Comprovante Pix — Viana Construção',text:texto,files:[f]}).catch(function(){});
+   else if(navigator.share)navigator.share({title:'Comprovante Pix — Viana Construção',text:texto}).catch(function(){});
+   else{vcBaixarBlob(b,'comprovante-pix-viana-'+d.codigo+'.png');if(navigator.clipboard)navigator.clipboard.writeText(texto).catch(function(){})}
+  },'image/png')};
+ return d;
+}
+
 /* ===== Carteiras compactas (gerente 17/12/2026): painel de pagamento,
    informações importantes no cartão, apertou aparece uma seção por vez ===== */
 function vcGraficoBarrasHtml(titulo,itens){
@@ -2990,7 +3098,7 @@ function vcLigaCarteira(){
    var ref=db.ref('usuarios/'+me.uid+'/carteira/extrato').push();
    ref.set({tipo:'credito',valor:valor,descricao:'Crédito via Pix CNPJ',status:'pendente-conferencia',txid:txid,pixChave:VC_CREDITO_CONFIG.cnpjTexto,criadoEm:Date.now()}).then(function(){vcRegistrarCreditoPendente(ref.key,valor,txid);
     msg.style.color='#087f23';msg.textContent='✅ Registrado. Assim que o escritório conferir o Pix, o saldo de '+vcMoeda(valor)+' entra na sua carteira.';
-    box.innerHTML='';
+    box.innerHTML='';vcMostrarComprovantePix({tipo:'Crédito na carteira + bônus até 30%',codigo:txid,cliente:(myProfile&&myProfile.nome)||'Cliente',itens:[{descricao:'Crédito para contratar serviços',quantidade:1,unidade:'un',valorUnitario:valor,valor:valor}],subtotal:valor,total:valor,bonus:vcBonusDeposito(valor),detalhe:'Bônus de R$ 0,30 por R$ 1 confirmado'});
    }).catch(function(){btn.disabled=false;btn.textContent='✅ Já paguei — registrar para conferência';msg.style.color='#b71c1c';msg.textContent='Não consegui registrar agora. Confira a internet e toque de novo — não pague outra vez.'});
   };
  };
@@ -3511,7 +3619,7 @@ function vcFormPagarServico(v){
   $('vc-pg-pix-copiar').onclick=function(){var t=$('vc-pg-pix-copia');t.focus();t.select();
    if(navigator.clipboard)navigator.clipboard.writeText(t.value).catch(function(){});this.textContent='✓ Código Pix copiado'};
    $('vc-pg-pix-ja').onclick=function(){if(!confirm('Confirmar pagamento de '+vcMoeda(x.liquido)+' (líquido já descontado) no Pix do CNPJ? Fica aguardando conferência do escritório.'))return;
-   var btn=this;btn.disabled=true;
+   var btn=this;btn.disabled=true;var compLiquido=x.liquido,compDesconto=x.desconto;
    vcConsumirBonusCliente(x.total,'Desconto aplicado — serviço '+(p.categoria||''),v.id,p.profissionalNome,Date.now())
    .then(function(cart){var liquido=vcArred(cart._valorLiquido!=null?cart._valorLiquido:x.liquido);
     db.ref('pedidos/'+v.id).update({valorServicoOriginal:x.total,descontoCliente:vcArred(cart._descontoUsado),descontoPct:x.total?Math.round(cart._descontoUsado/x.total*1000)/10:0,valorLiquidoProfissional:liquido}).catch(function(){});
@@ -3519,7 +3627,7 @@ function vcFormPagarServico(v){
     profissionalUid:p.profissionalUid,profissionalNome:p.profissionalNome,
     descricao:'Serviço '+(p.categoria||'')+' — '+(p.descricao||''),valorTotal:liquido,valorOriginal:x.total,descontoCliente:vcArred(cart._descontoUsado),
     entrada:Math.min(x.entrada,liquido),qtdEtapas:x.qtd,origem:'pix',ciclo:Date.now(),tipo:'servico'})})
-    .then(function(){box.innerHTML='<p>✅ Registrado. Assim que o escritório conferir o Pix, a entrada libera e as etapas ficam retidas.</p>';vcLigaAgendaCliente()})
+    .then(function(){box.innerHTML='<p>✅ Registrado. Assim que o escritório conferir o Pix, a entrada libera e as etapas ficam retidas.</p>';vcLigaAgendaCliente();vcMostrarComprovantePix({tipo:'Pagamento de serviço retido por etapas',codigo:txid,cliente:(myProfile&&myProfile.nome)||'Cliente',profissional:p.profissionalNome||'',itens:[{descricao:'Mão de obra — '+(p.categoria||'serviço')+(p.descricao?' — '+p.descricao:''),quantidade:1,unidade:'serviço',valorUnitario:x.total,valor:x.total}],subtotal:x.total,desconto:compDesconto,total:compLiquido,detalhe:'Entrada '+vcMoeda(Math.min(x.entrada,compLiquido))+' + '+x.qtd+' etapa(s)'})})
     .catch(function(){btn.disabled=false;alert('Não consegui registrar. Confira a internet — não pague outra vez.')});};};
 }
 /* ---- Profissional: carteira disponível / a liberar / saque ---- */
@@ -4509,6 +4617,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
      vcCriarEscrow({pedidoId:id,clienteUid:me.uid,clienteNome:(myProfile&&myProfile.nome)||'Cliente',profissionalUid:ped.profissionalUid,profissionalNome:ped.profissionalNome,descricao:'Visita técnica '+(ped.categoria||''),valorTotal:valor,entrada:0,qtdEtapas:1,origem:'pix',ciclo:ped.confirmacaoSolicitadaEm||ped.criadoEm,tipo:'visita'}).catch(function(){});vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Cliente',tipo:'texto',texto:'✅ Paguei a visita técnica de '+vtxt+' via Pix no CNPJ 40.232.119/0001-04 para '+(agTexto||'o horário agendado')+'. Saída do profissional liberada; escritório confere o recebimento.',criadoEm:Date.now()}).catch(function(){});
      vcAtualizaPagamento();muStatus('✅ Visita paga — profissional liberado para sair');
      muMsg('Pagamento confirmado por você para '+(agTexto||'o horário agendado')+'. Saída do profissional liberada: rota em tempo real e compartilhar já funcionam. O escritório confere o Pix no CNPJ.');
+     vcMostrarComprovantePix({tipo:'Visita técnica',codigo:'VISITA-'+agora.toString(36).toUpperCase(),cliente:(myProfile&&myProfile.nome)||'Cliente',profissional:ped.profissionalNome||'',itens:[{descricao:'Visita técnica — '+(ped.categoria||'profissional'),quantidade:Math.round(mu.distM/100)/10,unidade:'km',valorUnitario:2,valor:valor}],subtotal:valor,total:valor,detalhe:(agTexto||'Horário agendado')+' • R$ 2,00/km'});
     }).catch(function(){bj.disabled=false;bj.textContent='✅ Já paguei — liberar saída do profissional';muMsg('Não consegui registrar o pagamento agora. Confira a internet e toque de novo — não pague outra vez.')});
    };
   }
@@ -5175,6 +5284,22 @@ body.modal-open #vc-chat-btn,body.modal-open .bottom,body.modal-open .nb-sticky{
 .vc-cli-lanc small{color:#455a6b}
 .vc-cli-tag-pendente{background:#fff3cd;border:1px solid #ffd400;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;color:#4a3b00}
 .vc-cli-tag-ok{background:#e6f6ec;border:1px solid #1a9e4b;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;color:#087f23}
+</style>
+
+<style id="vc-comprovante-pix-20261217">
+#vc-comp-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(4,18,38,.78);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px;box-sizing:border-box}
+.vc-comp-wrap{width:min(430px,100%);margin:auto}
+.vc-comp{background:#fff;color:#111;border-radius:6px 6px 18px 18px;padding:22px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.4);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative}
+.vc-comp:before{content:"";position:absolute;top:-8px;left:0;right:0;height:8px;background:linear-gradient(-45deg,transparent 6px,#fff 0) 0 0/14px 14px repeat-x,linear-gradient(45deg,transparent 6px,#fff 0) 7px 0/14px 14px repeat-x}
+.vc-comp-logo{width:58px;height:58px;border-radius:50%;background:#0b2343;color:#ffd400;display:flex;align-items:center;justify-content:center;font:900 24px Arial;margin:2px auto 8px;border:3px solid #ffd400}
+.vc-comp h3{font:900 21px Arial;text-align:center;margin:0;color:#0b2343}.vc-comp .vc-comp-sub{text-align:center;font-size:12px;line-height:1.45;margin:5px 0}
+.vc-comp-status{background:#fff8db;border:2px dashed #d9a400;border-radius:12px;padding:10px;text-align:center;font:800 13px Arial;color:#5c4300;margin:13px 0}
+.vc-comp-linha{border-top:2px dashed #999;margin:13px 0}.vc-comp-meta{font-size:12.5px;line-height:1.65}.vc-comp-meta b{float:right;text-align:right;max-width:62%}
+.vc-comp table{width:100%;border-collapse:collapse;font-size:12px}.vc-comp th{text-align:left;border-bottom:1px solid #111;padding:6px 2px}.vc-comp td{padding:7px 2px;vertical-align:top;border-bottom:1px dotted #bbb}.vc-comp td:last-child,.vc-comp th:last-child{text-align:right;white-space:nowrap}
+.vc-comp-totais{font-size:13px;line-height:1.8}.vc-comp-totais div{display:flex;justify-content:space-between;gap:12px}.vc-comp-total{font:900 21px Arial;color:#0b2343;border-top:2px solid #111;margin-top:6px;padding-top:8px}
+.vc-comp-codigo{text-align:center;font-size:12px;margin-top:12px;word-break:break-all}.vc-comp-barras{height:48px;margin:8px 18px 4px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 5px,#111 5px 8px,#fff 8px 10px,#111 10px 11px,#fff 11px 15px)}
+.vc-comp-acoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.vc-comp-acoes button{min-height:54px;border-radius:14px;border:0;font:900 15px Arial;cursor:pointer}.vc-comp-print{background:#ffd400;color:#0b2343}.vc-comp-img{background:#0b2343;color:#fff}.vc-comp-pdf{background:#1a9e4b;color:#fff}.vc-comp-share{background:#fff;color:#0b2343;border:2px solid #0b2343!important}.vc-comp-fechar{grid-column:1/-1;background:transparent;color:#fff;border:2px solid #fff!important}
+@media print{body>*{display:none!important}#vc-comp-overlay{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.vc-comp-acoes{display:none!important}.vc-comp{box-shadow:none!important}}
 </style>
 <style id="vc-carteiras-compacto-20261217">
 /* Carteiras estilo painel de pagamento: compacto, apertou aparece */
