@@ -3342,17 +3342,20 @@ function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profis
    vcLigaExclusoes(list,renderPro);vcLigaNomeMapa(list);
   });
  })}
-function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<div id="vc-list">Carregando…</div><div id="vc-conv"></div>';bindOut();
+var vcAdminAba='profissionais';try{vcAdminAba=localStorage.getItem('vc-admin-aba')==='atividades'?'atividades':'profissionais'}catch(e){}
+function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<div class="vc-admin-abas" role="tablist"><button type="button" role="tab" data-aba="profissionais" class="'+(vcAdminAba==='profissionais'?'ativa':'')+'">👷 Profissionais <span id="vc-aba-pro-conta"></span></button><button type="button" role="tab" data-aba="atividades" class="'+(vcAdminAba==='atividades'?'ativa':'')+'">🕐 Últimas atividades <span id="vc-aba-ativ-conta"></span></button></div><div id="vc-list">Carregando…</div><div id="vc-conv"></div>';bindOut();
+ Array.prototype.forEach.call(document.querySelectorAll('[data-aba]'),function(b){b.onclick=function(){vcAdminAba=b.getAttribute('data-aba');try{localStorage.setItem('vc-admin-aba',vcAdminAba)}catch(e){}renderAdmin()}});
  Promise.all([db.ref('profissionais').once('value'),db.ref('pedidos').once('value')]).then(function(res){
   var pros=[];res[0].forEach(function(c){var pv=c.val()||{};if(!pv.excluido&&!vcOculto('profissionais',c.key))pros.push({id:c.key,ped:pv})});
   var itens=[];res[1].forEach(function(c){var pv=c.val()||{};if(!pv.excluido&&!vcOculto('pedidos',c.key))itens.push({id:c.key,ped:pv})});
   return Promise.all(itens.map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
    itens.sort(vcCmpRecente);
    var on=pros.filter(function(v){return statusOf(v.ped)[0]==='online'}).length;
-   var h='<h4 class="vc-admin-titulo">Profissionais <span>'+pros.length+' cadastros • '+on+' online</span></h4>';
-   pros.forEach(function(v){h+=vcCartaoProAdmin(v)});
-   h+='<h4 class="vc-admin-titulo">Pedidos <span>da mensagem mais recente para a mais antiga</span></h4>';
-   itens.forEach(function(v){h+=vcCartaoPedidoAdmin(v)});
+   var cp=$('vc-aba-pro-conta');if(cp)cp.textContent=pros.length+' • '+on+' online';
+   var ca=$('vc-aba-ativ-conta');if(ca)ca.textContent=itens.length+' pedidos';
+   var h='';
+   if(vcAdminAba==='atividades'){h='<h4 class="vc-admin-titulo">Últimas atividades <span>'+itens.length+' pedidos • da mensagem mais recente para a mais antiga</span></h4>';if(!itens.length)h+='<p>Nenhuma atividade ainda.</p>';itens.forEach(function(v){h+=vcCartaoPedidoAdmin(v)})}
+   else{h='<h4 class="vc-admin-titulo">Profissionais <span>'+pros.length+' cadastros • '+on+' online</span></h4>';if(!pros.length)h+='<p>Nenhum profissional cadastrado ainda.</p>';pros.forEach(function(v){h+=vcCartaoProAdmin(v)})}
    var list=$('vc-list');if(!list)return;list.innerHTML=h;
    Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
@@ -3437,6 +3440,11 @@ body.modal-open #vc-chat-btn,body.modal-open .bottom,body.modal-open .nb-sticky{
 <style id="vc-admin-profissionais-20261217">
 /* Admin profissionais/pedidos (gerente 17/12/2026): mesmo design novo do site,
    ONLINE verde destacado pulsante, OFFLINE vermelho, cartão limpo navy/amarelo. */
+#vc-chat .vc-admin-abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:0;z-index:5;background:#eef2f7;padding:10px 0;margin:0 0 4px}
+#vc-chat .vc-admin-abas button{min-height:58px;border:2px solid #0b2343;border-radius:14px;background:#fff;color:#0b2343;font-weight:900;font-size:15px;line-height:1.25;padding:8px 6px;cursor:pointer}
+#vc-chat .vc-admin-abas button span{display:block;font-size:12px;font-weight:800;color:#5b6b7c;margin-top:2px}
+#vc-chat .vc-admin-abas button.ativa{background:#0b2343;color:#fff;box-shadow:0 4px 14px rgba(11,35,67,.28)}
+#vc-chat .vc-admin-abas button.ativa span{color:#ffd23f}
 #vc-chat .vc-admin-titulo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;color:#0b2343;font-size:20px;margin:20px 0 10px}
 #vc-chat .vc-admin-titulo span{font-size:13px;font-weight:700;color:#5b6b7c}
 #vc-chat .vc-pro-card{border:1px solid #dfe8f5;border-left:6px solid #ffd400;border-radius:18px;padding:14px;margin:10px 0;background:#fff;box-shadow:0 4px 16px rgba(11,35,67,.08)}
