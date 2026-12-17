@@ -1976,7 +1976,7 @@ body.vc-travado{overflow:hidden!important;position:fixed;width:100%}
 #vc-msgs .vc-m{margin:4px 0;padding:7px 9px 5px;border-radius:8px;border-top-left-radius:0;background:#fff;max-width:82%;width:fit-content;box-shadow:0 1px 1px rgba(0,0,0,.13);font-size:14.5px;line-height:1.35;word-break:break-word}
 #vc-msgs .vc-me{margin-left:auto;background:#dcf8c6;border-top-left-radius:8px;border-top-right-radius:0}
 #vc-msgs .vc-nome{color:#128c7e;font-size:12px;font-weight:700}
-#vc-msgs .vc-hora{float:right;color:#8696a0;font-size:11px;margin:8px 0 0 10px}
+#vc-msgs .vc-hora{display:block;text-align:right;color:#667781;font-size:11px;margin:5px 0 0 10px;white-space:nowrap}#vc-msgs .vc-dia{margin:12px auto 8px;width:fit-content;max-width:92%;background:#fff;border:1px solid #d7e0ea;color:#0b2343;font-size:12.5px;font-weight:800;padding:5px 14px;border-radius:999px;box-shadow:0 1px 1px rgba(11,35,67,.12);text-align:center}.vc-datas{color:#455a6b;font-size:13px;line-height:1.5}.vc-datas b{color:#0b2343}
 #vc-msgs .vc-me .vc-hora{color:#53bdeb}
 #vc-wa-bar{display:flex;gap:8px;align-items:flex-end;padding:8px;background:#f0f0f0}
 #vc-wa-bar textarea{flex:1;border:none;border-radius:22px;padding:11px 14px;font-size:15px;resize:none;max-height:90px;outline:none;background:#fff}
@@ -2457,11 +2457,107 @@ function criarPedido(p,cat,cidade,bairro){busy(false);var EX={'Telhador':'Ex.: t
   function enviar(foto){clearTimeout(prazo);try{localStorage.removeItem('vc-rascunho')}catch(e){}
    var texto=desc+' (Bairro: '+bai+'; Urgência: '+urg+')';
    var id=db.ref('pedidos').push().key;
-   var agoraPedido=Date.now();var ped={clienteUid:me.uid,clienteNome:myProfile.nome,categoria:cat,cidade:cidade,bairro:bai,descricao:texto,urgencia:urg,resumoCaderno:resumoCaderno(),profissionalUid:p.filial?ADMIN_UID:p.uid,profissionalNome:p.nome,profissionalFoto:vcFotoDe(p),categorias:p.categorias||[p.categoria],filialEscolhida:p.filial?{uid:p.uid,nome:p.nome,categoria:p.categoria,categorias:p.categorias||[p.categoria],bairro:p.bairro,servicos:p.servicos||'',foto:vcFotoDe(p),lat:p.lat,lng:p.lng}:null,clienteLat:clientPosExato?clientPos[0]:null,clienteLng:clientPosExato?clientPos[1]:null,clienteGpsExato:!!clientPosExato,clientePrecisao:clientPosPrecisao,profissionalLat:(p.lat!=null?p.lat:null),profissionalLng:(p.lng!=null?p.lng:null),profissionalGpsBase:!!p.gpsBase,profissionalLocalAproximado:p.filial?true:(p.localAproximado!==false&&!p.gpsBase),viaFilial:!!p.filial,status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agoraPedido,confirmacaoAutomaticaEm:p.filial?agoraPedido+20000:null,visitaStatus:'aguardando-confirmacao',criadoEm:agoraPedido};
+   var agoraPedido=Date.now();var ped={clienteUid:me.uid,clienteNome:myProfile.nome,categoria:cat,cidade:cidade,bairro:bai,descricao:texto,urgencia:urg,resumoCaderno:resumoCaderno(),profissionalUid:p.filial?ADMIN_UID:p.uid,profissionalNome:p.nome,profissionalFoto:vcFotoDe(p),categorias:p.categorias||[p.categoria],filialEscolhida:p.filial?{uid:p.uid,nome:p.nome,categoria:p.categoria,categorias:p.categorias||[p.categoria],bairro:p.bairro,servicos:p.servicos||'',foto:vcFotoDe(p),lat:p.lat,lng:p.lng}:null,clienteLat:clientPosExato?clientPos[0]:null,clienteLng:clientPosExato?clientPos[1]:null,clienteGpsExato:!!clientPosExato,clientePrecisao:clientPosPrecisao,profissionalLat:(p.lat!=null?p.lat:null),profissionalLng:(p.lng!=null?p.lng:null),profissionalGpsBase:!!p.gpsBase,profissionalLocalAproximado:p.filial?true:(p.localAproximado!==false&&!p.gpsBase),viaFilial:!!p.filial,status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agoraPedido,confirmacaoAutomaticaEm:p.filial?agoraPedido+20000:null,visitaStatus:'aguardando-confirmacao',criadoEm:agoraPedido,ultimaMensagemEm:agoraPedido,ultimaMensagemTexto:texto,ultimaMensagemAutor:myProfile.nome,ultimaAtividadeEm:agoraPedido};
    var prazo2=setTimeout(function(){falhou('tempo')},15000);
-   db.ref('pedidos/'+id).set(ped).then(function(){clearTimeout(prazo2);try{var a=JSON.parse(localStorage.getItem('vc-meus-pedidos')||'[]');if(a.indexOf(id)<0)a.push(id);localStorage.setItem('vc-meus-pedidos',JSON.stringify(a));try{var b=JSON.parse(localStorage.getItem('vc-meus-pedidos-'+me.uid)||'[]');if(b.indexOf(id)<0)b.push(id);localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(b))}catch(e2){}}catch(e){} abrirConversa(id,ped);db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:texto,criadoEm:Date.now()});db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:'Viana Construção',tipo:'sistema',texto:'⏳ Aguardando confirmação do profissional. Assim que confirmar, o mapa, a rota e o pagamento da visita via Pix são liberados aqui.',criadoEm:Date.now()}).catch(function(){});if(foto)db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:myProfile.nome,tipo:'imagem',imagem:foto,criadoEm:Date.now()}).catch(function(){alert('Pedido enviado. A foto não subiu; envie de novo pelo botão de imagem na conversa.')})}).catch(function(e){clearTimeout(prazo2);falhou((e&&e.code)||'permissao')})}
+   db.ref('pedidos/'+id).set(ped).then(function(){clearTimeout(prazo2);try{var a=JSON.parse(localStorage.getItem('vc-meus-pedidos')||'[]');if(a.indexOf(id)<0)a.push(id);localStorage.setItem('vc-meus-pedidos',JSON.stringify(a));try{var b=JSON.parse(localStorage.getItem('vc-meus-pedidos-'+me.uid)||'[]');if(b.indexOf(id)<0)b.push(id);localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(b))}catch(e2){}}catch(e){} abrirConversa(id,ped);vcEnviarMensagem(id,{autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:texto,criadoEm:Date.now()});vcEnviarMensagem(id,{autorUid:me.uid,autorNome:'Viana Construção',tipo:'sistema',texto:'⏳ Aguardando confirmação do profissional. Assim que confirmar, o mapa, a rota e o pagamento da visita via Pix são liberados aqui.',criadoEm:Date.now()}).catch(function(){});if(foto)vcEnviarMensagem(id,{autorUid:me.uid,autorNome:myProfile.nome,tipo:'imagem',imagem:foto,criadoEm:Date.now()}).catch(function(){alert('Pedido enviado. A foto não subiu; envie de novo pelo botão de imagem na conversa.')})}).catch(function(e){clearTimeout(prazo2);falhou((e&&e.code)||'permissao')})}
   var f=$('vc-ped-foto').files[0];if(f&&(!/^image\//.test(f.type)||f.size>2500000)){$('vc-ped-err').textContent='Foto inválida: envie imagem até 2,5 MB.';$('vc-ped-enviar').disabled=false;$('vc-ped-enviar').textContent='Enviar pedido';return}
   if(f){var r=new FileReader();r.onload=function(){enviar(r.result)};r.readAsDataURL(f)}else enviar(null)}}
+
+/* Data e hora em tudo (gerente 2026-12-17): cada mensagem de cliente,
+   profissional, admin e sistema mostra data + hora de Brasilia, com
+   separador de dia; listas mostram ultima mensagem e criacao do pedido,
+   mais recente primeiro. Mensagem antiga sem registro usa a data do
+   pedido rotulada, ou "data nao registrada" - nunca inventa horario. */
+function vcTs(v){
+ if(v==null)return 0;
+ if(typeof v==='object'){if(v.toDate)v=v.toDate();else if(v.seconds!=null)v=v.seconds*1000;else return 0}
+ var n=(v instanceof Date)?v.getTime():(typeof v==='number'?v:Date.parse(v));
+ if(!isFinite(n)||n<=0||n>4102444800000)return 0;
+ return n;
+}
+function vcPushTs(k){
+ var chars='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+ if(!k||String(k).length<8)return 0;
+ var ts=0;for(var i=0;i<8;i++){var idx=chars.indexOf(String(k).charAt(i));if(idx<0)return 0;ts=ts*64+idx}
+ return vcTs(ts);
+}
+function vcFmtDataHora(ts){
+ ts=vcTs(ts);if(!ts)return 'data não registrada';
+ try{return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts)).replace(',',' •')}
+ catch(e){var d=new Date(ts);function z(x){return (x<10?'0':'')+x}return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' • '+z(d.getHours())+':'+z(d.getMinutes())}
+}
+function vcDiaChave(ts){
+ try{var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ts));var o={};parts.forEach(function(x){o[x.type]=x.value});return o.year+'-'+o.month+'-'+o.day}
+ catch(e){var d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()}
+}
+function vcDiaRotulo(ts){
+ ts=vcTs(ts);if(!ts)return 'Data não registrada';
+ var chave=vcDiaChave(ts);
+ if(chave===vcDiaChave(Date.now()))return 'Hoje';
+ if(chave===vcDiaChave(Date.now()-86400000))return 'Ontem';
+ try{var sem=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long'}).format(new Date(ts));
+  var data=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(ts));
+  return sem.charAt(0).toUpperCase()+sem.slice(1)+' • '+data}
+ catch(e){return vcFmtDataHora(ts).split(' • ')[0]}
+}
+function vcMsgQuando(m,chave,ped){
+ var ts=vcTs(m&&(m.criadoEm||m.timestamp||m.enviadoEm))||vcPushTs(chave);
+ if(ts)return{ts:ts,real:true,texto:vcFmtDataHora(ts)};
+ var tp=vcTs(ped&&ped.criadoEm);
+ if(tp)return{ts:tp,real:false,texto:'data do pedido: '+vcFmtDataHora(tp)};
+ return{ts:0,real:false,texto:'data não registrada'};
+}
+function vcPreviewMsg(m){
+ if(!m)return '';
+ if(m.tipo==='imagem')return '📷 Foto';
+ if(m.tipo==='audio')return '🎙 Áudio';
+ if(m.tipo==='contrato-assinado')return '📄 Via assinada';
+ var t=String(m.texto||'').replace(/\s+/g,' ').trim();
+ return t.length>110?t.slice(0,110)+'…':t;
+}
+function vcUltimaDoPedido(ped){
+ ped=ped||{};
+ var ts=vcTs(ped.ultimaMensagemEm);
+ return{ts:ts,texto:ped.ultimaMensagemTexto||'',autor:ped.ultimaMensagemAutor||'',criadoEm:vcTs(ped.criadoEm)};
+}
+function vcBuscarUltima(id,ped){
+ var ult=vcUltimaDoPedido(ped);
+ if(ult.ts)return Promise.resolve(ult);
+ return db.ref('conversas/'+id+'/mensagens').orderByKey().limitToLast(1).once('value').then(function(snap){
+  var achou=null;
+  snap.forEach(function(c){var m=c.val()||{};var q=vcMsgQuando(m,c.key,ped);
+   achou={ts:q.real?q.ts:0,texto:vcPreviewMsg(m),autor:m.autorNome||'',criadoEm:vcTs(ped&&ped.criadoEm)}});
+  if(!achou)return ult;
+  if(achou.ts){try{db.ref('pedidos/'+id).update({ultimaMensagemEm:achou.ts,ultimaMensagemTexto:achou.texto,ultimaMensagemAutor:achou.autor,ultimaAtividadeEm:achou.ts}).catch(function(){})}catch(e){}}
+  return achou;
+ }).catch(function(){return ult});
+}
+function vcCmpRecente(a,b){
+ var ta=(a.ult&&a.ult.ts)||vcTs(a.ped&&a.ped.criadoEm),tb=(b.ult&&b.ult.ts)||vcTs(b.ped&&b.ped.criadoEm);
+ if(tb!==ta)return tb-ta;
+ return vcTs(b.ped&&b.ped.criadoEm)-vcTs(a.ped&&a.ped.criadoEm);
+}
+function vcLinhaDatas(ped,ult){
+ ult=ult||vcUltimaDoPedido(ped);
+ var h='<br><span class="vc-datas">🕐 Última mensagem: <b>'+(ult.ts?vcFmtDataHora(ult.ts):'data não registrada')+'</b>';
+ if(ult.autor)h+=' — '+esc(ult.autor);
+ if(ult.texto)h+='<br>“'+esc(ult.texto)+'”';
+ h+='<br>Pedido criado em: <b>'+(vcTs(ped&&ped.criadoEm)?vcFmtDataHora(ped.criadoEm):'data não registrada')+'</b></span>';
+ return h;
+}
+function vcEnviarMensagem(id,m){
+ m=m||{};m.criadoEm=vcTs(m.criadoEm)||Date.now();m.timestamp=m.criadoEm;
+ var ref=db.ref('conversas/'+id+'/mensagens').push(m);
+ try{ref.then(function(){db.ref('pedidos/'+id).update({ultimaMensagemEm:m.criadoEm,ultimaMensagemTexto:vcPreviewMsg(m),ultimaMensagemAutor:m.autorNome||'',ultimaAtividadeEm:m.criadoEm}).catch(function(){})}).catch(function(){})}catch(e){}
+ return ref;
+}
+function vcUltimaAtividadePro(p){
+ var ts=vcTs(p&&p.ultimoVisto);
+ if(ts&&ts<=Date.now()+60000)return '<br><span class="vc-datas">🕐 Última atividade: <b>'+vcFmtDataHora(ts)+'</b></span>';
+ if(p&&p.presenca)return '<br><span class="vc-datas">🕐 Última atividade: <b>online agora</b></span>';
+ return '<br><span class="vc-datas">🕐 Última atividade: data não registrada</span>';
+}
+
 var vcMeusSeq=0;
 function meusPedidos(){
  if(!me)return render();
@@ -2503,10 +2599,12 @@ function meusPedidos(){
    });
    try{localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(validos.map(function(v){return v.id})))}catch(e){}
    if(!validos.length){vazio(falhas?'Algumas conversas antigas deste aparelho não pertencem a esta conta e foram ignoradas.':'');return}
-   validos.sort(function(a,b){return (b.ped.criadoEm||0)-(a.ped.criadoEm||0)});
-   var h=header('Minhas conversas')+'<p>Suas conversas ficam guardadas aqui. Toque para continuar, ou escolha outro profissional sem perder esta conversa.</p><div class="vc-conv-acoes"><button id="vc-meus-outro" type="button">👷 Escolher outro profissional</button></div>';
+   Promise.all(validos.map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
+   if(seq!==vcMeusSeq||(currentPedido&&currentPedido!==aberto)||$('vc-wa'))return;
+   validos.sort(vcCmpRecente);
+   var h=header('Minhas conversas')+'<p>Suas conversas ficam guardadas aqui, da mensagem mais recente para a mais antiga. Toque para continuar, ou escolha outro profissional sem perder esta conversa.</p><div class="vc-conv-acoes"><button id="vc-meus-outro" type="button">👷 Escolher outro profissional</button></div>';
    validos.forEach(function(v){var p=v.ped;
-     h+='<div class="vc-card"><b>'+esc(p.categoria||'Serviço')+'</b> com '+esc(p.profissionalNome||'Viana Construção')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status||'')+'<br><button data-ped="'+v.id+'">Abrir conversa</button></div>'});
+     h+='<div class="vc-card"><b>'+esc(p.categoria||'Serviço')+'</b> com '+esc(p.profissionalNome||'Viana Construção')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status||'')+vcLinhaDatas(p,v.ult)+'<br><button data-ped="'+v.id+'">Abrir conversa</button></div>'});
    h+='<button class="vc-sec" id="vc-meus-voltar" type="button">Voltar ao painel</button>';
    body.innerHTML=h;bindOut();
    $('vc-meus-voltar').onclick=function(){renderClient()};var mo=$('vc-meus-outro');if(mo)mo.onclick=function(){renderClient();abrirMapaFiliais('Pedreiro','Teresina','')};
@@ -2514,6 +2612,7 @@ function meusPedidos(){
      b.onclick=function(){var id=b.getAttribute('data-ped');
        db.ref('pedidos/'+id).once('value').then(function(s2){if(s2.exists())abrirConversa(id,s2.val());else meusPedidos()})
        .catch(function(){meusPedidos()})}});
+   });
  }).catch(function(){
    if(seq!==vcMeusSeq||$('vc-wa'))return;
    vazio('Não consegui conferir as conversas antigas agora. Você pode continuar pelo mapa ou tentar de novo.');
@@ -2536,7 +2635,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
   try{if(typeof mu!=='undefined'&&mu){if(mu.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(mu.watch);mu.watch=null;mu.compartilhando=false;mu.rotaAtiva=false;
    if(mu.rotaToken)db.ref('rotasPublicas/'+mu.rotaToken).update({ativo:false,encerradoEm:Date.now(),motivo:'visita-cancelada'}).catch(function(){});}}catch(e){}
   db.ref('pedidos/'+id).update({status:'cancelado',visitaStatus:'cancelada',visitaCanceladaEm:ped.visitaCanceladaEm,rotaAtiva:false}).then(function(){
-   db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Cliente',tipo:'texto',texto:'✕ Visita cancelada. Rota e compartilhamento encerrados.',criadoEm:Date.now()}).catch(function(){});
+   vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Cliente',tipo:'texto',texto:'✕ Visita cancelada. Rota e compartilhamento encerrados.',criadoEm:Date.now()}).catch(function(){});
   }).catch(function(){alert('Não consegui gravar o cancelamento agora. Confira a internet e toque em Cancelar visita de novo.')});
   vcAtualizaBotoesVisita();try{vcAtualizaConfirmacaoUI()}catch(e){}
  }
@@ -2592,7 +2691,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
    vcConfConfirmando=false;
    if(committed){
     ped.status='aceito';ped.aceiteAutomaticoFilial=true;ped.aceitoEm=agora;if(ped.visitaStatus==='aguardando-confirmacao')ped.visitaStatus='aguardando-pagamento';
-    db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:'Viana Construção',tipo:'sistema',texto:'✅ Profissional confirmado. Mapa e rota liberados; pague a visita via Pix para liberar a saída do profissional.',criadoEm:Date.now()}).catch(function(){});
+    vcEnviarMensagem(id,{autorUid:me.uid,autorNome:'Viana Construção',tipo:'sistema',texto:'✅ Profissional confirmado. Mapa e rota liberados; pague a visita via Pix para liberar a saída do profissional.',criadoEm:Date.now()}).catch(function(){});
    }
    vcAtualizaConfirmacaoUI();try{vcAtualizaPagamento()}catch(e){}
    try{muStatus('✅ Profissional confirmado');muMsg('Profissional confirmado. Veja a rota e o valor da visita; o Pix libera a saída.')}catch(e){}
@@ -2616,8 +2715,12 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
  vcAgendaConfirmacao();
  if(ped.profissionalUid){db.ref('profissionais/'+ped.profissionalUid).on('value',function(s3){var pr=s3.val()||{},el=$('vc-wa-status');if(!el)return;var on=pr.presenca&&Date.now()-pr.ultimoVisto<90000;el.textContent=on?(pr.statusManual==='ocupado'?'ocupado':'online'):'profissional não está online — mensagem aguardando'})}
  if(msgRef)msgRef.off();msgRef=db.ref('conversas/'+id+'/mensagens');
- msgRef.on('child_added',function(s){var m=s.val(),box=$('vc-msgs');if(!box)return;var d=document.createElement('div');d.className='vc-m'+(m.tipo==='sistema'?' vc-sistema':(m.autorUid===me.uid?' vc-me':''));if(m.tipo==='sistema')d.style.cssText='margin:8px auto;text-align:center;background:#fff3cd;border:1px solid #ffd400;max-width:92%';
-  var hora=m.criadoEm?new Date(m.criadoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';var tick=m.autorUid===me.uid?' ✓✓':'';
+ msgRef.on('child_added',function(s){var m=s.val()||{},box=$('vc-msgs');if(!box)return;var quando=vcMsgQuando(m,s.key,ped);var dia=quando.ts?vcDiaChave(quando.ts):'sem-data';
+  if(box._vcDia!==dia){box._vcDia=dia;var sep=document.createElement('div');sep.className='vc-dia';sep.textContent=vcDiaRotulo(quando.ts);box.appendChild(sep)}
+  var d=document.createElement('div');d.className='vc-m'+(m.tipo==='sistema'?' vc-sistema':(m.autorUid===me.uid?' vc-me':''));if(m.tipo==='sistema')d.style.cssText='margin:8px auto;text-align:center;background:#fff3cd;border:1px solid #ffd400;max-width:92%';
+  var hora=quando.texto;var tick=m.autorUid===me.uid?' ✓✓':'';
+  if(quando.real&&quando.ts>(box._vcUltTs||0)){box._vcUltTs=quando.ts;box._vcUlt={ultimaMensagemEm:quando.ts,ultimaMensagemTexto:vcPreviewMsg(m),ultimaMensagemAutor:m.autorNome||'',ultimaAtividadeEm:quando.ts};
+   if(quando.ts>vcTs(ped.ultimaMensagemEm)){clearTimeout(box._vcUltTimer);box._vcUltTimer=setTimeout(function(){try{db.ref('pedidos/'+id).update(box._vcUlt).catch(function(){})}catch(e){}},800)}}
   if(m.tipo==='contrato-assinado'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a><span class="vc-hora">'+hora+tick+'</span>'}else if(m.tipo==='audio'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br><audio controls src="'+m.audio+'"></audio><span class="vc-hora">'+hora+tick+'</span>'}else if(m.tipo==='imagem'){d.innerHTML=(m.autorUid===me.uid?'':'<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>')+'<img src="'+m.imagem+'" style="max-width:220px;border-radius:8px;display:block"><span class="vc-hora">'+hora+tick+'</span>'}else{d.innerHTML=(m.autorUid===me.uid?'':'<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>')+esc(m.texto)+'<span class="vc-hora">'+hora+tick+'</span>'}
   box.appendChild(d);box.scrollTop=box.scrollHeight});
  var digRef=db.ref('conversas/'+id+'/digitando');digRef.on('value',function(s){var v=s.val()||{},mostra=false;Object.keys(v).forEach(function(u){if(u!==me.uid&&Date.now()-v[u]<6000)mostra=true});var el=$('vc-digitando');if(el){el.style.display=mostra?'inline':'none';el.textContent='✍️ digitando…'}var st=$('vc-wa-status');if(st&&mostra)st.textContent='digitando…'});
@@ -2768,7 +2871,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
      ped.visitaAgendamentoData=data;ped.visitaAgendamentoHora=hora;ped.visitaAgendamentoEm=quando.getTime();ped.visitaAgendamentoTexto=texto;
      vcPixAberto=true;vcPixValorGerado=valorRota;vcPixPayloadGerado=vcPixPayload(valorRota);vcPixAssinatura='';
      db.ref('pedidos/'+id).update({visitaAgendamentoData:data,visitaAgendamentoHora:hora,visitaAgendamentoEm:quando.getTime(),visitaAgendamentoTexto:texto,visitaAgendadoEm:Date.now()}).then(function(){
-      db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Cliente',tipo:'texto',texto:'📅 Agendei a visita técnica para '+texto+'. Vou pagar o Pix da visita para esse horário.',criadoEm:Date.now()}).catch(function(){});
+      vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Cliente',tipo:'texto',texto:'📅 Agendei a visita técnica para '+texto+'. Vou pagar o Pix da visita para esse horário.',criadoEm:Date.now()}).catch(function(){});
      }).catch(function(){muMsg('Horário escolhido aqui, mas não consegui gravar agora. Confira a internet; o Pix continua aberto na tela.')});
      vcAtualizaPagamento();
      setTimeout(function(){var det=document.getElementById('vc-mu-pix-detalhe');if(det)det.scrollIntoView({behavior:'smooth',block:'center'})},80);
@@ -2817,7 +2920,7 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
     var agora=Date.now();
     db.ref('pedidos/'+id).update({visitaStatus:'paga',visitaPaga:true,visitaLiberada:true,visitaValor:valor,visitaKm:Math.round(mu.distM/100)/10,visitaPixChave:'40.232.119/0001-04',visitaAgendamentoData:ped.visitaAgendamentoData||null,visitaAgendamentoHora:ped.visitaAgendamentoHora||null,visitaAgendamentoEm:ped.visitaAgendamentoEm||null,visitaAgendamentoTexto:agTexto||null,visitaPagamentoConfirmadoClienteEm:agora,visitaPagamentoConferencia:'pendente-escritorio'}).then(function(){
      ped.visitaStatus='paga';ped.visitaPaga=true;ped.visitaLiberada=true;ped.visitaValor=valor;vcPixAssinatura='';
-     db.ref('conversas/'+id+'/mensagens').push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Cliente',tipo:'texto',texto:'✅ Paguei a visita técnica de '+vtxt+' via Pix no CNPJ 40.232.119/0001-04 para '+(agTexto||'o horário agendado')+'. Saída do profissional liberada; escritório confere o recebimento.',criadoEm:Date.now()}).catch(function(){});
+     vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Cliente',tipo:'texto',texto:'✅ Paguei a visita técnica de '+vtxt+' via Pix no CNPJ 40.232.119/0001-04 para '+(agTexto||'o horário agendado')+'. Saída do profissional liberada; escritório confere o recebimento.',criadoEm:Date.now()}).catch(function(){});
      vcAtualizaPagamento();muStatus('✅ Visita paga — profissional liberado para sair');
      muMsg('Pagamento confirmado por você para '+(agTexto||'o horário agendado')+'. Saída do profissional liberada: rota em tempo real e compartilhar já funcionam. O escritório confere o Pix no CNPJ.');
     }).catch(function(){bj.disabled=false;bj.textContent='✅ Já paguei — liberar saída do profissional';muMsg('Não consegui registrar o pagamento agora. Confira a internet e toque de novo — não pague outra vez.')});
@@ -3016,17 +3119,17 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
   if(ped.status==='aceito'&&ped.visitaStatus!=='cancelada'&&!mu.compartilhando)muShareToggle();else if(ped.status!=='cancelado'&&ped.visitaStatus!=='cancelada'){muStatus('⏳ Aguardando confirmação do profissional');muMsg(ped.viaFilial?'O profissional está confirmando seu pedido. Assim que confirmar, a rota e o Pix da visita são liberados.':'O profissional parceiro precisa confirmar primeiro. Assim que confirmar, a rota e o Pix da visita são liberados.');try{vcAtualizaPagamento()}catch(e){}}
  };
  $('vc-contrato').onclick=function(){gerarContrato(id,ped)};
- $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
- $('vc-text').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('vc-send').click()}});$('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})};
+ $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
+ $('vc-text').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('vc-send').click()}});$('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})};
  var rec=null,chunks=[],t0=0,timer=null;
- $('vc-denunciar').onclick=function(){db.ref('denuncias').push({pedidoId:pedidoId,autorUid:me.uid,criadoEm:Date.now()});alert('Denúncia registrada para a administração. Você pode sair desta conversa.')};$('vc-img').onclick=function(){$('vc-img-file').click()};$('vc-img-file').onchange=function(){var f=this.files[0];if(!f)return;if(!/^image\//.test(f.type)||f.size>2500000){alert('Imagem inválida: envie foto até 2,5 MB.');return}var r=new FileReader();r.onload=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'imagem',imagem:r.result,criadoEm:Date.now()})};r.readAsDataURL(f)};$('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
+ $('vc-denunciar').onclick=function(){db.ref('denuncias').push({pedidoId:pedidoId,autorUid:me.uid,criadoEm:Date.now()});alert('Denúncia registrada para a administração. Você pode sair desta conversa.')};$('vc-img').onclick=function(){$('vc-img-file').click()};$('vc-img-file').onchange=function(){var f=this.files[0];if(!f)return;if(!/^image\//.test(f.type)||f.size>2500000){alert('Imagem inválida: envie foto até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'imagem',imagem:r.result,criadoEm:Date.now()})};r.readAsDataURL(f)};$('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Gravação de áudio não disponível neste aparelho.');
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){chunks=[];rec=new MediaRecorder(stream);t0=Date.now();
    rec.ondataavailable=function(e){chunks.push(e.data)};
    rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearTimeout(timer);$('vc-rec').textContent='🎙';
     var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'}),dur=Math.round((Date.now()-t0)/1000),r=new FileReader();
     r.onload=function(){var data=r.result;$('vc-preview').innerHTML='<p>Ouça antes de enviar ('+dur+'s):</p><audio controls src="'+data+'"></audio><div class="vc-row"><button id="vc-send-audio">Enviar áudio</button><button class="vc-sec" id="vc-del-audio">Apagar</button></div>';
-     $('vc-send-audio').onclick=function(){msgRef.push({autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'audio',audio:data,duracao:dur,criadoEm:Date.now()});$('vc-preview').innerHTML=''};
+     $('vc-send-audio').onclick=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'audio',audio:data,duracao:dur,criadoEm:Date.now()});$('vc-preview').innerHTML=''};
      $('vc-del-audio').onclick=function(){$('vc-preview').innerHTML=''}};
     r.readAsDataURL(blob)};
    rec.start();$('vc-rec').textContent='⏹';timer=setTimeout(function(){if(rec.state==='recording')rec.stop()},120000);
@@ -3036,20 +3139,36 @@ function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profis
  var vd2=$('vc-dados');if(vd2)vd2.onclick=renderDados;var sel=$('vc-status');sel.value=myPro.statusManual||'disponivel';
  var pgb=$('vc-pro-gps-base');if(pgb)pgb.onclick=function(){var m=$('vc-pro-gps-msg');if(!navigator.geolocation){if(m)m.textContent='GPS não disponível neste aparelho.';return}if(m)m.textContent='Pedindo permissão de localização… toque em Permitir.';navigator.geolocation.getCurrentPosition(function(p){var up={lat:p.coords.latitude,lng:p.coords.longitude,gpsBase:true,localAproximado:false,precisao:Math.round(p.coords.accuracy||0),ultimoVisto:Date.now()};Object.assign(myPro,up);db.ref('profissionais/'+me.uid).update(up).then(function(){if(m)m.textContent='✅ Base GPS atualizada (precisão ±'+up.precisao+' m). A rota dos próximos pedidos usa este ponto.'}).catch(function(){if(m)m.textContent='GPS capturado, mas não salvou. Confira a internet e toque de novo.'})},function(e){if(m)m.textContent=(e&&e.code===1?'❌ Localização negada. Permita Localização para este site nos ajustes do navegador e toque de novo.':'❌ GPS indisponível/demorou. Confira a localização do aparelho e toque de novo.')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
  sel.onchange=function(){myPro.statusManual=sel.value;db.ref('profissionais/'+me.uid).update({statusManual:sel.value,ultimoVisto:Date.now()})};
- db.ref('pedidos').orderByChild('profissionalUid').equalTo(me.uid).on('value',function(s){var h='<h4>Chamados para você</h4>';var any=false;
-  s.forEach(function(c){any=true;var p=c.val();h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> — '+esc(p.clienteNome||'')+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br>'+esc(p.descricao||'')+(p.resumoCaderno?'<br><small>Caderno: '+esc(p.resumoCaderno)+'</small>':'')+'<br>Status: '+esc(p.status)+'<br><button data-acc="'+c.key+'">Aceitar</button><button class="vc-sec" data-ped="'+c.key+'">Abrir conversa</button></div>'});
-  if(!any)h+='<p>Nenhum chamado ainda.</p>';var list=$('vc-list');if(!list)return;list.innerHTML=h;
-  Array.prototype.forEach.call(list.querySelectorAll('[data-acc]'),function(b){b.onclick=function(){db.ref('pedidos/'+b.getAttribute('data-acc')).update({status:'aceito',aceitoEm:Date.now(),visitaStatus:'aguardando-pagamento'})}});
-  Array.prototype.forEach.call(list.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})})}
+ db.ref('pedidos').orderByChild('profissionalUid').equalTo(me.uid).on('value',function(s){
+  var itens=[];s.forEach(function(c){itens.push({id:c.key,ped:c.val()||{}})});
+  Promise.all(itens.map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
+   var list=$('vc-list');if(!list)return;
+   itens.sort(vcCmpRecente);
+   var h='<h4>Chamados para você</h4><p>Da mensagem mais recente para a mais antiga.</p>';
+   if(!itens.length)h+='<p>Nenhum chamado ainda.</p>';
+   itens.forEach(function(v){var p=v.ped;h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> — '+esc(p.clienteNome||'')+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br>'+esc(p.descricao||'')+(p.resumoCaderno?'<br><small>Caderno: '+esc(p.resumoCaderno)+'</small>':'')+'<br>Status: '+esc(p.status)+vcLinhaDatas(p,v.ult)+'<br><button data-acc="'+v.id+'">Aceitar</button><button class="vc-sec" data-ped="'+v.id+'">Abrir conversa</button></div>'});
+   list.innerHTML=h;
+   Array.prototype.forEach.call(list.querySelectorAll('[data-acc]'),function(b){b.onclick=function(){db.ref('pedidos/'+b.getAttribute('data-acc')).update({status:'aceito',aceitoEm:Date.now(),ultimaAtividadeEm:Date.now(),visitaStatus:'aguardando-pagamento'})}});
+   Array.prototype.forEach.call(list.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
+  });
+ })}
 function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<div id="vc-list">Carregando…</div><div id="vc-conv"></div>';bindOut();
  Promise.all([db.ref('profissionais').once('value'),db.ref('pedidos').once('value')]).then(function(res){
-  var h='<h4>Profissionais</h4>';res[0].forEach(function(c){var p=c.val(),st=statusOf(p);
-   h+='<div class="vc-card"><b>'+esc(p.nome)+'</b> — '+esc(p.categoria)+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br><span class="'+st[1]+'">'+st[2]+'</span> • '+(p.aprovado?'aprovado':'<b>aguardando aprovação</b>')+'<br><button data-apr="'+c.key+'">'+(p.aprovado?'Suspender':'Aprovar')+'</button></div>'});
-  h+='<h4>Pedidos</h4>';res[1].forEach(function(c){var p=c.val();
-   h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> — cliente '+esc(p.clienteNome||'')+' → profissional '+esc(p.profissionalNome||'')+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status)+'<br><button class="vc-sec" data-ped="'+c.key+'">Abrir conversa</button></div>'});
-  $('vc-list').innerHTML=h;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}})}).catch(function(e){var l=$('vc-list');if(l)l.innerHTML='<p>Não consegui carregar os dados agora. Feche e abra o chat de novo. Se continuar, avise a Viana Construção pelo WhatsApp (86) 99496-9565.</p>'})}
+  var pros=[];res[0].forEach(function(c){pros.push({id:c.key,ped:c.val()||{}})});
+  var itens=[];res[1].forEach(function(c){itens.push({id:c.key,ped:c.val()||{}})});
+  return Promise.all(itens.map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
+   itens.sort(vcCmpRecente);
+   var h='<h4>Profissionais</h4>';
+   pros.forEach(function(v){var p=v.ped,st=statusOf(p);
+    h+='<div class="vc-card"><b>'+esc(p.nome)+'</b> — '+esc(p.categoria)+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br><span class="'+st[1]+'">'+st[2]+'</span> • '+(p.aprovado?'aprovado':'<b>aguardando aprovação</b>')+vcUltimaAtividadePro(p)+'<br><button data-apr="'+v.id+'">'+(p.aprovado?'Suspender':'Aprovar')+'</button></div>'});
+   h+='<h4>Pedidos</h4><p>Da mensagem mais recente para a mais antiga.</p>';
+   itens.forEach(function(v){var p=v.ped;
+    h+='<div class="vc-card"><b>'+esc(p.categoria)+'</b> — cliente '+esc(p.clienteNome||'')+' → profissional '+esc(p.profissionalNome||'')+'<br>'+esc(p.bairro||'')+', '+esc(p.cidade||'')+'<br>'+esc(p.descricao||'')+'<br>Status: '+esc(p.status)+vcLinhaDatas(p,v.ult)+'<br><button class="vc-sec" data-ped="'+v.id+'">Abrir conversa</button></div>'});
+   var list=$('vc-list');if(!list)return;list.innerHTML=h;
+   Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
+  });
+ }).catch(function(e){var l=$('vc-list');if(l)l.innerHTML='<p>Não consegui carregar os dados agora. Feche e abra o chat de novo. Se continuar, avise a Viana Construção pelo WhatsApp (86) 99496-9565.</p>'})}
 })();
 </script>
 
