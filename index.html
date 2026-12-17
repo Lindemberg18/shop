@@ -2123,6 +2123,54 @@ function vcSeloPresenca(p){
  if(st[0]==='ocupado')return '<span class="vc-presenca vc-presenca-ocupado"><span class="vc-presenca-ponto"></span>OCUPADO</span>';
  return '<span class="vc-presenca vc-presenca-off"><span class="vc-presenca-ponto"></span>OFFLINE</span>';
 }
+
+/* Botão destruir/excluir (gerente 17/12/2026): ele limpa o que quiser.
+   Admin exclui de verdade (remove; se a regra negar, marca excluido e filtra).
+   Cliente/profissional exclui da própria lista/mensagem própria; mensagem do
+   outro lado só oculta para ele (marca local), sem apagar para o outro.
+   Oculto/excluído nunca reaparece ao atualizar a página. */
+function vcOcultosLer(){try{return JSON.parse(localStorage.getItem('vc-ocultos-'+(me?me.uid:'anon'))||'{}')}catch(e){return{}}}
+function vcOculto(tipo,id,sub){var o=vcOcultosLer();if(sub)return !!(o[tipo]&&o[tipo][id]&&o[tipo][id][sub]);return !!(o[tipo]&&o[tipo][id])}
+function vcMarcarOculto(tipo,id,sub){try{var o=vcOcultosLer();o[tipo]=o[tipo]||{};if(sub){o[tipo][id]=o[tipo][id]||{};o[tipo][id][sub]=Date.now()}else o[tipo][id]=Date.now();localStorage.setItem('vc-ocultos-'+(me?me.uid:'anon'),JSON.stringify(o))}catch(e){}}
+function vcTirarIdLocal(id){try{['vc-meus-pedidos-'+(me?me.uid:''),'vc-meus-pedidos'].forEach(function(k){var a=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(a))localStorage.setItem(k,JSON.stringify(a.filter(function(x){return x!==id})))})}catch(e){}}
+function vcBtnExcluir(attr,id,rotulo){return '<button type="button" class="vc-excluir" '+attr+'="'+esc(id)+'" aria-label="'+esc(rotulo)+'">🗑 Excluir</button>'}
+function vcExcluirPedido(id,aoTerminar){
+ var admin=isAdmin();
+ var pergunta=admin?'Excluir este pedido/conversa de vez? Ele sai da lista do administrador e não volta ao atualizar.':'Excluir esta conversa da sua lista? Ela some para você e não volta ao atualizar. A conversa do outro lado não é apagada.';
+ if(!confirm(pergunta))return;
+ vcMarcarOculto('pedidos',id);vcTirarIdLocal(id);
+ function fim(){if(aoTerminar)aoTerminar()}
+ if(admin){
+   db.ref('pedidos/'+id).remove().then(function(){return db.ref('conversas/'+id).remove().catch(function(){})}).then(fim)
+   .catch(function(){db.ref('pedidos/'+id).update({excluido:true,excluidoEm:Date.now(),excluidoPor:(me&&me.email)||'admin'}).then(fim).catch(fim)});
+ }else{
+   try{db.ref('pedidos/'+id+'/ocultoPara/'+me.uid).set(Date.now()).catch(function(){})}catch(e){}
+   fim();
+ }
+}
+function vcExcluirProfissional(uid,aoTerminar){
+ if(!confirm('Excluir este cadastro de profissional? Ele sai da lista e da busca e não volta ao atualizar.'))return;
+ vcMarcarOculto('profissionais',uid);
+ function fim(){if(aoTerminar)aoTerminar()}
+ db.ref('profissionais/'+uid).remove().then(fim)
+ .catch(function(){db.ref('profissionais/'+uid).update({excluido:true,excluidoEm:Date.now(),aprovado:false,presenca:false}).then(fim).catch(fim)});
+}
+function vcExcluirMensagem(pedidoId,msgId,m,el){
+ var minha=me&&m&&m.autorUid===me.uid,admin=isAdmin();
+ var pergunta=(admin||minha)?'Excluir esta mensagem? Ela sai da conversa e não volta ao atualizar.':'Ocultar esta mensagem só para você? Ela continua visível para o outro lado.';
+ if(!confirm(pergunta))return;
+ function some(aviso){vcMarcarOculto('mensagens',pedidoId,msgId);if(el&&el.parentNode)el.parentNode.removeChild(el);if(aviso)alert(aviso)}
+ if(admin||minha){
+   db.ref('conversas/'+pedidoId+'/mensagens/'+msgId).remove().then(function(){some('')})
+   .catch(function(){db.ref('conversas/'+pedidoId+'/mensagens/'+msgId).update({excluida:true,excluidaEm:Date.now()}).then(function(){some('')}).catch(function(){some('A regra do banco não deixou apagar para todos. A mensagem foi ocultada só para você e não volta ao atualizar.')})});
+ }else some('Mensagem ocultada só para você. Ela continua visível para o outro lado.');
+}
+function vcLigaExclusoes(raiz,aoTerminar){
+ if(!raiz)return;
+ Array.prototype.forEach.call(raiz.querySelectorAll('[data-del-ped]'),function(b){b.onclick=function(){vcExcluirPedido(b.getAttribute('data-del-ped'),aoTerminar)}});
+ Array.prototype.forEach.call(raiz.querySelectorAll('[data-del-pro]'),function(b){b.onclick=function(){vcExcluirProfissional(b.getAttribute('data-del-pro'),aoTerminar)}});
+}
+
 function vcCartaoProAdmin(v){
  var p=v.ped||{},nome=vcNomeLimpo(p.nome,p.categoria||'Profissional');
  var local=[p.bairro,p.cidade].filter(Boolean).join(', ');
@@ -2132,7 +2180,8 @@ function vcCartaoProAdmin(v){
   +vcSeloPresenca(p)+'</div>'
   +'<div class="vc-pro-selos"><span class="vc-selo '+(p.aprovado?'vc-selo-aprovado':'vc-selo-aguardando')+'">'+(p.aprovado?'✓ Aprovado':'⏳ Aguardando aprovação')+'</span></div>'
   +vcUltimaAtividadePro(p)
-  +'<button class="vc-pro-acao'+(p.aprovado?' vc-pro-suspender':'')+'" data-apr="'+v.id+'">'+(p.aprovado?'Suspender':'Aprovar')+'</button></div>';
+  +'<button class="vc-pro-acao'+(p.aprovado?' vc-pro-suspender':'')+'" data-apr="'+v.id+'">'+(p.aprovado?'Suspender':'Aprovar')+'</button>'
+  +vcBtnExcluir('data-del-pro',v.id,'Excluir cadastro de '+nome)+'</div>';
 }
 function vcCartaoPedidoAdmin(v){
  var p=v.ped||{};
@@ -2144,7 +2193,8 @@ function vcCartaoPedidoAdmin(v){
   +'<span class="vc-selo '+(p.status==='aceito'?'vc-selo-aprovado':(p.status==='cancelado'?'vc-selo-cancelado':'vc-selo-aguardando'))+'">'+esc(p.status||'')+'</span></div>'
   +(p.descricao?'<p class="vc-pedido-desc">'+esc(vcTextoLimpo(p.descricao))+'</p>':'')
   +vcLinhaDatas(p,v.ult)
-  +'<button class="vc-sec vc-pro-acao" data-ped="'+v.id+'">Abrir conversa</button></div>';
+  +'<button class="vc-sec vc-pro-acao" data-ped="'+v.id+'">Abrir conversa</button>'
+  +vcBtnExcluir('data-del-ped',v.id,'Excluir pedido')+'</div>';
 }
 
 
@@ -2169,7 +2219,8 @@ function vcCartaoConversa(v,modo){
   +(p.resumoCaderno?'<p class="vc-pedido-desc"><small>Caderno: '+esc(p.resumoCaderno)+'</small></p>':'')
   +vcLinhaDatas(p,v.ult)
   +(chamado&&p.status!=='aceito'&&p.status!=='cancelado'?'<button class="vc-pro-acao" data-acc="'+v.id+'">Aceitar chamado</button>':'')
-  +'<button class="'+(chamado?'vc-sec ':'')+'vc-pro-acao vc-abrir-conv" data-ped="'+v.id+'">💬 Abrir conversa</button></div>';
+  +'<button class="'+(chamado?'vc-sec ':'')+'vc-pro-acao vc-abrir-conv" data-ped="'+v.id+'">💬 Abrir conversa</button>'
+  +vcBtnExcluir('data-del-ped',v.id,'Excluir conversa')+'</div>';
 }
 function statusOf(p){var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
 
@@ -2472,7 +2523,7 @@ function renderClient(){body.innerHTML=header('Painel do cliente')+audioBtn('cli
  $('vc-mapa-direto').onclick=function(){abrirMapaFiliais($('vc-cat').value,$('vc-cidade').value.trim(),$('vc-bairro').value.trim())};var op=$('vc-outro-profissional');if(op)op.onclick=function(){abrirMapaFiliais($('vc-cat').value,$('vc-cidade').value.trim(),$('vc-bairro').value.trim())};try{if(localStorage.getItem('vc-intencao-visita')==='mapa'){localStorage.removeItem('vc-intencao-visita');setTimeout(function(){abrirMapaFiliais('Pedreiro','Teresina','')},50)}}catch(e){}$('vc-buscar').onclick=buscar;$('vc-meus').onclick=function(){meusPedidos()};var vd=$('vc-dados');if(vd)vd.onclick=renderDados}
 function buscar(){var cat=$('vc-cat').value,cidade=$('vc-cidade').value.trim(),bairro=$('vc-bairro').value.trim();
  var basePos=clientPosExato?clientPos:(BAIRROS[bairro]||null);
- db.ref('profissionais').once('value').then(function(s){var arr=[];s.forEach(function(c){var p=c.val();p.uid=c.key;if(p.aprovado&&!p.filial&&(p.universal||p.categoria===cat||(p.categorias&&p.categorias.indexOf(cat)>=0)))arr.push(p)});
+ db.ref('profissionais').once('value').then(function(s){var arr=[];s.forEach(function(c){var p=c.val();p.uid=c.key;if(p.aprovado&&!p.excluido&&!vcOculto('profissionais',c.key)&&!p.filial&&(p.universal||p.categoria===cat||(p.categorias&&p.categorias.indexOf(cat)>=0)))arr.push(p)});
   FILIAIS.forEach(function(f){if(f.categoria===cat||f.categorias.indexOf(cat)>=0)arr.push(Object.assign({},f))});
   arr.forEach(function(p){p.dist=(basePos&&p.lat)?distKm(basePos,[p.lat,p.lng]):null});
   arr.sort(function(a,b){var sa=statusOf(a)[0]==='online'?0:1,sb=statusOf(b)[0]==='online'?0:1;if(sa!==sb)return sa-sb;return (a.dist==null?999:a.dist)-(b.dist==null?999:b.dist)});
@@ -2668,7 +2719,7 @@ function meusPedidos(){
    res.forEach(function(r){
      if(!r.snap||!r.snap.exists())return;
      var ped=r.snap.val()||{};
-     if(isAdmin()||ped.clienteUid===me.uid||ped.profissionalUid===me.uid)validos.push({id:r.id,ped:ped});
+     if(!ped.excluido&&!vcOculto('pedidos',r.id)&&!(ped.ocultoPara&&ped.ocultoPara[me.uid])&&(isAdmin()||ped.clienteUid===me.uid||ped.profissionalUid===me.uid))validos.push({id:r.id,ped:ped});
    });
    try{localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(validos.map(function(v){return v.id})))}catch(e){}
    if(!validos.length){vazio(falhas?'Algumas conversas antigas deste aparelho não pertencem a esta conta e foram ignoradas.':'');return}
@@ -2688,6 +2739,7 @@ function meusPedidos(){
      b.onclick=function(){var id=b.getAttribute('data-ped');
        db.ref('pedidos/'+id).once('value').then(function(s2){if(s2.exists())abrirConversa(id,s2.val());else meusPedidos()})
        .catch(function(){meusPedidos()})}});
+   vcLigaExclusoes(document,meusPedidos);
    });
  }).catch(function(){
    if(seq!==vcMeusSeq||$('vc-wa'))return;
@@ -2791,13 +2843,17 @@ function abrirConversa(id,ped){currentPedido=id;var alvo=body;
  vcAgendaConfirmacao();
  if(ped.profissionalUid){db.ref('profissionais/'+ped.profissionalUid).on('value',function(s3){var pr=s3.val()||{},el=$('vc-wa-status');if(!el)return;var on=pr.presenca&&Date.now()-pr.ultimoVisto<90000;el.textContent=on?(pr.statusManual==='ocupado'?'ocupado':'online'):'profissional não está online — mensagem aguardando'})}
  if(msgRef)msgRef.off();msgRef=db.ref('conversas/'+id+'/mensagens');
- msgRef.on('child_added',function(s){var m=s.val()||{},box=$('vc-msgs');if(!box)return;var quando=vcMsgQuando(m,s.key,ped);var dia=quando.ts?vcDiaChave(quando.ts):'sem-data';
+ msgRef.on('child_removed',function(s){var box=$('vc-msgs');if(!box)return;var el=box.querySelector('[data-msg-id="'+s.key+'"]');if(el&&el.parentNode)el.parentNode.removeChild(el)});
+ msgRef.on('child_added',function(s){var m=s.val()||{},box=$('vc-msgs');if(!box)return;if(m.excluida||vcOculto('mensagens',id,s.key))return;var quando=vcMsgQuando(m,s.key,ped);var dia=quando.ts?vcDiaChave(quando.ts):'sem-data';
   if(box._vcDia!==dia){box._vcDia=dia;var sep=document.createElement('div');sep.className='vc-dia';sep.textContent=vcDiaRotulo(quando.ts);box.appendChild(sep)}
   var d=document.createElement('div');d.className='vc-m'+(m.tipo==='sistema'?' vc-sistema':(m.autorUid===me.uid?' vc-me':''));if(m.tipo==='sistema')d.style.cssText='margin:8px auto;text-align:center;background:#fff3cd;border:1px solid #ffd400;max-width:92%';
   var hora=quando.texto;var tick=m.autorUid===me.uid?' ✓✓':'';
   if(quando.real&&quando.ts>(box._vcUltTs||0)){box._vcUltTs=quando.ts;box._vcUlt={ultimaMensagemEm:quando.ts,ultimaMensagemTexto:vcPreviewMsg(m),ultimaMensagemAutor:m.autorNome||'',ultimaAtividadeEm:quando.ts};
    if(quando.ts>vcTs(ped.ultimaMensagemEm)){clearTimeout(box._vcUltTimer);box._vcUltTimer=setTimeout(function(){try{db.ref('pedidos/'+id).update(box._vcUlt).catch(function(){})}catch(e){}},800)}}
   if(m.tipo==='contrato-assinado'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>📄 Via assinada: <a href="'+m.arquivo+'" download="'+esc(m.nomeArquivo||'contrato-assinado')+'">baixar '+esc(m.nomeArquivo||'arquivo')+'</a><span class="vc-hora">'+hora+tick+'</span>'}else if(m.tipo==='audio'){d.innerHTML='<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br><audio controls src="'+m.audio+'"></audio><span class="vc-hora">'+hora+tick+'</span>'}else if(m.tipo==='imagem'){d.innerHTML=(m.autorUid===me.uid?'':'<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>')+'<img src="'+m.imagem+'" style="max-width:220px;border-radius:8px;display:block"><span class="vc-hora">'+hora+tick+'</span>'}else{d.innerHTML=(m.autorUid===me.uid?'':'<span class="vc-nome">'+esc(m.autorNome||'')+'</span><br>')+esc(m.texto)+'<span class="vc-hora">'+hora+tick+'</span>'}
+  d.setAttribute('data-msg-id',s.key);
+  var bx=document.createElement('button');bx.type='button';bx.className='vc-msg-excluir';bx.textContent='🗑';bx.title='Excluir mensagem';bx.setAttribute('aria-label','Excluir mensagem');
+  bx.onclick=function(){vcExcluirMensagem(id,s.key,m,d)};d.appendChild(bx);
   box.appendChild(d);box.scrollTop=box.scrollHeight});
  var digRef=db.ref('conversas/'+id+'/digitando');digRef.on('value',function(s){var v=s.val()||{},mostra=false;Object.keys(v).forEach(function(u){if(u!==me.uid&&Date.now()-v[u]<6000)mostra=true});var el=$('vc-digitando');if(el){el.style.display=mostra?'inline':'none';el.textContent='✍️ digitando…'}var st=$('vc-wa-status');if(st&&mostra)st.textContent='digitando…'});
  var digTimer=null;$('vc-text').addEventListener('keyup',function(){digRef.child(me.uid).set(Date.now())});$('vc-text').addEventListener('input',function(){digRef.child(me.uid).set(Date.now());clearTimeout(digTimer);digTimer=setTimeout(function(){digRef.child(me.uid).set(0)},3000)});
@@ -3216,7 +3272,7 @@ function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profis
  var pgb=$('vc-pro-gps-base');if(pgb)pgb.onclick=function(){var m=$('vc-pro-gps-msg');if(!navigator.geolocation){if(m)m.textContent='GPS não disponível neste aparelho.';return}if(m)m.textContent='Pedindo permissão de localização… toque em Permitir.';navigator.geolocation.getCurrentPosition(function(p){var up={lat:p.coords.latitude,lng:p.coords.longitude,gpsBase:true,localAproximado:false,precisao:Math.round(p.coords.accuracy||0),ultimoVisto:Date.now()};Object.assign(myPro,up);db.ref('profissionais/'+me.uid).update(up).then(function(){if(m)m.textContent='✅ Base GPS atualizada (precisão ±'+up.precisao+' m). A rota dos próximos pedidos usa este ponto.'}).catch(function(){if(m)m.textContent='GPS capturado, mas não salvou. Confira a internet e toque de novo.'})},function(e){if(m)m.textContent=(e&&e.code===1?'❌ Localização negada. Permita Localização para este site nos ajustes do navegador e toque de novo.':'❌ GPS indisponível/demorou. Confira a localização do aparelho e toque de novo.')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
  sel.onchange=function(){myPro.statusManual=sel.value;db.ref('profissionais/'+me.uid).update({statusManual:sel.value,ultimoVisto:Date.now()})};
  db.ref('pedidos').orderByChild('profissionalUid').equalTo(me.uid).on('value',function(s){
-  var itens=[];s.forEach(function(c){itens.push({id:c.key,ped:c.val()||{}})});
+  var itens=[];s.forEach(function(c){var pv=c.val()||{};if(!pv.excluido&&!vcOculto('pedidos',c.key)&&!(pv.ocultoPara&&pv.ocultoPara[me.uid]))itens.push({id:c.key,ped:pv})});
   Promise.all(itens.map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
    var list=$('vc-list');if(!list)return;
    itens.sort(vcCmpRecente);
@@ -3226,12 +3282,13 @@ function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profis
    list.innerHTML=h;
    Array.prototype.forEach.call(list.querySelectorAll('[data-acc]'),function(b){b.onclick=function(){db.ref('pedidos/'+b.getAttribute('data-acc')).update({status:'aceito',aceitoEm:Date.now(),ultimaAtividadeEm:Date.now(),visitaStatus:'aguardando-pagamento'})}});
    Array.prototype.forEach.call(list.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
+   vcLigaExclusoes(list,renderPro);
   });
  })}
 function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<div id="vc-list">Carregando…</div><div id="vc-conv"></div>';bindOut();
  Promise.all([db.ref('profissionais').once('value'),db.ref('pedidos').once('value')]).then(function(res){
-  var pros=[];res[0].forEach(function(c){pros.push({id:c.key,ped:c.val()||{}})});
-  var itens=[];res[1].forEach(function(c){itens.push({id:c.key,ped:c.val()||{}})});
+  var pros=[];res[0].forEach(function(c){var pv=c.val()||{};if(!pv.excluido&&!vcOculto('profissionais',c.key))pros.push({id:c.key,ped:pv})});
+  var itens=[];res[1].forEach(function(c){var pv=c.val()||{};if(!pv.excluido&&!vcOculto('pedidos',c.key))itens.push({id:c.key,ped:pv})});
   return Promise.all(itens.map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
    itens.sort(vcCmpRecente);
    var on=pros.filter(function(v){return statusOf(v.ped)[0]==='online'}).length;
@@ -3242,6 +3299,7 @@ function renderAdmin(){body.innerHTML=header('Painel do administrador')+'<div id
    var list=$('vc-list');if(!list)return;list.innerHTML=h;
    Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
+   vcLigaExclusoes(document,renderAdmin);
   });
  }).catch(function(e){var l=$('vc-list');if(l)l.innerHTML='<p>Não consegui carregar os dados agora. Feche e abra o chat de novo. Se continuar, avise a Viana Construção pelo WhatsApp (86) 99496-9565.</p>'})}
 })();
@@ -3346,6 +3404,11 @@ body.modal-open #vc-chat-btn,body.modal-open .bottom,body.modal-open .nb-sticky{
 #vc-chat .vc-pedido-desc{margin:10px 0 0;color:#263746;line-height:1.45;overflow-wrap:anywhere}
 #vc-chat .vc-pro-acao{width:100%;min-height:52px;margin:12px 0 0!important;font-size:16px}
 #vc-chat .vc-pro-suspender{background:#fff!important;color:#b71c1c!important;border:2px solid #e3b3b8!important}
+#vc-chat .vc-excluir{width:100%;min-height:50px;margin:10px 0 0!important;background:#fff!important;color:#b71c1c!important;border:2px solid #e3b3b8!important;border-radius:12px;font-size:15.5px;font-weight:900}
+#vc-chat .vc-excluir:active{background:#fdecea!important}
+#vc-msgs .vc-m{position:relative;padding-right:38px}
+#vc-msgs .vc-msg-excluir{position:absolute;top:2px;right:2px;width:34px;height:34px;min-height:34px;padding:0;margin:0;background:transparent!important;border:0!important;border-radius:50%;font-size:15px;opacity:.55}
+#vc-msgs .vc-msg-excluir:active{opacity:1;background:#fdecea!important}
 @media(max-width:420px){#vc-chat .vc-pro-topo{align-items:flex-start}#vc-chat .vc-presenca{padding:6px 9px;font-size:11.5px}}
 </style>
 
