@@ -509,6 +509,86 @@ body.modal-open{overflow:hidden}
 #vc-mapa-filiais-tela .vc-capacete{width:30px!important;height:20px!important}
 #vc-mapa-filiais-tela.sem-nomes .vc-filial-label{display:none}
 #vc-mapa-filiais-tela .vc-filial-label{font-size:11px;padding:2px 7px}
+/* ===== Design novo mapa profissionais (imagem gerente 2026-12-18) ===== */
+#vc-mapa-filiais-tela.design-novo{background:#071a33;font-family:inherit;color:#0b2343}
+#vc-mapa-filiais-tela.design-novo .vc-pd-topo{background:linear-gradient(135deg,#071a33,#0b2a4a 70%,#0d3260);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;position:relative;overflow:hidden}
+#vc-mapa-filiais-tela.design-novo .vc-pd-topo:after{content:'';position:absolute;right:-70px;top:-90px;width:220px;height:220px;border:2px solid rgba(255,196,0,.35);border-radius:50%;pointer-events:none}
+#vc-mapa-filiais-tela.design-novo .vc-pd-topo-linha{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+#vc-mapa-filiais-tela.design-novo .vc-pd-logo{display:flex;align-items:center;gap:8px;min-width:0}
+#vc-mapa-filiais-tela.design-novo .vc-pd-logo b{font-size:21px;letter-spacing:.5px;line-height:1;color:#fff}
+#vc-mapa-filiais-tela.design-novo .vc-pd-logo small{display:block;font-size:9.5px;letter-spacing:3.5px;color:#ffc400;font-weight:800;margin-top:2px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-local{margin-left:auto;display:flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.45);border-radius:14px;padding:6px 12px;background:rgba(255,255,255,.06)}
+#vc-mapa-filiais-tela.design-novo .vc-pd-local b{font-size:15px;line-height:1.1;display:block}
+#vc-mapa-filiais-tela.design-novo .vc-pd-local small{font-size:11px;color:#c9d9ec;display:block}
+#vc-mapa-filiais-tela.design-novo .vc-pd-sino{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(11,42,74,.85);color:#fff;font-size:19px;cursor:pointer}
+#vc-mapa-filiais-tela.design-novo .vc-pd-busca{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:5px 5px 5px 14px;margin-top:12px;position:relative;z-index:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#vc-mapa-filiais-tela.design-novo .vc-pd-busca input{flex:1;min-width:0;border:0;outline:0;font-size:16px;color:#0b2343;background:transparent;height:44px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-busca input::placeholder{color:#5a718c}
+#vc-mapa-filiais-tela.design-novo .vc-pd-filtro-btn{width:52px;height:46px;flex:0 0 auto;border:0;border-radius:13px;background:#ffc400;color:#0b2343;font-size:20px;cursor:pointer}
+#vc-mapa-filiais-tela.design-novo .vc-pd-filtro-btn.ativo{background:#0b2343;color:#ffc400;box-shadow:inset 0 0 0 2px #ffc400}
+#vc-mapa-filiais-tela.design-novo .vc-pd-mapa-wrap{position:relative;flex:1 1 auto;min-height:280px;background:#dbe7f3}
+#vc-mapa-filiais-tela.design-novo #vc-mf-map{position:absolute;inset:0;height:100%;min-height:0}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cats{position:absolute;top:10px;left:0;right:0;z-index:1001;display:flex;gap:8px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cats::-webkit-scrollbar{display:none}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cat{flex:0 0 auto;width:78px;min-height:62px;border:0;border-radius:14px;background:#fff;color:#0b2343;box-shadow:0 3px 10px rgba(11,35,67,.25);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cat svg{width:25px;height:25px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cat span{font-size:11.5px;font-weight:800;line-height:1.05;text-align:center}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cat.ativo{background:#0b2343;color:#fff;box-shadow:inset 0 -4px 0 #ffc400,0 3px 10px rgba(11,35,67,.35)}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cat.ativo svg{color:#ffc400}
+#vc-mapa-filiais-tela.design-novo .vc-pd-zoom{position:absolute;right:12px;top:118px;z-index:1001;background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(11,35,67,.3);overflow:hidden;display:flex;flex-direction:column}
+#vc-mapa-filiais-tela.design-novo .vc-pd-zoom button{width:46px;height:46px;border:0;background:#fff;color:#0b2343;font-size:24px;font-weight:700;cursor:pointer}
+#vc-mapa-filiais-tela.design-novo .vc-pd-zoom button+button{border-top:1px solid #e3ebf4}
+#vc-mapa-filiais-tela.design-novo .vc-pd-bussola{position:absolute;right:12px;top:226px;z-index:1001;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#0b2343;box-shadow:0 3px 12px rgba(11,35,67,.3);font-size:19px;font-weight:900;cursor:pointer}
+#vc-mapa-filiais-tela.design-novo .vc-pd-bussola i{color:#ffc400;font-style:normal}
+#vc-mapa-filiais-tela.design-novo #vc-mf-centrar{position:absolute;right:14px;bottom:16px;z-index:1001;display:flex;align-items:center;gap:9px;background:#ffc400;color:#0b2343;border:0;border-radius:999px;min-height:54px;padding:0 24px;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(11,35,67,.35)}
+#vc-mapa-filiais-tela.design-novo #vc-mf-status{position:absolute;left:12px;bottom:16px;z-index:1001;max-width:52%;background:rgba(7,26,51,.92);color:#ffd400;border-radius:13px;padding:9px 12px;font-size:13px;font-weight:700;line-height:1.3;display:none}
+#vc-mapa-filiais-tela.design-novo #vc-mf-status:not(:empty){display:block}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin{display:flex;flex-direction:column;align-items:center;width:118px;pointer-events:auto}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-circulo{position:relative;width:56px;height:56px;border-radius:50%;background:#0b2a4a;color:#fff;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,35,67,.45);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;letter-spacing:.5px;overflow:visible}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-circulo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-ponto{position:absolute;right:-1px;bottom:1px;width:15px;height:15px;border-radius:50%;background:#22c55e;border:2.5px solid #fff}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-ponto.ocupado{background:#f59e0b}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-ponto.offline{background:#94a3b8}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-card{margin-top:5px;background:#fff;border-radius:11px;box-shadow:0 3px 10px rgba(11,35,67,.3);padding:6px 10px;text-align:left;min-width:86px;max-width:118px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-card b{display:block;font-size:13.5px;color:#0b2343;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-card span{display:block;font-size:11.5px;color:#52657c;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vc-mapa-filiais-tela.design-novo .vc-pd-pin-card .vc-pd-estrela{color:#f5a400;font-weight:800}
+#vc-mapa-filiais-tela.design-novo.sem-nomes .vc-pd-pin-card{display:none}
+#vc-mapa-filiais-tela.design-novo.sem-nomes .vc-pd-pin{width:56px}
+#vc-mapa-filiais-tela.design-novo #vc-mu-card{position:relative;left:auto;right:auto;bottom:auto;margin:-16px auto 0;width:100%;max-width:760px;background:linear-gradient(180deg,#f4f9ff,#fff 34%);border-radius:26px 26px 0 0;padding:16px 18px 14px;box-shadow:0 -8px 26px rgba(11,35,67,.28);z-index:1002;max-height:37vh;overflow-y:auto;-webkit-overflow-scrolling:touch;transition:max-height .28s ease}
+#vc-mapa-filiais-tela.design-novo #vc-mu-card.expandido{max-height:62vh}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cartao-topo{display:flex;align-items:center;gap:10px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cartao-logo{display:flex;align-items:center;gap:8px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cartao-logo b{font-size:19px;letter-spacing:.5px;line-height:1;color:#0b2343}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cartao-logo small{display:block;font-size:8.5px;letter-spacing:2.6px;color:#c99300;font-weight:800;margin-top:2px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-contagem{margin-left:auto;display:flex;align-items:center;gap:9px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-avatares{display:flex}
+#vc-mapa-filiais-tela.design-novo .vc-pd-avatares i{width:38px;height:38px;border-radius:50%;background:#0b2a4a;color:#fff;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:900;margin-left:-11px;box-shadow:0 2px 7px rgba(11,35,67,.3)}
+#vc-mapa-filiais-tela.design-novo .vc-pd-avatares i:first-child{margin-left:0}
+#vc-mapa-filiais-tela.design-novo .vc-pd-avatares i:nth-child(2){background:#1a9e4b}
+#vc-mapa-filiais-tela.design-novo .vc-pd-avatares i:nth-child(3){background:#f5b731;color:#0b2343}
+#vc-mapa-filiais-tela.design-novo .vc-pd-contagem b{font-size:17px;color:#0b2343;line-height:1.05;display:block}
+#vc-mapa-filiais-tela.design-novo .vc-pd-contagem small{font-size:11.5px;color:#52657c;line-height:1.15;display:block}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cartao h2{margin:13px 0 7px;font-size:clamp(23px,6vw,31px);line-height:1.14;color:#0b2343;font-weight:900}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cartao h2 u{text-decoration:none;box-shadow:inset 0 -5px 0 #ffc400}
+#vc-mapa-filiais-tela.design-novo .vc-pd-cartao p{margin:0 0 13px;color:#3d5269;font-size:15px;line-height:1.45}
+#vc-mapa-filiais-tela.design-novo .vc-pd-acoes{display:flex;gap:12px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-acoes button{flex:1;min-height:54px;border-radius:14px;font-size:16.5px;font-weight:900;cursor:pointer}
+#vc-mapa-filiais-tela.design-novo .vc-pd-btn-entrar{background:#ffc400;color:#0b2343;border:0;box-shadow:0 5px 14px rgba(255,196,0,.45)}
+#vc-mapa-filiais-tela.design-novo .vc-pd-btn-criar{background:#fff;color:#0b2343;border:2px solid #0b2343}
+#vc-mapa-filiais-tela.design-novo .vc-pd-voz{margin-top:10px;background:none;border:0;color:#52657c;font-size:13.5px;font-weight:700;cursor:pointer;padding:6px 2px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-nota{font-size:13px!important;color:#52657c!important;margin-top:9px!important}
+#vc-mapa-filiais-tela.design-novo #vc-mf-card{margin-top:4px}
+#vc-mapa-filiais-tela.design-novo #vc-mf-card:empty{display:none}
+#vc-mapa-filiais-tela.design-novo .vc-pd-fechar-cartao{float:right;border:0;background:#eef4fb;color:#0b2343;border-radius:999px;min-height:38px;padding:0 14px;font-weight:800;cursor:pointer}
+#vc-mapa-filiais-tela.design-novo .vc-pd-lista button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:#fff;border:1.5px solid #dbe7f3;border-radius:15px;padding:11px 13px;margin-top:9px;cursor:pointer;color:#0b2343}
+#vc-mapa-filiais-tela.design-novo .vc-pd-lista .vc-pd-lista-ava{width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:#0b2a4a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+#vc-mapa-filiais-tela.design-novo .vc-pd-nav{background:#071a33;display:flex;padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:1003}
+#vc-mapa-filiais-tela.design-novo .vc-pd-nav button{flex:1;background:none;border:0;color:#aebfd2;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:12px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-nav button svg{width:24px;height:24px}
+#vc-mapa-filiais-tela.design-novo .vc-pd-nav button.ativo{color:#ffc400}
+@media(max-height:700px){#vc-mapa-filiais-tela.design-novo #vc-mu-card{max-height:34vh}#vc-mapa-filiais-tela.design-novo .vc-pd-cartao h2{font-size:22px}}
+
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
@@ -3725,7 +3805,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
  if(el&&el._todos&&!me){
   try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:f.uid||'',nome:f.nome,categoria:f.categoria,quando:Date.now()}))}catch(e){}
   vcMapaAvisoAtualiza(el);
-  var card=el.querySelector('#vc-mu-card');if(card){card.classList.remove('recolhida');card.scrollTop=0}
+  var card=el.querySelector('#vc-mu-card');if(card){card.classList.remove('recolhida');card.classList.add('expandido');card.scrollTop=0}
   var st=el.querySelector('#vc-mf-status');if(st)st.textContent='Entre ou crie sua conta para pedir orçamento com '+f.nome;
   return;
  }
@@ -3733,7 +3813,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   var card2=el.querySelector('#vc-mu-card');
   var aviso=el.querySelector('#vc-mf-aviso');
   if(aviso)aviso.innerHTML='<div class="vc-pd-aviso">Você está logado como <b>'+(isAdmin()?'administrador':'profissional')+'</b>, então esta tela está em conferência. O pedido de orçamento é feito pela conta do cliente.</div>';
-  if(card2){card2.classList.remove('recolhida');card2.scrollTop=0}
+  if(card2){card2.classList.remove('recolhida');card2.classList.add('expandido');card2.scrollTop=0}
   return;
  }
  if(el)el.style.display='none';
@@ -3742,8 +3822,10 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
  var catPedido=(el&&el._todos&&el._filtro&&el._filtro!=='Todas')?el._filtro:(cat&&cat!=='Todas'?cat:f.categoria);
  criarPedido(Object.assign({},f),catPedido,cidade||f.cidade||'Teresina',bairro||'');
 }
+function vcPdNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function vcMapaListaAtual(el){
  var filtro=(el&&el._filtro)||'Todas';
+ var busca=vcPdNorm(el&&el._busca||'').trim();
  var base=FILIAIS.map(function(f){return Object.assign({},f,{cidade:f.cidade||'Teresina',aproximado:true})});
  var extras=(el&&el._extras)||[];
  var vistos={},lista=[];
@@ -3751,31 +3833,80 @@ function vcMapaListaAtual(el){
   if(!f||f.lat==null||f.lng==null)return;
   var chave=f.uid||f.nome;if(vistos[chave])return;vistos[chave]=1;
   if(filtro!=='Todas'&&!(f.categoria===filtro||(f.categorias&&f.categorias.indexOf(filtro)>=0)))return;
+  if(el&&el._soOnline&&statusOf(f)[0]!=='online')return;
+  if(busca){var alvo=vcPdNorm([f.nome,f.categoria,(f.categorias||[]).join(' '),f.bairro,f.cidade,f.servicos].join(' '));if(alvo.indexOf(busca)<0)return}
   lista.push(f)});
  return lista;
+}
+
+function vcPdLogoHtml(claro){
+ return '<svg width="42" height="34" viewBox="0 0 52 42" aria-hidden="true"><path d="M4 4 L22 38 L31 18 L40 4" fill="none" stroke="'+(claro?'#ffffff':'#0b2343')+'" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M31 18 L40 4 L49 4 L36 30" fill="none" stroke="#ffc400" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 function vcMapaAvisoAtualiza(el){
  if(!el||!el._todos)return;
  var box=el.querySelector('#vc-mf-aviso');if(!box)return;
  var lista=vcMapaListaAtual(el);
- var st=el.querySelector('#vc-mf-status');
+ var st=el.querySelector('#vc-mf-status');if(st)st.textContent='';
+ var avatares=lista.slice(0,4).map(function(f){return '<i>'+vcIniciais(f.nome)+'</i>'}).join('');
+ var botoes,nota='';
  if(!me){
-  box.innerHTML='<div class="vc-pd-aviso"><b>Você está vendo a equipe Viana Construção no mapa.</b><br>Entre ou crie sua conta para ver <b>todos os profissionais aprovados</b> e pedir orçamento. Depois de entrar, você volta para este mapa.'
-   +'<button id="vc-mf-entrar" type="button">Entrar</button>'
-   +'<button id="vc-mf-criar" type="button">Criar conta</button></div>';
-  if(st)st.textContent=lista.length+' profissionais no mapa — toque num nome';
+  botoes='<button id="vc-mf-entrar" class="vc-pd-btn-entrar" type="button">Entrar &nbsp;&rarr;</button>'
+   +'<button id="vc-mf-criar" class="vc-pd-btn-criar" type="button">Criar conta</button>';
+  nota='<p class="vc-pd-nota">Entre ou crie sua conta para ver <b>todos os profissionais aprovados</b> e pedir orçamento. Depois de entrar, você volta para este mapa.</p>';
  }else if(el._extrasErro){
-  box.innerHTML='<div class="vc-pd-aviso"><b>Não consegui carregar todos os profissionais agora.</b><br>A equipe Viana Construção já está no mapa aqui embaixo. Confira a internet e tente de novo.'
-   +'<button id="vc-mf-retry" type="button">Tentar de novo</button></div>';
-  if(st)st.textContent=lista.length+' profissionais no mapa — toque num nome';
+  botoes='<button id="vc-mf-retry" class="vc-pd-btn-entrar" type="button">Tentar de novo</button>'
+   +'<button id="vc-pd-ver" class="vc-pd-btn-criar" type="button">Ver profissionais</button>';
+  nota='<p class="vc-pd-nota"><b>Não consegui carregar todos os profissionais agora.</b> A equipe Viana Construção já está no mapa. Confira a internet e tente de novo.</p>';
  }else{
-  box.innerHTML='<div class="vc-pd-info"><b>'+lista.length+' profissionais no mapa</b>'+(el._filtro&&el._filtro!=='Todas'?(' de '+esc(el._filtro)):'')+' em Teresina/PI. Toque num profissional para ver a especialidade, o bairro e pedir orçamento. Ponto aproximado do bairro; localização exata só depois do aceite, com consentimento.</div>';
-  if(st)st.textContent=lista.length+' profissionais disponíveis — toque num nome';
+  botoes='<button id="vc-pd-ver" class="vc-pd-btn-entrar" type="button">Ver profissionais</button>'
+   +'<button id="vc-pd-conversas" class="vc-pd-btn-criar" type="button">'+((isAdmin()||myPro)?'Meu painel':'Minhas conversas')+'</button>';
+  nota='<p class="vc-pd-nota">'+lista.length+' profissionais no mapa'+(el._filtro&&el._filtro!=='Todas'?(' de '+esc(el._filtro)):'')+'. Toque num profissional para ver a especialidade, o bairro e pedir orçamento. Ponto aproximado do bairro; localização exata só depois do aceite, com consentimento.</p>';
  }
+ box.innerHTML='<div class="vc-pd-cartao">'
+  +'<div class="vc-pd-cartao-topo"><div class="vc-pd-cartao-logo">'+vcPdLogoHtml(false)+'<div><b>VIANA</b><small>CONSTRUÇÃO<br>TERESINA &bull; PIAUÍ</small></div></div>'
+  +'<div class="vc-pd-contagem"><div class="vc-pd-avatares">'+avatares+'</div><div><b>'+lista.length+'</b><small>profissionais<br>na região</small></div></div></div>'
+  +'<h2>Você está vendo a equipe<br><u>Viana Construção</u> no mapa</h2>'
+  +'<p>Encontre profissionais confiáveis perto de você em Teresina.</p>'
+  +'<div class="vc-pd-acoes">'+botoes+'</div>'+nota
+  +'<button id="vc-voz-mapa" class="vc-pd-voz" type="button">&#128266; Ouvir orientação do mapa</button>'
+  +'</div>';
  var be=box.querySelector('#vc-mf-entrar');if(be)be.onclick=function(){vcMapaEntrarExplicito(false)};
  var bc=box.querySelector('#vc-mf-criar');if(bc)bc.onclick=function(){vcMapaEntrarExplicito(true)};
  var br=box.querySelector('#vc-mf-retry');if(br)br.onclick=function(){el._extrasErro=false;el._uidExtras=null;vcMapaCarregaExtras(el,true)};
+ var bv=box.querySelector('#vc-pd-ver');if(bv)bv.onclick=function(){vcPdMostraLista(el)};
+ var bconv=box.querySelector('#vc-pd-conversas');if(bconv)bconv.onclick=function(){vcPdAbrePainel(el,false)};
+ var vm=box.querySelector('#vc-voz-mapa');if(vm)vm.onclick=function(){tocarOrientacao('mapa',vm)};
 }
+function vcPdStatus(el,msg){var st=el&&el.querySelector('#vc-mf-status');if(st)st.textContent=msg||''}
+function vcPdAbrePainel(el,conversas){
+ /* Saida explicita da pessoa (Perfil/Conversas/sino logado). */
+ el.style.display='none';
+ try{document.documentElement.classList.remove('vc-rota-pd')}catch(e){}
+ document.body.classList.add('vc-travado');var chat=$('vc-chat');if(chat)chat.style.display='flex';
+ vcCpSaidaExplicita=true;
+ if(conversas&&me&&!isAdmin()&&!myPro){meusPedidos();return}
+ if(!me){renderLogin();return}
+ if(isAdmin())renderAdmin();else if(!myProfile)renderProfile();else if(myPro)renderPro();else if(conversas)meusPedidos();else renderClient();
+}
+function vcPdMostraLista(el){
+ var lista=vcMapaListaAtual(el);
+ var card=el.querySelector('#vc-mu-card');if(card)card.classList.add('expandido');
+ var c=document.getElementById('vc-mf-card');if(!c)return;
+ c.innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-lista" type="button">&times; Fechar</button>'
+  +'<b style="font-size:17px;color:#0b2343">Profissionais ('+lista.length+')</b>'
+  +'<div class="vc-pd-lista">'+(lista.length?lista.map(function(f,i){
+     var st=statusOf(f);
+     return '<button type="button" data-pd-pro="'+i+'"><span class="vc-pd-lista-ava">'+vcIniciais(f.nome)+'</span><span><b>'+esc(f.nome)+'</b><br><small>'+esc(f.categoria)+' &bull; '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+' &bull; '+esc(st[2])+'</small></span></button>';
+    }).join(''):'<p>Nenhum profissional com esse filtro/busca. Toque em Todos ou limpe a busca.</p>')+'</div>';
+ var bf=c.querySelector('#vc-pd-fechar-lista');if(bf)bf.onclick=function(){c.innerHTML='';if(card)card.classList.remove('expandido')};
+ Array.prototype.forEach.call(c.querySelectorAll('[data-pd-pro]'),function(b){
+  b.onclick=function(){var f=lista[+b.getAttribute('data-pd-pro')];if(!f)return;el._alvo=f;
+   if(el._map&&window.L)el._map.setView([f.lat,f.lng],Math.max(el._map.getZoom(),13));
+   if(el._mostraCartao)el._mostraCartao(f);else vcMapaPedir(el,f,el._filtro||'Todas',f.cidade||'Teresina','')};
+ });
+ if(card)card.scrollTop=card.scrollHeight;
+}
+
 function vcMapaEntrarExplicito(criar){
  /* Acao explicita da pessoa: sai do mapa para entrar/criar conta e,
     ao concluir, o render() da rota reabre o mapa de todos. */
@@ -3813,7 +3944,7 @@ function vcMapaCarregaExtras(el,forcar){
     qualificacoes:pr.qualificacoes||'',especialidade:pr.especialidade||'',crea:pr.crea||'',areaAtendimento:pr.areaAtendimento||'',
     bairro:pr.bairro||'',cidade:pr.cidade||'Teresina',lat:pos[0],lng:pos[1],aproximado:true,
     foto:vcFotoDe(pr),presenca:!!pr.presenca,statusManual:pr.statusManual||'disponivel',ultimoVisto:pr.ultimoVisto,
-    galeria:pr.galeria,videos:pr.videos});
+    galeria:pr.galeria,videos:pr.videos,avaliacao:(typeof pr.avaliacao==='number'?pr.avaliacao:(typeof pr.nota==='number'?pr.nota:null))});
   });
   el._extras=arr;el._extrasErro=false;
   vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();
@@ -3824,32 +3955,224 @@ function vcMapaCarregaExtras(el,forcar){
   vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();
  });
 }
+
+/* ===== Estrutura design novo /profissionais_disponiveis (imagem gerente) ===== */
+function vcPdIconeCat(cat){
+ var p={
+  'Todos':'<path d="M4 17a8 8 0 0 1 6-7.8V7h4v2.2A8 8 0 0 1 20 17"/><path d="M2.5 17h19v2.5h-19z"/>',
+  'Pedreiro':'<path d="M3 20 14 9"/><path d="M13 4l7 7-3.5 1L12 7.5z"/><path d="M3 20l1.5-4L8 19.5z"/>',
+  'Pintor':'<rect x="3" y="4" width="13" height="5" rx="1"/><path d="M16 6.5h3.5V12H11v3"/><rect x="9.5" y="15" width="3" height="6" rx="1"/>',
+  'Eletricista':'<path d="M14.5 4a4.5 4.5 0 0 0-5.8 5.6L4 14.3V20h5.7l4.7-4.7A4.5 4.5 0 0 0 20 9.5l-3.2 3.2-2.8-.7-.7-2.8z"/>',
+  'Engenheiro civil':'<path d="M3 18 18 3l3 3L6 21z"/><path d="M8 16l1.8 1.8M11.5 12.5l1.8 1.8M15 9l1.8 1.8"/>',
+  'Encanador / Bombeiro hidráulico':'<path d="M14 3v6l7 3v9h-6v-6l-7-3V3z"/><path d="M5 21h14"/>',
+  'Azulejista':'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
+  'Gesseiro':'<path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/>',
+  'Carpinteiro':'<path d="M4 20 16 8"/><path d="M14 4l6 6-3 1-4-4z"/><path d="M4 20l-1 1"/>',
+  'Telhador':'<path d="M3 12 12 4l9 8"/><path d="M6 10.5V20h12v-9.5"/><path d="M6 15h12"/>',
+  'Calheiro':'<path d="M3 8h18l-2 4H5z"/><path d="M12 12v5a2 2 0 0 0 4 0"/>',
+  'Armador de ferragens':'<path d="M5 21V5M12 21V5M19 21V5M3 9h18M3 16h18"/>',
+  'Vidraceiro':'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 12h14M12 3v18"/>',
+  'Servente / Ajudante':'<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>'
+ };
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(p[cat]||p['Todos'])+'</svg>';
+}
+function vcPdCatCurta(cat){
+ var m={'Encanador / Bombeiro hidráulico':'Encanador','Engenheiro civil':'Engenheiro','Servente / Ajudante':'Servente','Armador de ferragens':'Armador'};
+ return m[cat]||cat;
+}
+function vcPdSyncCats(el){
+ Array.prototype.forEach.call(el.querySelectorAll('.vc-pd-cat'),function(b){
+  b.classList.toggle('ativo',(b.getAttribute('data-cat')||'Todas')===(el._filtro||'Todas'));
+ });
+ var inp=el.querySelector('#vc-pd-busca-input');
+ if(inp&&document.activeElement!==inp)inp.value=el._busca||'';
+ var fb=el.querySelector('#vc-pd-filtro-btn');
+ if(fb){fb.classList.toggle('ativo',!!el._soOnline);fb.title=el._soOnline?'Mostrando só online — toque para ver todos':'Mostrar só profissionais online'}
+}
+function vcPdCentraliza(el,pedirGps){
+ function enquadraEquipe(){
+  var lista=vcMapaListaAtual(el);
+  if(el._map&&window.L&&lista.length){
+   try{el._map.fitBounds(L.latLngBounds(lista.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[30,96],paddingBottomRight:[30,30],maxZoom:13});return}catch(e){}
+  }
+  if(el._map)el._map.setView([-5.095,-42.80],12);
+ }
+ if(clientPosExato&&clientPos){
+  if(el._map)el._map.setView(clientPos,14);
+  vcPdStatus(el,'Centralizado na sua localização (GPS, precisão ±'+(clientPosPrecisao||0)+' m)');
+  return;
+ }
+ if(pedirGps&&navigator.geolocation){
+  vcPdStatus(el,'Pedindo permissão de localização…');
+  navigator.geolocation.getCurrentPosition(function(p){
+   clientPos=[p.coords.latitude,p.coords.longitude];clientPosExato=true;clientPosPrecisao=Math.round(p.coords.accuracy||0);
+   if(el._map)el._map.setView(clientPos,14);
+   vcPdStatus(el,'Centralizado na sua localização (GPS, precisão ±'+clientPosPrecisao+' m)');
+   if(el._pintaPins)el._pintaPins();
+  },function(){
+   enquadraEquipe();
+   vcPdStatus(el,'Sem GPS: centralizado na equipe em Teresina. Arraste e afaste para ver o Brasil todo.');
+  },{enableHighAccuracy:true,maximumAge:60000,timeout:12000});
+  return;
+ }
+ enquadraEquipe();
+ vcPdStatus(el,'Centralizado na equipe em Teresina — afaste o zoom para ver o Brasil todo.');
+}
+function vcPdMontaEstrutura(el,todos,cat,cidade,bairro){
+ var modo=todos?'novo':'antigo';
+ if(el._modoEstrutura===modo&&el.querySelector('#vc-mf-map')){
+  if(todos)vcPdSyncCats(el);
+  return;
+ }
+ if(el._map){try{el._map.remove()}catch(e){}el._map=null;el._pintaPins=null;el._enquadrouInicial=false}
+ el._modoEstrutura=modo;
+ el.classList.toggle('design-novo',!!todos);
+ if(!todos){
+  el.innerHTML='<div id="vc-mu-top"><div><b id="vc-mf-titulo">Viana Construção</b><span id="vc-mf-status">Profissionais no mapa — toque num nome</span></div><select id="vc-mf-filtro" aria-label="Filtrar por profissão" style="display:none"></select><button id="vc-voz-mapa" type="button" style="min-height:52px">&#128266; Ouvir orientação</button><button id="vc-mf-fechar" type="button">Voltar</button></div><div id="vc-mf-map" style="flex:1;min-height:300px;background:#e8eef5"></div><button class="vc-centrar ativo" id="vc-mf-centrar" type="button" aria-pressed="true" title="Centralizar nos profissionais — toque de novo para liberar" aria-label="Centralizar nos profissionais">&#8857;<span>Centralizar</span></button><div id="vc-mu-card"><div id="vc-mf-aviso"></div><div id="vc-mf-card"><b>Profissionais em Teresina</b><br><span>Toque em um profissional no mapa para ver o que ele trabalha e pedir orçamento. O pedido chega direto ao escritório.</span></div></div>';
+  document.getElementById('vc-mf-fechar').onclick=function(){el.style.display='none'};
+  vcLigaAlca(el.querySelector('#vc-mu-card'));
+  el._seguindo=true;el._alvo=null;
+  var bmf=document.getElementById('vc-mf-centrar');
+  if(bmf)bmf.onclick=function(){el._seguindo=!el._seguindo;this.classList.toggle('ativo',el._seguindo);this.setAttribute('aria-pressed',el._seguindo?'true':'false');this.title=el._seguindo?'Seguindo — toque para liberar o mapa':'Centralizar nos profissionais';var st=document.getElementById('vc-mf-status');if(el._seguindo&&el._map&&window.L){if(el._alvo)el._map.setView([el._alvo.lat,el._alvo.lng],Math.max(el._map.getZoom(),14));else try{var _lc=vcMapaListaAtual(el);el._map.fitBounds(L.latLngBounds(_lc.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){}if(st)st.textContent=el._alvo?('Centralizado em '+el._alvo.nome+' — toque ◎ para liberar'):'Profissionais centralizados — toque ◎ para liberar'}else if(st)st.textContent='Mapa liberado — arraste à vontade; toque ◎ para centralizar'};
+  var vm=document.getElementById('vc-voz-mapa');if(vm)vm.onclick=function(){tocarOrientacao('mapa',vm)};
+  return;
+ }
+ var cats=['Todas'].concat(CATS);
+ el.innerHTML=''
+  +'<div class="vc-pd-topo"><div class="vc-pd-topo-linha">'
+  +'<div class="vc-pd-logo">'+vcPdLogoHtml(true)+'<div><b>VIANA</b><small>CONSTRUÇÃO</small></div></div>'
+  +'<div class="vc-pd-local"><span style="color:#ffc400;font-size:19px">&#128205;</span><span><b>Teresina</b><small>Piauí &bull; Brasil</small></span></div>'
+  +'<button class="vc-pd-sino" id="vc-pd-sino" type="button" aria-label="Avisos e conversas">&#128276;</button>'
+  +'</div>'
+  +'<div class="vc-pd-busca"><span style="font-size:19px;color:#0b2343">&#128269;</span>'
+  +'<input id="vc-pd-busca-input" type="search" placeholder="Todas as profissões" aria-label="Buscar profissão, profissional ou bairro" autocomplete="off">'
+  +'<button class="vc-pd-filtro-btn" id="vc-pd-filtro-btn" type="button" aria-label="Mostrar só profissionais online" title="Mostrar só profissionais online">&#9776;</button>'
+  +'</div></div>'
+  +'<div class="vc-pd-mapa-wrap"><div id="vc-mf-map"></div>'
+  +'<div class="vc-pd-cats" role="group" aria-label="Filtrar por profissão">'
+  +cats.map(function(c){return '<button class="vc-pd-cat" type="button" data-cat="'+esc(c)+'">'+vcPdIconeCat(c)+'<span>'+esc(c==='Todas'?'Todos':vcPdCatCurta(c))+'</span></button>'}).join('')
+  +'</div>'
+  +'<select id="vc-mf-filtro" aria-label="Filtrar por profissão" style="display:none"></select>'
+  +'<div class="vc-pd-zoom"><button id="vc-pd-zoom-mais" type="button" aria-label="Aproximar o mapa">+</button><button id="vc-pd-zoom-menos" type="button" aria-label="Afastar o mapa, até ver o Brasil todo">&minus;</button></div>'
+  +'<button class="vc-pd-bussola" id="vc-pd-bussola" type="button" aria-label="Voltar para Teresina" title="Voltar para Teresina"><i>&#9650;</i>N</button>'
+  +'<span id="vc-mf-status" aria-live="polite"></span>'
+  +'<button id="vc-mf-centrar" type="button" aria-label="Centralizar"><span style="font-size:21px">&#8857;</span>Centralizar</button>'
+  +'</div>'
+  +'<div id="vc-mu-card"><div id="vc-mf-aviso"></div><div id="vc-mf-card"></div></div>'
+  +'<nav class="vc-pd-nav" aria-label="Navegação">'
+  +'<button type="button" data-pd-nav="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>Início</button>'
+  +'<button type="button" data-pd-nav="mapa" class="ativo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Mapa</button>'
+  +'<button type="button" data-pd-nav="profissionais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Profissionais</button>'
+  +'<button type="button" data-pd-nav="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>Perfil</button>'
+  +'</nav>';
+ el._seguindo=true;
+ var inp=el.querySelector('#vc-pd-busca-input');
+ if(inp){inp.value=el._busca||'';
+  inp.addEventListener('input',function(){el._busca=inp.value;vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins()});
+ }
+ var fb=el.querySelector('#vc-pd-filtro-btn');
+ if(fb)fb.onclick=function(){el._soOnline=!el._soOnline;vcPdSyncCats(el);vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();
+  vcPdStatus(el,el._soOnline?'Mostrando só profissionais online':'Mostrando todos os profissionais')};
+ Array.prototype.forEach.call(el.querySelectorAll('.vc-pd-cat'),function(b){
+  b.onclick=function(){el._filtro=b.getAttribute('data-cat')||'Todas';el._alvo=null;
+   var sel=el.querySelector('#vc-mf-filtro');if(sel)sel.value=el._filtro;
+   vcPdSyncCats(el);vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();else if(el._desenha)el._desenha()};
+ });
+ var zm=el.querySelector('#vc-pd-zoom-mais');if(zm)zm.onclick=function(){if(el._map)el._map.zoomIn()};
+ var zn=el.querySelector('#vc-pd-zoom-menos');if(zn)zn.onclick=function(){if(el._map)el._map.zoomOut()};
+ var bs=el.querySelector('#vc-pd-bussola');if(bs)bs.onclick=function(){if(el._map)el._map.setView([-5.095,-42.80],12);vcPdStatus(el,'De volta a Teresina — afaste o zoom para ver o Brasil todo.')};
+ var bc=el.querySelector('#vc-mf-centrar');if(bc)bc.onclick=function(){vcPdCentraliza(el,true)};
+ var sino=el.querySelector('#vc-pd-sino');
+ if(sino)sino.onclick=function(){
+  if(me){vcPdAbrePainel(el,true);return}
+  var card=el.querySelector('#vc-mu-card');if(card){card.classList.add('expandido');card.scrollTop=0}
+  vcPdStatus(el,'Entre ou crie sua conta para ver avisos e conversas.');
+ };
+ Array.prototype.forEach.call(el.querySelectorAll('[data-pd-nav]'),function(b){
+  b.onclick=function(){
+   var t=b.getAttribute('data-pd-nav');
+   if(t==='inicio'){location.href='/';return}
+   if(t==='mapa'){vcPdCentraliza(el,false);return}
+   if(t==='profissionais'){vcPdMostraLista(el);return}
+   if(t==='perfil'){if(me)vcPdAbrePainel(el,false);else vcMapaEntrarExplicito(false);return}
+  };
+ });
+ vcPdSyncCats(el);
+}
+function vcPdNomeCurto(nome){
+ var p=String(nome||'Profissional').trim().split(/\s+/);
+ return p.length>1?(p[0]+' '+p[p.length-1][0].toUpperCase()+'.'):p[0];
+}
+function vcPdPinHtml(f){
+ var st=statusOf(f);
+ var foto=vcFotoDe(f);
+ var sub;
+ if(clientPosExato&&clientPos){var d=distKm(clientPos,[f.lat,f.lng]);sub=(d<1?Math.round(d*1000)+' m':d.toFixed(1).replace('.',',')+' km')}
+ else sub=f.bairro||f.cidade||'Teresina';
+ var estrela=(typeof f.avaliacao==='number'&&f.avaliacao>0&&f.avaliacao<=5)?' &nbsp;<span class="vc-pd-estrela">&#9733; '+f.avaliacao.toFixed(1).replace('.',',')+'</span>':'';
+ return '<div class="vc-pd-pin"><div class="vc-pd-pin-circulo">'
+  +(foto?'<img src="'+esc(foto)+'" alt="">':vcIniciais(f.nome))
+  +'<span class="vc-pd-pin-ponto'+(st[0]==='online'?'':(' '+st[0]))+'"></span></div>'
+  +'<div class="vc-pd-pin-card"><b>'+esc(vcPdNomeCurto(f.nome))+'</b><span>'+esc(vcPdCatCurta(f.categoria||'Profissional'))+'</span><span>'+esc(sub)+estrela+'</span></div></div>';
+}
 function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
  var el=document.getElementById('vc-mapa-filiais-tela');
- if(!el){el=document.createElement('div');el.id='vc-mapa-filiais-tela';el.style.cssText='position:fixed;inset:0;z-index:99998;background:#0b2343;display:none;flex-direction:column';el.style.position='fixed';
-  el.innerHTML='<div id="vc-mu-top"><div><b id="vc-mf-titulo">Viana Construção</b><span id="vc-mf-status">Profissionais no mapa — toque num nome</span></div><select id="vc-mf-filtro" aria-label="Filtrar por profissão" style="display:none"></select><button id="vc-voz-mapa" type="button" style="min-height:52px">🔊 Ouvir orientação</button><button id="vc-mf-fechar" type="button">Voltar</button></div><div id="vc-mf-map" style="flex:1;min-height:300px;background:#e8eef5"></div><button class="vc-centrar ativo" id="vc-mf-centrar" type="button" aria-pressed="true" title="Centralizar nos profissionais — toque de novo para liberar" aria-label="Centralizar nos profissionais">◎<span>Centralizar</span></button><div id="vc-mu-card"><div id="vc-mf-aviso"></div><div id="vc-mf-card"><b>Profissionais em Teresina</b><br><span>Toque em um profissional no mapa para ver o que ele trabalha e pedir orçamento. O pedido chega direto ao escritório.</span></div></div>';
-  document.body.appendChild(el);
-  document.getElementById('vc-mf-fechar').onclick=function(){if(el._todos&&location.pathname.replace(/\/+$/,'')==='/profissionais_disponiveis'){location.href='/';return}if(el._todos&&vcEhRotaProfissionaisDisponiveis()){try{document.documentElement.classList.remove('vc-rota-pd');if(location.hash==='#profissionais_disponiveis')history.replaceState(null,'',location.pathname+location.search)}catch(e){}el.style.display='none';document.body.classList.remove('vc-travado');return}el.style.display='none'};vcLigaAlca(el.querySelector('#vc-mu-card'));el._seguindo=true;el._alvo=null;var bmf=document.getElementById('vc-mf-centrar');if(bmf)bmf.onclick=function(){el._seguindo=!el._seguindo;this.classList.toggle('ativo',el._seguindo);this.setAttribute('aria-pressed',el._seguindo?'true':'false');this.title=el._seguindo?'Seguindo — toque para liberar o mapa':'Centralizar nos profissionais';var st=document.getElementById('vc-mf-status');if(el._seguindo&&el._map&&window.L){if(el._alvo)el._map.setView([el._alvo.lat,el._alvo.lng],Math.max(el._map.getZoom(),14));else try{var _lc=vcMapaListaAtual(el);el._map.fitBounds(L.latLngBounds(_lc.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){}if(st)st.textContent=el._alvo?('Centralizado em '+el._alvo.nome+' — toque ◎ para liberar'):'Profissionais centralizados — toque ◎ para liberar'}else if(st)st.textContent='Mapa liberado — arraste à vontade; toque ◎ para centralizar'};var vm=document.getElementById('vc-voz-mapa');if(vm)vm.onclick=function(){tocarOrientacao('mapa',vm)};}
+ if(!el){el=document.createElement('div');el.id='vc-mapa-filiais-tela';el.style.cssText='position:fixed;inset:0;z-index:99998;background:#0b2343;display:none;flex-direction:column';el.style.position='fixed';document.body.appendChild(el)}
+ vcPdMontaEstrutura(el,!!(opts&&opts.todos),cat,cidade,bairro);
  el._todos=!!(opts&&opts.todos);
  if(el._todos){if(!el._filtro)el._filtro='Todas';if(!el._extras)el._extras=[]}
  var _tit=document.getElementById('vc-mf-titulo');if(_tit)_tit.textContent=el._todos?'Profissionais disponíveis':'Viana Construção';
  var _fil=document.getElementById('vc-mf-filtro');
- if(_fil){_fil.style.display=el._todos?'block':'none';
+ if(_fil){_fil.style.display='none';
   if(el._todos&&!_fil.options.length){_fil.innerHTML='<option value="Todas">Todas as profissões</option>'+CATS.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
-   _fil.onchange=function(){el._filtro=_fil.value;el._alvo=null;vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();else if(el._desenha)el._desenha()}}
+   _fil.onchange=function(){el._filtro=_fil.value;el._alvo=null;vcPdSyncCats(el);vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();else if(el._desenha)el._desenha()}}
   if(el._todos)_fil.value=el._filtro||'Todas'}
+ if(el._todos)vcPdSyncCats(el);
  var _av=document.getElementById('vc-mf-aviso');if(_av&&!el._todos)_av.innerHTML='';
  el.style.display='flex';
  if(alvoInfo&&alvoInfo.lat!=null){el._alvo=Object.assign({},alvoInfo);el._seguindo=true;var bc0=document.getElementById('vc-mf-centrar');if(bc0){bc0.classList.add('ativo');bc0.setAttribute('aria-pressed','true')}var st0=document.getElementById('vc-mf-status');if(st0)st0.textContent='Centralizado em '+alvoInfo.nome+' — '+(alvoInfo.aproximado?'localização aproximada do bairro':'base GPS consentida')}
  function desenha(){
   if(!window.L)return;
   if(el._map){el._map.remove();el._map=null}var cxf=document.getElementById('vc-mf-map');if(cxf){cxf.innerHTML='';delete cxf._leaflet_id}
-  var map=L.map('vc-mf-map',{zoomControl:false,minZoom:11,maxZoom:17}).setView([-5.095,-42.80],12);el._map=map;function nomes(){el.classList.toggle('sem-nomes',map.getZoom()<13)}map.on('zoomend',nomes);nomes();
+  var map=el._todos?L.map('vc-mf-map',{zoomControl:false,minZoom:4,maxZoom:18,maxBounds:L.latLngBounds([-34.6,-74.6],[6.6,-32.4]),maxBoundsViscosity:.75}).setView(el._vista?el._vista.centro:[-5.095,-42.80],el._vista?el._vista.zoom:12):L.map('vc-mf-map',{zoomControl:false,minZoom:11,maxZoom:17}).setView([-5.095,-42.80],12);el._map=map;function nomes(){el.classList.toggle('sem-nomes',map.getZoom()<(el._todos?12:13))}map.on('zoomend',function(){nomes();if(el._todos&&el._pintaPins)el._pintaPins()});map.on('moveend',function(){if(el._todos)el._vista={centro:map.getCenter(),zoom:map.getZoom()}});nomes();
   vcTiles(map);
   var camadaPins=L.layerGroup().addTo(map);
   function pintaPins(){
    camadaPins.clearLayers();
    var lista=vcMapaListaAtual(el);
+   if(el._todos){
+    var zoom=map.getZoom();
+    var celula=zoom>=10?0:(zoom>=7?.5:2);
+    var grupos={};
+    lista.forEach(function(f){
+     var chave=celula?Math.round(f.lat/celula)+':'+Math.round(f.lng/celula):(f.uid||f.nome);
+     if(!grupos[chave])grupos[chave]=[];
+     grupos[chave].push(f);
+    });
+    Object.keys(grupos).forEach(function(chave){
+     var g=grupos[chave];
+     if(g.length===1){
+      var f=g[0];
+      var mk=L.marker([f.lat,f.lng],{icon:L.divIcon({className:'',html:vcPdPinHtml(f),iconSize:[118,124],iconAnchor:[59,31]})}).addTo(camadaPins);
+      mk.on('click',function(){el._alvo=f;map.panTo([f.lat,f.lng]);vcMostraCartaoMapa(f)});
+     }else{
+      var la=g.reduce(function(a,f){return a+f.lat},0)/g.length;
+      var lo=g.reduce(function(a,f){return a+f.lng},0)/g.length;
+      var html='<div class="vc-pd-pin"><div class="vc-pd-pin-circulo">'+g.length+'<span class="vc-pd-pin-ponto"></span></div><div class="vc-pd-pin-card"><b>'+g.length+' profissionais</b><span>Toque para aproximar</span></div></div>';
+      var mkc=L.marker([la,lo],{icon:L.divIcon({className:'',html:html,iconSize:[118,124],iconAnchor:[59,31]})}).addTo(camadaPins);
+      mkc.on('click',function(){map.setView([la,lo],Math.min(zoom+3,12))});
+     }
+    });
+    if(el._alvo&&el._alvo.lat!=null&&!lista.some(function(f){return f.nome===el._alvo.nome})){
+     var mkA=L.marker([el._alvo.lat,el._alvo.lng],{icon:L.divIcon({className:'',html:vcPdPinHtml(el._alvo),iconSize:[118,124],iconAnchor:[59,31]})}).addTo(camadaPins);
+     mkA.on('click',function(){vcMostraCartaoMapa(el._alvo)});
+    }
+    if(!el._enquadrouInicial&&!el._alvo&&lista.length){
+     el._enquadrouInicial=true;
+     try{map.fitBounds(L.latLngBounds(lista.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[30,96],paddingBottomRight:[30,30],maxZoom:13})}catch(e){}
+    }
+    return;
+   }
    lista.forEach(function(f){
     var icon=L.divIcon({className:'',html:vcPinHtmlPro(f.nome,vcFotoDe(f),f),iconSize:[42,60],iconAnchor:[21,56]});
     var mk=L.marker([f.lat,f.lng],{icon:icon}).addTo(camadaPins);
@@ -3858,19 +4181,20 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
      vcMostraCartaoMapa(f);
     });
    });
-   if(el._alvo&&el._alvo.lat!=null&&!lista.some(function(f){return f.nome===el._alvo.nome})){var mkA=L.marker([el._alvo.lat,el._alvo.lng],{icon:L.divIcon({className:'',html:vcPinHtmlPro(el._alvo.nome,vcFotoDe(el._alvo),el._alvo),iconSize:[58,82],iconAnchor:[29,78]})}).addTo(camadaPins);mkA.bindTooltip(esc(el._alvo.nome),{permanent:true,direction:'top',offset:[0,-78],className:'vc-filial-label'});mkA.on('click',function(){vcMostraCartaoMapa(el._alvo)})}
-   if(el._todos&&el._seguindo!==false&&!el._alvo&&lista.length){try{map.fitBounds(L.latLngBounds(lista.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){}}
+   if(el._alvo&&el._alvo.lat!=null&&!lista.some(function(f){return f.nome===el._alvo.nome})){var mkA2=L.marker([el._alvo.lat,el._alvo.lng],{icon:L.divIcon({className:'',html:vcPinHtmlPro(el._alvo.nome,vcFotoDe(el._alvo),el._alvo),iconSize:[58,82],iconAnchor:[29,78]})}).addTo(camadaPins);mkA2.bindTooltip(esc(el._alvo.nome),{permanent:true,direction:'top',offset:[0,-78],className:'vc-filial-label'});mkA2.on('click',function(){vcMostraCartaoMapa(el._alvo)})}
   }
   el._pintaPins=pintaPins;
   pintaPins();
   function vcMostraCartaoMapa(f){vcContaVisualizacaoPerfil(f);
-     var card=el.querySelector('#vc-mu-card');if(card)card.classList.remove('recolhida');
-    document.getElementById('vc-mf-card').innerHTML='<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+'<span>'+(f.aproximado===false?'📍 Base GPS consentida':'📍 Localização aproximada do bairro')+'</span></div></div>'+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+((f.categorias&&f.categorias.length)?'<br><small>Também atende: '+esc(f.categorias.join(', '))+'</small>':'')+'</p>':'')+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'')+((f.filial||f.uid)?'<button id="vc-mf-pedir" type="button" style="width:100%;min-height:56px;font-size:17px">Pedir orçamento com '+esc(f.nome)+'</button>':'');
+     var card=el.querySelector('#vc-mu-card');if(card){card.classList.remove('recolhida');if(el._todos)card.classList.add('expandido')}
+    document.getElementById('vc-mf-card').innerHTML=(el._todos?'<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>':'')+'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+'<span>'+(f.aproximado===false?'📍 Base GPS consentida':'📍 Localização aproximada do bairro')+'</span></div></div>'+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+((f.categorias&&f.categorias.length)?'<br><small>Também atende: '+esc(f.categorias.join(', '))+'</small>':'')+'</p>':'')+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'')+((f.filial||f.uid)?'<button id="vc-mf-pedir" type="button" style="width:100%;min-height:56px;font-size:17px">Pedir orçamento com '+esc(f.nome)+'</button>':'');
     var bp=document.getElementById('vc-mf-pedir');if(bp)bp.onclick=function(){vcMapaPedir(el,f,cat,cidade,bairro)};
+    var bf2=document.getElementById('vc-pd-fechar-pro');if(bf2)bf2.onclick=function(){document.getElementById('vc-mf-card').innerHTML='';el._alvo=null;var cd=el.querySelector('#vc-mu-card');if(cd)cd.classList.remove('expandido')};
   }
   el._mostraCartao=vcMostraCartaoMapa;
   if(el._alvo)vcMostraCartaoMapa(el._alvo);
-  setTimeout(function(){map.invalidateSize();if(el._seguindo!==false){if(el._alvo)map.setView([el._alvo.lat,el._alvo.lng],Math.max(map.getZoom(),14));else try{var _li=vcMapaListaAtual(el);map.fitBounds(L.latLngBounds(_li.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){map.setView([-5.095,-42.80],12)}}nomes()},350);
+  setTimeout(function(){map.invalidateSize();if(el._todos){if(el._alvo)map.setView([el._alvo.lat,el._alvo.lng],Math.max(map.getZoom(),13));else if(!el._vista)try{var _li=vcMapaListaAtual(el);map.fitBounds(L.latLngBounds(_li.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[30,96],paddingBottomRight:[30,30],maxZoom:13})}catch(e){map.setView([-5.095,-42.80],12)}}else if(el._seguindo!==false){if(el._alvo)map.setView([el._alvo.lat,el._alvo.lng],Math.max(map.getZoom(),14));else try{var _li2=vcMapaListaAtual(el);map.fitBounds(L.latLngBounds(_li2.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){map.setView([-5.095,-42.80],12)}}nomes()},350);
+
  }
  el._desenha=desenha;
  function reservaAtual(){
