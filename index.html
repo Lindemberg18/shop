@@ -1103,6 +1103,37 @@ body.modal-open{overflow:hidden}
 #vc-mapa-uber .leaflet-control-attribution{font-size:9px;opacity:.75}
 #vc-mapa-uber .vc-pin-face{box-shadow:0 0 0 6px rgba(255,212,0,.28),0 8px 18px rgba(11,35,67,.35)}
 #vc-mapa-uber .vc-pin-cli-face{box-shadow:0 0 0 6px rgba(11,61,145,.20),0 8px 18px rgba(11,35,67,.32)}
+
+/* Rota dentro do site (gerente 2026-12-18): acompanhar sem sair para o Google Maps */
+#vc-mapa-uber #vc-mu-abrir{background:linear-gradient(135deg,#0b3d91,#071a33);color:#fff;border:2px solid #ffd400;box-shadow:0 10px 24px rgba(11,35,67,.28)}
+#vc-mu-rota-guia{display:none;margin-top:12px;border-radius:22px;padding:14px;color:#fff;background:linear-gradient(145deg,#0b2343 0%,#0b3d91 62%,#0f5b35 130%);box-shadow:0 14px 30px rgba(11,35,67,.30);overflow:hidden;position:relative}
+#vc-mu-rota-guia:before{content:"";position:absolute;inset:auto -42px -70px auto;width:170px;height:170px;border:26px solid rgba(255,212,0,.16);border-radius:50%}
+.vc-mu-rota-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.vc-mu-rota-selo{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.vc-mu-rota-selo i{width:9px;height:9px;border-radius:50%;background:#35d46a;box-shadow:0 0 0 5px rgba(53,212,106,.18);animation:vcRotaPulso 1.6s ease-in-out infinite}
+@keyframes vcRotaPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+.vc-mu-rota-corpo{display:flex;gap:13px;align-items:center;margin-top:13px;position:relative;z-index:1}
+#vc-mu-rota-seta{width:62px;height:62px;flex:0 0 auto;border-radius:20px;background:#ffd400;color:#0b2343;display:flex;align-items:center;justify-content:center;font-size:35px;font-weight:900;box-shadow:0 10px 22px rgba(0,0,0,.24)}
+#vc-mu-rota-instrucao{font-size:21px;line-height:1.18;font-weight:900;overflow-wrap:anywhere}
+#vc-mu-rota-detalhe{margin-top:5px;color:#dbeafe;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.vc-mu-rota-chips{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px;position:relative;z-index:1}
+.vc-mu-rota-chips div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 12px}
+.vc-mu-rota-chips span{display:block;color:#bfdbfe;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.vc-mu-rota-chips b{display:block;margin-top:2px;font-size:19px;line-height:1.15}
+#vc-mapa-uber.rota-interna #vc-mu-top{background:linear-gradient(135deg,rgba(7,26,51,.97),rgba(11,61,145,.95));border:1px solid rgba(255,212,0,.55)}
+#vc-mapa-uber.rota-interna #vc-mu-card{max-height:min(43dvh,500px);background:linear-gradient(180deg,rgba(255,255,255,.98),#f4f9ff)}
+#vc-mapa-uber.rota-interna .vc-centrar{bottom:calc(min(43dvh,500px) + 24px)}
+#vc-mapa-uber.rota-interna #vc-mu-rota-guia{display:block}
+#vc-mapa-uber.rota-interna #vc-mu-visita,#vc-mapa-uber.rota-interna #vc-mu-pix,#vc-mapa-uber.rota-interna #vc-mu-add-caderno,#vc-mapa-uber.rota-interna #vc-mu-ver-caderno,#vc-mapa-uber.rota-interna #vc-mu-cancelar-visita,#vc-mapa-uber.rota-interna #vc-mu-nova-visita,#vc-mapa-uber.rota-interna #vc-mu-acoes2,#vc-mapa-uber.rota-interna #vc-mu-link,#vc-mapa-uber.rota-interna #vc-mu-msg{display:none!important}
+#vc-mapa-uber.rota-interna #vc-mu-acoes{grid-template-columns:1fr 1fr}
+#vc-mapa-uber.rota-interna #vc-mu-abrir{background:#fff;color:#0b2343;border-color:#0b2343;box-shadow:none}
+@media(max-width:430px){
+ #vc-mapa-uber.rota-interna #vc-mu-card{max-height:45dvh}
+ #vc-mapa-uber.rota-interna .vc-centrar{bottom:calc(45dvh + 20px)}
+ #vc-mu-rota-seta{width:54px;height:54px;border-radius:17px;font-size:31px}
+ #vc-mu-rota-instrucao{font-size:19px}
+ #vc-mapa-uber.rota-interna #vc-mu-acoes{grid-template-columns:1fr}
+}
 /* Admin: mesma rota tela cheia, somente leitura */
 .vc-admin-rota-tela{position:fixed;inset:0;z-index:100000;background:#dbe7f3;overflow:hidden;font-family:inherit}
 .vc-admin-rota-tela #vc-admin-rota-map{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;border-radius:0!important;z-index:0;background:#dbe7f3}
@@ -5598,6 +5629,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   }
   function vcAtualizaPagamento(){
    var box=document.getElementById('vc-mu-pix');if(!box)return;
+   var abrirRota=document.getElementById('vc-mu-abrir');if(abrirRota)abrirRota.style.display=(vcVisitaPaga()&&ped.status==='aceito')?'flex':'none';
    var valorRota=vcPixValor(),souCliente=me.uid===ped.clienteUid,agTexto=vcAgendamentoTexto();
    /* QR firme: depois de gerado, atualizações de rota/GPS não redesenham o
       cartão, não fecham o QR e não mudam valor/código enquanto ele está aberto. */
@@ -5711,22 +5743,23 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
  function muOverlay(){
   var el=document.getElementById('vc-mapa-uber');if(el&&el.getAttribute('data-pedido')===id)return el;if(el)el.remove();
   el=document.createElement('div');el.id='vc-mapa-uber';el.setAttribute('data-pedido',id);
-  el.innerHTML='<div id="vc-mu-top"><div><b>Viana Construção</b><span id="vc-mu-status">Aguardando…</span></div><button id="vc-mu-fechar" type="button">Voltar</button></div>'
+  el.innerHTML='<div id="vc-mu-top"><div><b id="vc-mu-titulo">Viana Construção</b><span id="vc-mu-status">Aguardando…</span></div><button id="vc-mu-fechar" type="button">Voltar</button></div>'
    +'<div id="vc-mu-map"></div><button class="vc-centrar ativo" id="vc-mu-centrar2" type="button" aria-pressed="true" title="Centralizar a rota e seguir o profissional — toque de novo para liberar" aria-label="Centralizar a rota e seguir o profissional">◎<span>Centralizar</span></button>'
    +'<div id="vc-mu-card"><div id="vc-mu-eta">—</div><div id="vc-mu-dist">Destino: '+esc(ped.bairro||'')+', '+esc(ped.cidade||'Teresina')+'</div>'
    +'<div class="vc-mu-pro">'+vcAvatarHtml(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome:ped.profissionalNome,ped.profissionalFoto,'vc-mu-ava',{categoria:(ped.filialEscolhida&&ped.filialEscolhida.categoria)||ped.categoria,categorias:(ped.filialEscolhida&&ped.filialEscolhida.categorias)||ped.categorias})+'<div><b id="vc-mu-nome">'+esc(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome+' — '+ped.filialEscolhida.bairro:(ped.profissionalNome||'Profissional'))+'</b><span>'+esc(ped.categoria||'')+'</span>'+vcCapaceteChipHtml({categoria:(ped.filialEscolhida&&ped.filialEscolhida.categoria)||ped.categoria,categorias:(ped.filialEscolhida&&ped.filialEscolhida.categorias)||ped.categorias})+'<span class="vc-mu-online" id="vc-mu-online">● online</span></div></div>'+vcLegendaCapacetesHtml()
    +vcProgressoHtml()
+   +'<section id="vc-mu-rota-guia" aria-live="polite"><div class="vc-mu-rota-topo"><span class="vc-mu-rota-selo"><i></i>Rota ao vivo</span><span style="font-size:12px;font-weight:900;color:#ffd400">DENTRO DA VIANA</span></div><div class="vc-mu-rota-corpo"><div id="vc-mu-rota-seta">🧭</div><div><div id="vc-mu-rota-instrucao">Calculando a melhor rota…</div><div id="vc-mu-rota-detalhe">O profissional, a casa e a linha da rota ficam aqui, sem sair do site.</div></div></div><div class="vc-mu-rota-chips"><div><span>Faltam</span><b id="vc-mu-rota-restante">—</b></div><div><span>Chegada estimada</span><b id="vc-mu-rota-chegada">—</b></div></div></section>'
    +'<div id="vc-mu-visita">Visita técnica: <b>R$ 2,00 por km</b> da rota, sem base fixa. O total aparece quando a rota calcular.</div>'
     +'<div id="vc-mu-pix" style="background:#fff8d6;border:2px solid #ffd400;border-radius:14px;padding:12px;margin-top:10px;color:#0b2343"></div>'
     +'<button id="vc-mu-add-caderno" type="button" disabled>➕ Adicionar visita ao Seu Pedido</button><button id="vc-mu-ver-caderno" type="button" style="display:none">Ver em Seu Pedido e gerar JPEG</button><button id="vc-mu-cancelar-visita" type="button" style="width:100%;min-height:54px;margin-top:10px;border:0;border-radius:16px;background:#d32f2f;color:#fff;font-weight:900;font-size:16px">✕ Cancelar visita e rota</button><button id="vc-mu-nova-visita" type="button" style="display:none;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:16px;background:#1a9e4b;color:#fff;font-weight:900;font-size:16px">Pedir nova visita</button>'
-   +'<div id="vc-mu-acoes"><button id="vc-mu-share" class="vc-mu-amarelo" type="button">'+(me.uid===ped.clienteUid?'📍 GPS opcional — compartilhar minha localização':'📍 Compartilhar minha localização (GPS exato)')+'</button><a id="vc-mu-abrir" target="_blank" rel="noopener" href="#" style="display:none">Abrir rota</a></div>'
+   +'<div id="vc-mu-acoes"><button id="vc-mu-share" class="vc-mu-amarelo" type="button">'+(me.uid===ped.clienteUid?'📍 GPS opcional — compartilhar minha localização':'📍 Compartilhar minha localização (GPS exato)')+'</button><button id="vc-mu-abrir" type="button" style="display:none">🧭 Acompanhar rota aqui</button></div>'
    +'<div id="vc-mu-acoes2" style="display:flex;gap:10px;margin-top:10px"><button id="vc-mu-rota-share" type="button" style="flex:1;min-height:56px;border-radius:16px;border:0;background:#1a9e4b;color:#fff;font-weight:800;font-size:16px">📍 Compartilhar rota em tempo real</button></div>'
    +'<div id="vc-mu-link"></div>'
    +'<p style="margin:8px 0 0;color:#455a6b;font-size:14px">Quem tiver o link vê a localização e a rota em tempo real enquanto o compartilhamento estiver ativo. Toque de novo para parar e encerrar o link.</p>'
    +'<p id="vc-mu-msg">A localização exata só aparece depois do aceite e com o consentimento de cada um.</p></div>';
   document.body.appendChild(el);
   document.getElementById('vc-mu-fechar').onclick=function(){el.classList.remove('aberto')};vcLigaAlca(el.querySelector('#vc-mu-card'));
-  var bc=document.getElementById('vc-mu-centrar2');if(bc)bc.onclick=function(){mu.seguindo=!mu.seguindo;bc.classList.toggle('ativo',mu.seguindo);bc.setAttribute('aria-pressed',mu.seguindo?'true':'false');bc.title=mu.seguindo?'Seguindo o profissional — toque para liberar o mapa':'Centralizar a rota e seguir o profissional';if(mu.seguindo){muCentralizaRota();muMsg('◎ Centralizado: seguindo o profissional em tempo real. Toque de novo para liberar o mapa.')}else muMsg('Mapa liberado: arraste à vontade. Toque ◎ para centralizar e seguir de novo.')};document.getElementById('vc-mu-share').onclick=muShareToggle;document.getElementById('vc-mu-rota-share').onclick=muRotaShareToggle;
+  var bc=document.getElementById('vc-mu-centrar2');if(bc)bc.onclick=function(){mu.seguindo=!mu.seguindo;bc.classList.toggle('ativo',mu.seguindo);bc.setAttribute('aria-pressed',mu.seguindo?'true':'false');bc.title=mu.seguindo?'Seguindo o profissional — toque para liberar o mapa':'Centralizar a rota e seguir o profissional';if(mu.seguindo){muCentralizaRota();muMsg('◎ Centralizado: seguindo o profissional em tempo real. Toque de novo para liberar o mapa.')}else muMsg('Mapa liberado: arraste à vontade. Toque ◎ para centralizar e seguir de novo.')};document.getElementById('vc-mu-share').onclick=muShareToggle;document.getElementById('vc-mu-rota-share').onclick=muRotaShareToggle;document.getElementById('vc-mu-abrir').onclick=function(){muEntraRotaInterna(true)};
   document.getElementById('vc-mu-add-caderno').onclick=function(){
    if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){muMsg('Visita cancelada. Toque em Pedir nova visita primeiro.');return}if(mu.distM==null){muMsg('Aguarde a rota calcular a distância para adicionar a visita ao Seu Pedido.');return}
    var r=window.adicionarVisitaAoCaderno?window.adicionarVisitaAoCaderno(mu.distM/1000):null;
@@ -5743,6 +5776,61 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
    var cad=document.getElementById('caderno');if(cad)cad.scrollIntoView({behavior:'smooth',block:'start'});
   };
   return el;
+ }
+
+ function vcDistCurta(m){if(m==null||!isFinite(m))return '—';if(m<1000)return Math.max(10,Math.round(m/10)*10)+' m';return (m/1000).toFixed(1).replace('.',',')+' km'}
+ function vcInstrucaoRota(passo){
+  if(!passo||!passo.maneuver)return{seta:'🧭',texto:'Siga pela rota destacada no mapa',detalhe:'A linha azul mostra o caminho até a casa da obra.'};
+  var man=passo.maneuver||{},tipo=man.type||'',mod=man.modifier||'',rua=(passo.name||'').trim(),ref=(passo.ref||'').trim(),via=rua||ref;
+  var lado={'left':'à esquerda','right':'à direita','slight left':'levemente à esquerda','slight right':'levemente à direita','sharp left':'bem à esquerda','sharp right':'bem à direita','straight':'em frente','uturn':'retorno'}[mod]||'';
+  var seta=mod.indexOf('left')>=0?'↰':(mod.indexOf('right')>=0?'↱':(mod==='uturn'?'↩':'↑'));
+  var texto='';
+  if(tipo==='depart')texto=via?('Saia em direção a '+via):'Inicie a rota em direção à casa da obra';
+  else if(tipo==='arrive')texto='Chegando à casa da obra';
+  else if(tipo==='turn'||tipo==='end of road')texto='Vire '+(lado||'na próxima via')+(via?' em '+via:'');
+  else if(tipo==='continue'||tipo==='new name')texto='Continue '+(lado||'em frente')+(via?' por '+via:'');
+  else if(tipo==='merge')texto='Entre na via '+(lado||'')+(via?' — '+via:'');
+  else if(tipo==='fork')texto='Na bifurcação, siga '+(lado||'pela rota destacada')+(via?' para '+via:'');
+  else if(tipo.indexOf('roundabout')>=0||tipo==='rotary')texto='Na rotatória, siga pela saída da rota destacada'+(via?' para '+via:'');
+  else if(tipo==='on ramp')texto='Pegue o acesso '+(lado||'')+(via?' para '+via:'');
+  else if(tipo==='off ramp')texto='Pegue a saída '+(lado||'')+(via?' para '+via:'');
+  else texto=(via?('Siga por '+via):'Siga pela rota destacada no mapa');
+  if(tipo==='arrive')seta='🏠';else if(tipo==='depart')seta='🧭';else if(tipo.indexOf('roundabout')>=0||tipo==='rotary')seta='⟳';
+  var detalhe=passo.distance!=null?('Próxima instrução em '+vcDistCurta(passo.distance)+'.'):'A linha azul mostra o caminho até a casa da obra.';
+  if(tipo==='arrive')detalhe='O destino é a casa marcada no mapa.';
+  return{seta:seta,texto:texto,detalhe:detalhe};
+ }
+ function muAtualizaGuiaRota(){
+  var guia=document.getElementById('vc-mu-rota-guia');if(!guia)return;
+  var passos=mu.rotaPassos||[],passo=null;
+  for(var i=0;i<passos.length;i++){if(passos[i]&&passos[i].maneuver&&passos[i].maneuver.type!=='depart'){passo=passos[i];break}}
+  if(!passo&&passos.length)passo=passos[0];
+  var info=vcInstrucaoRota(mu.rotaAprox?null:passo);
+  if(mu.rotaAprox)info.detalhe='Distância aproximada agora. Assim que a rota calcular, a próxima instrução aparece aqui.';
+  var seta=document.getElementById('vc-mu-rota-seta'),inst=document.getElementById('vc-mu-rota-instrucao'),det=document.getElementById('vc-mu-rota-detalhe'),rest=document.getElementById('vc-mu-rota-restante'),cheg=document.getElementById('vc-mu-rota-chegada');
+  if(seta)seta.textContent=info.seta;if(inst)inst.textContent=info.texto;if(det)det.textContent=info.detalhe;
+  if(rest)rest.textContent=mu.distM!=null?vcDistCurta(mu.distM):'—';
+  if(cheg)cheg.textContent=mu.durS!=null?fmtMin(mu.durS):'—';
+ }
+ function muEntraRotaInterna(alternar){
+  var el=document.getElementById('vc-mapa-uber');if(!el)return;
+  if(!vcVisitaPaga()){muMsg('A rota para acompanhar libera depois do pagamento da visita.');return}
+  var entrar=alternar?!el.classList.contains('rota-interna'):true;
+  el.classList.toggle('rota-interna',entrar);el.classList.add('aberto');
+  var titulo=document.getElementById('vc-mu-titulo');if(titulo)titulo.textContent=entrar?'🧭 Rota Viana Construção':'Viana Construção';
+  var abrir=document.getElementById('vc-mu-abrir');if(abrir){abrir.style.display='flex';abrir.textContent=entrar?'← Ver detalhes da visita':'🧭 Acompanhar rota aqui'}
+  var card=document.getElementById('vc-mu-card');if(card){card.classList.remove('recolhida');card.scrollTop=0}
+  if(entrar){
+   mu.seguindo=true;mu.centralizouRota=false;
+   var bc=document.getElementById('vc-mu-centrar2');if(bc){bc.classList.add('ativo');bc.setAttribute('aria-pressed','true')}
+   muAtualizaGuiaRota();muCentralizaRota();
+   muMsg('Você está acompanhando a rota dentro da Viana Construção, sem sair do site.');
+   if(mu.map&&window.L)setTimeout(function(){try{mu.map.invalidateSize();muCentralizaRota()}catch(e){}},280);
+   else if(!window.L)desenhaMapa(mu.locs);
+  }else{
+   muMsg('Detalhes da visita abertos. Toque em Acompanhar rota aqui para voltar ao mapa da rota.');
+   if(mu.map&&window.L)setTimeout(function(){try{mu.map.invalidateSize()}catch(e){}},280);
+  }
  }
  function muStatus(t){var e=document.getElementById('vc-mu-status');if(e)e.textContent=t;var m=$('vc-mapa-msg');if(m)m.textContent=t}
  function muMsg(t){var e=document.getElementById('vc-mu-msg');if(e)e.textContent=t}
@@ -5794,21 +5882,24 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   var prMu=vcAtualizaProgresso(document.getElementById('vc-mu-card'),mu.distInicialM,distM,mu.avisado,pro);
   mu.progresso=prMu;
   vcAtualizaPagamento();muStatus(!vcVisitaPaga()?'⏳ Aguardando pagamento da visita — saída não liberada':(perto?'✅ Profissional chegou':(prMu.estado==='chegando'?'🔔 Profissional chegando — '+prMu.pct+'%':(durS<300?'Chegando':'Profissional a caminho — '+prMu.pct+'% da rota'))));
-  var abrir=document.getElementById('vc-mu-abrir');
-  if(abrir){abrir.style.display=vcVisitaPaga()?'flex':'none';abrir.href='https://www.google.com/maps/dir/?api=1&origin='+pro.lat+','+pro.lng+'&destination='+cli.lat+','+cli.lng+'&travelmode=driving'}
+  mu.rotaPts=pts;mu.rotaAprox=!!aprox;muAtualizaGuiaRota();
+  var abrir=document.getElementById('vc-mu-abrir'),overlayRota=document.getElementById('vc-mapa-uber');
+  if(abrir){abrir.style.display=vcVisitaPaga()?'flex':'none';abrir.textContent=(overlayRota&&overlayRota.classList.contains('rota-interna'))?'← Ver detalhes da visita':'🧭 Acompanhar rota aqui'}
+  if(vcVisitaPaga()&&!mu.rotaInternaAuto){mu.rotaInternaAuto=true;muEntraRotaInterna(false)}
   if(!window.L){vcMapaReserva('vc-mu-map',[{lat:pro.lat,lng:pro.lng,nome:(pro.nome||ped.profissionalNome||'Profissional'),foto:pro.foto||ped.profissionalFoto||'',categoria:pro.categoria||ped.categoria||'',categorias:pro.categorias||ped.categorias||[]},{lat:cli.lat,lng:cli.lng,nome:'Cliente — '+(ped.bairro||''),cli:true}],pts)}
   if(mu.map&&window.L){
    if(mu.rota)mu.map.removeLayer(mu.rota);
    if(mu.rota2)mu.map.removeLayer(mu.rota2);
-   mu.rota=L.polyline(pts,{color:'#ffffff',weight:11,opacity:.95,dashArray:aprox?'12 9':null}).addTo(mu.map);
-   mu.rota2=L.polyline(pts,{color:'#0b3d91',weight:6,opacity:1,dashArray:aprox?'12 9':null}).addTo(mu.map);
+   var modoInterno=overlayRota&&overlayRota.classList.contains('rota-interna');
+   mu.rota=L.polyline(pts,{color:'#ffffff',weight:modoInterno?14:11,opacity:.97,dashArray:aprox?'12 9':null,lineCap:'round',lineJoin:'round'}).addTo(mu.map);
+   mu.rota2=L.polyline(pts,{color:modoInterno?'#0b5ed7':'#0b3d91',weight:modoInterno?8:6,opacity:1,dashArray:aprox?'12 9':null,lineCap:'round',lineJoin:'round'}).addTo(mu.map);
    muPins(cli,pro);
    if(mu.seguindo!==false){if(!mu.centralizouRota){mu.centralizouRota=true;mu.map.fitBounds(mu.rota.getBounds(),{paddingTopLeft:[44,44],paddingBottomRight:[44,190]})}else mu.map.panTo([pro.lat,pro.lng])}
    setTimeout(function(){if(mu.map)mu.map.invalidateSize()},300);
   }
  }
  function desenhaMapa(locs){
-  mu.locs=locs||{};if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){muStatus('✕ Visita cancelada');return}
+  mu.locs=locs||{};if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){var ovCanc=document.getElementById('vc-mapa-uber');if(ovCanc)ovCanc.classList.remove('rota-interna');var btCanc=document.getElementById('vc-mu-abrir');if(btCanc)btCanc.style.display='none';muStatus('✕ Visita cancelada');return}
   var ef=muLocEfetiva(),cli=ef.cli,pro=ef.pro;
   var el=document.getElementById('vc-mapa-uber'),aberto=el&&el.classList.contains('aberto');
   if(ped.status!=='aceito'){muStatus('Aguardando aceite do profissional');return}
@@ -5822,12 +5913,14 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
    muMsg((cli.enderecoConfirmado?'🏠 Destino: endereço confirmado pelo cliente (GPS do cliente é opcional). ':(cli.enderecoPendente?'📌 Confira o pino da casa: arraste até o ponto certo e confirme o endereço. ':(cli.aproximado?'⚠️ Cliente: bairro aproximado ('+(ped.bairro||'')+'), NÃO é o ponto da casa. Confirme rua e número no cartão da visita. ':'✅ Cliente: GPS exato (opcional). ')))+(pro.ultimaLocalizacao?vcGpsEstado(pro).texto+'. O último ponto fica no mapa; ao religar, atualiza sozinho.':(pro.aproximado?'⚠️ Profissional: base aproximada do cadastro, aguardando GPS dele.':'✅ Profissional: GPS exato/base GPS.')));
 
   var agora=Date.now();if(agora-mu.ultimaRota<4000&&mu.rota)return;mu.ultimaRota=agora;
-  var url='https://router.project-osrm.org/route/v1/driving/'+pro.lng+','+pro.lat+';'+cli.lng+','+cli.lat+'?overview=full&geometries=geojson';
+  var url='https://router.project-osrm.org/route/v1/driving/'+pro.lng+','+pro.lat+';'+cli.lng+','+cli.lat+'?overview=full&geometries=geojson&steps=true';
   fetch(url).then(function(r){return r.json()}).then(function(j){
    if(!j.routes||!j.routes[0])throw 0;var rota=j.routes[0];
    var pts=rota.geometry.coordinates.map(function(c){return [c[1],c[0]]});
+   mu.rotaPassos=(rota.legs&&rota.legs[0]&&rota.legs[0].steps)||[];
    muMostraRota(cli,pro,rota.distance,rota.duration,pts,false);
   }).catch(function(){
+   mu.rotaPassos=[];
    var kmEst=distKm([pro.lat,pro.lng],[cli.lat,cli.lng])*1.25;
    muMostraRota(cli,pro,kmEst*1000,kmEst/28*3600,[[pro.lat,pro.lng],[cli.lat,cli.lng]],true);
    muMsg('Rota exata não calculou agora (internet). Mostrando distância aproximada — o mapa e os pontos estão aí.');
