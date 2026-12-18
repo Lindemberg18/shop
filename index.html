@@ -63,6 +63,58 @@ html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!im
 .vc-lg-rodape b{color:#b58900}
 @media(max-width:400px){.vc-lg-grid h3{font-size:30px}.vc-lg-foto{max-width:150px}.vc-lg-logo{font-size:23px}}
 
+
+/* ===== Solicitar servico: design da imagem do gerente 2026-12-18 ===== */
+#vc-chat .vc-box:has(#vc-ped-tela)>.vc-row,#vc-chat .vc-box:has(#vc-ped-tela)>#vc-sub{display:none!important}
+#vc-ped-tela{margin:-16px -16px -90px;min-height:100dvh;background:#f7f9fc;color:#0b2343}
+.vc-ped-hero{background:radial-gradient(420px 240px at 95% 0,rgba(245,185,13,.30),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 64px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
+.vc-ped-top{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+#vc-chat .vc-ped-voltar-topo{width:44px;height:44px;min-height:44px;flex:none;border-radius:50%;background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:26px;line-height:1;margin:0;padding:0}
+.vc-ped-logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:25px;letter-spacing:.5px}
+.vc-ped-logo-v{color:#f5b90d;font-size:36px;line-height:1;font-style:italic}
+.vc-ped-logo small{display:block;font-size:9.5px;letter-spacing:4px;color:#f5b90d;font-weight:800}
+.vc-ped-hero h3{color:#fff;font-size:31px;line-height:1.12;margin:20px 0 6px;font-weight:900;position:relative;z-index:2}
+.vc-ped-hero h3 span{color:#f5b90d}
+.vc-ped-hero p{margin:0;font-size:15.5px;color:#e3edfb;position:relative;z-index:2}
+.vc-ped-corpo{padding:0 16px calc(28px + env(safe-area-inset-bottom,0px));max-width:560px;margin:-46px auto 0;position:relative;z-index:3}
+.vc-ped-pro{background:#fff;border:1.5px solid #e3ebf5;border-radius:22px;padding:16px;box-shadow:0 14px 34px rgba(10,34,66,.14);margin:0 0 14px}
+.vc-ped-pro-linha{display:flex;gap:14px;align-items:center}
+.vc-ped-ava{width:74px;height:74px;flex:none;border-radius:50%;background:linear-gradient(155deg,#0e2f5c,#0a2242);color:#f5b90d;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;overflow:hidden;border:3px solid #f5b90d}
+.vc-ped-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.vc-ped-pro h4{margin:0;font-size:21px;line-height:1.2;color:#0b2343}
+.vc-ped-verificado{color:#1d9bf0;font-size:17px}
+.vc-ped-cat{margin:3px 0 6px;color:#43536b;font-size:15px;font-weight:700}
+.vc-ped-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:#43536b}
+.vc-ped-disp{background:#e2f6e9;color:#087f23;border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px}
+.vc-ped-disp.ocupado{background:#fff3cd;color:#8a6400}.vc-ped-disp.offline{background:#fde8e8;color:#b71c1c}
+.vc-ped-para{display:flex;gap:10px;align-items:center;background:#fff8db;border-radius:14px;padding:11px 13px;margin-top:13px;font-weight:800;font-size:15px}
+.vc-ped-form{background:#fff;border:1.5px solid #e3ebf5;border-radius:22px;padding:18px 16px;box-shadow:0 8px 24px rgba(10,34,66,.07)}
+.vc-ped-rot{display:block;font-weight:900;font-size:16.5px;margin:0 0 8px}
+.vc-ped-rot .vc-ped-obrig{color:#f5b90d}
+.vc-ped-secao{margin:0 0 18px}
+#vc-chat #vc-ped-desc,#vc-chat #vc-ped-bairro{width:100%;border:1.5px solid #dfe7f2;border-radius:14px;padding:13px 14px;font-size:16.5px;color:#0b2343;background:#fff;box-sizing:border-box}
+#vc-chat #vc-ped-desc:focus,#vc-chat #vc-ped-bairro:focus{outline:none;border-color:#f5b90d;box-shadow:0 0 0 3px rgba(245,185,13,.35)}
+.vc-ped-conta{text-align:right;color:#6b7a90;font-size:13px;margin-top:5px}
+.vc-ped-urg-grupo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+#vc-chat .vc-ped-urg-btn{min-height:54px;background:#fff;border:1.5px solid #dfe7f2;color:#0b2343;border-radius:14px;font-size:15.5px;font-weight:800;margin:0;padding:6px 4px}
+#vc-chat .vc-ped-urg-btn.ativa{background:#fff3cd;border-color:#f5b90d;box-shadow:0 0 0 2px rgba(245,185,13,.45)}
+.vc-ped-foto-caixa{display:block;border:2px dashed #c9d4e4;border-radius:18px;background:#f2f6fb;padding:24px 14px;text-align:center;cursor:pointer}
+.vc-ped-foto-caixa b{display:block;font-size:16.5px;margin:8px 0 4px}
+.vc-ped-foto-caixa small{color:#6b7a90;font-size:13.5px}
+.vc-ped-foto-ico{font-size:40px;line-height:1}
+#vc-chat #vc-ped-foto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.vc-ped-foto-nome{margin-top:8px;font-size:14px;color:#087f23;font-weight:700;word-break:break-all}
+#vc-ped-tela .vc-err{margin:0 0 10px}
+#vc-chat #vc-ped-enviar{width:100%;min-height:62px;background:#ffc400;border:0;color:#0b2343;font-size:18.5px;font-weight:900;border-radius:16px;margin:0 0 12px;position:relative;box-shadow:0 10px 22px rgba(245,185,13,.35)}
+#vc-chat #vc-ped-enviar .vc-ped-enviar-ico{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:#0a2242;color:#fff;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:18px}
+#vc-chat #vc-ped-voltar{width:100%;min-height:56px;background:#fff;border:1.5px solid #dfe7f2;color:#0b2343;font-size:16.5px;font-weight:800;border-radius:16px;margin:0}
+.vc-ped-seguro{text-align:center;color:#43536b;font-size:13.5px;margin:14px 0 4px}
+.vc-ped-nav{display:flex;justify-content:space-around;align-items:center;background:#fff;border-top:1.5px solid #e3ebf5;margin:14px -16px calc(-28px - env(safe-area-inset-bottom,0px));padding:8px 4px calc(10px + env(safe-area-inset-bottom,0px))}
+#vc-chat .vc-ped-nav button{background:none;border:0;color:#43536b;font-size:12.5px;font-weight:700;min-height:52px;margin:0;padding:4px 6px;line-height:1.35}
+#vc-chat .vc-ped-nav button span{display:block;font-size:20px}
+#vc-chat .vc-ped-nav .vc-ped-nav-mais{background:#ffc400;color:#0b2343;width:54px;height:54px;border-radius:50%;font-size:28px;font-weight:900;box-shadow:0 8px 18px rgba(245,185,13,.45)}
+@media(max-width:400px){.vc-ped-hero h3{font-size:27px}.vc-ped-pro h4{font-size:19px}.vc-ped-ava{width:62px;height:62px}#vc-chat .vc-ped-urg-btn{font-size:14px}}
+
 /* ===== Cadastro de profissional: design da imagem do gerente ===== */
 .vc-cp-tela{background:#f7f9fc;min-height:100%}
 .vc-cp-hero{background:radial-gradient(420px 220px at 92% 0,rgba(245,185,13,.28),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 34px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
@@ -4317,8 +4369,16 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
 function resumoCaderno(){try{var els=document.querySelectorAll('#caderno [class*=item], #caderno li, #caderno tr');var t=[];els.forEach(function(e){var x=e.textContent.trim();if(x)t.push(x)});return t.slice(0,30).join('\n')}catch(e){return ''}}
 function criarPedido(p,cat,cidade,bairro){busy(false);var EX={'Telhador':'Ex.: trocar telhas quebradas e reparar goteira','Armador de ferragens':'Ex.: armar ferragem de viga e pilar','Pedreiro':'Ex.: levantar parede e rebocar','Encanador / Bombeiro hidráulico':'Ex.: reparar vazamento e trocar torneira','Eletricista':'Ex.: trocar tomadas e revisar quadro','Pintor':'Ex.: pintar sala e corrigir massa'};
  var rasc={};try{rasc=JSON.parse(localStorage.getItem('vc-rascunho')||'{}')}catch(e){}
- body.innerHTML='<div class="vc-card"><h4>Pedido para '+esc(p.nome)+' — '+esc(cat)+'</h4><label>Serviço que você precisa</label><textarea id="vc-ped-desc" rows="3" placeholder="'+(EX[cat]||'Descreva o servico')+'">'+esc(rasc.cat===cat?(rasc.desc||''):'')+'</textarea><label>Bairro</label><input id="vc-ped-bairro" value="'+esc(bairro||rasc.bairro||'')+'" placeholder="Seu bairro"><label>Urgência</label><select id="vc-ped-urg"><option>Normal</option><option>Urgente</option><option>Emergência</option></select><label>Foto do local (opcional)</label><input type="file" id="vc-ped-foto" accept="image/*"><p class="vc-err" id="vc-ped-err"></p><button id="vc-ped-enviar">Enviar pedido</button></div>';
+ var _fotoPro=vcFotoDe(p),_stPro=statusOf(p),_distPro=(clientPosExato&&clientPos&&p.lat!=null&&p.lng!=null)?distKm(clientPos,[Number(p.lat),Number(p.lng)]):(typeof p.dist==='number'?p.dist:null);
+ var _metaPro=((typeof p.avaliacao==='number'&&p.avaliacao>0&&p.avaliacao<=5)?'<span>⭐ <b>'+p.avaliacao.toFixed(1).replace('.',',')+'</b>'+(p.avaliacoes?' ('+esc(p.avaliacoes)+' avaliações)':'')+'</span>':'')+(_distPro!=null?'<span>📍 '+(_distPro<1?Math.round(_distPro*1000)+' m':_distPro.toFixed(1).replace('.',',')+' km')+'</span>':'')+'<span class="vc-ped-disp'+(_stPro[0]==='online'?'':_stPro[0]==='ocupado'?' ocupado':' offline')+'">● '+(_stPro[0]==='online'?'Disponível':_stPro[0]==='ocupado'?'Ocupado':'Offline')+'</span>';
+ body.innerHTML='<div id="vc-ped-tela"><div class="vc-ped-hero"><div class="vc-ped-top"><button type="button" class="vc-ped-voltar-topo" id="vc-ped-voltar-topo" aria-label="Voltar">‹</button><div class="vc-ped-logo"><span class="vc-ped-logo-v">V</span><span>VIANA<small>CONSTRUÇÃO</small></span></div></div><h3>Solicitar <span>serviço</span></h3><p>Encontre o profissional ideal</p></div><div class="vc-ped-corpo"><div class="vc-ped-pro"><div class="vc-ped-pro-linha"><span class="vc-ped-ava">'+(_fotoPro?'<img src="'+esc(_fotoPro)+'" alt="Foto de '+esc(vcNomeLimpo(p.nome,cat))+'">':vcIniciais(vcNomeLimpo(p.nome,cat)))+'</span><div><h4>'+esc(vcNomeLimpo(p.nome,cat))+' <span class="vc-ped-verificado" title="Profissional aprovado">✔</span></h4><p class="vc-ped-cat">⛑️ '+esc(cat)+'</p><div class="vc-ped-meta">'+_metaPro+'</div></div></div><div class="vc-ped-para"><span>🏠</span><span>Pedido para '+esc(vcNomeLimpo(p.nome,cat))+' - '+esc(cat)+'</span></div></div><div class="vc-ped-form"><div class="vc-ped-secao"><label class="vc-ped-rot" for="vc-ped-desc">📋 Serviço que você precisa <span class="vc-ped-obrig">*</span></label><textarea id="vc-ped-desc" rows="3" maxlength="200" placeholder="'+(EX[cat]||'Ex.: descreva o serviço')+'">'+esc(rasc.cat===cat?(rasc.desc||''):'')+'</textarea><div class="vc-ped-conta" id="vc-ped-conta">0/200</div></div><div class="vc-ped-secao"><label class="vc-ped-rot" for="vc-ped-bairro">📍 Bairro <span class="vc-ped-obrig">*</span></label><input id="vc-ped-bairro" value="'+esc(bairro||rasc.bairro||'')+'" placeholder="Seu bairro - Ex: Santa Maria da Codipi"></div><div class="vc-ped-secao"><span class="vc-ped-rot">🕐 Urgência</span><div class="vc-ped-urg-grupo"><button type="button" class="vc-ped-urg-btn" data-urg="Normal">✔ Normal</button><button type="button" class="vc-ped-urg-btn" data-urg="Urgente">⚡ Urgente</button><button type="button" class="vc-ped-urg-btn" data-urg="Emergência">🚨 Emergência</button></div><select id="vc-ped-urg" aria-label="Urgência" style="display:none"><option>Normal</option><option>Urgente</option><option>Emergência</option></select></div><div class="vc-ped-secao"><span class="vc-ped-rot">🖼️ Foto do local <small style="color:#6b7a90;font-weight:600">(opcional)</small></span><label class="vc-ped-foto-caixa" for="vc-ped-foto"><span class="vc-ped-foto-ico">🖼️➕</span><b>Adicionar foto do local</b><small>JPG, PNG até 2,5MB ⬆</small><span class="vc-ped-foto-nome" id="vc-ped-foto-nome"></span></label><input type="file" id="vc-ped-foto" accept="image/*"></div><p class="vc-err" id="vc-ped-err"></p><button id="vc-ped-enviar">Enviar pedido<span class="vc-ped-enviar-ico">➤</span></button><button type="button" id="vc-ped-voltar">← Voltar</button></div><p class="vc-ped-seguro">🛡️ Seus dados estão seguros • Teresina - Piauí</p><nav class="vc-ped-nav"><button type="button" id="vc-ped-nav-inicio"><span>🏠</span>Início</button><button type="button" id="vc-ped-nav-buscar"><span>🔍</span>Buscar</button><button type="button" class="vc-ped-nav-mais" id="vc-ped-nav-mais" aria-label="Novo pedido">+</button><button type="button" id="vc-ped-nav-pedidos"><span>📋</span>Meus pedidos</button><button type="button" id="vc-ped-nav-perfil"><span>👤</span>Perfil</button></nav></div></div>';
  ['vc-ped-desc','vc-ped-bairro','vc-ped-urg'].forEach(function(id){$(id).addEventListener('input',function(){$('vc-ped-err').textContent='';try{localStorage.setItem('vc-rascunho',JSON.stringify({cat:cat,desc:$('vc-ped-desc').value,bairro:$('vc-ped-bairro').value,urg:$('vc-ped-urg').value}))}catch(e){}})});if(rasc.urg)$('vc-ped-urg').value=rasc.urg;
+ function vcPedPintaUrg(){Array.prototype.forEach.call(document.querySelectorAll('.vc-ped-urg-btn'),function(b){b.classList.toggle('ativa',b.getAttribute('data-urg')===$('vc-ped-urg').value)})}
+ Array.prototype.forEach.call(document.querySelectorAll('.vc-ped-urg-btn'),function(b){b.onclick=function(){$('vc-ped-urg').value=b.getAttribute('data-urg');vcPedPintaUrg();$('vc-ped-urg').dispatchEvent(new Event('input',{bubbles:true}))}});vcPedPintaUrg();
+ function vcPedConta(){$('vc-ped-conta').textContent=$('vc-ped-desc').value.length+'/200'}$('vc-ped-desc').addEventListener('input',vcPedConta);vcPedConta();
+ $('vc-ped-foto').addEventListener('change',function(){var f=this.files[0];$('vc-ped-foto-nome').textContent=f?('✔ '+f.name):''});
+ function vcPedVoltar(){render()}$('vc-ped-voltar').onclick=vcPedVoltar;$('vc-ped-voltar-topo').onclick=vcPedVoltar;
+ $('vc-ped-nav-inicio').onclick=function(){vcNav('inicio')};$('vc-ped-nav-buscar').onclick=function(){renderClient()};$('vc-ped-nav-mais').onclick=function(){$('vc-ped-desc').focus()};$('vc-ped-nav-pedidos').onclick=function(){meusPedidos()};$('vc-ped-nav-perfil').onclick=function(){renderDados()};
  $('vc-ped-enviar').onclick=function(){var desc=$('vc-ped-desc').value.trim(),bai=$('vc-ped-bairro').value.trim(),urg=$('vc-ped-urg').value;
   if(desc.length<8){$('vc-ped-err').textContent='Descreva o serviço com um pouco mais de detalhe.';return}
   if(!bai){$('vc-ped-err').textContent='Informe o bairro do serviço.';return}
