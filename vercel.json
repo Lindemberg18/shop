@@ -1,9 +1,17 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/__/auth/:path*",
-      "destination": "https://curso-d5596.firebaseapp.com/__/auth/:path*"
-    }
-  ]
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "rewrites": [
+        {
+            "destination": "https://curso-d5596.firebaseapp.com/__/auth/:path*",
+            "source": "/__/auth/:path*"
+        },
+        {
+            "destination": "/index.html",
+            "source": "/cadastro_de_profissionais"
+        },
+        {
+            "destination": "/index.html",
+            "source": "/cadastro_de_profissionais/"
+        }
+    ]
 }
