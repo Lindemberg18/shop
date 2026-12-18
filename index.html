@@ -8,6 +8,10 @@
 <meta name="description" content="Viana Construção — construção e reformas em Teresina/PI. Monte seu orçamento de mão de obra no Seu Pedido e receba o valor por escrito.">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viana Construção">
 <title>Viana Construção — Reforma e Construção | Inteligência em Obras — Teresina/PI</title>
+<script>/* Rota /cadastro_de_profissionais: marca antes de desenhar a pagina para
+   nao piscar home/calculadora nem oscilar ate a sessao responder. */
+(function(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais'||location.hash==='#cadastro_de_profissionais'||/[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')){document.documentElement.classList.add('vc-rota-cp');document.title='Cadastro de profissionais — Viana Construção'}}catch(e){}})();</script>
+<style>html.vc-rota-cp{background:#0a2242}html.vc-rota-cp body{overflow:hidden}html.vc-rota-cp body>*{visibility:hidden}html.vc-rota-cp #vc-chat,html.vc-rota-cp #vc-chat *{visibility:visible}html.vc-rota-cp #vc-chat{display:flex!important}html.vc-rota-cp #vc-chat-btn,html.vc-rota-cp #vc-nav{display:none!important}</style>
 <!-- Página autocontida: sem fontes nem arquivos externos, para o HTML
      funcionar sozinho no celular (file://), mesmo sem internet. -->
 <style>
@@ -2015,6 +2019,8 @@ body.vc-travado{overflow:hidden!important;position:fixed;width:100%}
 <p class="vc-sub" id="vc-sub">Calculadora gratuita, sem login. Para falar com profissional, entre na sua conta.</p>
 <div id="vc-body"></div>
 </div></div>
+<script>/* Abre a rota direto no cadastro de PROFISSIONAL, sem esperar Firebase/sessao. */
+(function(){try{if(!document.documentElement.classList.contains('vc-rota-cp'))return;document.body.classList.add('vc-travado');var c=document.getElementById('vc-chat');if(c)c.style.display='flex';var sub=document.getElementById('vc-sub');if(sub)sub.style.display='none';var b=document.getElementById('vc-body');if(b&&!b.innerHTML)b.innerHTML='<h3 style="font-size:28px">👷 Cadastro de profissional</h3><p style="font-size:19px;line-height:1.45">Carregando o cadastro grátis de profissional… aguarde um instante, não feche esta tela.</p>'}catch(e){}})();</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -2069,7 +2075,7 @@ function vcGoogleRedirect(prov){vcMarcarRedirectGoogle();busy(true);var g=$('vc-
     navegador pode fechar/bloquear (erro visto pelo gerente). */
  return auth.signInWithRedirect(prov).catch(function(e){vcEntrando=false;busy(false);limparIntencao();var g2=$('vc-google');if(g2)g2.textContent='Entrar com Google — tentar de novo';var el2=$('vc-err');if(el2)el2.textContent='Não consegui abrir o Google: '+errPt(e)+' Toque de novo ou entre com e-mail e senha.'})}
 var $=function(id){return document.getElementById(id)};
-var body=$('vc-body');
+var body=$('vc-body'); function vcEhRotaCadastroProfissionais(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais')return true;if(location.hash==='#cadastro_de_profissionais')return true;return /[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')}catch(e){return false}} var vcCpSaidaExplicita=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function isAdmin(){return me&&me.email===ADMIN_EMAIL}
 function distKm(a,b){if(!a||!b)return null;var R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
@@ -2487,7 +2493,7 @@ function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.u
 function stopPresence(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(me&&myPro)db.ref('profissionais/'+me.uid).update({presenca:false,ultimoVisto:Date.now()})}
 window.addEventListener('beforeunload',stopPresence);
 function stopAudios(){pararOrientacao();Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()})}
-function vcNav(t){if(t==='inicio'){var c=document.getElementById('vc-chat');if(c)c.style.display='none';window.scrollTo({top:0,behavior:'smooth'})}else if(t==='conversas'){if(me)meusPedidos();else render()}else{if(me)renderDados();else render()}} window.vcNav=vcNav; function render(){stopAudios();setTimeout(function(){if(me&&!$('vc-nav')){var n=document.createElement('div');n.id='vc-nav';n.innerHTML='<button onclick="vcNav(\'inicio\')">🏠 Início</button><button onclick="vcNav(\'conversas\')">💬 Conversas</button><button onclick="vcNav(\'perfil\')">👤 Perfil</button>';body.appendChild(n)}},50);var sub=$('vc-sub');if(sub)sub.style.display=me?'none':'block';if(!authReady){body.innerHTML='<h3>Verificando sua conta…</h3>';return}if(vcRenderLinkVisitaSeNecessario())return;if(vcRenderConviteSeNecessario())return;if(vcRenderCadastroProfissionaisSeNecessario())return;if(!me)return renderLogin();if(isAdmin())return renderAdmin();if(!myProfile)return renderProfile();if(myPro)return renderPro();renderClient()}
+function vcNav(t){if(t==='inicio'){var c=document.getElementById('vc-chat');if(c)c.style.display='none';window.scrollTo({top:0,behavior:'smooth'})}else if(t==='conversas'){if(me)meusPedidos();else render()}else{if(me)renderDados();else render()}} window.vcNav=vcNav; function render(){stopAudios();if(vcEhRotaCadastroProfissionais()){var _nv=$('vc-nav');if(_nv)_nv.remove();if(typeof vcRenderCadastroProfissionaisSeNecessario==='function')return vcRenderCadastroProfissionaisSeNecessario();return}setTimeout(function(){if(me&&!$('vc-nav')&&!vcEhRotaCadastroProfissionais()){var n=document.createElement('div');n.id='vc-nav';n.innerHTML='<button onclick="vcNav(\'inicio\')">🏠 Início</button><button onclick="vcNav(\'conversas\')">💬 Conversas</button><button onclick="vcNav(\'perfil\')">👤 Perfil</button>';body.appendChild(n)}},50);var sub=$('vc-sub');if(sub)sub.style.display=me?'none':'block';if(!authReady){body.innerHTML='<h3>Verificando sua conta…</h3>';return}if(vcRenderLinkVisitaSeNecessario())return;if(vcRenderConviteSeNecessario())return;if(!me)return renderLogin();if(isAdmin())return renderAdmin();if(!myProfile)return renderProfile();if(myPro)return renderPro();renderClient()}
 function errPt(e){var c=(e&&e.code)||'';
  if(c.indexOf('email-already-in-use')>=0)return 'Este e-mail já tem conta. Toque em Entrar ou em Esqueci minha senha.';
  if(c.indexOf('weak-password')>=0)return 'Senha fraca. Use pelo menos 6 caracteres, com letras e números.';
@@ -2570,11 +2576,11 @@ function gerarContrato(id,ped){Promise.all([dadosDe(ped.clienteUid),dadosDe(ped.
  db.ref('pedidos/'+id).update({contratoVersao:versao,contratoGeradoEm:Date.now()});
  alert('Contrato versão '+versao+' gerado para imprimir. Depois de assinado, envie a foto ou PDF da via assinada na conversa.')})}
 
-function renderLogin(){body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button></div><div class="vc-row"><button class="vc-sec" id="vc-gocadastropro" type="button">👷 Sou profissional — fazer cadastro</button></div><div class="vc-row"><button class="vc-sec" id="vc-gosignup">Criar conta</button><button class="vc-sec" id="vc-forgot">Esqueci minha senha</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
+function renderLogin(){if(vcEhRotaCadastroProfissionais()&&!vcCpSaidaExplicita){render();return}vcCpSaidaExplicita=false;body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button></div><div class="vc-row"><button class="vc-sec" id="vc-gocadastropro" type="button">👷 Sou profissional — fazer cadastro</button></div><div class="vc-row"><button class="vc-sec" id="vc-gosignup">Criar conta</button><button class="vc-sec" id="vc-forgot">Esqueci minha senha</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
  function err(e){busy(false);$('vc-err').textContent=errPt(e)}
  $('vc-back').onclick=function(){if(vcEhRotaCadastroProfissionais()&&location.pathname.replace(/\/+$/,'')==='/cadastro_de_profissionais'){location.href='/';return}$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
  var _gcp=$('vc-gocadastropro');if(_gcp)_gcp.onclick=vcIrCadastroProfissionais;
- $('vc-gosignup').onclick=renderSignup;
+ $('vc-gosignup').onclick=function(){vcCpSaidaExplicita=true;renderSignup()};
  $('vc-login').onclick=function(){if(vcEntrando)return;vcEntrando=true;busy(true);$('vc-err').textContent='Entrando… aguarde.';setTimeout(function(){if(vcEntrando&&!me){vcEntrando=false;busy(false);var el=$('vc-err');if(el)el.textContent='Demorou para entrar. Confira a internet e toque em Entrar de novo.'}},20000);vcPersistencia.then(function(){return auth.signInWithEmailAndPassword($('vc-email').value.trim(),$('vc-pass').value)}).then(function(){vcEntrando=false;if(me)render()}).catch(function(e){vcEntrando=false;err(e)})};
  $('vc-forgot').onclick=function(){var em=$('vc-email').value.trim();if(!em){$('vc-err').textContent='Digite seu e-mail acima e toque de novo em Esqueci minha senha.';return}
   busy(true);auth.sendPasswordResetEmail(em).then(function(){busy(false);$('vc-err').style.color='#087f23';$('vc-err').textContent='Enviamos o link de recuperação para '+em+'. Confira a caixa de entrada e o spam.'}).catch(err)};
@@ -2593,8 +2599,8 @@ function renderLogin(){body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<labe
     var el=$('vc-err');el.innerHTML=errPt(e)+' <button type="button" id="vc-google-redirect" style="width:100%;min-height:52px;margin-top:8px">Continuar com Google nesta página</button>';
     var rb=$('vc-google-redirect');if(rb)rb.onclick=function(){if(vcEntrando)return;vcEntrando=true;rb.disabled=true;rb.textContent='Abrindo o Google…';vcGoogleRedirect(prov)};return}
    var g=$('vc-google');if(g)g.textContent='Entrar com Google — tentar de novo';var el2=$('vc-err');if(el2)el2.textContent=errPt(e)+' Se continuar, entre com e-mail e senha.'})}}
-function renderSignup(){body.innerHTML='<h3>Criar conta</h3>'+audioBtn('cadastro')+'<label>Nome completo</label><input id="vc-nome" autocomplete="name"><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha (mínimo 6 caracteres)</label><input id="vc-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-pass2" type="password" autocomplete="new-password"><label style="font-weight:400"><input type="checkbox" id="vc-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o profissional.</label><div class="vc-row"><button id="vc-signup">Criar conta</button><button class="vc-sec" id="vc-gologin">Já tenho conta — Entrar</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
- $('vc-back').onclick=renderLogin;$('vc-gologin').onclick=renderLogin;
+function renderSignup(){if(vcEhRotaCadastroProfissionais()&&!vcCpSaidaExplicita){render();return}vcCpSaidaExplicita=false;body.innerHTML='<h3>Criar conta</h3>'+audioBtn('cadastro')+'<label>Nome completo</label><input id="vc-nome" autocomplete="name"><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha (mínimo 6 caracteres)</label><input id="vc-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-pass2" type="password" autocomplete="new-password"><label style="font-weight:400"><input type="checkbox" id="vc-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o profissional.</label><div class="vc-row"><button id="vc-signup">Criar conta</button><button class="vc-sec" id="vc-gologin">Já tenho conta — Entrar</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
+ $('vc-back').onclick=function(){vcCpSaidaExplicita=true;renderLogin()};$('vc-gologin').onclick=function(){vcCpSaidaExplicita=true;renderLogin()};
  $('vc-signup').onclick=function(){var nome=$('vc-nome').value.trim(),em=$('vc-email').value.trim(),p1=$('vc-pass').value,p2=$('vc-pass2').value;
   if(!nome){$('vc-err').textContent='Informe seu nome.';return}
   if(p1.length<6){$('vc-err').textContent='Senha fraca. Use pelo menos 6 caracteres, com letras e números.';return}
@@ -2602,13 +2608,13 @@ function renderSignup(){body.innerHTML='<h3>Criar conta</h3>'+audioBtn('cadastro
   if(!$('vc-aceite').checked){$('vc-err').textContent='Marque o aceite das regras para criar a conta.';return}
   busy(true);try{sessionStorage.setItem('vc-pending-name',nome)}catch(e){}
   vcPersistencia.then(function(){return auth.createUserWithEmailAndPassword(em,p1)}).then(function(cred){return cred.user.updateProfile({displayName:nome})}).catch(function(e){busy(false);$('vc-err').textContent=errPt(e)})}}
-if(lerIntencao()||location.hash==='#chat'){reabrirSeIntencao();body.innerHTML='<h3>Verificando sua conta…</h3><p>Você voltou para a Viana Construção. Aguarde um instante, não feche esta tela.</p>'}
+if((lerIntencao()||location.hash==='#chat')&&!vcEhRotaCadastroProfissionais()){reabrirSeIntencao();body.innerHTML='<h3>Verificando sua conta…</h3><p>Você voltou para a Viana Construção. Aguarde um instante, não feche esta tela.</p>'}
 /* Retorno do Google (redirect): confirma pela credencial, pela sessao atual
    ou pelo onAuthStateChanged, esperando a sessao assentar antes de dar erro.
    A intencao (chat aberto) fica guardada ate o painel abrir. */
 (function(){var marca=0;try{marca=parseInt(localStorage.getItem('vc-google-redirect')||sessionStorage.getItem('vc-google-redirect')||'0',10)}catch(e){}
  var esperando=!!(marca&&Date.now()-marca<900000);
- if(esperando){reabrirSeIntencao();body.innerHTML='<h3>Verificando sua conta…</h3><p>Você voltou do Google para a Viana Construção. Aguarde um instante, o chat abre no seu painel.</p>'}
+ if(esperando&&!vcEhRotaCadastroProfissionais()){reabrirSeIntencao();body.innerHTML='<h3>Verificando sua conta…</h3><p>Você voltou do Google para a Viana Construção. Aguarde um instante, o chat abre no seu painel.</p>'}
  var resolvido=false;
  function confirmar(u){if(resolvido||!u)return;resolvido=true;vcAposLogin(u)}
  auth.getRedirectResult().then(function(r){if(r&&r.user){confirmar(r.user);return}
@@ -2617,11 +2623,11 @@ if(lerIntencao()||location.hash==='#chat'){reabrirSeIntencao();body.innerHTML='<
   var tentativas=0;var timer=setInterval(function(){tentativas++;
    if(me){clearInterval(timer);confirmar(me);return}
    if(auth.currentUser){clearInterval(timer);confirmar(auth.currentUser);return}
-   if(tentativas>=24){clearInterval(timer);if(resolvido||me)return;limparIntencao();reabrirSeIntencao();renderLogin();var el=$('vc-err');if(el)el.textContent='O Google voltou sem confirmar a conta neste navegador. Toque em Entrar com Google de novo e escolha a mesma conta, ou entre com e-mail e senha.'}
+   if(tentativas>=24){clearInterval(timer);if(resolvido||me)return;limparIntencao();if(vcEhRotaCadastroProfissionais()){render();var elr=$('vc-err');if(elr)elr.textContent='O Google voltou sem confirmar a conta neste navegador. Continue o cadastro de profissional com e-mail e senha, ou toque em Continuar com Google de novo.';return}reabrirSeIntencao();renderLogin();var el=$('vc-err');if(el)el.textContent='O Google voltou sem confirmar a conta neste navegador. Toque em Entrar com Google de novo e escolha a mesma conta, ou entre com e-mail e senha.'}
   },500);
- }).catch(function(e){if(me||auth.currentUser){confirmar(me||auth.currentUser);return}limparIntencao();reabrirSeIntencao();renderLogin();setTimeout(function(){var el=$('vc-err');if(el)el.textContent='O retorno do Google falhou: '+errPt(e)+' Toque em Entrar com Google para tentar de novo, ou entre com e-mail e senha.'},300)});
+ }).catch(function(e){if(me||auth.currentUser){confirmar(me||auth.currentUser);return}limparIntencao();if(vcEhRotaCadastroProfissionais()){render();setTimeout(function(){var elr=$('vc-err');if(elr)elr.textContent='O retorno do Google falhou: '+errPt(e)+' Continue o cadastro de profissional com e-mail e senha, ou toque em Continuar com Google para tentar de novo.'},300);return}reabrirSeIntencao();renderLogin();setTimeout(function(){var el=$('vc-err');if(el)el.textContent='O retorno do Google falhou: '+errPt(e)+' Toque em Entrar com Google para tentar de novo, ou entre com e-mail e senha.'},300)});
 })();
-setTimeout(function(){if(!me&&authReady&&document.body.textContent.indexOf('Verificando sua conta')>=0&&!localStorage.getItem('vc-google-redirect')){renderLogin();var el=$('vc-err');if(el)el.textContent='Não consegui confirmar a conta. Toque em Entrar com Google de novo, ou entre com e-mail e senha.'}},10000);
+setTimeout(function(){if(!vcEhRotaCadastroProfissionais()&&!me&&authReady&&document.body.textContent.indexOf('Verificando sua conta')>=0&&!localStorage.getItem('vc-google-redirect')){renderLogin();var el=$('vc-err');if(el)el.textContent='Não consegui confirmar a conta. Toque em Entrar com Google de novo, ou entre com e-mail e senha.'}},10000);
 function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-pending-name')||''}catch(e){}body.innerHTML='<h3>Complete seu cadastro</h3><label>Nome</label><input id="vc-nome" value="'+esc(pending||me.displayName||'')+'"><label>Você é</label><select id="vc-tipo"><option value="cliente">Cliente</option><option value="profissional">Profissional (passa por aprovação)</option></select><div id="vc-pro-fields" style="display:none"><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro/base</label><input id="vc-bairro" placeholder="Ex.: Real Copagri"><button type="button" class="vc-sec" id="vc-pro-geo">📍 Usar meu GPS como base do profissional</button><p id="vc-pro-geo-msg"></p></div><button id="vc-save">Salvar</button><button class="vc-sec" id="vc-out">Sair</button>';
  $('vc-tipo').onchange=function(){$('vc-pro-fields').style.display=this.value==='profissional'?'block':'none'};var proPos=null;var pg=$('vc-pro-geo');if(pg)pg.onclick=function(){var m=$('vc-pro-geo-msg');if(!navigator.geolocation){if(m)m.textContent='GPS não disponível neste aparelho.';return}if(m)m.textContent='Pedindo permissão de localização… toque em Permitir.';navigator.geolocation.getCurrentPosition(function(p){proPos={lat:p.coords.latitude,lng:p.coords.longitude,precisao:Math.round(p.coords.accuracy||0)};if(m)m.textContent='✅ GPS da base capturado (precisão ±'+proPos.precisao+' m). Toque em Salvar.'},function(e){if(m)m.textContent=(e&&e.code===1?'❌ Localização negada. Permita Localização para este site nos ajustes do navegador e toque de novo.':'❌ GPS indisponível/demorou. Confira a localização do aparelho e toque de novo.')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
  $('vc-out').onclick=confirmarSair;
@@ -5015,15 +5021,23 @@ var VC_AUDIO_PAINEL_ADMIN='data:audio/mpeg;base64,SUQzBAAAAAAIKVRYWFgAAAAWAAADY2
    Documento, endereço completo e localização exata não ficam públicos:
    só cidade e bairro. O rewrite da Vercel entrega esta mesma página
    nessa URL (ver vercel.json proposto junto da entrega). */
-var vcCadastroProEnviando=false;
+var vcCadastroProEnviando=false;var vcCpValores=null;var vcCpConcluido=false;
+function vcCpCapturar(){try{if($('vc-cp-nome'))vcCpValores={nome:$('vc-cp-nome').value,cat:$('vc-cp-cat').value,cidade:$('vc-cp-cidade').value,bairro:$('vc-cp-bairro').value,disp:$('vc-cp-disp').value,tel:$('vc-cp-tel').value,email:$('vc-cp-email').value,aceite:!!($('vc-cp-aceite')&&$('vc-cp-aceite').checked)}}catch(e){}}
+function vcCpRestaurar(){if(!vcCpValores)return;try{if($('vc-cp-nome')&&vcCpValores.nome)$('vc-cp-nome').value=vcCpValores.nome;if($('vc-cp-cat')&&vcCpValores.cat)$('vc-cp-cat').value=vcCpValores.cat;if($('vc-cp-cidade')&&vcCpValores.cidade)$('vc-cp-cidade').value=vcCpValores.cidade;if($('vc-cp-bairro')&&vcCpValores.bairro)$('vc-cp-bairro').value=vcCpValores.bairro;if($('vc-cp-disp')&&vcCpValores.disp)$('vc-cp-disp').value=vcCpValores.disp;if($('vc-cp-tel')&&vcCpValores.tel)$('vc-cp-tel').value=vcCpValores.tel;if($('vc-cp-email')&&vcCpValores.email&&!$('vc-cp-email').readOnly)$('vc-cp-email').value=vcCpValores.email;if($('vc-cp-aceite'))$('vc-cp-aceite').checked=!!vcCpValores.aceite}catch(e){}}
 function vcEhRotaCadastroProfissionais(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais')return true;if(location.hash==='#cadastro_de_profissionais')return true;return /[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')}catch(e){return false}}
-function vcIrCadastroProfissionais(){if(location.protocol==='http:'||location.protocol==='https:'){location.href='/cadastro_de_profissionais';return}try{location.hash='#cadastro_de_profissionais'}catch(e){}document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';render()}
+function vcIrCadastroProfissionais(){if(location.protocol==='http:'||location.protocol==='https:'){location.href='/cadastro_de_profissionais';return}try{location.hash='#cadastro_de_profissionais'}catch(e){}try{document.documentElement.classList.add('vc-rota-cp')}catch(e){}document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';render()}
 function vcRenderCadastroProfissionaisSeNecessario(){
  if(!vcEhRotaCadastroProfissionais())return false;
+ vcCpCapturar();
  document.body.classList.add('vc-travado');var chat=$('vc-chat');if(chat)chat.style.display='flex';
  try{document.title='Cadastro de profissionais — Viana Construção'}catch(e){}
  if(vcCadastroProEnviando){body.innerHTML='<h3>👷 Cadastro de profissional</h3><p style="font-size:20px">Enviando seu cadastro… aguarde, não feche esta tela.</p>';return true}
- if(me&&myPro){renderPro();return true}
+ if(me&&myPro){
+  if(vcCpConcluido){renderPro();return true}
+  body.innerHTML='<h3>👷 Cadastro de profissional</h3><p style="font-size:20px;line-height:1.45">Você já entrou com uma conta de <b>profissional</b> ('+esc(me.email||'')+')'+(myPro.aprovado?'. Seu cadastro já está aprovado.':'. Seu cadastro está <b>aguardando aprovação</b> da equipe.')+'</p><div class="vc-row"><button id="vc-cp-painel" type="button">Ir para meu painel de profissional</button></div><div class="vc-row"><button class="vc-sec" id="vc-cp-sair" type="button">Sair e cadastrar outro profissional</button><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button></div><p class="vc-err" id="vc-err"></p>';
+  $('vc-cp-painel').onclick=function(){vcCpConcluido=true;renderPro()};
+  $('vc-cp-sair').onclick=confirmarSair;$('vc-cp-voltar').onclick=function(){location.href='/'};
+  return true}
  if(me&&myProfile&&myProfile.tipo==='cliente'&&!isAdmin()){
   body.innerHTML='<h3>👷 Cadastro de profissional</h3><p style="font-size:20px">Você já entrou com uma conta de <b>cliente</b> ('+esc(me.email||'')+'). Para se cadastrar como profissional, saia desta conta e faça o cadastro com seu e-mail e senha de profissional.</p><div class="vc-row"><button id="vc-cp-sair" type="button">Sair e cadastrar como profissional</button></div><div class="vc-row"><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button></div><p class="vc-err" id="vc-err"></p>';
   $('vc-cp-sair').onclick=confirmarSair;$('vc-cp-voltar').onclick=function(){location.href='/'};
@@ -5050,10 +5064,11 @@ function vcRenderCadastroProfissionaisSeNecessario(){
  +(me?'':'<div class="vc-row"><button class="vc-sec" id="vc-cp-google" type="button">Continuar com Google</button><button class="vc-sec" id="vc-cp-entrar" type="button">Já tenho conta — Entrar</button></div>')
  +'<div class="vc-row"><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button>'+(me?'<button class="vc-sec" id="vc-cp-sair" type="button">Sair da conta</button>':'')+'</div>'
  +'<p class="vc-err" id="vc-err"></p>';
+ vcCpRestaurar();
  function erroCp(msg){var el=$('vc-err');if(el){el.style.color='#c62828';el.textContent=msg}}
  $('vc-cp-voltar').onclick=function(){location.href='/'};
  var sairCp=$('vc-cp-sair');if(sairCp)sairCp.onclick=confirmarSair;
- var entrarCp=$('vc-cp-entrar');if(entrarCp)entrarCp.onclick=renderLogin;
+ var entrarCp=$('vc-cp-entrar');if(entrarCp)entrarCp.onclick=function(){vcCpSaidaExplicita=true;renderLogin()};
  var googleCp=$('vc-cp-google');if(googleCp)googleCp.onclick=function(){if(vcEntrando)return;vcEntrando=true;vcSaindo=false;var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});guardarIntencao();if(vcEhCelular()){vcGoogleRedirect(prov);return}busy(true);erroCp('Escolha sua conta do Google. Não feche esta tela.');auth.signInWithPopup(prov).then(function(cred){vcEntrando=false;busy(false);vcAposLogin(cred&&cred.user)}).catch(function(e){vcEntrando=false;busy(false);erroCp(errPt(e)+' Se continuar, cadastre com e-mail e senha.')})};
  $('vc-cp-enviar').onclick=function(){
   if(vcCadastroProEnviando)return;
@@ -5079,7 +5094,7 @@ function vcRenderCadastroProfissionaisSeNecessario(){
    var pro={nome:nome,foto:u.photoURL||'',categoria:cat,categorias:[cat],cidade:cidade,bairro:bairro,lat:pos?pos[0]:null,lng:pos?pos[1]:null,gpsBase:false,localAproximado:true,precisao:null,aprovado:false,statusManual:'disponivel',disponibilidade:disp,presenca:false,ultimoVisto:Date.now(),telefone:tel,origemCadastro:'rota-cadastro-profissionais',criadoEm:Date.now()};
    return db.ref('usuarios/'+u.uid).set(prof).then(function(){return db.ref('profissionais/'+u.uid).set(pro)}).then(function(){myProfile=prof;myPro=pro;me=u});
   }).then(function(){
-   clearTimeout(prazo);if(estourou)return;vcCadastroProEnviando=false;render();
+   clearTimeout(prazo);if(estourou)return;vcCadastroProEnviando=false;vcCpConcluido=true;render();
   }).catch(function(e){
    clearTimeout(prazo);if(estourou)return;vcCadastroProEnviando=false;render();
    erroCp((me?'Não consegui gravar seu cadastro de profissional agora: ':'Não consegui concluir o cadastro agora: ')+errPt(e)+' Confira os dados e tente de novo.');
