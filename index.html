@@ -8,10 +8,11 @@
 <meta name="description" content="Viana Construção — construção e reformas em Teresina/PI. Monte seu orçamento de mão de obra no Seu Pedido e receba o valor por escrito.">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viana Construção">
 <title>Viana Construção — Reforma e Construção | Inteligência em Obras — Teresina/PI</title>
-<script>/* Rota /cadastro_de_profissionais: marca antes de desenhar a pagina para
-   nao piscar home/calculadora nem oscilar ate a sessao responder. */
-(function(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais'||location.hash==='#cadastro_de_profissionais'||/[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')){document.documentElement.classList.add('vc-rota-cp');document.title='Cadastro de profissionais — Viana Construção'}}catch(e){}})();</script>
-<style>html.vc-rota-cp{background:#0a2242}html.vc-rota-cp body{overflow:hidden}html.vc-rota-cp body>*{visibility:hidden}html.vc-rota-cp #vc-chat,html.vc-rota-cp #vc-chat *{visibility:visible}html.vc-rota-cp #vc-chat{display:flex!important}html.vc-rota-cp #vc-chat-btn,html.vc-rota-cp #vc-nav{display:none!important}</style>
+<script>/* Rotas /cadastro_de_profissionais e /profissionais_disponiveis: marca
+   antes de desenhar a pagina para nao piscar home/calculadora nem oscilar
+   ate a sessao responder. */
+(function(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais'||location.hash==='#cadastro_de_profissionais'||/[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')){document.documentElement.classList.add('vc-rota-cp');document.title='Cadastro de profissionais — Viana Construção'}else if(p==='/profissionais_disponiveis'||location.hash==='#profissionais_disponiveis'||/[?&]profissionais_disponiveis=1(?:&|$)/.test(location.search||'')){document.documentElement.classList.add('vc-rota-pd');document.title='Profissionais disponíveis — Viana Construção'}}catch(e){}})();</script>
+<style>html.vc-rota-cp{background:#0a2242}html.vc-rota-cp body{overflow:hidden}html.vc-rota-cp body>*{visibility:hidden}html.vc-rota-cp #vc-chat,html.vc-rota-cp #vc-chat *{visibility:visible}html.vc-rota-cp #vc-chat{display:flex!important}html.vc-rota-cp #vc-chat-btn,html.vc-rota-cp #vc-nav{display:none!important}html.vc-rota-pd{background:#0a2242}html.vc-rota-pd body{overflow:hidden}html.vc-rota-pd body>*{visibility:hidden}html.vc-rota-pd #vc-mapa-filiais-tela,html.vc-rota-pd #vc-mapa-filiais-tela *{visibility:visible}html.vc-rota-pd #vc-chat-btn,html.vc-rota-pd #vc-nav{display:none!important}#vc-mapa-filiais-tela #vc-mf-filtro{min-height:44px;border-radius:999px;border:2px solid #ffd400;background:#fff;color:#0b2343;font-weight:800;padding:6px 10px;max-width:46vw}#vc-mapa-filiais-tela #vc-mf-aviso{margin:0 0 10px}#vc-mapa-filiais-tela #vc-mf-aviso .vc-pd-aviso{background:#fff8e1;border:2px solid #b58900;border-radius:14px;padding:12px;font-size:16px;line-height:1.4}#vc-mapa-filiais-tela #vc-mf-aviso .vc-pd-info{background:#eef4fb;border:1px solid #c9d9ec;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.4}#vc-mapa-filiais-tela #vc-mf-aviso button{min-height:50px;width:100%;margin-top:8px;font-size:16px}</style>
 <!-- Página autocontida: sem fontes nem arquivos externos, para o HTML
      funcionar sozinho no celular (file://), mesmo sem internet. -->
 <style>
@@ -2061,12 +2062,12 @@ function vcMesclarEquipeAdmin(dbPros){var equipe=vcEquipePadrao().map(function(f
 var app=firebase.initializeApp(CFG,'vianaChat'),auth=app.auth(),db=app.database();
 var me=null,myProfile=null,myPro=null,clientPos=null,clientPosExato=false,clientPosPrecisao=null,currentPedido=null,msgRef=null,heartbeat=null,authReady=false,vcSaindo=false,vcEntrando=false,vcAuthSeq=0;
 var vcPersistencia=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
-function guardarIntencao(){var i={chat:true,cat:($('vc-cat')||{}).value||'',bairro:($('vc-bairro')||{}).value||'',quando:Date.now(),retorno:location.origin+location.pathname+'#chat'};try{localStorage.setItem('vc-intencao',JSON.stringify(i));sessionStorage.setItem('vc-intencao',JSON.stringify(i))}catch(e){}try{history.replaceState(null,'',location.pathname+'#chat')}catch(e){}}
+function guardarIntencao(){var i={chat:true,cat:($('vc-cat')||{}).value||'',bairro:($('vc-bairro')||{}).value||'',quando:Date.now(),retorno:location.origin+location.pathname+'#chat'};try{localStorage.setItem('vc-intencao',JSON.stringify(i));sessionStorage.setItem('vc-intencao',JSON.stringify(i))}catch(e){}try{if(!vcEhRotaProfissionaisDisponiveis())history.replaceState(null,'',location.pathname+'#chat')}catch(e){}}
 function limparIntencao(){try{localStorage.removeItem('vc-intencao');sessionStorage.removeItem('vc-intencao');localStorage.removeItem('vc-google-redirect');sessionStorage.removeItem('vc-google-redirect')}catch(e){}}
 function vcAposLogin(u){if(!u)return;var seq=++vcAuthSeq;authReady=true;me=u;vcSaindo=false;vcEntrando=false;reabrirSeIntencao();limparIntencao();db.ref('usuarios/'+u.uid).once('value').then(function(sn){if(seq!==vcAuthSeq||!me||me.uid!==u.uid)return null;myProfile=sn.val();return db.ref('profissionais/'+u.uid).once('value')}).then(function(sn){if(!sn||seq!==vcAuthSeq||!me||me.uid!==u.uid)return;myPro=sn.val();if(myPro&&myPro.aprovado)startPresence();render()}).catch(function(){if(seq===vcAuthSeq&&me&&me.uid===u.uid)render()})}
-function sairLimpo(){vcAuthSeq++;vcSaindo=true;vcEntrando=false;stopPresence();try{if(msgRef)msgRef.off()}catch(e){}msgRef=null;currentPedido=null;clientPos=null;clientPosExato=false;clientPosPrecisao=null;myProfile=null;myPro=null;limparIntencao();try{sessionStorage.removeItem('vc-pending-name')}catch(e){}try{if(location.hash==='#chat')history.replaceState(null,'',location.pathname+location.search)}catch(e){}body.innerHTML='<h3>Saindo…</h3>';vcPersistencia.then(function(){return auth.signOut()}).then(function(){me=null;myProfile=null;myPro=null;vcSaindo=false;vcEntrando=false;if(vcEhRotaCadastroProfissionais())render();else renderLogin();var el=$('vc-err');if(el){el.style.color='#087f23';el.textContent='Você saiu. Entre de novo com a mesma conta quando quiser.'}}).catch(function(e){vcSaindo=false;if(vcEhRotaCadastroProfissionais())render();else renderLogin();var el=$('vc-err');if(el)el.textContent='Não consegui sair agora: '+errPt(e)})}
+function sairLimpo(){vcAuthSeq++;vcSaindo=true;vcEntrando=false;stopPresence();try{if(msgRef)msgRef.off()}catch(e){}msgRef=null;currentPedido=null;clientPos=null;clientPosExato=false;clientPosPrecisao=null;myProfile=null;myPro=null;limparIntencao();try{sessionStorage.removeItem('vc-pending-name')}catch(e){}try{if(location.hash==='#chat')history.replaceState(null,'',location.pathname+location.search)}catch(e){}body.innerHTML='<h3>Saindo…</h3>';vcPersistencia.then(function(){return auth.signOut()}).then(function(){me=null;myProfile=null;myPro=null;vcSaindo=false;vcEntrando=false;if(vcEhRotaCadastroProfissionais()||vcEhRotaProfissionaisDisponiveis())render();else renderLogin();var el=$('vc-err');if(el){el.style.color='#087f23';el.textContent='Você saiu. Entre de novo com a mesma conta quando quiser.'}}).catch(function(e){vcSaindo=false;if(vcEhRotaCadastroProfissionais()||vcEhRotaProfissionaisDisponiveis())render();else renderLogin();var el=$('vc-err');if(el)el.textContent='Não consegui sair agora: '+errPt(e)})}
 function lerIntencao(){try{return JSON.parse(localStorage.getItem('vc-intencao')||sessionStorage.getItem('vc-intencao')||'null')}catch(e){return null}}
-function reabrirSeIntencao(){var i=lerIntencao();if((i&&i.chat&&Date.now()-i.quando<86400000)||location.hash==='#chat'){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';return true}return false}
+function reabrirSeIntencao(){if(vcEhRotaProfissionaisDisponiveis())return false;var i=lerIntencao();if((i&&i.chat&&Date.now()-i.quando<86400000)||location.hash==='#chat'){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';return true}return false}
 function dentroDeApp(){return /FBAN|FBAV|Instagram|Meta|Messenger|WhatsApp/i.test(navigator.userAgent||'')}
 function vcEhCelular(){var ua=navigator.userAgent||'';return /Android|iPhone|iPad|iPod|Mobile/i.test(ua)||dentroDeApp()||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(screen.width||9999,screen.height||9999)<900)}
 function vcMarcarRedirectGoogle(){guardarIntencao();try{localStorage.setItem('vc-google-redirect',String(Date.now()));sessionStorage.setItem('vc-google-redirect',String(Date.now()))}catch(e){}}
@@ -2075,7 +2076,7 @@ function vcGoogleRedirect(prov){vcMarcarRedirectGoogle();busy(true);var g=$('vc-
     navegador pode fechar/bloquear (erro visto pelo gerente). */
  return auth.signInWithRedirect(prov).catch(function(e){vcEntrando=false;busy(false);limparIntencao();var g2=$('vc-google');if(g2)g2.textContent='Entrar com Google — tentar de novo';var el2=$('vc-err');if(el2)el2.textContent='Não consegui abrir o Google: '+errPt(e)+' Toque de novo ou entre com e-mail e senha.'})}
 var $=function(id){return document.getElementById(id)};
-var body=$('vc-body'); function vcEhRotaCadastroProfissionais(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais')return true;if(location.hash==='#cadastro_de_profissionais')return true;return /[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')}catch(e){return false}} var vcCpSaidaExplicita=false;
+var body=$('vc-body'); function vcEhRotaCadastroProfissionais(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais')return true;if(location.hash==='#cadastro_de_profissionais')return true;return /[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')}catch(e){return false}} function vcEhRotaProfissionaisDisponiveis(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/profissionais_disponiveis')return true;if(location.hash==='#profissionais_disponiveis')return true;return /[?&]profissionais_disponiveis=1(?:&|$)/.test(location.search||'')}catch(e){return false}} var vcCpSaidaExplicita=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function isAdmin(){return me&&me.email===ADMIN_EMAIL}
 function distKm(a,b){if(!a||!b)return null;var R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
@@ -2485,7 +2486,7 @@ function vcEfetivoPublico(d){
 })();
 if(vcConviteDaUrl()||vcEhRotaCadastroProfissionais()){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex'}
 $('vc-chat-btn').onclick=function(){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';if(!(currentPedido&&$('vc-wa')))render()};
-$('vc-close').onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()});if(vcEhRotaCadastroProfissionais()&&location.pathname.replace(/\/+$/,'')==='/cadastro_de_profissionais'){location.href='/';return}$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
+$('vc-close').onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()});if(vcEhRotaCadastroProfissionais()&&location.pathname.replace(/\/+$/,'')==='/cadastro_de_profissionais'){location.href='/';return}if(vcEhRotaProfissionaisDisponiveis()){$('vc-chat').style.display='none';render();return}$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
 auth.onAuthStateChanged(function(u){if(u&&me&&u.uid===me.uid&&currentPedido&&$('vc-wa'))return;var seq=++vcAuthSeq;authReady=true;me=u;myProfile=null;myPro=null;stopPresence();if(u){vcSaindo=false;vcEntrando=false;reabrirSeIntencao();limparIntencao()}if(!u){currentPedido=null;vcEntrando=false;if(vcSaindo)return;render();return}
  db.ref('usuarios/'+u.uid).once('value').then(function(s){if(seq!==vcAuthSeq||!me||me.uid!==u.uid)return null;myProfile=s.val();return db.ref('profissionais/'+u.uid).once('value')}).then(function(s){if(!s||seq!==vcAuthSeq||!me||me.uid!==u.uid)return;myPro=s.val();if(myPro&&myPro.aprovado)startPresence();render()}).catch(function(){if(seq===vcAuthSeq&&me&&me.uid===u.uid)render()})});
 function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.update({presenca:true,ultimoVisto:Date.now()});r.onDisconnect().update({presenca:false,ultimoVisto:Date.now()});
@@ -2493,7 +2494,7 @@ function startPresence(){if(!me)return;var r=db.ref('profissionais/'+me.uid);r.u
 function stopPresence(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(me&&myPro)db.ref('profissionais/'+me.uid).update({presenca:false,ultimoVisto:Date.now()})}
 window.addEventListener('beforeunload',stopPresence);
 function stopAudios(){pararOrientacao();Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()})}
-function vcNav(t){if(t==='inicio'){var c=document.getElementById('vc-chat');if(c)c.style.display='none';window.scrollTo({top:0,behavior:'smooth'})}else if(t==='conversas'){if(me)meusPedidos();else render()}else{if(me)renderDados();else render()}} window.vcNav=vcNav; function render(){stopAudios();if(vcEhRotaCadastroProfissionais()){var _nv=$('vc-nav');if(_nv)_nv.remove();if(typeof vcRenderCadastroProfissionaisSeNecessario==='function')return vcRenderCadastroProfissionaisSeNecessario();return}setTimeout(function(){if(me&&!$('vc-nav')&&!vcEhRotaCadastroProfissionais()){var n=document.createElement('div');n.id='vc-nav';n.innerHTML='<button onclick="vcNav(\'inicio\')">🏠 Início</button><button onclick="vcNav(\'conversas\')">💬 Conversas</button><button onclick="vcNav(\'perfil\')">👤 Perfil</button>';body.appendChild(n)}},50);var sub=$('vc-sub');if(sub)sub.style.display=me?'none':'block';if(!authReady){body.innerHTML='<h3>Verificando sua conta…</h3>';return}if(vcRenderLinkVisitaSeNecessario())return;if(vcRenderConviteSeNecessario())return;if(!me)return renderLogin();if(isAdmin())return renderAdmin();if(!myProfile)return renderProfile();if(myPro)return renderPro();renderClient()}
+function vcNav(t){if(t==='inicio'){var c=document.getElementById('vc-chat');if(c)c.style.display='none';window.scrollTo({top:0,behavior:'smooth'})}else if(t==='conversas'){if(me)meusPedidos();else render()}else{if(me)renderDados();else render()}} window.vcNav=vcNav; function render(){stopAudios();if(vcEhRotaCadastroProfissionais()){var _nv=$('vc-nav');if(_nv)_nv.remove();if(typeof vcRenderCadastroProfissionaisSeNecessario==='function')return vcRenderCadastroProfissionaisSeNecessario();return}if(vcEhRotaProfissionaisDisponiveis()){var _nv2=$('vc-nav');if(_nv2)_nv2.remove();if(typeof vcRenderProfissionaisDisponiveisSeNecessario==='function')return vcRenderProfissionaisDisponiveisSeNecessario();return}setTimeout(function(){if(me&&!$('vc-nav')&&!vcEhRotaCadastroProfissionais()&&!vcEhRotaProfissionaisDisponiveis()){var n=document.createElement('div');n.id='vc-nav';n.innerHTML='<button onclick="vcNav(\'inicio\')">🏠 Início</button><button onclick="vcNav(\'conversas\')">💬 Conversas</button><button onclick="vcNav(\'perfil\')">👤 Perfil</button>';body.appendChild(n)}},50);var sub=$('vc-sub');if(sub)sub.style.display=me?'none':'block';if(!authReady){body.innerHTML='<h3>Verificando sua conta…</h3>';return}if(vcRenderLinkVisitaSeNecessario())return;if(vcRenderConviteSeNecessario())return;if(!me)return renderLogin();if(isAdmin())return renderAdmin();if(!myProfile)return renderProfile();if(myPro)return renderPro();renderClient()}
 function errPt(e){var c=(e&&e.code)||'';
  if(c.indexOf('email-already-in-use')>=0)return 'Este e-mail já tem conta. Toque em Entrar ou em Esqueci minha senha.';
  if(c.indexOf('weak-password')>=0)return 'Senha fraca. Use pelo menos 6 caracteres, com letras e números.';
@@ -2576,9 +2577,9 @@ function gerarContrato(id,ped){Promise.all([dadosDe(ped.clienteUid),dadosDe(ped.
  db.ref('pedidos/'+id).update({contratoVersao:versao,contratoGeradoEm:Date.now()});
  alert('Contrato versão '+versao+' gerado para imprimir. Depois de assinado, envie a foto ou PDF da via assinada na conversa.')})}
 
-function renderLogin(){if(vcEhRotaCadastroProfissionais()&&!vcCpSaidaExplicita){render();return}vcCpSaidaExplicita=false;body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button></div><div class="vc-row"><button class="vc-sec" id="vc-gocadastropro" type="button">👷 Sou profissional — fazer cadastro</button></div><div class="vc-row"><button class="vc-sec" id="vc-gosignup">Criar conta</button><button class="vc-sec" id="vc-forgot">Esqueci minha senha</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
+function renderLogin(){if((vcEhRotaCadastroProfissionais()||vcEhRotaProfissionaisDisponiveis())&&!vcCpSaidaExplicita){render();return}vcCpSaidaExplicita=false;body.innerHTML='<h3>Entrar</h3>'+audioBtn('login')+'<label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha</label><input id="vc-pass" type="password" autocomplete="current-password"><div class="vc-row"><button id="vc-login">Entrar</button><button class="vc-sec" id="vc-google">Entrar com Google</button></div><div class="vc-row"><button class="vc-sec" id="vc-gocadastropro" type="button">👷 Sou profissional — fazer cadastro</button></div><div class="vc-row"><button class="vc-sec" id="vc-gosignup">Criar conta</button><button class="vc-sec" id="vc-forgot">Esqueci minha senha</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
  function err(e){busy(false);$('vc-err').textContent=errPt(e)}
- $('vc-back').onclick=function(){if(vcEhRotaCadastroProfissionais()&&location.pathname.replace(/\/+$/,'')==='/cadastro_de_profissionais'){location.href='/';return}$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
+ $('vc-back').onclick=function(){if(vcEhRotaCadastroProfissionais()&&location.pathname.replace(/\/+$/,'')==='/cadastro_de_profissionais'){location.href='/';return}if(vcEhRotaProfissionaisDisponiveis()){$('vc-chat').style.display='none';render();return}$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
  var _gcp=$('vc-gocadastropro');if(_gcp)_gcp.onclick=vcIrCadastroProfissionais;
  $('vc-gosignup').onclick=function(){vcCpSaidaExplicita=true;renderSignup()};
  $('vc-login').onclick=function(){if(vcEntrando)return;vcEntrando=true;busy(true);$('vc-err').textContent='Entrando… aguarde.';setTimeout(function(){if(vcEntrando&&!me){vcEntrando=false;busy(false);var el=$('vc-err');if(el)el.textContent='Demorou para entrar. Confira a internet e toque em Entrar de novo.'}},20000);vcPersistencia.then(function(){return auth.signInWithEmailAndPassword($('vc-email').value.trim(),$('vc-pass').value)}).then(function(){vcEntrando=false;if(me)render()}).catch(function(e){vcEntrando=false;err(e)})};
@@ -2599,7 +2600,7 @@ function renderLogin(){if(vcEhRotaCadastroProfissionais()&&!vcCpSaidaExplicita){
     var el=$('vc-err');el.innerHTML=errPt(e)+' <button type="button" id="vc-google-redirect" style="width:100%;min-height:52px;margin-top:8px">Continuar com Google nesta página</button>';
     var rb=$('vc-google-redirect');if(rb)rb.onclick=function(){if(vcEntrando)return;vcEntrando=true;rb.disabled=true;rb.textContent='Abrindo o Google…';vcGoogleRedirect(prov)};return}
    var g=$('vc-google');if(g)g.textContent='Entrar com Google — tentar de novo';var el2=$('vc-err');if(el2)el2.textContent=errPt(e)+' Se continuar, entre com e-mail e senha.'})}}
-function renderSignup(){if(vcEhRotaCadastroProfissionais()&&!vcCpSaidaExplicita){render();return}vcCpSaidaExplicita=false;body.innerHTML='<h3>Criar conta</h3>'+audioBtn('cadastro')+'<label>Nome completo</label><input id="vc-nome" autocomplete="name"><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha (mínimo 6 caracteres)</label><input id="vc-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-pass2" type="password" autocomplete="new-password"><label style="font-weight:400"><input type="checkbox" id="vc-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o profissional.</label><div class="vc-row"><button id="vc-signup">Criar conta</button><button class="vc-sec" id="vc-gologin">Já tenho conta — Entrar</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
+function renderSignup(){if((vcEhRotaCadastroProfissionais()||vcEhRotaProfissionaisDisponiveis())&&!vcCpSaidaExplicita){render();return}vcCpSaidaExplicita=false;body.innerHTML='<h3>Criar conta</h3>'+audioBtn('cadastro')+'<label>Nome completo</label><input id="vc-nome" autocomplete="name"><label>E-mail</label><input id="vc-email" type="email" autocomplete="email"><label>Senha (mínimo 6 caracteres)</label><input id="vc-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-pass2" type="password" autocomplete="new-password"><label style="font-weight:400"><input type="checkbox" id="vc-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o profissional.</label><div class="vc-row"><button id="vc-signup">Criar conta</button><button class="vc-sec" id="vc-gologin">Já tenho conta — Entrar</button><button class="vc-sec" id="vc-back">Voltar</button></div><p class="vc-err" id="vc-err"></p>';
  $('vc-back').onclick=function(){vcCpSaidaExplicita=true;renderLogin()};$('vc-gologin').onclick=function(){vcCpSaidaExplicita=true;renderLogin()};
  $('vc-signup').onclick=function(){var nome=$('vc-nome').value.trim(),em=$('vc-email').value.trim(),p1=$('vc-pass').value,p2=$('vc-pass2').value;
   if(!nome){$('vc-err').textContent='Informe seu nome.';return}
@@ -2623,11 +2624,11 @@ if((lerIntencao()||location.hash==='#chat')&&!vcEhRotaCadastroProfissionais()){r
   var tentativas=0;var timer=setInterval(function(){tentativas++;
    if(me){clearInterval(timer);confirmar(me);return}
    if(auth.currentUser){clearInterval(timer);confirmar(auth.currentUser);return}
-   if(tentativas>=24){clearInterval(timer);if(resolvido||me)return;limparIntencao();if(vcEhRotaCadastroProfissionais()){render();var elr=$('vc-err');if(elr)elr.textContent='O Google voltou sem confirmar a conta neste navegador. Continue o cadastro de profissional com e-mail e senha, ou toque em Continuar com Google de novo.';return}reabrirSeIntencao();renderLogin();var el=$('vc-err');if(el)el.textContent='O Google voltou sem confirmar a conta neste navegador. Toque em Entrar com Google de novo e escolha a mesma conta, ou entre com e-mail e senha.'}
+   if(tentativas>=24){clearInterval(timer);if(resolvido||me)return;limparIntencao();if(vcEhRotaCadastroProfissionais()){render();var elr=$('vc-err');if(elr)elr.textContent='O Google voltou sem confirmar a conta neste navegador. Continue o cadastro de profissional com e-mail e senha, ou toque em Continuar com Google de novo.';return}if(vcEhRotaProfissionaisDisponiveis()){render();var stpd=document.getElementById('vc-mf-status');if(stpd)stpd.textContent='O Google voltou sem confirmar a conta. Toque em Entrar no mapa e tente de novo.';return}reabrirSeIntencao();renderLogin();var el=$('vc-err');if(el)el.textContent='O Google voltou sem confirmar a conta neste navegador. Toque em Entrar com Google de novo e escolha a mesma conta, ou entre com e-mail e senha.'}
   },500);
  }).catch(function(e){if(me||auth.currentUser){confirmar(me||auth.currentUser);return}limparIntencao();if(vcEhRotaCadastroProfissionais()){render();setTimeout(function(){var elr=$('vc-err');if(elr)elr.textContent='O retorno do Google falhou: '+errPt(e)+' Continue o cadastro de profissional com e-mail e senha, ou toque em Continuar com Google para tentar de novo.'},300);return}reabrirSeIntencao();renderLogin();setTimeout(function(){var el=$('vc-err');if(el)el.textContent='O retorno do Google falhou: '+errPt(e)+' Toque em Entrar com Google para tentar de novo, ou entre com e-mail e senha.'},300)});
 })();
-setTimeout(function(){if(!vcEhRotaCadastroProfissionais()&&!me&&authReady&&document.body.textContent.indexOf('Verificando sua conta')>=0&&!localStorage.getItem('vc-google-redirect')){renderLogin();var el=$('vc-err');if(el)el.textContent='Não consegui confirmar a conta. Toque em Entrar com Google de novo, ou entre com e-mail e senha.'}},10000);
+setTimeout(function(){if(!vcEhRotaCadastroProfissionais()&&!vcEhRotaProfissionaisDisponiveis()&&!me&&authReady&&document.body.textContent.indexOf('Verificando sua conta')>=0&&!localStorage.getItem('vc-google-redirect')){renderLogin();var el=$('vc-err');if(el)el.textContent='Não consegui confirmar a conta. Toque em Entrar com Google de novo, ou entre com e-mail e senha.'}},10000);
 function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-pending-name')||''}catch(e){}body.innerHTML='<h3>Complete seu cadastro</h3><label>Nome</label><input id="vc-nome" value="'+esc(pending||me.displayName||'')+'"><label>Você é</label><select id="vc-tipo"><option value="cliente">Cliente</option><option value="profissional">Profissional (passa por aprovação)</option></select><div id="vc-pro-fields" style="display:none"><label>Categoria</label><select id="vc-cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><label>Cidade</label><input id="vc-cidade" value="Teresina"><label>Bairro/base</label><input id="vc-bairro" placeholder="Ex.: Real Copagri"><button type="button" class="vc-sec" id="vc-pro-geo">📍 Usar meu GPS como base do profissional</button><p id="vc-pro-geo-msg"></p></div><button id="vc-save">Salvar</button><button class="vc-sec" id="vc-out">Sair</button>';
  $('vc-tipo').onchange=function(){$('vc-pro-fields').style.display=this.value==='profissional'?'block':'none'};var proPos=null;var pg=$('vc-pro-geo');if(pg)pg.onclick=function(){var m=$('vc-pro-geo-msg');if(!navigator.geolocation){if(m)m.textContent='GPS não disponível neste aparelho.';return}if(m)m.textContent='Pedindo permissão de localização… toque em Permitir.';navigator.geolocation.getCurrentPosition(function(p){proPos={lat:p.coords.latitude,lng:p.coords.longitude,precisao:Math.round(p.coords.accuracy||0)};if(m)m.textContent='✅ GPS da base capturado (precisão ±'+proPos.precisao+' m). Toque em Salvar.'},function(e){if(m)m.textContent=(e&&e.code===1?'❌ Localização negada. Permita Localização para este site nos ajustes do navegador e toque de novo.':'❌ GPS indisponível/demorou. Confira a localização do aparelho e toque de novo.')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
  $('vc-out').onclick=confirmarSair;
@@ -3720,12 +3721,124 @@ function buscar(tentativa){tentativa=tentativa||0;var catEl=$('vc-cat'),cidEl=$(
   mostra(filiaisDaCategoria(),'A lista do banco demorou, mas os profissionais da Viana já estão aqui embaixo.');
  })}
 
-function abrirMapaFiliais(cat,cidade,bairro,alvoInfo){
+function vcMapaPedir(el,f,cat,cidade,bairro){
+ if(el&&el._todos&&!me){
+  try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:f.uid||'',nome:f.nome,categoria:f.categoria,quando:Date.now()}))}catch(e){}
+  vcMapaAvisoAtualiza(el);
+  var card=el.querySelector('#vc-mu-card');if(card){card.classList.remove('recolhida');card.scrollTop=0}
+  var st=el.querySelector('#vc-mf-status');if(st)st.textContent='Entre ou crie sua conta para pedir orçamento com '+f.nome;
+  return;
+ }
+ if(el&&el._todos&&me&&(isAdmin()||myPro)){
+  var card2=el.querySelector('#vc-mu-card');
+  var aviso=el.querySelector('#vc-mf-aviso');
+  if(aviso)aviso.innerHTML='<div class="vc-pd-aviso">Você está logado como <b>'+(isAdmin()?'administrador':'profissional')+'</b>, então esta tela está em conferência. O pedido de orçamento é feito pela conta do cliente.</div>';
+  if(card2){card2.classList.remove('recolhida');card2.scrollTop=0}
+  return;
+ }
+ if(el)el.style.display='none';
+ try{document.documentElement.classList.remove('vc-rota-pd')}catch(e){}
+ document.body.classList.add('vc-travado');var chat=$('vc-chat');if(chat)chat.style.display='flex';
+ var catPedido=(el&&el._todos&&el._filtro&&el._filtro!=='Todas')?el._filtro:(cat&&cat!=='Todas'?cat:f.categoria);
+ criarPedido(Object.assign({},f),catPedido,cidade||f.cidade||'Teresina',bairro||'');
+}
+function vcMapaListaAtual(el){
+ var filtro=(el&&el._filtro)||'Todas';
+ var base=FILIAIS.map(function(f){return Object.assign({},f,{cidade:f.cidade||'Teresina',aproximado:true})});
+ var extras=(el&&el._extras)||[];
+ var vistos={},lista=[];
+ base.concat(extras).forEach(function(f){
+  if(!f||f.lat==null||f.lng==null)return;
+  var chave=f.uid||f.nome;if(vistos[chave])return;vistos[chave]=1;
+  if(filtro!=='Todas'&&!(f.categoria===filtro||(f.categorias&&f.categorias.indexOf(filtro)>=0)))return;
+  lista.push(f)});
+ return lista;
+}
+function vcMapaAvisoAtualiza(el){
+ if(!el||!el._todos)return;
+ var box=el.querySelector('#vc-mf-aviso');if(!box)return;
+ var lista=vcMapaListaAtual(el);
+ var st=el.querySelector('#vc-mf-status');
+ if(!me){
+  box.innerHTML='<div class="vc-pd-aviso"><b>Você está vendo a equipe Viana Construção no mapa.</b><br>Entre ou crie sua conta para ver <b>todos os profissionais aprovados</b> e pedir orçamento. Depois de entrar, você volta para este mapa.'
+   +'<button id="vc-mf-entrar" type="button">Entrar</button>'
+   +'<button id="vc-mf-criar" type="button">Criar conta</button></div>';
+  if(st)st.textContent=lista.length+' profissionais no mapa — toque num nome';
+ }else if(el._extrasErro){
+  box.innerHTML='<div class="vc-pd-aviso"><b>Não consegui carregar todos os profissionais agora.</b><br>A equipe Viana Construção já está no mapa aqui embaixo. Confira a internet e tente de novo.'
+   +'<button id="vc-mf-retry" type="button">Tentar de novo</button></div>';
+  if(st)st.textContent=lista.length+' profissionais no mapa — toque num nome';
+ }else{
+  box.innerHTML='<div class="vc-pd-info"><b>'+lista.length+' profissionais no mapa</b>'+(el._filtro&&el._filtro!=='Todas'?(' de '+esc(el._filtro)):'')+' em Teresina/PI. Toque num profissional para ver a especialidade, o bairro e pedir orçamento. Ponto aproximado do bairro; localização exata só depois do aceite, com consentimento.</div>';
+  if(st)st.textContent=lista.length+' profissionais disponíveis — toque num nome';
+ }
+ var be=box.querySelector('#vc-mf-entrar');if(be)be.onclick=function(){vcMapaEntrarExplicito(false)};
+ var bc=box.querySelector('#vc-mf-criar');if(bc)bc.onclick=function(){vcMapaEntrarExplicito(true)};
+ var br=box.querySelector('#vc-mf-retry');if(br)br.onclick=function(){el._extrasErro=false;el._uidExtras=null;vcMapaCarregaExtras(el,true)};
+}
+function vcMapaEntrarExplicito(criar){
+ /* Acao explicita da pessoa: sai do mapa para entrar/criar conta e,
+    ao concluir, o render() da rota reabre o mapa de todos. */
+ try{localStorage.setItem('vc-intencao-mapa-todos',String(Date.now()))}catch(e){}
+ var el=document.getElementById('vc-mapa-filiais-tela');if(el)el.style.display='none';
+ try{document.documentElement.classList.remove('vc-rota-pd')}catch(e){}
+ document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';
+ vcCpSaidaExplicita=true;
+ if(criar)renderSignup();else renderLogin();
+}
+function vcMapaCarregaExtras(el,forcar){
+ if(!el||!el._todos)return;
+ var uidAtual=me?me.uid:'anon';
+ if(!forcar&&el._uidExtras===uidAtual)return;
+ el._uidExtras=uidAtual;el._extrasErro=false;
+ if(!me){el._extras=[];vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();return}
+ if(el._carregandoExtras)return;el._carregandoExtras=true;
+ var leitura;try{leitura=db.ref('profissionais').once('value')}catch(e){leitura=Promise.reject(e)}
+ var limite=new Promise(function(_,rej){setTimeout(function(){rej(new Error('tempo-esgotado'))},8000)});
+ Promise.race([leitura,limite]).then(function(snap){
+  el._carregandoExtras=false;
+  if(el._uidExtras!==uidAtual)return;
+  var arr=[];
+  snap.forEach(function(c){
+   var pr=c.val()||{};pr.uid=c.key;
+   if(!pr.aprovado||pr.excluido||pr.filial||vcEhTestePro(pr)||c.key===ADMIN_UID)return;
+   try{if(vcOculto('profissionais',c.key))return}catch(e){}
+   var pos=null;
+   if(pr.bairro&&BAIRROS[pr.bairro])pos=BAIRROS[pr.bairro];
+   else if(pr.lat!=null&&pr.lng!=null&&!pr.gpsBase)pos=[Number(pr.lat),Number(pr.lng)];
+   if(!pos)return; /* sem ponto aproximado publico, nao expoe GPS exato */
+   arr.push({uid:c.key,nome:vcNomeLimpo(pr.nome,pr.categoria||'Profissional'),
+    categoria:pr.categoria||'Profissional',categorias:pr.categorias||(pr.categoria?[pr.categoria]:[]),
+    servicos:pr.descricaoServicos||pr.servicos||'',descricaoServicos:pr.descricaoServicos||'',
+    qualificacoes:pr.qualificacoes||'',especialidade:pr.especialidade||'',crea:pr.crea||'',areaAtendimento:pr.areaAtendimento||'',
+    bairro:pr.bairro||'',cidade:pr.cidade||'Teresina',lat:pos[0],lng:pos[1],aproximado:true,
+    foto:vcFotoDe(pr),presenca:!!pr.presenca,statusManual:pr.statusManual||'disponivel',ultimoVisto:pr.ultimoVisto,
+    galeria:pr.galeria,videos:pr.videos});
+  });
+  el._extras=arr;el._extrasErro=false;
+  vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();
+ }).catch(function(){
+  el._carregandoExtras=false;
+  if(el._uidExtras!==uidAtual)return;
+  el._extras=[];el._extrasErro=true;
+  vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();
+ });
+}
+function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
  var el=document.getElementById('vc-mapa-filiais-tela');
  if(!el){el=document.createElement('div');el.id='vc-mapa-filiais-tela';el.style.cssText='position:fixed;inset:0;z-index:99998;background:#0b2343;display:none;flex-direction:column';el.style.position='fixed';
-  el.innerHTML='<div id="vc-mu-top"><div><b>Viana Construção</b><span id="vc-mf-status">Profissionais no mapa — toque num nome</span></div><button id="vc-voz-mapa" type="button" style="min-height:52px">🔊 Ouvir orientação</button><button id="vc-mf-fechar" type="button">Voltar</button></div><div id="vc-mf-map" style="flex:1;min-height:300px;background:#e8eef5"></div><button class="vc-centrar ativo" id="vc-mf-centrar" type="button" aria-pressed="true" title="Centralizar nos profissionais — toque de novo para liberar" aria-label="Centralizar nos profissionais">◎<span>Centralizar</span></button><div id="vc-mu-card"><div id="vc-mf-card"><b>Profissionais em Teresina</b><br><span>Toque em um profissional no mapa para ver o que ele trabalha e pedir orçamento. O pedido chega direto ao escritório.</span>'+'</div></div>';
+  el.innerHTML='<div id="vc-mu-top"><div><b id="vc-mf-titulo">Viana Construção</b><span id="vc-mf-status">Profissionais no mapa — toque num nome</span></div><select id="vc-mf-filtro" aria-label="Filtrar por profissão" style="display:none"></select><button id="vc-voz-mapa" type="button" style="min-height:52px">🔊 Ouvir orientação</button><button id="vc-mf-fechar" type="button">Voltar</button></div><div id="vc-mf-map" style="flex:1;min-height:300px;background:#e8eef5"></div><button class="vc-centrar ativo" id="vc-mf-centrar" type="button" aria-pressed="true" title="Centralizar nos profissionais — toque de novo para liberar" aria-label="Centralizar nos profissionais">◎<span>Centralizar</span></button><div id="vc-mu-card"><div id="vc-mf-aviso"></div><div id="vc-mf-card"><b>Profissionais em Teresina</b><br><span>Toque em um profissional no mapa para ver o que ele trabalha e pedir orçamento. O pedido chega direto ao escritório.</span></div></div>';
   document.body.appendChild(el);
-  document.getElementById('vc-mf-fechar').onclick=function(){el.style.display='none'};vcLigaAlca(el.querySelector('#vc-mu-card'));el._seguindo=true;el._alvo=null;var bmf=document.getElementById('vc-mf-centrar');if(bmf)bmf.onclick=function(){el._seguindo=!el._seguindo;this.classList.toggle('ativo',el._seguindo);this.setAttribute('aria-pressed',el._seguindo?'true':'false');this.title=el._seguindo?'Seguindo — toque para liberar o mapa':'Centralizar nos profissionais';var st=document.getElementById('vc-mf-status');if(el._seguindo&&el._map&&window.L){if(el._alvo)el._map.setView([el._alvo.lat,el._alvo.lng],Math.max(el._map.getZoom(),14));else try{el._map.fitBounds(L.latLngBounds(FILIAIS.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){}if(st)st.textContent=el._alvo?('Centralizado em '+el._alvo.nome+' — toque ◎ para liberar'):'Profissionais centralizados — toque ◎ para liberar'}else if(st)st.textContent='Mapa liberado — arraste à vontade; toque ◎ para centralizar'};var vm=document.getElementById('vc-voz-mapa');if(vm)vm.onclick=function(){tocarOrientacao('mapa',vm)};}
+  document.getElementById('vc-mf-fechar').onclick=function(){if(el._todos&&location.pathname.replace(/\/+$/,'')==='/profissionais_disponiveis'){location.href='/';return}if(el._todos&&vcEhRotaProfissionaisDisponiveis()){try{document.documentElement.classList.remove('vc-rota-pd');if(location.hash==='#profissionais_disponiveis')history.replaceState(null,'',location.pathname+location.search)}catch(e){}el.style.display='none';document.body.classList.remove('vc-travado');return}el.style.display='none'};vcLigaAlca(el.querySelector('#vc-mu-card'));el._seguindo=true;el._alvo=null;var bmf=document.getElementById('vc-mf-centrar');if(bmf)bmf.onclick=function(){el._seguindo=!el._seguindo;this.classList.toggle('ativo',el._seguindo);this.setAttribute('aria-pressed',el._seguindo?'true':'false');this.title=el._seguindo?'Seguindo — toque para liberar o mapa':'Centralizar nos profissionais';var st=document.getElementById('vc-mf-status');if(el._seguindo&&el._map&&window.L){if(el._alvo)el._map.setView([el._alvo.lat,el._alvo.lng],Math.max(el._map.getZoom(),14));else try{var _lc=vcMapaListaAtual(el);el._map.fitBounds(L.latLngBounds(_lc.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){}if(st)st.textContent=el._alvo?('Centralizado em '+el._alvo.nome+' — toque ◎ para liberar'):'Profissionais centralizados — toque ◎ para liberar'}else if(st)st.textContent='Mapa liberado — arraste à vontade; toque ◎ para centralizar'};var vm=document.getElementById('vc-voz-mapa');if(vm)vm.onclick=function(){tocarOrientacao('mapa',vm)};}
+ el._todos=!!(opts&&opts.todos);
+ if(el._todos){if(!el._filtro)el._filtro='Todas';if(!el._extras)el._extras=[]}
+ var _tit=document.getElementById('vc-mf-titulo');if(_tit)_tit.textContent=el._todos?'Profissionais disponíveis':'Viana Construção';
+ var _fil=document.getElementById('vc-mf-filtro');
+ if(_fil){_fil.style.display=el._todos?'block':'none';
+  if(el._todos&&!_fil.options.length){_fil.innerHTML='<option value="Todas">Todas as profissões</option>'+CATS.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+   _fil.onchange=function(){el._filtro=_fil.value;el._alvo=null;vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();else if(el._desenha)el._desenha()}}
+  if(el._todos)_fil.value=el._filtro||'Todas'}
+ var _av=document.getElementById('vc-mf-aviso');if(_av&&!el._todos)_av.innerHTML='';
  el.style.display='flex';
  if(alvoInfo&&alvoInfo.lat!=null){el._alvo=Object.assign({},alvoInfo);el._seguindo=true;var bc0=document.getElementById('vc-mf-centrar');if(bc0){bc0.classList.add('ativo');bc0.setAttribute('aria-pressed','true')}var st0=document.getElementById('vc-mf-status');if(st0)st0.textContent='Centralizado em '+alvoInfo.nome+' — '+(alvoInfo.aproximado?'localização aproximada do bairro':'base GPS consentida')}
  function desenha(){
@@ -3733,30 +3846,47 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo){
   if(el._map){el._map.remove();el._map=null}var cxf=document.getElementById('vc-mf-map');if(cxf){cxf.innerHTML='';delete cxf._leaflet_id}
   var map=L.map('vc-mf-map',{zoomControl:false,minZoom:11,maxZoom:17}).setView([-5.095,-42.80],12);el._map=map;function nomes(){el.classList.toggle('sem-nomes',map.getZoom()<13)}map.on('zoomend',nomes);nomes();
   vcTiles(map);
-  FILIAIS.forEach(function(f){
-   var icon=L.divIcon({className:'',html:vcPinHtmlPro(f.nome,vcFotoDe(f),f),iconSize:[42,60],iconAnchor:[21,56]});
-   var mk=L.marker([f.lat,f.lng],{icon:icon}).addTo(map);
-   mk.bindTooltip(esc(f.nome),{permanent:true,direction:'top',offset:[0,-56],className:'vc-filial-label'});mk.bindPopup('<b>'+esc(f.nome)+'</b> — '+esc(f.categoria)+'<br>'+vcCapaceteChipHtml(f)+'<br>'+esc(f.bairro)+', Teresina/PI<br><small>'+esc(f.servicos)+'</small>');
-   mk.on('click',function(){el._alvo=f;if(el._seguindo!==false)map.setView([f.lat,f.lng],Math.max(map.getZoom(),13));else map.panTo([f.lat,f.lng]);var card=el.querySelector('#vc-mu-card');if(card)card.classList.remove('recolhida');
-    vcMostraCartaoMapa(f);
+  var camadaPins=L.layerGroup().addTo(map);
+  function pintaPins(){
+   camadaPins.clearLayers();
+   var lista=vcMapaListaAtual(el);
+   lista.forEach(function(f){
+    var icon=L.divIcon({className:'',html:vcPinHtmlPro(f.nome,vcFotoDe(f),f),iconSize:[42,60],iconAnchor:[21,56]});
+    var mk=L.marker([f.lat,f.lng],{icon:icon}).addTo(camadaPins);
+    mk.bindTooltip(esc(f.nome),{permanent:true,direction:'top',offset:[0,-56],className:'vc-filial-label'});
+    mk.on('click',function(){el._alvo=f;if(el._seguindo!==false)map.setView([f.lat,f.lng],Math.max(map.getZoom(),13));else map.panTo([f.lat,f.lng]);var card=el.querySelector('#vc-mu-card');if(card)card.classList.remove('recolhida');
+     vcMostraCartaoMapa(f);
+    });
    });
-  });
-  if(el._alvo&&el._alvo.lat!=null&&!FILIAIS.some(function(f){return f.nome===el._alvo.nome})){var mkA=L.marker([el._alvo.lat,el._alvo.lng],{icon:L.divIcon({className:'',html:vcPinHtmlPro(el._alvo.nome,vcFotoDe(el._alvo),el._alvo),iconSize:[58,82],iconAnchor:[29,78]})}).addTo(map);mkA.bindTooltip(esc(el._alvo.nome),{permanent:true,direction:'top',offset:[0,-78],className:'vc-filial-label'});mkA.on('click',function(){vcMostraCartaoMapa(el._alvo)})}
+   if(el._alvo&&el._alvo.lat!=null&&!lista.some(function(f){return f.nome===el._alvo.nome})){var mkA=L.marker([el._alvo.lat,el._alvo.lng],{icon:L.divIcon({className:'',html:vcPinHtmlPro(el._alvo.nome,vcFotoDe(el._alvo),el._alvo),iconSize:[58,82],iconAnchor:[29,78]})}).addTo(camadaPins);mkA.bindTooltip(esc(el._alvo.nome),{permanent:true,direction:'top',offset:[0,-78],className:'vc-filial-label'});mkA.on('click',function(){vcMostraCartaoMapa(el._alvo)})}
+   if(el._todos&&el._seguindo!==false&&!el._alvo&&lista.length){try{map.fitBounds(L.latLngBounds(lista.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){}}
+  }
+  el._pintaPins=pintaPins;
+  pintaPins();
   function vcMostraCartaoMapa(f){vcContaVisualizacaoPerfil(f);
      var card=el.querySelector('#vc-mu-card');if(card)card.classList.remove('recolhida');
-    document.getElementById('vc-mf-card').innerHTML='<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', Teresina/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+'<span>'+(f.aproximado===false?'📍 Base GPS consentida':'📍 Localização aproximada do bairro')+'</span></div></div>'+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+((f.categorias&&f.categorias.length)?'<br><small>Também atende: '+esc(f.categorias.join(', '))+'</small>':'')+'</p>':'')+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'')+((f.filial||f.uid)?'<button id="vc-mf-pedir" type="button" style="width:100%;min-height:56px;font-size:17px">Pedir orçamento com '+esc(f.nome)+'</button>':'');
-    var bp=document.getElementById('vc-mf-pedir');if(bp)bp.onclick=function(){el.style.display='none';criarPedido(Object.assign({},f),cat||f.categoria,cidade||'Teresina',bairro||'')};
+    document.getElementById('vc-mf-card').innerHTML='<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+'<span>'+(f.aproximado===false?'📍 Base GPS consentida':'📍 Localização aproximada do bairro')+'</span></div></div>'+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+((f.categorias&&f.categorias.length)?'<br><small>Também atende: '+esc(f.categorias.join(', '))+'</small>':'')+'</p>':'')+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'')+((f.filial||f.uid)?'<button id="vc-mf-pedir" type="button" style="width:100%;min-height:56px;font-size:17px">Pedir orçamento com '+esc(f.nome)+'</button>':'');
+    var bp=document.getElementById('vc-mf-pedir');if(bp)bp.onclick=function(){vcMapaPedir(el,f,cat,cidade,bairro)};
   }
   el._mostraCartao=vcMostraCartaoMapa;
   if(el._alvo)vcMostraCartaoMapa(el._alvo);
-  setTimeout(function(){map.invalidateSize();if(el._seguindo!==false){if(el._alvo)map.setView([el._alvo.lat,el._alvo.lng],Math.max(map.getZoom(),14));else try{map.fitBounds(L.latLngBounds(FILIAIS.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){map.setView([-5.095,-42.80],12)}}nomes()},350);
+  setTimeout(function(){map.invalidateSize();if(el._seguindo!==false){if(el._alvo)map.setView([el._alvo.lat,el._alvo.lng],Math.max(map.getZoom(),14));else try{var _li=vcMapaListaAtual(el);map.fitBounds(L.latLngBounds(_li.map(function(f){return[f.lat,f.lng]})),{paddingTopLeft:[36,36],paddingBottomRight:[36,36],maxZoom:13})}catch(e){map.setView([-5.095,-42.80],12)}}nomes()},350);
  }
- var pontosReserva=FILIAIS.map(function(f){return{lat:f.lat,lng:f.lng,nome:f.nome,foto:vcFotoDe(f),categoria:f.categoria,categorias:f.categorias}});
- if(el._alvo&&!pontosReserva.some(function(f){return f.nome===el._alvo.nome}))pontosReserva.push({lat:el._alvo.lat,lng:el._alvo.lng,nome:el._alvo.nome,foto:vcFotoDe(el._alvo),categoria:el._alvo.categoria,categorias:el._alvo.categorias});
- vcMapaReserva('vc-mf-map',pontosReserva,null);
+ el._desenha=desenha;
+ function reservaAtual(){
+  var lista=vcMapaListaAtual(el);
+  var pontosReserva=lista.map(function(f){return{lat:f.lat,lng:f.lng,nome:f.nome,foto:vcFotoDe(f),categoria:f.categoria,categorias:f.categorias}});
+  if(el._alvo&&!pontosReserva.some(function(f){return f.nome===el._alvo.nome}))pontosReserva.push({lat:el._alvo.lat,lng:el._alvo.lng,nome:el._alvo.nome,foto:vcFotoDe(el._alvo),categoria:el._alvo.categoria,categorias:el._alvo.categorias});
+  if(pontosReserva.length)vcMapaReserva('vc-mf-map',pontosReserva,null);
+ }
+ el._reservaAtual=reservaAtual;
+ var _pintaPinsAntes=el._pintaPins;
+ el._pintaPins=function(){if(el._map&&window.L&&_pintaPinsAntes)_pintaPinsAntes();else reservaAtual()};
+ reservaAtual();
+ if(el._todos){vcMapaAvisoAtualiza(el);vcMapaCarregaExtras(el)}
  if(el._alvo){var c0=document.getElementById('vc-mf-card');if(c0)c0.innerHTML='<div class="vc-mu-pro">'+vcAvatarHtml(el._alvo.nome,vcFotoDe(el._alvo),'vc-mu-ava',el._alvo)+'<div><b>'+esc(el._alvo.nome)+'</b><span>'+esc(el._alvo.categoria)+' • '+esc(el._alvo.bairro||'Teresina')+', Teresina/PI</span>'+vcSeloPresenca(el._alvo)+'<span>'+(el._alvo.aproximado===false?'📍 Base GPS consentida':'📍 Localização aproximada do bairro')+'</span></div></div>'}
- vcCarregaLeaflet(desenha,function(){var c=document.getElementById('vc-mf-card');if(c){c.innerHTML='<b>Mapa em modo reserva.</b><br>Toque num profissional:'+FILIAIS.map(function(f,i){return '<button data-fil="'+i+'" type="button" style="display:block;width:100%;min-height:52px;margin-top:8px">'+esc(f.nome)+' — '+esc(f.categoria)+' • '+esc(f.bairro)+'</button>'}).join('');
-  Array.prototype.forEach.call(c.querySelectorAll('[data-fil]'),function(b){b.onclick=function(){var f=FILIAIS[+b.getAttribute('data-fil')];el.style.display='none';criarPedido(Object.assign({},f),cat||f.categoria,cidade||'Teresina',bairro||'')}})}});
+ vcCarregaLeaflet(desenha,function(){var c=document.getElementById('vc-mf-card');if(c){var listaR=vcMapaListaAtual(el);c.innerHTML='<b>Mapa em modo reserva.</b><br>Toque num profissional:'+listaR.map(function(f,i){return '<button data-fil="'+i+'" type="button" style="display:block;width:100%;min-height:52px;margin-top:8px">'+esc(f.nome)+' — '+esc(f.categoria)+' • '+esc(f.bairro)+'</button>'}).join('');
+  Array.prototype.forEach.call(c.querySelectorAll('[data-fil]'),function(b){b.onclick=function(){var f=listaR[+b.getAttribute('data-fil')];if(el._mostraCartao)el._mostraCartao(f);else vcMapaPedir(el,f,cat,cidade,bairro)}})}});
 }
 function resumoCaderno(){try{var els=document.querySelectorAll('#caderno [class*=item], #caderno li, #caderno tr');var t=[];els.forEach(function(e){var x=e.textContent.trim();if(x)t.push(x)});return t.slice(0,30).join('\n')}catch(e){return ''}}
 function criarPedido(p,cat,cidade,bairro){busy(false);var EX={'Telhador':'Ex.: trocar telhas quebradas e reparar goteira','Armador de ferragens':'Ex.: armar ferragem de viga e pilar','Pedreiro':'Ex.: levantar parede e rebocar','Encanador / Bombeiro hidráulico':'Ex.: reparar vazamento e trocar torneira','Eletricista':'Ex.: trocar tomadas e revisar quadro','Pintor':'Ex.: pintar sala e corrigir massa'};
@@ -5102,6 +5232,27 @@ function vcRenderCadastroProfissionaisSeNecessario(){
  };
  return true;
 }
+
+/* ===== Rota pública /profissionais_disponiveis (gerente 2026-12-18) =====
+   Abre direto e firme, tela cheia, no mapa de TODOS os profissionais:
+   equipe fixa do código + profissionais aprovados lidos do banco quando
+   a pessoa está logada (regra atual exige login para ler; deslogado vê a
+   equipe fixa e o aviso para entrar/criar conta, sem abrir o banco).
+   Ponto público é aproximado do bairro; documento, endereço completo e
+   GPS exato nunca aparecem antes do aceite/consentimento. Mesma proteção
+   da rota de cadastro: sessão atrasada, retorno do Google e temporizador
+   não trocam a tela para login/cadastro de cliente — só sai por ação da
+   pessoa (Voltar, Entrar/Criar conta, Pedir orçamento logado). */
+function vcRenderProfissionaisDisponiveisSeNecessario(){
+ if(!vcEhRotaProfissionaisDisponiveis())return false;
+ document.body.classList.add('vc-travado');
+ try{document.documentElement.classList.add('vc-rota-pd');document.title='Profissionais disponíveis — Viana Construção'}catch(e){}
+ var chat=$('vc-chat');if(chat)chat.style.display='none';
+ abrirMapaFiliais('Todas','Teresina','',null,{todos:true});
+ return true;
+}
+function vcIrProfissionaisDisponiveis(){if(location.protocol==='http:'||location.protocol==='https:'){location.href='/profissionais_disponiveis';return}try{location.hash='#profissionais_disponiveis'}catch(e){}render()}
+if(vcEhRotaProfissionaisDisponiveis()){render()}
 
 /* ===== Link de cadastro do profissional (gerente 2026-12-17) =====
    O administrador monta nome/profissão/bairro/cidade/disponibilidade e gera

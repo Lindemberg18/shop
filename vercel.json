@@ -12,6 +12,14 @@
         {
             "destination": "/index.html",
             "source": "/cadastro_de_profissionais/"
+        },
+        {
+            "destination": "/index.html",
+            "source": "/profissionais_disponiveis"
+        },
+        {
+            "destination": "/index.html",
+            "source": "/profissionais_disponiveis/"
         }
     ]
 }
