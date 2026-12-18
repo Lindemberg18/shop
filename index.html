@@ -12,7 +12,71 @@
    antes de desenhar a pagina para nao piscar home/calculadora nem oscilar
    ate a sessao responder. */
 (function(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais'||location.hash==='#cadastro_de_profissionais'||/[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')){document.documentElement.classList.add('vc-rota-cp');document.title='Cadastro de profissionais — Viana Construção'}else if(p==='/profissionais_disponiveis'||location.hash==='#profissionais_disponiveis'||/[?&]profissionais_disponiveis=1(?:&|$)/.test(location.search||'')){document.documentElement.classList.add('vc-rota-pd');document.title='Profissionais disponíveis — Viana Construção'}}catch(e){}})();</script>
-<style>html.vc-rota-cp{background:#0a2242}html.vc-rota-cp body{overflow:hidden}html.vc-rota-cp body>*{visibility:hidden}html.vc-rota-cp #vc-chat,html.vc-rota-cp #vc-chat *{visibility:visible}html.vc-rota-cp #vc-chat{display:flex!important}html.vc-rota-cp #vc-chat-btn,html.vc-rota-cp #vc-nav{display:none!important}html.vc-rota-pd{background:#0a2242}html.vc-rota-pd body{overflow:hidden}html.vc-rota-pd body>*{visibility:hidden}html.vc-rota-pd #vc-mapa-filiais-tela,html.vc-rota-pd #vc-mapa-filiais-tela *{visibility:visible}html.vc-rota-pd #vc-chat-btn,html.vc-rota-pd #vc-nav{display:none!important}#vc-mapa-filiais-tela #vc-mf-filtro{min-height:44px;border-radius:999px;border:2px solid #ffd400;background:#fff;color:#0b2343;font-weight:800;padding:6px 10px;max-width:46vw}#vc-mapa-filiais-tela #vc-mf-aviso{margin:0 0 10px}#vc-mapa-filiais-tela #vc-mf-aviso .vc-pd-aviso{background:#fff8e1;border:2px solid #b58900;border-radius:14px;padding:12px;font-size:16px;line-height:1.4}#vc-mapa-filiais-tela #vc-mf-aviso .vc-pd-info{background:#eef4fb;border:1px solid #c9d9ec;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.4}#vc-mapa-filiais-tela #vc-mf-aviso button{min-height:50px;width:100%;margin-top:8px;font-size:16px}</style>
+<style>/* Rota direta = UMA tela so: a home sai do layout (display:none), nao
+   fica invisivel atras do overlay. visibility:hidden mantinha a pagina
+   gigante com backdrop-filter pintando atras da tela fixa e o Android
+   duplicava os textos ao rolar (video do gerente 2026-12-18). */
+html.vc-rota-cp,html.vc-rota-pd{background:#0a2242;scroll-behavior:auto}
+html.vc-rota-cp body,html.vc-rota-pd body{overflow:hidden;height:100dvh;position:static!important;width:100%}
+html.vc-rota-cp body>*,html.vc-rota-pd body>*{display:none!important}
+html.vc-rota-cp #vc-chat{display:flex!important;background:#f4f7fb}
+html.vc-rota-pd #vc-mapa-filiais-tela{display:flex!important}
+html.vc-rota-cp #vc-chat .vc-box{padding:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#f7f9fc;max-width:560px;margin:0 auto;width:100%}
+html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!important}
+#vc-mapa-filiais-tela #vc-mf-filtro{min-height:44px;border-radius:999px;border:2px solid #ffd400;background:#fff;color:#0b2343;font-weight:800;padding:6px 10px;max-width:46vw}
+#vc-mapa-filiais-tela #vc-mf-aviso{margin:0 0 10px}#vc-mapa-filiais-tela #vc-mf-aviso .vc-pd-aviso{background:#fff8e1;border:2px solid #b58900;border-radius:14px;padding:12px;font-size:16px;line-height:1.4}#vc-mapa-filiais-tela #vc-mf-aviso .vc-pd-info{background:#eef4fb;border:1px solid #c9d9ec;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.4}#vc-mapa-filiais-tela #vc-mf-aviso button{min-height:50px;width:100%;margin-top:8px;font-size:16px}
+/* ===== Cadastro de profissional: design da imagem do gerente ===== */
+.vc-cp-tela{background:#f7f9fc;min-height:100%}
+.vc-cp-hero{background:radial-gradient(420px 220px at 92% 0,rgba(245,185,13,.28),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 34px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
+.vc-cp-hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-26px;height:44px;background:#f5b90d;border-radius:50%;opacity:.95}
+.vc-cp-hero-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+#vc-chat .vc-cp-voltar-topo{width:44px;height:44px;min-height:44px;border-radius:50%;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:26px;line-height:1;margin:0;padding:0}
+.vc-cp-gratis{border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.10);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px}
+.vc-cp-logo{display:flex;align-items:center;gap:10px;margin:18px 0 14px;font-weight:900;font-size:27px;letter-spacing:.5px;position:relative;z-index:2}
+.vc-cp-logo-v{color:#f5b90d;font-size:38px;line-height:1}
+.vc-cp-logo small{display:block;font-size:10px;letter-spacing:4px;color:#f5b90d;font-weight:800}
+.vc-cp-hero-grid{display:grid;grid-template-columns:1.25fr .85fr;gap:8px;align-items:end;position:relative;z-index:2}
+.vc-cp-hero h3{color:#fff;font-size:34px;line-height:1.08;margin:0 0 10px;font-weight:900}
+.vc-cp-hero h3 span{box-shadow:inset 0 -5px 0 #f5b90d}
+.vc-cp-hero p{margin:0;font-size:16px;line-height:1.45;color:#e3edfb}
+.vc-cp-hero p b{color:#f5b90d}
+.vc-cp-foto{position:relative;text-align:center}
+.vc-cp-foto-circulo{width:128px;height:128px;margin:0 auto;border-radius:46% 54% 52% 48%/52% 46% 54% 48%;background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 1px,transparent 1px 18px),linear-gradient(160deg,#1b4a86,#0a2242);border:3px solid rgba(245,185,13,.85);display:flex;align-items:center;justify-content:center;font-size:64px}
+.vc-cp-vidro{margin:-22px auto 0;width:fit-content;background:rgba(255,255,255,.92);color:#0b2343;border-radius:16px;padding:8px 14px;font-size:13px;font-weight:800;line-height:1.3;box-shadow:0 8px 22px rgba(0,0,0,.25);position:relative}
+.vc-cp-vidro span{display:block;font-size:22px}
+.vc-cp-corpo{padding:18px 18px calc(34px + env(safe-area-inset-bottom,0px))}
+.vc-cp-etapas{display:flex;align-items:flex-start;justify-content:space-between;margin:2px 4px 14px;text-align:center}
+.vc-cp-etapa{flex:0 0 auto;color:#43536b;font-size:13px;font-weight:700}
+.vc-cp-etapa i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 5px;border-radius:50%;border:2px solid #c9d4e4;background:#fff;font-style:normal;font-weight:900;color:#43536b}
+.vc-cp-etapa.ativa{color:#0b2343}.vc-cp-etapa.ativa i{background:#f5b90d;border-color:#f5b90d;color:#0b2343}
+.vc-cp-etapa-linha{flex:1;height:2px;background:#d7e0ec;margin-top:17px}
+.vc-cp-nota{font-size:14.5px;line-height:1.45;color:#43536b;margin:0 2px 14px}
+.vc-cp-dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#vc-chat label.vc-cp-campo{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #dfe7f2;border-radius:18px;padding:12px 14px;margin:0 0 12px;box-shadow:0 2px 8px rgba(11,35,67,.05);font-weight:400;min-width:0}
+.vc-cp-ico{flex:none;width:44px;height:44px;border-radius:13px;background:#eef3fa;display:flex;align-items:center;justify-content:center;font-size:21px}
+.vc-cp-ico.verde{background:#e2f6e9}
+.vc-cp-campo-txt{flex:1;min-width:0;position:relative;display:block}
+.vc-cp-rot{display:block;font-size:13px;color:#43536b;font-weight:700;margin-bottom:2px}
+#vc-chat .vc-cp-campo input,#vc-chat .vc-cp-campo select{border:0!important;padding:2px 0!important;font-size:17px;font-weight:800;color:#0b2343;background:transparent;width:100%;border-radius:0}
+#vc-chat .vc-cp-campo input::placeholder{color:#93a3b8;font-weight:600}
+#vc-chat .vc-cp-campo input:focus,#vc-chat .vc-cp-campo select:focus{outline:none}
+#vc-chat label.vc-cp-campo:focus-within{border-color:#f5b90d;box-shadow:0 0 0 3px rgba(245,185,13,.35)}
+#vc-chat .vc-cp-olho{position:absolute;right:0;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#43536b;font-size:19px;min-height:40px;margin:0;padding:4px}
+.vc-cp-aceite{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:#26394f;margin:4px 2px 6px}
+.vc-cp-aceite input{width:22px;height:22px;flex:none;margin-top:1px}
+.vc-cp-aceite button{background:none!important;border:0!important;color:#0b2343!important;text-decoration:underline;font-weight:800;min-height:0!important;margin:0!important;padding:0!important;font-size:14.5px}
+.vc-cp-regras{background:#eef4fb;border:1px solid #c9d9ec;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin:8px 0}
+.vc-cp-gratis-txt{font-size:14px;color:#43536b;margin:2px 2px 16px 34px}
+#vc-chat #vc-cp-enviar{width:100%;min-height:62px;background:#f5b90d;border-color:#f5b90d;color:#0b2343;font-size:20px;font-weight:900;border-radius:18px;margin:0 0 12px;position:relative}
+#vc-chat #vc-cp-enviar .vc-cp-seta{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:19px}
+#vc-chat #vc-cp-google{width:100%;min-height:58px;background:#fff!important;color:#0b2343!important;border:1.5px solid #dfe7f2;font-size:17px;border-radius:18px;margin:0 0 16px}
+.vc-cp-g{font-weight:900;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent}
+#vc-chat .vc-cp-entrar-linha{display:block;width:100%;background:none;border:0;color:#26394f;font-size:16px;min-height:48px;margin:0}
+#vc-chat .vc-cp-entrar-linha b{color:#0b2343;box-shadow:inset 0 -4px 0 #f5b90d}
+#vc-chat .vc-cp-voltar-linha{display:block;width:100%;background:none;border:0;color:#43536b;font-size:15px;min-height:48px;margin:0}
+.vc-cp-simples{padding:22px 20px 40px}
+@media(max-width:400px){.vc-cp-hero h3{font-size:29px}.vc-cp-foto-circulo{width:104px;height:104px;font-size:52px}.vc-cp-dupla{gap:9px}#vc-chat .vc-cp-campo input,#vc-chat .vc-cp-campo select{font-size:15.5px}}
+</style>
 <!-- Página autocontida: sem fontes nem arquivos externos, para o HTML
      funcionar sozinho no celular (file://), mesmo sem internet. -->
 <style>
@@ -2061,8 +2125,8 @@ if(loginBtn){loginBtn.addEventListener('click',async()=>{
 </script><!-- CHAT VIANA CONSTRUÇÃO — site teste -->
 <style>
 .vc-voz-pulsa{animation:vcPulsa 1.6s infinite}@keyframes vcPulsa{0%,100%{box-shadow:0 0 0 0 rgba(255,212,0,.55)}50%{box-shadow:0 0 0 12px rgba(255,212,0,0)}}#vc-chat-btn{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));font-size:17px;min-height:56px;z-index:9998;background:#0b3d91;color:#fff;border:2px solid #ffd400;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;transition:bottom .25s ease}body:has(.nb-sticky.show) #vc-chat-btn,body.vc-com-caderno #vc-chat-btn{bottom:calc(148px + env(safe-area-inset-bottom,0px))}
-#vc-chat{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
-#vc-chat .vc-box{background:#fff;color:#111;width:100%;max-width:560px;height:100dvh;max-height:100dvh;overflow:auto;overscroll-behavior:contain;border-radius:0;padding:16px 16px 90px;font-family:inherit;box-sizing:border-box}
+#vc-chat{position:fixed;inset:0;z-index:9999;background:#0a2242;display:none;align-items:flex-end;justify-content:center}
+#vc-chat .vc-box{background:#fff;color:#111;width:100%;max-width:560px;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:0;padding:16px 16px 90px;font-family:inherit;box-sizing:border-box}
 #vc-wa-bar{position:sticky;bottom:0;z-index:5}
 body.vc-travado{overflow:hidden!important;position:fixed;width:100%}
 #vc-chat input,#vc-chat select,#vc-chat textarea{font-size:16px}
@@ -5480,20 +5544,38 @@ function vcCpCapturar(){try{if($('vc-cp-nome'))vcCpValores={nome:$('vc-cp-nome')
 function vcCpRestaurar(){if(!vcCpValores)return;try{if($('vc-cp-nome')&&vcCpValores.nome)$('vc-cp-nome').value=vcCpValores.nome;if($('vc-cp-cat')&&vcCpValores.cat)$('vc-cp-cat').value=vcCpValores.cat;if($('vc-cp-cidade')&&vcCpValores.cidade)$('vc-cp-cidade').value=vcCpValores.cidade;if($('vc-cp-bairro')&&vcCpValores.bairro)$('vc-cp-bairro').value=vcCpValores.bairro;if($('vc-cp-disp')&&vcCpValores.disp)$('vc-cp-disp').value=vcCpValores.disp;if($('vc-cp-tel')&&vcCpValores.tel)$('vc-cp-tel').value=vcCpValores.tel;if($('vc-cp-email')&&vcCpValores.email&&!$('vc-cp-email').readOnly)$('vc-cp-email').value=vcCpValores.email;if($('vc-cp-aceite'))$('vc-cp-aceite').checked=!!vcCpValores.aceite}catch(e){}}
 function vcEhRotaCadastroProfissionais(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais')return true;if(location.hash==='#cadastro_de_profissionais')return true;return /[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')}catch(e){return false}}
 function vcIrCadastroProfissionais(){if(location.protocol==='http:'||location.protocol==='https:'){location.href='/cadastro_de_profissionais';return}try{location.hash='#cadastro_de_profissionais'}catch(e){}try{document.documentElement.classList.add('vc-rota-cp')}catch(e){}document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';render()}
+function vcCpLigarDesign(){
+ var topo=$('vc-cp-voltar-topo');if(topo)topo.onclick=function(){location.href='/'};
+ Array.prototype.forEach.call(document.querySelectorAll('.vc-cp-olho'),function(b){b.onclick=function(ev){ev.preventDefault();var inp=$(b.getAttribute('data-olho'));if(inp){inp.type=inp.type==='password'?'text':'password';inp.focus()}}});
+ var regras=$('vc-cp-regras');
+ function mostrarRegra(txt){if(!regras)return;if(regras.hidden||regras.getAttribute('data-txt')!==txt){regras.textContent=txt;regras.setAttribute('data-txt',txt);regras.hidden=false}else regras.hidden=true}
+ var bt=$('vc-cp-termos');if(bt)bt.onclick=function(){mostrarRegra('Termos de Uso: atendimento pelo chat da Viana Construção, sem fechar preço fora da calculadora/orçamento e respeito com o cliente. O cadastro é grátis, passa por triagem e aprovação da equipe e não promete trabalho.')};
+ var bp=$('vc-cp-privacidade');if(bp)bp.onclick=function(){mostrarRegra('Política de Privacidade: para o cliente aparecem só seu nome, profissão, cidade e bairro. Documento, endereço completo e localização exata não ficam públicos; localização exata só depois do aceite e com seu consentimento.')};
+ function etapas(){
+  var nome=($('vc-cp-nome')||{}).value||'',bairro=($('vc-cp-bairro')||{}).value||'',tel=($('vc-cp-tel')||{}).value||'',email=($('vc-cp-email')||{}).value||'';
+  var pass=$('vc-cp-pass'),aceite=$('vc-cp-aceite');
+  var etapa=1;
+  if(nome.trim()&&bairro.trim()&&tel.trim()&&email.trim())etapa=2;
+  if(etapa===2&&(!pass||pass.value.length>=6)&&aceite&&aceite.checked)etapa=3;
+  [1,2,3].forEach(function(n){var el=$('vc-cp-etapa-'+n);if(el)el.className='vc-cp-etapa'+(n===etapa?' ativa':'')});
+ }
+ ['vc-cp-nome','vc-cp-cat','vc-cp-cidade','vc-cp-bairro','vc-cp-disp','vc-cp-tel','vc-cp-email','vc-cp-pass','vc-cp-pass2','vc-cp-aceite'].forEach(function(id){var el=$(id);if(el){el.addEventListener('input',etapas);el.addEventListener('change',etapas)}});
+ etapas();
+}
 function vcRenderCadastroProfissionaisSeNecessario(){
  if(!vcEhRotaCadastroProfissionais())return false;
  vcCpCapturar();
  document.body.classList.add('vc-travado');var chat=$('vc-chat');if(chat)chat.style.display='flex';
  try{document.title='Cadastro de profissionais — Viana Construção'}catch(e){}
- if(vcCadastroProEnviando){body.innerHTML='<h3>👷 Cadastro de profissional</h3><p style="font-size:20px">Enviando seu cadastro… aguarde, não feche esta tela.</p>';return true}
+ if(vcCadastroProEnviando){body.innerHTML='<div class="vc-cp-simples"><h3>👷 Cadastro de profissional</h3><p style="font-size:20px">Enviando seu cadastro… aguarde, não feche esta tela.</p>';return true}
  if(me&&myPro){
   if(vcCpConcluido){renderPro();return true}
-  body.innerHTML='<h3>👷 Cadastro de profissional</h3><p style="font-size:20px;line-height:1.45">Você já entrou com uma conta de <b>profissional</b> ('+esc(me.email||'')+')'+(myPro.aprovado?'. Seu cadastro já está aprovado.':'. Seu cadastro está <b>aguardando aprovação</b> da equipe.')+'</p><div class="vc-row"><button id="vc-cp-painel" type="button">Ir para meu painel de profissional</button></div><div class="vc-row"><button class="vc-sec" id="vc-cp-sair" type="button">Sair e cadastrar outro profissional</button><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button></div><p class="vc-err" id="vc-err"></p>';
+  body.innerHTML='<div class="vc-cp-simples"><h3>👷 Cadastro de profissional</h3><p style="font-size:20px;line-height:1.45">Você já entrou com uma conta de <b>profissional</b> ('+esc(me.email||'')+')'+(myPro.aprovado?'. Seu cadastro já está aprovado.':'. Seu cadastro está <b>aguardando aprovação</b> da equipe.')+'</p><div class="vc-row"><button id="vc-cp-painel" type="button">Ir para meu painel de profissional</button></div><div class="vc-row"><button class="vc-sec" id="vc-cp-sair" type="button">Sair e cadastrar outro profissional</button><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button></div><p class="vc-err" id="vc-err"></p>';
   $('vc-cp-painel').onclick=function(){vcCpConcluido=true;renderPro()};
   $('vc-cp-sair').onclick=confirmarSair;$('vc-cp-voltar').onclick=function(){location.href='/'};
   return true}
  if(me&&myProfile&&myProfile.tipo==='cliente'&&!isAdmin()){
-  body.innerHTML='<h3>👷 Cadastro de profissional</h3><p style="font-size:20px">Você já entrou com uma conta de <b>cliente</b> ('+esc(me.email||'')+'). Para se cadastrar como profissional, saia desta conta e faça o cadastro com seu e-mail e senha de profissional.</p><div class="vc-row"><button id="vc-cp-sair" type="button">Sair e cadastrar como profissional</button></div><div class="vc-row"><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button></div><p class="vc-err" id="vc-err"></p>';
+  body.innerHTML='<div class="vc-cp-simples"><h3>👷 Cadastro de profissional</h3><p style="font-size:20px">Você já entrou com uma conta de <b>cliente</b> ('+esc(me.email||'')+'). Para se cadastrar como profissional, saia desta conta e faça o cadastro com seu e-mail e senha de profissional.</p><div class="vc-row"><button id="vc-cp-sair" type="button">Sair e cadastrar como profissional</button></div><div class="vc-row"><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button></div><p class="vc-err" id="vc-err"></p>';
   $('vc-cp-sair').onclick=confirmarSair;$('vc-cp-voltar').onclick=function(){location.href='/'};
   return true}
  var adminLogado=!!(me&&isAdmin());
@@ -5501,24 +5583,35 @@ function vcRenderCadastroProfissionaisSeNecessario(){
  var emailPre=esc((me&&me.email)||'');
  var cats=CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
  var bairros=Object.keys(BAIRROS).map(function(b){return '<option value="'+esc(b)+'">'}).join('');
- body.innerHTML='<h3 style="font-size:28px">👷 Cadastro de profissional</h3>'
- +'<p style="font-size:19px;line-height:1.45">Trabalha com obra ou reforma? Faça seu <b>cadastro grátis</b> na Viana Construção. Depois do cadastro, a equipe faz a <b>triagem</b> e aprova quem entra para receber chamados. O cadastro <b>não promete trabalho</b>: ele coloca você na fila de análise.</p>'
+ body.innerHTML='<div class="vc-cp-tela">'
+ +'<header class="vc-cp-hero"><div class="vc-cp-hero-top"><button class="vc-cp-voltar-topo" id="vc-cp-voltar-topo" type="button" aria-label="Voltar ao site">‹</button><span class="vc-cp-gratis">🛡️ 100% Grátis</span></div>'
+ +'<div class="vc-cp-logo"><span class="vc-cp-logo-v">V</span><span>VIANA<small>CONSTRUÇÃO</small></span></div>'
+ +'<div class="vc-cp-hero-grid"><div><h3>Cadastro de<br><span>profissional</span></h3><p>Trabalha com obra ou reforma?<br>Faça seu cadastro <b>grátis</b></p></div>'
+ +'<div class="vc-cp-foto" aria-hidden="true"><div class="vc-cp-foto-circulo">👷</div><div class="vc-cp-vidro"><span>⛑️</span>Obras • Reformas<br>• Serviços</div></div></div></header>'
+ +'<div class="vc-cp-corpo">'
+ +'<div class="vc-cp-etapas" aria-label="Etapas do cadastro"><div class="vc-cp-etapa ativa" id="vc-cp-etapa-1"><i>👤</i>Seus dados</div><div class="vc-cp-etapa-linha"></div><div class="vc-cp-etapa" id="vc-cp-etapa-2"><i>2</i>Profissão</div><div class="vc-cp-etapa-linha"></div><div class="vc-cp-etapa" id="vc-cp-etapa-3"><i>3</i>Concluir</div></div>'
+ +'<p class="vc-cp-nota">Depois do cadastro, a equipe faz a <b>triagem</b> e aprova quem entra para receber chamados. O cadastro <b>não promete trabalho</b>: ele coloca você na fila de análise. Para o cliente aparecem só seu nome, profissão, cidade e bairro.</p>'
  +(adminLogado?'<p style="font-size:18px;background:#fff8e1;border:2px solid #b58900;border-radius:14px;padding:12px">Você está logado como <b>administrador</b>, então esta tela está em conferência. Para cadastrar um profissional de verdade, saia da conta e abra este link deslogado.</p>':'')
- +'<label>Nome completo</label><input id="vc-cp-nome" autocomplete="name" value="'+nomePre+'">'
- +'<label>Sua profissão / categoria</label><select id="vc-cp-cat">'+cats+'</select>'
- +'<label>Cidade</label><input id="vc-cp-cidade" autocomplete="address-level2" value="Teresina">'
- +'<label>Bairro onde você mora / sua base</label><input id="vc-cp-bairro" list="vc-cp-bairros" placeholder="Ex.: Real Copagri"><datalist id="vc-cp-bairros">'+bairros+'</datalist>'
- +'<label>Disponibilidade</label><select id="vc-cp-disp"><option>Segunda a sexta</option><option>Segunda a sábado</option><option>Todos os dias</option><option>Finais de semana</option><option>A combinar</option></select>'
- +'<label>WhatsApp / telefone</label><input id="vc-cp-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ex.: (86) 99999-9999">'
- +'<label>E-mail (será seu login)</label><input id="vc-cp-email" type="email" autocomplete="email" value="'+emailPre+'"'+(me?' readonly':'')+'>'
- +(me?'':'<label>Senha (mínimo 6 caracteres)</label><input id="vc-cp-pass" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="vc-cp-pass2" type="password" autocomplete="new-password">')
- +'<label style="font-weight:400"><input type="checkbox" id="vc-cp-aceite" style="width:auto"> Aceito as regras da Viana Construção: atendimento pelo chat, sem fechar preço fora da calculadora/orçamento e respeito com o cliente.</label>'
- +'<p style="font-size:16px">Para o cliente aparecem só seu nome, profissão, cidade e bairro. Documento, endereço completo e localização exata <b>não ficam públicos</b>.</p>'
- +'<div class="vc-row"><button id="vc-cp-enviar" type="button">Fazer cadastro grátis</button></div>'
- +(me?'':'<div class="vc-row"><button class="vc-sec" id="vc-cp-google" type="button">Continuar com Google</button><button class="vc-sec" id="vc-cp-entrar" type="button">Já tenho conta — Entrar</button></div>')
- +'<div class="vc-row"><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button>'+(me?'<button class="vc-sec" id="vc-cp-sair" type="button">Sair da conta</button>':'')+'</div>'
- +'<p class="vc-err" id="vc-err"></p>';
- vcCpRestaurar();
+ +'<label class="vc-cp-campo"><span class="vc-cp-ico">👤</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Nome completo</span><input id="vc-cp-nome" autocomplete="name" placeholder="Ex.: João Silva Santos" value="'+nomePre+'"></span></label>'
+ +'<div class="vc-cp-dupla"><label class="vc-cp-campo"><span class="vc-cp-ico">💼</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Sua profissão / categoria</span><select id="vc-cp-cat">'+cats+'</select></span></label>'
+ +'<label class="vc-cp-campo"><span class="vc-cp-ico">📍</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Cidade</span><input id="vc-cp-cidade" autocomplete="address-level2" value="Teresina"></span></label></div>'
+ +'<label class="vc-cp-campo"><span class="vc-cp-ico">🏠</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Bairro onde você mora</span><input id="vc-cp-bairro" list="vc-cp-bairros" placeholder="Ex.: Centro"></span></label><datalist id="vc-cp-bairros">'+bairros+'</datalist>'
+ +'<label class="vc-cp-campo"><span class="vc-cp-ico">🕐</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Disponibilidade</span><select id="vc-cp-disp"><option>Segunda a sexta</option><option>Segunda a sábado</option><option>Todos os dias</option><option>Finais de semana</option><option>A combinar</option></select></span></label>'
+ +'<label class="vc-cp-campo"><span class="vc-cp-ico verde">💬</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">WhatsApp</span><input id="vc-cp-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="(86) 99999-9999"></span></label>'
+ +'<label class="vc-cp-campo"><span class="vc-cp-ico">✉️</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">E-mail</span><input id="vc-cp-email" type="email" autocomplete="email" placeholder="seu@email.com" value="'+emailPre+'"'+(me?' readonly':'')+'></span></label>'
+ +(me?'':'<div class="vc-cp-dupla"><label class="vc-cp-campo"><span class="vc-cp-ico">🔒</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Senha</span><input id="vc-cp-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><button class="vc-cp-olho" type="button" data-olho="vc-cp-pass" aria-label="Mostrar ou ocultar senha">👁️</button></span></label>'
+ +'<label class="vc-cp-campo"><span class="vc-cp-ico">🔒</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Confirmar senha</span><input id="vc-cp-pass2" type="password" autocomplete="new-password" placeholder="Repita a senha"><button class="vc-cp-olho" type="button" data-olho="vc-cp-pass2" aria-label="Mostrar ou ocultar senha">👁️</button></span></label></div>')
+ +'<div class="vc-cp-aceite"><input type="checkbox" id="vc-cp-aceite"><span>Li e aceito os <button type="button" id="vc-cp-termos">Termos de Uso</button> e a <button type="button" id="vc-cp-privacidade">Política de Privacidade</button></span></div>'
+ +'<div class="vc-cp-regras" id="vc-cp-regras" hidden></div>'
+ +'<p class="vc-cp-gratis-txt">É grátis e você pode sair quando quiser.</p>'
+ +'<button id="vc-cp-enviar" type="button">Fazer cadastro grátis<span class="vc-cp-seta">→</span></button>'
+ +(me?'':'<button id="vc-cp-google" type="button"><span class="vc-cp-g">G</span>&nbsp; Continuar com Google</button>'
+ +'<button class="vc-cp-entrar-linha" id="vc-cp-entrar" type="button">Já tenho conta – <b>Entrar</b></button>')
+ +'<button class="vc-cp-voltar-linha" id="vc-cp-voltar" type="button">←&nbsp; Voltar ao site</button>'
+ +(me?'<button class="vc-cp-voltar-linha" id="vc-cp-sair" type="button">Sair da conta</button>':'')
+ +'<p class="vc-err" id="vc-err"></p>'
+ +'</div></div>';
+ vcCpRestaurar();vcCpLigarDesign();
  function erroCp(msg){var el=$('vc-err');if(el){el.style.color='#c62828';el.textContent=msg}}
  $('vc-cp-voltar').onclick=function(){location.href='/'};
  var sairCp=$('vc-cp-sair');if(sairCp)sairCp.onclick=confirmarSair;
