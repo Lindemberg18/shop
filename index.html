@@ -1954,6 +1954,65 @@ function nowBrasiliaStr(){var o=brasiliaParts();return o.day+'/'+o.month+'/'+o.y
 function updateBrasiliaClocks(){var o=brasiliaParts();var txt=o.hour+':'+o.minute+':'+o.second;document.querySelectorAll('.brasiliaClock').forEach(function(el){el.textContent=txt;el.setAttribute('datetime',o.year+'-'+o.month+'-'+o.day+'T'+o.hour+':'+o.minute+':'+o.second+'-03:00');});}
 updateBrasiliaClocks();setInterval(updateBrasiliaClocks,1000);
 
+
+/* Cronograma do piso — modelo aprovado pelo gerente em 18/12/2026.
+   Padrão visual azul-marinho/dourado do orçamento, sem valor nesta seção:
+   área x 2 cm, material só do piso, traço, tempo, massa manual e etapas.
+   Base do modelo: 17 m² = areia 0,5 m³ + cimento 4 sacos de 50 kg,
+   12 baldes de areia para 1 saco (48 baldes para 4 sacos), tempo 1 dia.
+   Outras metragens escalam na mesma proporção, arredondando para não faltar. */
+function vcCronogramaPiso(l){
+  if(!l||l.id!=='contrapiso'||!(Number(l.qty)>0))return null;
+  var area=Number(l.qty);
+  var areia=Math.max(0.1,Math.ceil((area*0.5/17)*10)/10);
+  var cimento=Math.max(1,Math.ceil(area*4/17));
+  var baldes=cimento*12;
+  var dias=Math.max(1,Math.ceil((area/17)*2)/2);
+  var tempo=dias===1?'1 dia':(String(dias).replace('.',',')+' dias');
+  return {area:area,espessura:'2 cm',areia:areia,cimento:cimento,baldes:baldes,tempo:tempo,
+    etapas:[
+      {titulo:'Etapa 1 — Limpeza e liberação',tempo:'cerca de 40 min',passos:['Retirar entulho, sacos, baldes e tudo que estiver sobre o piso.','Varrer e lavar a base, tirando poeira e restos soltos.','Conferir buracos, tubulação exposta e pontos que precisam de reparo antes do nivelamento.']},
+      {titulo:'Etapa 2 — Nível, linhas e taliscas',tempo:'cerca de 40 min',passos:['Bater o nível de referência nas paredes e conferir pontos altos e baixos.','Marcar a espessura de 2 cm e assentar as taliscas (mestras) no nível final.','Esticar as linhas entre as taliscas e conferir caimento para ralos, portas e soleiras.']},
+      {titulo:'Etapa 3 — Massa manual, por partes',tempo:'durante todo o serviço',passos:['Misturar na mão no traço do modelo: 12 baldes de areia para 1 saco de cimento de 50 kg.','Preparar a massa por partes, conforme a aplicação, sem deixar massa pronta secando.','Manter a mesma proporção em todas as misturas para resistência e acabamento uniformes.']},
+      {titulo:'Etapa 4 — Preparo da base',tempo:'cerca de 30 min',passos:['Umedecer a base sem deixar água empoçada.','Aplicar nata de cimento para aderência da camada de nivelamento.']},
+      {titulo:'Etapa 5 — Nivelamento e sarrafeamento',tempo:'cerca de 3 a 4 horas no modelo de 17 m²',passos:['Espalhar a massa entre as taliscas/guias, completando os vazios.','Sarrafear com régua apoiada nas taliscas, seguindo o nível marcado.','Corrigir ponto alto ou baixo ainda com a massa trabalhável.']},
+      {titulo:'Etapa 6 — Acabamento, conferência e cura',tempo:'cerca de 1 hora + cura',passos:['Desempenar a superfície no ponto certo, sem ondulação nem excesso de água.','Conferir nível, encontros com paredes/soleiras e limpar a área.','Proteger o piso e respeitar a cura antes de pisar, colocar carga ou assentar revestimento.']}
+    ]};
+}
+function vcNumCronograma(n){return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:(n%1?1:0),maximumFractionDigits:2});}
+function vcCronogramaPisoTexto(l){
+  var c=vcCronogramaPiso(l);if(!c)return '';
+  var txt='  CRONOGRAMA — PISO '+vcNumCronograma(c.area)+' m² x '+c.espessura+' (sem valor nesta seção)\n';
+  txt+='  Material só do piso (por conta do cliente): areia '+vcNumCronograma(c.areia)+' m³; cimento '+c.cimento+' saco(s) de 50 kg.\n';
+  txt+='  Traço: 12 baldes de areia para 1 saco de cimento — total '+c.baldes+' baldes de areia para '+c.cimento+' saco(s).\n';
+  txt+='  Tempo estimado: '+c.tempo+' de execução do piso de '+vcNumCronograma(c.area)+' m² com '+c.espessura+' de espessura.\n';
+  txt+='  Massa manual: misturar por partes e não deixar massa pronta secando. Atenção: preparar e aplicar de forma contínua, evitando acúmulo e endurecimento antes do uso.\n';
+  c.etapas.forEach(function(et){txt+='  '+et.titulo+' ('+et.tempo+')\n';et.passos.forEach(function(ps,i){txt+='    '+(i+1)+'. '+ps+'\n';});});
+  return txt;
+}
+function vcCronogramaPisoHTML(l){
+  var c=vcCronogramaPiso(l);if(!c)return '';
+  var h='<section style="margin-top:18px;border:2px solid #0a2242;border-radius:12px;overflow:hidden">';
+  h+='<div style="background:#0a2242;color:#fff;padding:14px 16px"><div style="font-size:12px;letter-spacing:2px;color:#f5b90d;font-weight:bold">VIANA CONSTRUÇÃO · TERESINA/PI</div>';
+  h+='<h2 style="font-size:19px;margin:6px 0 2px;color:#fff">CRONOGRAMA — PISO '+vcNumCronograma(c.area)+' m² x '+c.espessura+'</h2>';
+  h+='<div style="font-size:12.5px;color:#dbe6f5">Etapas, tempo, material e traço · sem valor nesta seção</div></div>';
+  h+='<div style="padding:14px 16px">';
+  h+='<h3 style="font-size:14px;color:#0a2242;margin:0 0 8px">MATERIAL SÓ DO PISO — por conta do cliente</h3>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0a2242;color:#fff"><th style="padding:8px;text-align:left">Item</th><th style="padding:8px;text-align:left">Descrição</th><th style="padding:8px;text-align:right">Quantidade</th></tr></thead><tbody>';
+  h+='<tr><td style="padding:8px;border-bottom:1px solid #dde4ee">01</td><td style="padding:8px;border-bottom:1px solid #dde4ee">Areia</td><td style="padding:8px;border-bottom:1px solid #dde4ee;text-align:right"><strong>'+vcNumCronograma(c.areia)+' m³</strong></td></tr>';
+  h+='<tr><td style="padding:8px;border-bottom:1px solid #dde4ee">02</td><td style="padding:8px;border-bottom:1px solid #dde4ee">Cimento</td><td style="padding:8px;border-bottom:1px solid #dde4ee;text-align:right"><strong>'+c.cimento+' saco(s) de 50 kg</strong></td></tr>';
+  h+='</tbody></table>';
+  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">';
+  h+='<div style="flex:1;min-width:210px;background:#fff8db;border:1px solid #f5b90d;border-radius:10px;padding:12px"><strong style="color:#0a2242">TRAÇO</strong><br>12 baldes de areia para 1 saco de cimento<br><strong>Total: '+c.baldes+' baldes de areia para '+c.cimento+' saco(s)</strong><br><small>Proporção mantida para resistência e acabamento uniformes.</small></div>';
+  h+='<div style="flex:1;min-width:210px;background:#f4f6fa;border:1px solid #dde4ee;border-radius:10px;padding:12px"><strong style="color:#0a2242">TEMPO ESTIMADO</strong><br><span style="font-size:26px;font-weight:900;color:#0a2242">'+esc(c.tempo)+'</span><br>Execução do piso de '+vcNumCronograma(c.area)+' m² com '+c.espessura+' de espessura.</div>';
+  h+='</div>';
+  h+='<h3 style="font-size:14px;color:#0a2242;margin:16px 0 6px">MASSA MANUAL</h3><ul style="font-size:12.5px;line-height:1.55;margin:0;padding-left:18px"><li><strong>Misturar por partes</strong> — preparar a massa conforme a necessidade da aplicação.</li><li><strong>Não deixar massa pronta secando</strong> — evitar perda de resistência e retrabalho.</li></ul>';
+  c.etapas.forEach(function(et){h+='<h3 style="font-size:13.5px;color:#0a2242;margin:14px 0 4px">'+esc(et.titulo)+' <small style="color:#666">('+esc(et.tempo)+')</small></h3><ol style="font-size:12.5px;line-height:1.55;margin:0;padding-left:20px">';et.passos.forEach(function(ps){h+='<li>'+esc(ps)+'</li>';});h+='</ol>';});
+  h+='<div style="margin-top:14px;background:#fff8db;border:1px solid #f5b90d;border-radius:10px;padding:12px;font-size:12.5px;line-height:1.55"><strong>ATENÇÃO:</strong> a massa deve ser preparada e aplicada de forma contínua, evitando o acúmulo e o endurecimento antes do uso. Material exclusivo para execução do piso, sem inclusão de outros insumos.</div>';
+  h+='</div></section>';
+  return h;
+}
+
 function budgetText(){
   var lines=cartLines(), c=clientData();
   var txt='ORÇAMENTO — MÃO DE OBRA (REFORMA)\nPedido para o grupo Profissionais Disponíveis\n'+COMPANY.name+'\n'+COMPANY.owner+' · CNPJ '+COMPANY.cnpj+'\n'+COMPANY.addr+'\nWhatsApp '+COMPANY.phone+' · '+COMPANY.site+'\nSolicitado pelo cliente em: '+nowBrasiliaStr()+' (horário de Brasília)\n';
@@ -1962,7 +2021,7 @@ function budgetText(){
   if(c.local)txt+='\nObra: '+c.local;
   if(c.obs)txt+='\nObservações: '+c.obs;
   txt+='\n\nITENS:\n';
-  lines.forEach(function(l){txt+='• '+l.name+': '+(l.routePrice?('valor conforme a distância — '+(l.km||0)+' km × R$ 2,00 = '+fmt(l.price)+' por visita × '+qtyFmt(l.qty)+' visita(s) = '+fmt(l.sub)+' (total fecha pela rota/localização do cliente)'):(qtyFmt(l.qty)+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)))+'\n'; if(l.schedule){txt+='  Descrição: '+l.schedule.description+'\n';txt+='  Equipe: '+l.schedule.professional+'\n';txt+='  Etapas e passo a passo:\n';l.schedule.stages.forEach(function(st){txt+='  '+st.title+' ('+st.days+')\n';st.steps.forEach(function(stp,i){txt+='    '+(i+1)+'. '+stp+'\n';});});}txt+='\n';});
+  lines.forEach(function(l){txt+='• '+l.name+': '+(l.routePrice?('valor conforme a distância — '+(l.km||0)+' km × R$ 2,00 = '+fmt(l.price)+' por visita × '+qtyFmt(l.qty)+' visita(s) = '+fmt(l.sub)+' (total fecha pela rota/localização do cliente)'):(qtyFmt(l.qty)+' '+l.unit+' × '+fmt(l.price)+' = '+fmt(l.sub)))+'\n'; if(l.schedule){txt+='  Descrição: '+l.schedule.description+'\n';txt+='  Equipe: '+l.schedule.professional+'\n';txt+='  Etapas e passo a passo:\n';l.schedule.stages.forEach(function(st){txt+='  '+st.title+' ('+st.days+')\n';st.steps.forEach(function(stp,i){txt+='    '+(i+1)+'. '+stp+'\n';});});}txt+=vcCronogramaPisoTexto(l);txt+='\n';});
   txt+='\nTOTAL (só mão de obra, sem materiais): '+fmt(cartTotal())+'\n\nTotal fechado após medir e vistoriar o local. Parcelamento em até 18 vezes, conforme condições combinadas.';
   return txt;
 }
@@ -1979,7 +2038,7 @@ function renderCart(keepQtyId){
         +'<div class="nb-item-meta">'+(l.routePrice?('Valor conforme a distância: '+(l.km||0)+' km × R$ 2,00 = '+fmt(l.price)+' por visita · total fecha pela rota/localização do cliente'):(fmt(l.price)+' por '+esc(l.unit)+' · mão de obra'))+'</div>'
         +(l.schedule?'<div class="nb-item-desc"><strong>Descrição do pedido:</strong> '+esc(l.schedule.description)+'<br><strong>Equipe:</strong> '+esc(l.schedule.professional)+'</div>':'')
         +'<div class="nb-item-row"><div class="nb-qty"><button type="button" data-cart-step="-1" data-target="'+l.id+'" aria-label="Diminuir">−</button><input type="number" min="0" step="0.01" inputmode="decimal" data-cart-qty="'+l.id+'" value="'+l.qty+'" aria-label="Quantidade"><button type="button" data-cart-step="1" data-target="'+l.id+'" aria-label="Aumentar">+</button><small>'+esc(l.unit)+'</small></div>'
-        +'<div class="nb-sub">'+fmt(l.sub)+'</div></div>'+(l.schedule?'<div class="nb-schedule-saved">✓ Descrição e etapas anexadas ao pedido · <button type="button" data-view-schedule="'+l.id+'">Ver etapas</button></div>':'')+'</li>';
+        +'<div class="nb-sub">'+fmt(l.sub)+'</div></div>'+(l.schedule?'<div class="nb-schedule-saved">✓ Descrição e etapas anexadas ao pedido · <button type="button" data-view-schedule="'+l.id+'">Ver etapas</button></div>':'')+vcCronogramaPisoHTML(l)+'</li>';
     });
     h+='</ul>'; wrap.innerHTML=h;
   }
@@ -2014,7 +2073,7 @@ function budgetDocHTML(standalone){
   if(c.fone)cli+='<div><strong>Telefone:</strong> '+esc(c.fone)+'</div>';
   if(c.local)cli+='<div><strong>Obra:</strong> '+esc(c.local)+'</div>';
   if(c.obs)cli+='<div><strong>Observações:</strong> '+esc(c.obs)+'</div>';
-  var scheduleHtml='';lines.forEach(function(l){if(l.schedule){scheduleHtml+='<section style="margin-top:18px;padding:12px;border:1px solid #dde4ee;border-radius:8px"><h2 style="font-size:15px;color:#0a2242;margin:0 0 6px">Descrição e etapas — '+esc(l.name)+' ('+l.qty+' '+esc(l.unit)+')</h2><p style="font-size:12px;line-height:1.55">'+esc(l.schedule.description)+'</p><p style="font-size:12px"><strong>Equipe:</strong> '+esc(l.schedule.professional)+' · '+esc(l.schedule.duration)+'</p>';l.schedule.stages.forEach(function(st){scheduleHtml+='<h3 style="font-size:13px;margin:10px 0 4px">'+esc(st.title)+'</h3><ol style="font-size:12px;line-height:1.5;margin-top:3px">';st.steps.forEach(function(step){scheduleHtml+='<li>'+esc(step)+'</li>';});scheduleHtml+='</ol>';});scheduleHtml+='</section>';}});
+  var scheduleHtml='';lines.forEach(function(l){if(l.schedule){scheduleHtml+='<section style="margin-top:18px;padding:12px;border:1px solid #dde4ee;border-radius:8px"><h2 style="font-size:15px;color:#0a2242;margin:0 0 6px">Descrição e etapas — '+esc(l.name)+' ('+l.qty+' '+esc(l.unit)+')</h2><p style="font-size:12px;line-height:1.55">'+esc(l.schedule.description)+'</p><p style="font-size:12px"><strong>Equipe:</strong> '+esc(l.schedule.professional)+' · '+esc(l.schedule.duration)+'</p>';l.schedule.stages.forEach(function(st){scheduleHtml+='<h3 style="font-size:13px;margin:10px 0 4px">'+esc(st.title)+'</h3><ol style="font-size:12px;line-height:1.5;margin-top:3px">';st.steps.forEach(function(step){scheduleHtml+='<li>'+esc(step)+'</li>';});scheduleHtml+='</ol>';});scheduleHtml+='</section>';}scheduleHtml+=vcCronogramaPisoHTML(l);});
   var body=''
   +'<div style="border-bottom:4px solid #f5b90d;padding-bottom:14px;margin-bottom:18px">'
   +'<div style="font-size:26px;font-weight:900;letter-spacing:-.5px;color:#0a2242">VIANA <span style="color:#b8860b">CONSTRUÇÃO</span></div>'
@@ -2171,7 +2230,12 @@ function gerarOrcamentoJPEG(compartilhar){
   if(c.fone)cliLinhas.push('Telefone: '+c.fone);
   if(c.local)cliLinhas.push('Obra: '+c.local);
   if(c.obs)cliLinhas.push('Observações: '+c.obs);
-  var H=470+(cliLinhas.length?cliLinhas.length*40+36:0)+blocos.reduce(function(a,b){return a+b.altura;},0)+430;
+  var cronLinhas=[];
+  lines.forEach(function(l){var ct=vcCronogramaPisoTexto(l);if(ct)ct.split('\n').forEach(function(t){if(t.trim())cronLinhas.push(t.trim());});});
+  ctx.font='400 27px Arial';
+  var cronWrap=[];cronLinhas.forEach(function(t){jpegWrap(ctx,t,larg-36).forEach(function(w){cronWrap.push(w);});});
+  var cronAltura=cronWrap.length?(cronWrap.length*36+150):0;
+  var H=470+(cliLinhas.length?cliLinhas.length*40+36:0)+blocos.reduce(function(a,b){return a+b.altura;},0)+430+cronAltura;
   cv.width=W;cv.height=H;ctx=cv.getContext('2d');
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#0b2343';ctx.fillRect(0,0,W,190);
@@ -2219,6 +2283,15 @@ function gerarOrcamentoJPEG(compartilhar){
   ctx.fillStyle='#333333';ctx.font='400 28px Arial';
   jpegWrap(ctx,'Observações: material separado, não incluído. Valor fechado após medição e vistoria no local. Obra ou serviço em até 18 vezes, conforme condições combinadas. Pagamento por etapa entregue.',larg)
     .forEach(function(t){ctx.fillText(t,M,y);y+=38;});
+  if(cronWrap.length){
+    y+=18;ctx.fillStyle='#0b2343';ctx.fillRect(M,y-40,larg,64);
+    ctx.fillStyle='#ffd400';ctx.font='900 32px Arial';ctx.fillText('CRONOGRAMA DO PISO — ETAPAS, MATERIAL E TRAÇO',M+20,y+2);y+=58;
+    ctx.fillStyle='#fff8db';ctx.fillRect(M,y-34,larg,cronWrap.length*36+34);
+    ctx.strokeStyle='#f5b90d';ctx.lineWidth=3;ctx.strokeRect(M,y-34,larg,cronWrap.length*36+34);ctx.lineWidth=1;
+    ctx.fillStyle='#16283c';ctx.font='400 27px Arial';
+    cronWrap.forEach(function(t){ctx.fillText(t,M+18,y);y+=36;});
+    y+=34;
+  }
   y+=56;
   ctx.strokeStyle='#333333';ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(M+430,y);ctx.stroke();y+=38;
   ctx.fillStyle='#16283c';ctx.font='700 28px Arial';ctx.fillText(COMPANY.owner,M,y);y+=36;
@@ -2376,6 +2449,8 @@ function generateBudgetPDFInner(){
         if(y-16<BOT)newPage();pdfWrap(st.title+' — '+st.days,true,9.2,CW).forEach(function(ln){if(y-12<BOT)newPage();T(ln,M,y,'F2',9.2,INKC);y-=12;});
         st.steps.forEach(function(step,si){pdfWrap((si+1)+'. '+step,false,8.5,CW-10).forEach(function(ln){if(y-10<BOT)newPage();T(ln,M+8,y,'F1',8.5,INKC);y-=10;});});
       });
+      var cronPdf=vcCronogramaPisoTexto(l);
+      if(cronPdf){cronPdf.split('\n').forEach(function(t){t=t.trim();if(!t)return;var bold=/^CRONOGRAMA|^Etapa/.test(t);pdfWrap(t,bold,bold?9.4:8.7,CW-8).forEach(function(ln){if(y-11<BOT)newPage();T(ln,M+4,y,bold?'F2':'F1',bold?9.4:8.7,bold?NAVY:INKC);y-=11;});});}
       y-=8;
     });
   }
