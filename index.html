@@ -2837,6 +2837,34 @@ function vcSeloStatusPedido(p){
 }
 function vcCartaoConversa(v,modo){
  var p=v.ped||{},chamado=modo==='chamado';
+ if(!chamado){
+  var nomeProMc=vcNomeLimpo((p.filialEscolhida&&p.filialEscolhida.nome)||p.profissionalNome,'Viana Construção');
+  var infoMc=vcInfoMapaPro(v.pro||{},p);
+  var bairroPro=(p.filialEscolhida&&p.filialEscolhida.bairro)||(v.pro&&v.pro.bairro)||'';
+  var presMc=v.pro?statusOf(v.pro)[0]:(infoMc.filial?'online':'offline');
+  var ultMc=v.ult||vcUltimaDoPedido(p);
+  var dataMc=ultMc.ts?vcFmtDataHora(ultMc.ts):(vcTs(p.criadoEm)?vcFmtDataHora(p.criadoEm):'data não registrada');
+  var descMc=p.descricao?vcTextoLimpo(p.descricao):'';
+  var prevMc=ultMc.texto?vcTextoLimpo(ultMc.texto):'';
+  var fotoMc=p.profissionalFoto||(v.pro?vcFotoDe(v.pro):'');
+  var metaMc=[];
+  if(p.bairro)metaMc.push('📍 Bairro '+esc(p.bairro));
+  if(p.urgencia)metaMc.push('🕐 Urgência '+esc(p.urgencia));
+  var datasMc='Última mensagem: '+(ultMc.ts?vcFmtDataHora(ultMc.ts):'data não registrada')+(ultMc.autor?' — '+esc(vcNomeLimpo(ultMc.autor,'Cliente')):'')+'<br>Pedido criado em: '+(vcTs(p.criadoEm)?vcFmtDataHora(p.criadoEm):'data não registrada');
+  return '<div class="vc-mc-card">'
+   +'<div class="vc-mc-linha"><span class="vc-mc-ava"'+vcAttrMapaPro(infoMc)+'>'+(fotoMc?'<img src="'+esc(fotoMc)+'" alt="Foto de '+esc(nomeProMc)+'">':vcIniciais(nomeProMc))+'<i class="vc-mc-ponto'+(presMc==='online'?'':(presMc==='ocupado'?' ocupado':' offline'))+'"></i></span>'
+   +'<div class="vc-mc-meio"><div class="vc-mc-nome"><span'+vcAttrMapaPro(infoMc)+'>'+esc(nomeProMc)+'</span></div>'
+   +'<div class="vc-mc-cat">⛑️ '+esc(p.categoria||'Serviço')+'</div>'
+   +(bairroPro?'<div class="vc-mc-bairro">📍 '+esc(bairroPro)+'</div>':'')
+   +'</div><div class="vc-mc-direita">'+vcSeloStatusPedido(p)+'<span class="vc-mc-data">🕐 '+esc(dataMc)+'</span></div></div>'
+   +'<div class="vc-mc-preview">'+(descMc?'<b>💬 '+esc(descMc)+'</b>':'')+((prevMc&&prevMc!==descMc)?'<p>“'+esc(prevMc)+'”</p>':'')+((!descMc&&!prevMc)?'<p>Conversa guardada aqui. Toque para continuar.</p>':'')
+   +(metaMc.length?'<div class="vc-mc-meta">'+metaMc.join(' &nbsp;·&nbsp; ')+'</div>':'')
+   +'<div class="vc-mc-datas">'+datasMc+'</div></div>'
+   +(p.resumoCaderno?'<p class="vc-pedido-desc"><small>Caderno: '+esc(p.resumoCaderno)+'</small></p>':'')
+   +vcValoresPedidoHtml(p)
+   +'<div class="vc-mc-botoes"><button class="vc-abrir-conv" data-ped="'+v.id+'">💬 Abrir conversa</button>'
+   +vcBtnExcluir('data-del-ped',v.id,'Excluir conversa')+'</div></div>';
+ }
  var nomePro=vcNomeLimpo((p.filialEscolhida&&p.filialEscolhida.nome)||p.profissionalNome,'Viana Construção');
  var nomeCli=vcNomeLimpo(p.clienteNome,'Cliente');
  var titulo=chamado?nomeCli:nomePro;
@@ -4935,6 +4963,29 @@ function vcUltimaAtividadePro(p){
  return '<br><span class="vc-datas">🕐 Última atividade: data não registrada</span>';
 }
 
+function vcMcNavHtml(total){
+ var badge=(total>0)?'<b class="vc-mc-nav-badge">'+total+'</b>':'';
+ return '<nav class="vc-mc-nav"><button type="button" id="vc-mc-nav-inicio"><span>🏠</span>Início</button>'
+ +'<button type="button" class="ativa" id="vc-mc-nav-conversas"><span>💬</span>Conversas'+badge+'</button>'
+ +'<button type="button" id="vc-mc-nav-profissionais"><span>👤</span>Profissionais</button>'
+ +'<button type="button" id="vc-mc-nav-perfil"><span>👤</span>Perfil</button></nav>';
+}
+function vcMcShellHtml(conteudo,total,acoes){
+ return '<div id="vc-mc-tela"><div class="vc-mc-hero"><div class="vc-mc-top">'
+ +'<div class="vc-mc-logo"><span class="vc-mc-logo-v">V</span><span>VIANA<small>CONSTRUÇÃO</small></span></div>'
+ +'<button type="button" class="vc-mc-sino" id="vc-mc-sino" aria-label="Atualizar conversas">🔔'+(total>0?'<b>'+total+'</b>':'')+'</button></div>'
+ +'<h3>Minhas conversas</h3><p class="vc-mc-sub">💬 Suas conversas ficam guardadas aqui</p></div>'
+ +'<div class="vc-mc-corpo">'+(acoes||'')+conteudo
+ +'<button type="button" class="vc-mc-sair" id="vc-out">Sair da conta</button>'
+ +vcMcNavHtml(total)+'</div></div>';
+}
+function vcMcLigaNav(){
+ var sino=$('vc-mc-sino');if(sino)sino.onclick=function(){meusPedidos()};
+ var ni=$('vc-mc-nav-inicio');if(ni)ni.onclick=function(){renderClient()};
+ var nc=$('vc-mc-nav-conversas');if(nc)nc.onclick=function(){var t=$('vc-mc-tela');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+ var np=$('vc-mc-nav-profissionais');if(np)np.onclick=function(){abrirMapaFiliais('Pedreiro','Teresina','')};
+ var nf=$('vc-mc-nav-perfil');if(nf)nf.onclick=renderDados;
+}
 var vcMeusSeq=0;
 function meusPedidos(){
  if(!me)return render();
@@ -4947,20 +4998,20 @@ function meusPedidos(){
    if(typeof id==='string'&&/^[A-Za-z0-9_-]{5,80}$/.test(id)&&ids.indexOf(id)<0)ids.push(id)});
  function vazio(extra){
    if(seq!==vcMeusSeq||(currentPedido&&currentPedido!==aberto)||$('vc-wa'))return;
-   body.innerHTML=header('Painel do cliente')+audioBtn('cliente')
-     +'<h4>Minhas conversas</h4><p>Você ainda não tem conversa nesta conta neste aparelho. Escolha um profissional no mapa ou pela categoria para começar.</p>'
+   body.innerHTML=vcMcShellHtml('<div class="vc-mc-audio">'+audioBtn('cliente')+'</div>'
+     +'<div class="vc-mc-vazio"><p>Você ainda não tem conversa nesta conta neste aparelho. Escolha um profissional no mapa ou pela categoria para começar.</p>'
      +(extra?'<p>'+extra+'</p>':'')
-     +'<button id="vc-vazio-mapa" type="button" style="width:100%;min-height:60px;font-size:18px">🗺️ Ver profissionais no mapa</button>'
+     +'<button id="vc-vazio-mapa" type="button">🗺️ Ver profissionais no mapa</button>'
      +'<button class="vc-sec" id="vc-vazio-buscar" type="button">Buscar por categoria</button>'
-     +'<button class="vc-sec" id="vc-vazio-tentar" type="button">Tentar de novo</button><div id="vc-list"></div><div id="vc-conv"></div>';
-   bindOut();
+     +'<button class="vc-sec" id="vc-vazio-tentar" type="button">Tentar de novo</button></div><div id="vc-list"></div><div id="vc-conv"></div>',0,'');
+   bindOut();vcMcLigaNav();
    $('vc-vazio-mapa').onclick=function(){abrirMapaFiliais('Pedreiro','Teresina','')};
    $('vc-vazio-buscar').onclick=function(){renderClient()};
    $('vc-vazio-tentar').onclick=function(){meusPedidos()};
    var d=$('vc-dados');if(d)d.onclick=renderDados;
  }
  if(!ids.length){vazio('');return}
- body.innerHTML='<h4>Minhas conversas</h4><p>Carregando suas conversas…</p>';
+ body.innerHTML=vcMcShellHtml('<div class="vc-mc-vazio"><p>Carregando suas conversas…</p></div>',0,'');bindOut();vcMcLigaNav();
  var falhas=0;
  Promise.all(ids.map(function(id){
    return db.ref('pedidos/'+id).once('value').then(function(snap){return{id:id,snap:snap}})
@@ -4983,10 +5034,11 @@ function meusPedidos(){
    })).then(function(){
    if(seq!==vcMeusSeq||(currentPedido&&currentPedido!==aberto)||$('vc-wa'))return;
    validos.sort(vcCmpRecente);
-   var h=header('Minhas conversas')+'<p class="vc-conv-intro">Suas conversas ficam guardadas aqui, da mensagem mais recente para a mais antiga. Toque para continuar, ou escolha outro profissional sem perder esta conversa.</p><div class="vc-conv-acoes"><button id="vc-meus-outro" type="button">👷 Escolher outro profissional</button><button class="vc-sec" id="vc-meus-voltar" type="button">Voltar ao painel</button></div>';
-   h+='<h4 class="vc-admin-titulo">Conversas <span>'+validos.length+' guardada'+(validos.length===1?'':'s')+'</span></h4>';
+   var acoes='<div class="vc-mc-acoes-topo"><button class="vc-mc-btn-amarelo" id="vc-meus-outro" type="button">👤➕ Escolher outro profissional</button><button class="vc-mc-btn-branco" id="vc-meus-voltar" type="button">🏠 Voltar ao painel</button></div>'
+     +'<div class="vc-mc-audio">'+audioBtn('conversa-cliente')+'</div>';
+   var h='';
    validos.forEach(function(v){h+=vcCartaoConversa(v,'cliente')});
-   body.innerHTML=h;bindOut();
+   body.innerHTML=vcMcShellHtml(h,validos.length,acoes);bindOut();vcMcLigaNav();
    $('vc-meus-voltar').onclick=function(){renderClient()};var mo=$('vc-meus-outro');if(mo)mo.onclick=function(){renderClient();abrirMapaFiliais('Pedreiro','Teresina','')};
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){
      b.onclick=function(){var id=b.getAttribute('data-ped');
@@ -6887,6 +6939,57 @@ body.modal-open #vc-chat-btn,body.modal-open .bottom,body.modal-open .nb-sticky{
 #vc-chat .vc-conv-intro{color:#455a6b;line-height:1.5;margin:4px 0 10px}
 #vc-chat .vc-conv-card .vc-abrir-conv{min-height:56px;font-size:17px;font-weight:900}
 #vc-chat .vc-conv-acoes button{min-height:52px}
+/* Minhas conversas: design da imagem do gerente (2026-12-18), dados reais */
+#vc-chat .vc-box:has(#vc-mc-tela)>.vc-row,#vc-chat .vc-box:has(#vc-mc-tela)>#vc-sub{display:none!important}
+#vc-mc-tela{margin:-16px -16px -90px;min-height:100dvh;background:#f6f8fc;color:#0b2343}
+.vc-mc-hero{background:radial-gradient(420px 240px at 95% 0,rgba(245,185,13,.30),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 34px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
+.vc-mc-top{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.vc-mc-logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:24px;letter-spacing:.5px;margin-right:auto}
+.vc-mc-logo-v{color:#f5b90d;font-size:35px;line-height:1;font-style:italic}
+.vc-mc-logo small{display:block;font-size:9px;letter-spacing:3.5px;color:#f5b90d;font-weight:800}
+#vc-chat .vc-mc-sino{width:50px;height:50px;min-height:50px;flex:none;border-radius:50%;background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.45);color:#fff;font-size:21px;margin:0;padding:0;position:relative}
+.vc-mc-sino b{position:absolute;top:-4px;right:-4px;min-width:21px;height:21px;border-radius:999px;background:#ffc400;color:#0b2343;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #0a2242}
+.vc-mc-hero h3{color:#fff;font-size:34px;line-height:1.12;margin:22px 0 0;font-weight:900;position:relative;z-index:2}
+.vc-mc-hero h3:after{content:'';display:block;width:38px;height:4px;border-radius:99px;background:#f5b90d;margin-top:10px}
+.vc-mc-sub{margin:12px 0 0;color:#e3edfb;font-size:16px;position:relative;z-index:2}
+.vc-mc-corpo{padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;position:relative;z-index:3}
+.vc-mc-acoes-topo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+#vc-chat .vc-mc-acoes-topo button{min-height:72px;border-radius:16px;font-size:16.5px;font-weight:900;margin:0;padding:10px 12px;line-height:1.25;text-align:left}
+#vc-chat .vc-mc-btn-amarelo{background:#ffc400;border:0;color:#0b2343;box-shadow:0 10px 22px rgba(245,185,13,.35)}
+#vc-chat .vc-mc-btn-branco{background:#fff;border:1.5px solid #d7e3ef;color:#0b2343}
+.vc-mc-audio{margin:0 0 14px}
+.vc-mc-audio button{width:100%;min-height:48px;border-radius:13px;font-size:14.5px;font-weight:800;margin:0}
+.vc-mc-card{background:#fff;border:1.5px solid #e3ebf5;border-radius:22px;padding:16px;box-shadow:0 8px 24px rgba(10,34,66,.07);margin:0 0 14px}
+.vc-mc-linha{display:flex;gap:13px;align-items:flex-start}
+.vc-mc-ava{width:64px;height:64px;flex:none;border-radius:50%;background:linear-gradient(155deg,#123a6b,#0a2242);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;position:relative;border:3px solid #e3ebf5}
+.vc-mc-ava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.vc-mc-ponto{position:absolute;right:1px;bottom:3px;width:15px;height:15px;border-radius:50%;background:#35d07f;border:2.5px solid #fff}
+.vc-mc-ponto.ocupado{background:#f5b90d}.vc-mc-ponto.offline{background:#c4cfdd}
+.vc-mc-meio{flex:1;min-width:0}
+.vc-mc-nome{font-size:19px;font-weight:900;line-height:1.2;color:#0b2343;overflow-wrap:anywhere}
+.vc-mc-cat{color:#43536b;font-size:14.5px;font-weight:700;margin-top:3px}
+.vc-mc-bairro{color:#43536b;font-size:14.5px;margin-top:4px}
+.vc-mc-direita{flex:none;text-align:right}
+.vc-mc-direita .vc-selo{font-size:13px}
+.vc-mc-data{display:block;color:#43536b;font-size:13px;font-weight:700;margin-top:8px;line-height:1.35}
+.vc-mc-preview{background:#eef4fb;border-radius:16px;padding:13px 14px;margin:14px 0 0 77px;color:#263746}
+.vc-mc-preview b{display:block;font-size:16px;line-height:1.35;color:#0b2343;overflow-wrap:anywhere}
+.vc-mc-preview p{margin:0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.vc-mc-meta{color:#43536b;font-size:13.5px;margin-top:7px;line-height:1.45}
+.vc-mc-datas{color:#6b7a90;font-size:12.5px;margin-top:7px;line-height:1.45}
+.vc-mc-card .vc-pedido-desc{margin-left:77px}
+.vc-mc-botoes{display:flex;gap:11px;margin:14px 0 0}
+#vc-chat .vc-mc-botoes .vc-abrir-conv{flex:1.6;min-height:56px;border-radius:14px;font-size:16px;font-weight:900;margin:0;background:#0a2242;color:#fff;border:0}
+#vc-chat .vc-mc-botoes .vc-excluir{flex:1;width:auto;min-height:56px;margin:0!important;border-radius:14px;font-size:16px}
+.vc-mc-vazio{background:#fff;border:1.5px solid #e3ebf5;border-radius:22px;padding:18px;font-size:15.5px;line-height:1.5;box-shadow:0 8px 24px rgba(10,34,66,.07)}
+.vc-mc-vazio button{width:100%;min-height:56px;border-radius:14px;font-size:16px;font-weight:900;margin:10px 0 0}
+#vc-chat .vc-mc-sair{display:block;width:100%;background:none;border:0;color:#b71c1c;font-size:15.5px;font-weight:800;min-height:50px;margin:4px 0 0}
+.vc-mc-nav{display:flex;justify-content:space-around;align-items:center;background:#fff;border-top:1.5px solid #e3ebf5;margin:12px -16px calc(-24px - env(safe-area-inset-bottom,0px));padding:8px 4px calc(10px + env(safe-area-inset-bottom,0px));position:sticky;bottom:0;z-index:5}
+#vc-chat .vc-mc-nav button{background:none;border:0;color:#43536b;font-size:12.5px;font-weight:700;min-height:54px;margin:0;padding:4px 6px;line-height:1.35;position:relative}
+#vc-chat .vc-mc-nav button span{display:block;font-size:20px}
+#vc-chat .vc-mc-nav button.ativa{color:#0b2343;box-shadow:inset 0 -3px 0 #f5b90d}
+.vc-mc-nav-badge{position:absolute;top:0;right:2px;min-width:19px;height:19px;border-radius:999px;background:#ffc400;color:#0b2343;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px}
+@media(max-width:420px){.vc-mc-hero h3{font-size:29px}.vc-mc-preview,.vc-mc-card .vc-pedido-desc{margin-left:0}.vc-mc-ava{width:56px;height:56px}.vc-mc-nome{font-size:17px}#vc-chat .vc-mc-acoes-topo button{font-size:15px}}
 </style>
 <!-- Contagem de visitas Vercel Web Analytics (aparelho de teste não conta) -->
 <script>
