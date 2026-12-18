@@ -6348,9 +6348,24 @@ body.modal-open #vc-chat-btn,body.modal-open .bottom,body.modal-open .nb-sticky{
 #vc-chat .vc-conv-card .vc-abrir-conv{min-height:56px;font-size:17px;font-weight:900}
 #vc-chat .vc-conv-acoes button{min-height:52px}
 </style>
-<!-- Contagem de visitas Vercel Web Analytics -->
+<!-- Contagem de visitas Vercel Web Analytics (aparelho de teste não conta) -->
 <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  (function () {
+    try {
+      var p = new URLSearchParams(location.search);
+      if (p.get('teste') === '69c90fec275a') {
+        localStorage.setItem('vc-nao-contar', '1');
+        p.delete('teste');
+        var q = p.toString();
+        history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+      }
+    } catch (e) {}
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va('beforeSend', function (event) {
+      try { if (localStorage.getItem('vc-nao-contar') === '1') return null; } catch (e) {}
+      return event;
+    });
+  })();
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 <style id="vc-nome-mapa-20261217">
