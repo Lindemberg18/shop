@@ -3320,21 +3320,20 @@ function vcCartaoProAdmin(v){
 function vcCartaoPedidoAdmin(v){
  var p=v.ped||{};
  var cli=vcNomeLimpo(p.clienteNome,'Cliente'),pro=vcNomeLimpo(p.profissionalNome,'Viana Construção');
- var local=[p.bairro,p.cidade].filter(Boolean).join(', ');
+ var local=[p.bairro,p.cidade].filter(Boolean).join(' - ');
  var infoMapa=vcInfoMapaPro({},p);
- return '<div class="vc-card vc-pro-card vc-pedido-card">'
-  +'<div class="vc-pro-topo"><span'+vcAttrMapaPro(infoMapa)+'>'+vcAvatarHtml(pro,p.profissionalFoto,'vc-ava-mini',{categoria:p.categoria,categorias:p.categorias})+'</span><div class="vc-pro-id"><b>'+esc(p.categoria||'Serviço')+'</b>'
-  +'<span>'+(cli==='Cliente'?'Cliente':'Cliente '+esc(cli))+' → <b'+vcAttrMapaPro(infoMapa)+'>🗺️ '+esc(pro)+'</b>'+(local?' • '+esc(local):'')+'</span></div>'
-  +'<span class="vc-selo '+(p.status==='aceito'?'vc-selo-aprovado':(p.status==='cancelado'?'vc-selo-cancelado':'vc-selo-aguardando'))+'">'+esc(p.status||'')+'</span></div>'
-   +(p.descricao?'<p class="vc-pedido-desc">'+esc(vcTextoLimpo(p.descricao))+'</p>':'')
-   +vcValoresPedidoHtml(p)
-  +vcLinhaDatas(p,v.ult)
-  +'<button class="vc-sec vc-pro-acao" data-ped="'+v.id+'">👁 Acompanhar conversa (somente leitura)</button>'
-  +'<button class="vc-pro-acao" data-rota-admin="'+v.id+'">🧭 Acompanhar rota do profissional</button>'
+ var st=p.status==='aceito'?'<span class="vc-admin-status ok">● Aceito</span>':(p.status==='cancelado'?'<span class="vc-admin-status nao">● Cancelado</span>':'<span class="vc-admin-status espera">● Aguardando confirmação</span>');
+ var codigo=String(v.id||'').slice(-6).toUpperCase();
+ return '<div class="vc-card vc-admin-pedido">'
+  +'<div class="vc-admin-pedido-topo"><span class="vc-admin-pedido-cod">Pedido'+(codigo?' #'+esc(codigo):'')+'</span>'+st+'</div>'
+  +'<div class="vc-admin-linha"><span class="vc-admin-ico azul">👤</span><div><small>Cliente</small><b>'+esc(cli)+'</b></div></div>'
+  +'<div class="vc-admin-linha"><span class="vc-admin-ico laranja">🛠️</span><div><small>Serviço</small><b>'+esc(p.categoria||'Serviço')+'</b>'+(p.descricao?'<span>'+esc(vcTextoLimpo(p.descricao))+'</span>':'')+'</div></div>'
+  +(local?'<div class="vc-admin-linha"><span class="vc-admin-ico verde">📍</span><div><small>Local</small><b>'+esc(local)+'</b><span>Profissional: <b'+vcAttrMapaPro(infoMapa)+'>🗺️ '+esc(pro)+'</b></span></div></div>':'<div class="vc-admin-linha"><span class="vc-admin-ico verde">👷</span><div><small>Profissional</small><b'+vcAttrMapaPro(infoMapa)+'>🗺️ '+esc(pro)+'</b></div></div>')
+  +vcValoresPedidoHtml(p)+vcLinhaDatas(p,v.ult)
+  +'<div class="vc-admin-acoes"><button type="button" class="vc-admin-confirmar" data-ped="'+v.id+'">👁 Acompanhar conversa</button>'
+  +'<button type="button" class="vc-admin-recusar" data-rota-admin="'+v.id+'">🧭 Acompanhar rota</button></div>'
   +vcBtnExcluir('data-del-ped',v.id,'Excluir pedido')+'</div>';
 }
-
-
 function vcSeloStatusPedido(p){
  var st=String((p&&p.status)||'');
  if(st==='aceito')return '<span class="vc-selo vc-selo-aprovado">✓ Aceito</span>';
@@ -7491,7 +7490,35 @@ function vcRenderLinkVisitaSeNecessario(){
 }
 
 
-function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML=header('Painel do administrador')+(typeof vcOrcamentoSeguindoHtml==='function'?vcOrcamentoSeguindoHtml():'')+vcEscritorioHtml('Bem-vindo, Engenheiro','')+vcVisitaAdminHtml()+vcConviteProAdminHtml()+'<button type="button" id="vc-voz-painel-admin" style="width:100%;min-height:64px;font-size:18px;font-weight:800;background:#ffd400;color:#0b2343;border-radius:14px;margin:4px 0 12px">🔊 Ouvir explicação — trava, controle, carteira e saques</button><audio id="vc-voz-painel-admin-audio" preload="none" src="'+VC_AUDIO_PAINEL_ADMIN+'"></audio>'+'<div class="vc-admin-abas" role="tablist" aria-label="Escolher lista do administrador" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px;position:sticky;top:0;z-index:30"><button type="button" role="tab" aria-selected="'+(vcAdminAba==='profissionais')+'" data-aba="profissionais" class="'+(vcAdminAba==='profissionais'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">👷 Profissionais <span id="vc-aba-pro-conta"></span></button><button type="button" role="tab" aria-selected="'+(vcAdminAba==='atividades')+'" data-aba="atividades" class="'+(vcAdminAba==='atividades'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">🕐 Últimas atividades <span id="vc-aba-ativ-conta"></span></button><button type="button" role="tab" aria-selected="'+(vcAdminAba==='creditos')+'" data-aba="creditos" class="'+(vcAdminAba==='creditos'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">💰 Carteira <span id="vc-aba-cred-conta"></span></button></div><div id="vc-list">Carregando…</div><div id="vc-conv"></div>';bindOut();if(typeof vcLigaOrcamentoSeguindo==='function')vcLigaOrcamentoSeguindo();vcLigaEscritorio('admin');vcLigaVisitaAdmin();vcLigaConviteProAdmin();var _ba=$('vc-voz-painel-admin'),_aa=$('vc-voz-painel-admin-audio');if(_ba&&_aa)_ba.onclick=function(){if(_aa.paused){_aa.play();_ba.textContent='⏸ Pausar explicação'}else{_aa.pause();_ba.textContent='🔊 Ouvir explicação — trava, controle, carteira e saques'}};if(_aa)_aa.onended=function(){if(_ba)_ba.textContent='🔊 Ouvir explicação — trava, controle, carteira e saques'};
+
+function vcAdminAvisoHtml(){
+ try{var a=JSON.parse(sessionStorage.getItem('vc-admin-aviso')||'null');if(!a||!a.titulo)return '';
+  return '<div class="vc-admin-aviso'+(a.tipo==='erro'?' erro':'')+'" role="status"><span class="vc-admin-aviso-ico">'+(a.tipo==='erro'?'⚠️':'✓')+'</span><div><b>'+esc(a.titulo)+'</b>'+(a.texto?'<p>'+esc(a.texto)+'</p>':'')+'</div><button type="button" id="vc-admin-aviso-fechar" aria-label="Fechar aviso">×</button></div>';
+ }catch(e){return ''}
+}
+function vcAdminAvisar(titulo,texto,tipo){try{sessionStorage.setItem('vc-admin-aviso',JSON.stringify({titulo:titulo,texto:texto||'',tipo:tipo||'ok'}))}catch(e){}}
+function vcAdminHeroHtml(){
+ return '<section class="vc-admin-hero" aria-label="Painel do administrador">'
+ +'<div class="vc-admin-hero-topo"><div class="vc-admin-logo"><span class="vc-admin-logo-casa">⌂</span><b>VIANA</b><small>CONSTRUÇÃO</small><em>Teresina - Piauí</em></div>'
+ +'<div class="vc-admin-quem"><span class="vc-admin-monograma">LV</span><div><b>Lindemberg Antonio Viana</b><span class="vc-admin-selo">🛡️ Administrador</span></div>'
+ +'<button type="button" class="vc-admin-sino" data-aba="atividades" aria-label="Ver últimas atividades">🔔</button></div></div>'
+ +'<div class="vc-admin-hero-info"><span>🏢 CNPJ 40.232.119/0001-04</span><a href="https://wa.me/5586994969565" target="_blank" rel="noopener">💬 (86) 99496-9565</a>'
+ +'<span>📍 Real Copagri</span><a href="https://www.vianaconstrucao.com.br" target="_blank" rel="noopener">🌐 www.vianaconstrucao.com.br</a></div>'
+ +'<button class="vc-admin-sair" id="vc-out" type="button">Sair da conta</button></section>';
+}
+function vcAdminStatsHtml(){
+ function card(aba,cor,ico,rotulo,idNum,idSub,sub){
+  return '<button type="button" role="tab" aria-selected="'+(vcAdminAba===aba)+'" data-aba="'+aba+'" class="vc-admin-stat'+(vcAdminAba===aba?' ativa':'')+'">'
+  +'<span class="vc-admin-stat-topo"><span class="vc-admin-stat-ico '+cor+'">'+ico+'</span><span class="vc-admin-stat-rotulo">'+rotulo+'</span></span>'
+  +'<b class="vc-admin-stat-num" id="'+idNum+'">—</b><span class="vc-admin-stat-sub" id="'+idSub+'">'+sub+'</span></button>';
+ }
+ return '<div class="vc-admin-stats" role="tablist" aria-label="Escolher lista do administrador">'
+ +card('profissionais','azul','👥','Profissionais','vc-admin-num-pro','vc-aba-pro-conta','carregando…')
+ +card('atividades','laranja','📋','Últimas atividades','vc-admin-num-ativ','vc-aba-ativ-conta','carregando…')
+ +card('creditos','roxo','👛','Carteira','vc-admin-num-cred','vc-aba-cred-conta','carregando…')
+ +'</div>';
+}
+function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML='<div class="vc-admin-tela">'+vcAdminHeroHtml()+vcAdminStatsHtml()+vcAdminAvisoHtml()+(typeof vcOrcamentoSeguindoHtml==='function'?vcOrcamentoSeguindoHtml():'')+'<div id="vc-list">Carregando…</div><div id="vc-conv"></div>'+'<section class="vc-admin-ferramentas"><h4>Ferramentas do escritório</h4>'+vcEscritorioHtml('Bem-vindo, Engenheiro','')+vcVisitaAdminHtml()+vcConviteProAdminHtml()+'<button type="button" id="vc-voz-painel-admin" style="width:100%;min-height:64px;font-size:18px;font-weight:800;background:#ffd400;color:#0b2343;border-radius:14px;margin:4px 0 12px">🔊 Ouvir explicação — trava, controle, carteira e saques</button><audio id="vc-voz-painel-admin-audio" preload="none" src="'+VC_AUDIO_PAINEL_ADMIN+'"></audio></section><div class="vc-admin-rodape"><span>🛡️</span><div><b>Total fechado após medir e vistoriar o local.</b><p>Parcelamento em até 18 vezes.</p></div><span>💳</span></div></div>';bindOut();var _af=$('vc-admin-aviso-fechar');if(_af)_af.onclick=function(){try{sessionStorage.removeItem('vc-admin-aviso')}catch(e){}var _av=_af.closest('.vc-admin-aviso');if(_av)_av.remove()};if(typeof vcLigaOrcamentoSeguindo==='function')vcLigaOrcamentoSeguindo();vcLigaEscritorio('admin');vcLigaVisitaAdmin();vcLigaConviteProAdmin();var _ba=$('vc-voz-painel-admin'),_aa=$('vc-voz-painel-admin-audio');if(_ba&&_aa)_ba.onclick=function(){if(_aa.paused){_aa.play();_ba.textContent='⏸ Pausar explicação'}else{_aa.pause();_ba.textContent='🔊 Ouvir explicação — trava, controle, carteira e saques'}};if(_aa)_aa.onended=function(){if(_ba)_ba.textContent='🔊 Ouvir explicação — trava, controle, carteira e saques'};
  Array.prototype.forEach.call(document.querySelectorAll('[data-aba]'),function(b){b.onclick=function(){vcAdminAba=b.getAttribute('data-aba');try{localStorage.setItem('vc-admin-aba',vcAdminAba)}catch(e){}renderAdmin()}});
   var _adminTravaOk=vcTravaAberta('admin');
  /* Cada fonte lê sozinha, com retry nas financeiras: se profissionais/pedidos
@@ -7522,9 +7549,9 @@ function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML=header('Painel
     if(_seq!==vcAdminRenderSeq)return;
    itens.sort(vcCmpRecente);
    var on=pros.filter(function(v){return statusOf(v.ped)[0]==='online'}).length;
-   var cp=$('vc-aba-pro-conta');if(cp)cp.textContent=pros.length+' • '+on+' online';
-   var ca=$('vc-aba-ativ-conta');if(ca)ca.textContent=itens.length+' pedidos';
-   var cc=$('vc-aba-cred-conta');if(cc)cc.textContent=vcTravaAberta('admin')?((creditosPendentes.length+saquesAdmin.length)+' pendente'+((creditosPendentes.length+saquesAdmin.length)===1?'':'s')):'🔒';
+   var cp=$('vc-aba-pro-conta');if(cp)cp.innerHTML='<i></i>'+on+' online';var np=$('vc-admin-num-pro');if(np)np.textContent=pros.length;
+   var ca=$('vc-aba-ativ-conta');if(ca)ca.textContent='pedidos';var na=$('vc-admin-num-ativ');if(na)na.textContent=itens.length;
+   var _pend=creditosPendentes.length+saquesAdmin.length;var cc=$('vc-aba-cred-conta');if(cc)cc.textContent=vcTravaAberta('admin')?('pendente'+(_pend===1?'':'s')):'🔒 protegida';var nc=$('vc-admin-num-cred');if(nc)nc.textContent=vcTravaAberta('admin')?_pend:'🔒';
    var h='';
    if(vcAdminAba==='creditos'&&!vcTravaAberta('admin')){h=vcTravaHtml('admin')}
    else if(vcAdminAba==='creditos'){
@@ -7557,7 +7584,7 @@ function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML=header('Painel
 
     h+='</div></div><div class="vc-acc" data-vc-acc-grupo="adm"><button type="button" class="vc-acc-btn" data-vc-acc="vc-acc-adm-creditos" aria-expanded="'+(creditosPendentes.length?'true':'false')+'"><span>⏳ Créditos a conferir</span><span class="vc-acc-badge">'+creditosPendentes.length+' '+(creditosPendentes.length?'▾':'▸')+'</span></button><div class="vc-acc-painel" id="vc-acc-adm-creditos"'+(creditosPendentes.length?'':' hidden')+'>';
     if(!creditosPendentes.length)h+='<p>Nenhum crédito pendente. Quando um cliente tocar em “Já paguei”, aparece aqui.</p>';
-    creditosPendentes.forEach(function(v){h+='<div class="vc-card"><b>💰 '+esc(v.clienteNome)+'</b> — crédito de <b>'+vcMoeda(v.valor)+'</b><br><small>🕐 '+vcDataHora(v.criadoEm)+' • bônus ao confirmar: '+vcMoeda(vcBonusDeposito(v.valor))+(v.txid?' • código '+esc(v.txid):'')+'</small><br><span class="vc-cli-tag-pendente">⏳ aguardando conferência</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" data-cred-ok="'+esc(v.clienteUid)+'|'+esc(v.extratoId)+'">✓ Confirmar recebido</button><button type="button" class="vc-sec" data-cred-no="'+esc(v.clienteUid)+'|'+esc(v.extratoId)+'">✕ Recusar</button></div></div>'});
+    creditosPendentes.forEach(function(v){h+='<div class="vc-card vc-admin-pedido"><div class="vc-admin-pedido-topo"><span class="vc-admin-pedido-cod">Crédito '+vcMoeda(v.valor)+'</span><span class="vc-admin-status espera">● Aguardando conferência</span></div><div class="vc-admin-linha"><span class="vc-admin-ico azul">👤</span><div><small>Cliente</small><b>'+esc(v.clienteNome)+'</b></div></div><div class="vc-admin-linha"><span class="vc-admin-ico laranja">💰</span><div><small>Crédito no Pix</small><b>'+vcMoeda(v.valor)+'</b><span>Bônus ao confirmar: '+vcMoeda(vcBonusDeposito(v.valor))+(v.txid?' • código '+esc(v.txid):'')+'</span></div></div><div class="vc-admin-linha"><span class="vc-admin-ico verde">🕐</span><div><small>Recebido no site</small><b>'+vcDataHora(v.criadoEm)+'</b></div></div><div class="vc-admin-acoes"><button type="button" class="vc-admin-confirmar" data-cred-ok="'+esc(v.clienteUid)+'|'+esc(v.extratoId)+'">✓ Confirmar</button><button type="button" class="vc-admin-recusar" data-cred-no="'+esc(v.clienteUid)+'|'+esc(v.extratoId)+'">✕ Recusar</button></div></div>'});
     h+='</div></div><div class="vc-acc" data-vc-acc-grupo="adm"><button type="button" class="vc-acc-btn" data-vc-acc="vc-acc-adm-retidos" aria-expanded="false"><span>🔒 Valores retidos / etapas</span><span class="vc-acc-badge">'+escrowsAdmin.length+' ▸</span></button><div class="vc-acc-painel" id="vc-acc-adm-retidos" hidden>';
     if(!escrowsAdmin.length)h+='<p>Nenhum valor retido ainda. Pagamento de visita/serviço do cliente aparece aqui.</p>';
     escrowsAdmin.slice().reverse().forEach(function(e){var r=vcEscrowResumo(e);
@@ -7581,8 +7608,8 @@ function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML=header('Painel
    Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-rota-admin]'),function(b){b.onclick=function(){var id=b.getAttribute('data-rota-admin');db.ref('pedidos/'+id).once('value').then(function(s2){abrirRotaAdminLeitura(id,s2.val()||{},renderAdmin)})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-ok').split('|');if(!confirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){alert(res.committed?'✅ Crédito confirmado: saldo e bônus entraram na carteira do cliente.':(res.motivo==='extrato-nao-encontrado'?'⚠️ Não achei este crédito na carteira do cliente — nada foi alterado. Avise o escritório.':'ℹ️ Este crédito já estava '+(res.motivo||'resolvido')+'. Atualizando a lista.'));renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✓ Confirmar recebido';alert('Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-no').split('|');if(!confirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;b.textContent='Recusando…';vcRecusarCreditoCliente(p[0],p[1]).then(function(res){alert(res.committed?'✕ Crédito recusado: não entrou saldo nem bônus.':(res.motivo==='extrato-nao-encontrado'?'⚠️ Não achei este crédito na carteira do cliente — nada foi alterado.':'ℹ️ Este crédito já estava '+(res.motivo||'resolvido')+'. Atualizando a lista.'));renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✕ Recusar';alert('Não consegui recusar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-ok').split('|');if(!confirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito atualizado!','Saldo e bônus entraram na carteira do cliente. Lista atualizada.');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente. Avise o escritório.','erro');else vcAdminAvisar('Crédito atualizado!','Este crédito já estava pendente em conferência. Lista atualizada.');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✓ Confirmar';alert('Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-no').split('|');if(!confirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;b.textContent='Recusando…';vcRecusarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente.','erro');else vcAdminAvisar('Crédito atualizado!','Este crédito já estava pendente em conferência. Lista atualizada.');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✕ Recusar';alert('Não consegui recusar agora. Confira a conexão e tente de novo.')})}});
    vcLigaConfirmarEtapas(document,renderAdmin);
    Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-pix-ok]'),function(b){b.onclick=function(){if(!confirm('Confirmar que o Pix caiu na conta da empresa? O valor fica retido e a entrada libera ao profissional.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarPixEscrow(b.getAttribute('data-escrow-pix-ok')).then(function(e){alert(e&&e._jaConfirmado?'ℹ️ Este Pix já estava confirmado. Atualizando o painel.':'✅ Pix confirmado: valor retido com o administrador e entrada liberada ao profissional.');renderAdmin()}).catch(function(err){b.disabled=false;b.textContent='✓ Confirmar Pix recebido e reter';alert(err&&err.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-estornar]'),function(b){b.onclick=function(){if(!confirm('Estornar o valor retido ao cliente? Só faça se o serviço não vai acontecer.'))return;b.disabled=true;b.textContent='Estornando…';vcEstornarEscrow(b.getAttribute('data-escrow-estornar')).then(function(e){alert(e&&e._jaEstornado?'ℹ️ Este valor já estava estornado. Atualizando o painel.':(e&&e.origem==='saldo'?'↩️ Estorno feito: valor voltou para a carteira do cliente.':'↩️ Estorno registrado: o escritório devolve o Pix ao cliente.'));renderAdmin()}).catch(function(e){b.disabled=false;b.textContent='↩️ Estornar valor retido ao cliente';alert(e&&e.message==='ja-tem-etapa-liberada'?'Já existe etapa liberada; estorno precisa de conferência do escritório.':(e&&e.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui estornar agora. Confira a conexão e tente de novo.'))})}});
@@ -8089,6 +8116,73 @@ input,select,textarea{font-size:max(16px,1rem);max-width:100%}
 #vc-chat #vc-list,#vc-chat #vc-list *{min-width:0;box-sizing:border-box}
 #vc-chat #vc-list{overflow-x:hidden}
 #vc-chat #vc-list img,#vc-chat #vc-list .vc-mu-ava{flex:0 0 auto}
+</style>
+<style id="vc-painel-admin-design-20261219">
+/* Painel do administrador - desenho da imagem do gerente (19/12/2026),
+   com dados reais: nada de cliente/pedido/numero de exemplo. */
+#vc-chat .vc-box:has(.vc-admin-tela){padding:0 0 96px;background:#f2f5fa}
+#vc-chat .vc-box:has(.vc-admin-tela)>.vc-row,#vc-chat .vc-box:has(.vc-admin-tela)>#vc-sub{display:none!important}
+.vc-admin-tela{max-width:560px;margin:0 auto;padding:0 14px calc(20px + env(safe-area-inset-bottom));color:#0a2540}
+.vc-admin-hero{margin:0 -14px 14px;padding:calc(16px + env(safe-area-inset-top)) 18px 20px;color:#fff;background:radial-gradient(420px 220px at 100% 0,rgba(255,193,7,.28),rgba(255,193,7,0) 60%),linear-gradient(150deg,#0e2f5c,#0a2540 58%,#061a33);border-bottom:4px solid #ffc107;border-radius:0 0 26px 26px;box-shadow:0 14px 32px rgba(10,37,64,.28)}
+.vc-admin-hero-topo{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.vc-admin-logo{display:flex;flex-direction:column;line-height:1;color:#f3c969}
+.vc-admin-logo-casa{font-size:34px;line-height:.8}
+.vc-admin-logo b{font-size:30px;letter-spacing:.14em;color:#f3c969}
+.vc-admin-logo small{font-size:10px;letter-spacing:.42em;margin-top:3px;color:#f3c969}
+.vc-admin-logo em{font-style:normal;font-size:12px;margin-top:6px;color:#dbe7f7}
+.vc-admin-quem{display:flex;align-items:center;gap:9px;min-width:0}
+.vc-admin-monograma{width:48px;height:48px;flex:0 0 48px;border-radius:50%;border:2px solid #f3c969;display:grid;place-items:center;font-weight:900;color:#f3c969;background:rgba(255,255,255,.06)}
+.vc-admin-quem>div{min-width:0}.vc-admin-quem b{display:block;font-size:15px;line-height:1.25;overflow-wrap:break-word}
+.vc-admin-selo{display:inline-block;margin-top:5px;background:#16a34a;color:#fff;font-size:12px;font-weight:900;border-radius:8px;padding:3px 9px}
+#vc-chat .vc-admin-sino{width:44px;height:44px;min-height:44px;flex:0 0 44px;border-radius:50%;background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:19px;padding:0}
+.vc-admin-hero-info{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;margin-top:18px;font-size:13.5px}
+.vc-admin-hero-info a{color:#fff;text-decoration:none;overflow-wrap:anywhere}
+#vc-chat .vc-admin-sair{margin-top:14px;min-height:44px;background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:12px;padding:8px 16px;font-weight:800}
+.vc-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#vc-chat .vc-admin-stat{background:#fff;border:1px solid #e2eaf4;border-radius:18px;box-shadow:0 8px 22px rgba(10,37,64,.08);padding:14px 12px;text-align:left;color:#0a2540;min-height:118px;display:flex;flex-direction:column;gap:4px}
+#vc-chat .vc-admin-stat.ativa{border:2px solid #ffc107;box-shadow:0 10px 24px rgba(255,193,7,.25)}
+.vc-admin-stat-topo{display:flex;align-items:center;gap:8px;min-width:0}
+.vc-admin-stat-ico{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.vc-admin-stat-ico.azul{background:#2563eb}.vc-admin-stat-ico.laranja{background:#f59e0b}.vc-admin-stat-ico.roxo{background:#7c3aed}
+.vc-admin-stat-rotulo{font-weight:900;font-size:14px;line-height:1.2;overflow-wrap:break-word}
+.vc-admin-stat-num{font-size:34px;line-height:1;color:#0a2540;margin-top:4px}
+.vc-admin-stat-sub{font-size:13px;color:#5b6b82;display:flex;align-items:center;gap:6px}
+.vc-admin-stat-sub i{width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block}
+.vc-admin-aviso{display:flex;gap:12px;align-items:flex-start;background:#e9f9ef;border:1.5px solid #86d7a5;border-radius:18px;padding:16px;margin:0 0 14px;color:#0a2540}
+.vc-admin-aviso.erro{background:#fff8e1;border-color:#f0d48a}
+.vc-admin-aviso-ico{width:42px;height:42px;flex:0 0 42px;border:3px solid #16a34a;color:#16a34a;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:900}
+.vc-admin-aviso.erro .vc-admin-aviso-ico{border-color:#b58900;color:#b58900}
+.vc-admin-aviso b{color:#15803d;font-size:19px}.vc-admin-aviso.erro b{color:#8a6500}
+.vc-admin-aviso p{margin:4px 0 0;line-height:1.45}
+#vc-chat .vc-admin-aviso button{margin-left:auto;width:38px;height:38px;min-height:38px;flex:0 0 38px;border-radius:50%;background:#fff;border:1px solid #d7e3ef;color:#5b6b82;font-size:20px;padding:0}
+#vc-chat .vc-admin-tela #vc-list .vc-card{border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:0 8px 24px rgba(10,37,64,.08)}
+.vc-admin-pedido-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.vc-admin-pedido-cod{background:#0a2540;color:#fff;font-weight:900;border-radius:10px;padding:6px 12px;font-size:15px}
+.vc-admin-status{margin-left:auto;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px}
+.vc-admin-status.espera{background:#fff3d6;color:#b45309}.vc-admin-status.ok{background:#e6f4ea;color:#15803d}.vc-admin-status.nao{background:#fdecec;color:#b00020}
+.vc-admin-linha{display:flex;gap:13px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed #e2eaf4}
+.vc-admin-linha:last-of-type{border-bottom:0}
+.vc-admin-ico{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.vc-admin-ico.azul{background:#e3edff}.vc-admin-ico.laranja{background:#fff0d6}.vc-admin-ico.verde{background:#dcf5e5}
+.vc-admin-linha small{display:block;color:#5b6b82;font-size:13px}
+.vc-admin-linha b{display:block;font-size:18px;line-height:1.3;overflow-wrap:break-word}
+.vc-admin-linha span{display:block;color:#43566b;line-height:1.4;overflow-wrap:break-word}
+.vc-admin-acoes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#vc-chat .vc-admin-confirmar{min-height:58px;background:linear-gradient(180deg,#ffd54d,#ffc107);border:0;color:#0a2540;font-size:17px;font-weight:900;border-radius:14px;box-shadow:0 8px 18px rgba(255,193,7,.35);white-space:normal;line-height:1.25}
+#vc-chat .vc-admin-recusar{min-height:58px;background:#fff;border:2px solid #e05252;color:#d32f2f;font-size:17px;font-weight:900;border-radius:14px;white-space:normal;line-height:1.25}
+.vc-admin-ferramentas{margin-top:20px}.vc-admin-ferramentas>h4{font-size:19px;color:#0a2540;margin:0 0 12px}
+.vc-admin-rodape{display:flex;gap:13px;align-items:center;background:#fff6dd;border:1.5px solid #f0d48a;border-radius:18px;padding:16px;margin-top:16px;color:#0a2540}
+.vc-admin-rodape>span{font-size:30px}.vc-admin-rodape b{font-size:16px;line-height:1.35}
+.vc-admin-rodape p{margin:3px 0 0;color:#43566b}
+@media(max-width:430px){
+ .vc-admin-hero-topo{flex-direction:column}
+ .vc-admin-hero-info{grid-template-columns:1fr}
+ .vc-admin-stats{gap:7px}#vc-chat .vc-admin-stat{padding:12px 8px;min-height:112px}
+ .vc-admin-stat-ico{width:32px;height:32px;flex-basis:32px;font-size:15px}
+ .vc-admin-stat-rotulo{font-size:12.5px}.vc-admin-stat-num{font-size:29px}
+ .vc-admin-status{margin-left:0}
+ .vc-admin-acoes{grid-template-columns:1fr}
+}
 </style>
 </body>
 </html>
