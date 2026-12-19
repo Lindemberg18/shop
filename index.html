@@ -1956,7 +1956,7 @@ var cart={};
 function vcSalvarPedido(){try{var dados={cart:{},cliente:{}};Object.keys(cart).forEach(function(id){var c=cart[id];if(c&&c.qty>0)dados.cart[id]={qty:c.qty,price:c.price,km:(c.km!=null?c.km:null),schedule:(id==='casa-modelo-70'?c.schedule:null)};});['cliNome','cliFone','cliLocal','cliObs'].forEach(function(id){var el=document.getElementById(id);dados.cliente[id]=el?el.value:'';});localStorage.setItem('vc-seu-pedido-v1',JSON.stringify(dados));}catch(e){}}
 function vcRestaurarPedido(){try{var dados=JSON.parse(localStorage.getItem('vc-seu-pedido-v1')||'null');if(!dados)return;Object.keys(dados.cart||{}).forEach(function(id){var c=dados.cart[id];if(c&&Number(c.qty)>0&&(itemById(id)||id==='casa-modelo-70'))cart[id]={qty:Number(c.qty),price:Number(c.price)||0,km:(c.km!=null?Number(c.km):null),schedule:c.schedule||detailFor(id)};});Object.keys(dados.cliente||{}).forEach(function(id){var el=document.getElementById(id);if(el&&dados.cliente[id])el.value=dados.cliente[id];});}catch(e){}}
 function cartLines(){var lines=[];Object.keys(cart).forEach(function(id){var it=itemById(id);if(it&&cart[id].qty>0)lines.push({id:id,name:it.name,unit:it.unit,qty:cart[id].qty,price:cart[id].price,km:(cart[id].km!=null?cart[id].km:null),routePrice:!!it.routePrice,sub:cart[id].qty*cart[id].price,schedule:(function(sc){if(sc&&sc.stages)sc.professional=vcEquipeBate(sc.professional,sc.stages);return sc;})(cart[id].schedule||detailFor(id))});});return lines;}
-function cartTotal(){return cartLines().reduce(function(a,l){return a+l.sub;},0);}
+function cartTotal(){return Math.round(cartLines().reduce(function(a,l){return a+Math.round(l.sub*100)/100;},0)*100)/100;}
 function clientData(){return {nome:document.getElementById('cliNome').value.trim(),fone:document.getElementById('cliFone').value.trim(),local:document.getElementById('cliLocal').value.trim(),obs:document.getElementById('cliObs').value.trim()};}
 function brasiliaParts(d){
   try{
@@ -2136,15 +2136,16 @@ function vcOrcCategoriaSugerida(lines){
 }
 function vcOrcamentoSnapshot(){
  var lines=cartLines();if(!lines.length)return null;
- var c=clientData(),total=cartTotal();
+ var c=clientData(),total=0;
  var itens=lines.map(function(l){
   var cron=null,cronTxt='';
   try{cron=(typeof vcCronogramaPiso==='function')?vcCronogramaPiso(l):null}catch(e){}
   try{cronTxt=(typeof vcCronogramaPisoTexto==='function')?vcCronogramaPisoTexto(l):''}catch(e){}
-  return {id:l.id,nome:l.name,unidade:l.unit,quantidade:l.qty,preco:l.price,subtotal:l.sub,km:(l.km!=null?l.km:null),rota:!!l.routePrice,
+  return {id:l.id,nome:l.name,unidade:l.unit,quantidade:l.qty,preco:l.price,subtotal:Math.round(l.sub*100)/100,km:(l.km!=null?l.km:null),rota:!!l.routePrice,
    equipe:(l.schedule&&l.schedule.professional)||'',descricao:(l.schedule&&l.schedule.description)||'',
    material:cron?cron.materiais:[],traco:cron?cron.traco:'',tempo:cron?cron.tempo:'',cronograma:cronTxt};
  });
+ total=Math.round(itens.reduce(function(a,it){return a+(Number(it.subtotal)||0)},0)*100)/100;
  var txt='ORÇAMENTO GERADO NO SITE — VIANA CONSTRUÇÃO\n'+COMPANY.owner+' · CNPJ '+COMPANY.cnpj+'\n'+COMPANY.addr+'\nWhatsApp '+COMPANY.phone+' · '+COMPANY.site+'\nGerado em: '+nowBrasiliaStr()+' (horário de Brasília)\n';
  if(c.nome)txt+='\nCliente: '+c.nome;
  if(c.fone)txt+='\nTelefone: '+c.fone;
@@ -2164,8 +2165,8 @@ function vcOrcamentoSnapshot(){
 function vcOrcamentoSnapshotSimples(){
  var lines=cartLines();if(!lines.length)return null;
  var c={nome:'',fone:'',local:'',obs:''};try{c=clientData()}catch(e){}
- var itens=lines.map(function(l){return {id:l.id,nome:l.name,unidade:l.unit,quantidade:l.qty,preco:l.price,subtotal:l.sub,km:(l.km!=null?l.km:null),rota:!!l.routePrice,equipe:(l.schedule&&l.schedule.professional)||'',descricao:'',material:[],traco:'',tempo:'',cronograma:''}});
- var total=cartTotal();
+ var itens=lines.map(function(l){return {id:l.id,nome:l.name,unidade:l.unit,quantidade:l.qty,preco:l.price,subtotal:Math.round(l.sub*100)/100,km:(l.km!=null?l.km:null),rota:!!l.routePrice,equipe:(l.schedule&&l.schedule.professional)||'',descricao:'',material:[],traco:'',tempo:'',cronograma:''}});
+ var total=Math.round(itens.reduce(function(a,it){return a+(Number(it.subtotal)||0)},0)*100)/100;
  var txt='ORÇAMENTO GERADO NO SITE — VIANA CONSTRUÇÃO\n'+COMPANY.owner+' · CNPJ '+COMPANY.cnpj+'\n'+COMPANY.addr+'\nWhatsApp '+COMPANY.phone+' · '+COMPANY.site+'\n';
  if(c.nome)txt+='\nCliente: '+c.nome;
  if(c.fone)txt+='\nTelefone: '+c.fone;
@@ -2175,8 +2176,27 @@ function vcOrcamentoSnapshotSimples(){
  txt+='\n\nTOTAL (só mão de obra, sem materiais): '+fmt(total)+'\nMaterial por conta do cliente, salvo combinado na conversa.\nTotal fechado após medir e vistoriar o local. Parcelamento em até 18 vezes, conforme condições combinadas.';
  return {versao:1,geradoEm:Date.now(),atualizadoEm:Date.now(),categoria:vcOrcCategoriaSugerida(lines),cliente:c,itens:itens,total:total,texto:txt};
 }
-function vcOrcamentoValido(o){return !!(o&&o.itens&&o.itens.length&&Date.now()-(o.atualizadoEm||o.geradoEm||0)<=7*86400000)}
+/* Total do orçamento: NUNCA confiar no total gravado. Recalcula sempre
+   quantidade x preço de cada item e soma (gerente 2026-12-19: contrapiso
+   17x35=595 + reboco 20x30=600 aparecia como R$ 180,00 guardado). */
+function vcOrcamentoTotal(o){
+ if(!o||!o.itens||!o.itens.length)return Math.round((Number(o&&o.total)||0)*100)/100;
+ var total=0;
+ o.itens.forEach(function(it){
+  var q=Number(it.quantidade),pr=Number(it.preco),sub=Number(it.subtotal);
+  if(isFinite(q)&&isFinite(pr)&&q>0&&pr>=0)sub=q*pr;
+  if(!isFinite(sub))sub=0;
+  it.subtotal=Math.round(sub*100)/100;
+  total+=it.subtotal;
+ });
+ total=Math.round(total*100)/100;
+ o.total=total;
+ if(o.texto)o.texto=String(o.texto).replace(/TOTAL \(só mão de obra, sem materiais\): [^\n]+/,'TOTAL (só mão de obra, sem materiais): '+fmt(total));
+ return total;
+}
+function vcOrcamentoValido(o){if(o&&o.itens&&o.itens.length)vcOrcamentoTotal(o);return !!(o&&o.itens&&o.itens.length&&Date.now()-(o.atualizadoEm||o.geradoEm||0)<=7*86400000)}
 function vcGuardarOrcamento(o){
+ if(o)vcOrcamentoTotal(o);
  window.__vcOrcamentoPendente=o||null;
  if(!o){try{localStorage.removeItem('vc-orcamento-para-profissional')}catch(e){}return false}
  try{localStorage.setItem('vc-orcamento-para-profissional',JSON.stringify(o));return true}catch(e){}
@@ -2215,7 +2235,7 @@ function vcOrcamentoGuardado(){
 }
 function vcOrcamentoResumo(o){
  if(!o)return '';
- return o.itens.length+(o.itens.length===1?' item':' itens')+' • '+fmt(o.total)+' de mão de obra';
+ return o.itens.length+(o.itens.length===1?' item':' itens')+' • '+fmt(vcOrcamentoTotal(o))+' de mão de obra';
 }
 function vcOrcamentoSeguindoHtml(){
  var o=vcOrcamentoGuardado();if(!o)return '';
@@ -2252,7 +2272,8 @@ function vcFecharChatOrcamento(){
 }
 function vcOrcamentoFallbackHtml(motivo){
  var o=vcOrcamentoGuardado();
- var wa='https://wa.me/'+COMPANY.wa+'?text='+encodeURIComponent('Olá, montei um orçamento no site da Viana Construção e quero enviar para um profissional.');
+ var waTxt=o?('Olá, montei um orçamento no site da Viana Construção e quero enviar para um profissional.\n\n'+o.itens.map(function(it){return '• '+it.nome+': '+qtyFmt(it.quantidade)+' '+it.unidade+' × '+fmt(it.preco)+' = '+fmt(it.subtotal)}).join('\n')+'\n\nTOTAL (só mão de obra, sem materiais): '+fmt(vcOrcamentoTotal(o))+'\nMaterial por conta do cliente. Total fechado após medir e vistoriar o local. Parcelamento em até 18 vezes.'):'Olá, montei um orçamento no site da Viana Construção e quero enviar para um profissional.';
+ var wa='https://wa.me/'+COMPANY.wa+'?text='+encodeURIComponent(waTxt);
  return '<h3>Enviar orçamento para um profissional</h3>'
   +(o?'<p><b>✓ Orçamento guardado:</b> '+esc(vcOrcamentoResumo(o))+'.</p>':'')
   +'<p>'+esc(motivo||'A tela da conta demorou para abrir. Seu orçamento continua guardado no Seu Pedido.')+'</p>'
@@ -2326,11 +2347,12 @@ function vcEnviarOrcamentoParaProfissional(){
 }
 function vcOrcamentoCardHtml(o,autor,hora){
  if(!o||!o.itens)return esc((o&&o.texto)||'Orçamento compartilhado');
+ vcOrcamentoTotal(o);
  var h='<div class="vc-orc-card"><div class="vc-orc-card-head"><b>📋 ORÇAMENTO COMPARTILHADO</b><br><span>'+esc(autor||'Cliente')+' gerou este orçamento no site</span></div><table><tbody>';
  o.itens.forEach(function(it){
   h+='<tr><td><b>'+esc(it.nome)+'</b><br><small>'+esc(qtyFmt(it.quantidade)+' '+it.unidade+(it.equipe?' • '+it.equipe:''))+'</small>'+(it.tempo?'<br><small>Tempo: '+esc(it.tempo)+'</small>':'')+'</td><td style="text-align:right;white-space:nowrap"><b>'+esc(fmt(it.subtotal))+'</b><br><small>'+esc(fmt(it.preco)+'/'+it.unidade)+'</small></td></tr>';
  });
- h+='</tbody></table><div style="padding:12px"><b>Total de mão de obra: '+esc(fmt(o.total))+'</b><br><small>Material por conta do cliente, salvo combinado. Total fechado após medir e vistoriar o local. Até 18 vezes, conforme condições combinadas.</small></div>';
+ h+='</tbody></table><div style="padding:12px"><b>Total de mão de obra: '+esc(fmt(vcOrcamentoTotal(o)))+'</b><br><small>Material por conta do cliente, salvo combinado. Total fechado após medir e vistoriar o local. Até 18 vezes, conforme condições combinadas.</small></div>';
  if(o.texto)h+='<details><summary><b>Ver orçamento completo, material, traço e cronograma</b></summary><pre>'+esc(o.texto)+'</pre></details>';
  if(hora)h+='<span class="vc-hora">'+esc(hora)+'</span>';
  return h+'</div>';
@@ -4921,7 +4943,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   if(btn){btn.disabled=true;btn.textContent='Enviando para seu perfil…'}
   var agora=Date.now(),id=db.ref('pedidos').push().key,cat=o.categoria||'Pedreiro';
   var nomeCli=(o.cliente&&o.cliente.nome)||(myProfile&&myProfile.nome)||'Cliente';
-  var texto='Orçamento do site: '+o.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(o.total)+' mão de obra. (Bairro: '+bairro+'; Urgência: Normal)';
+  var texto='Orçamento do site: '+o.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(vcOrcamentoTotal(o))+' mão de obra. (Bairro: '+bairro+'; Urgência: Normal)';
   var ped={clienteUid:me.uid,clienteNome:nomeCli,categoria:cat,cidade:'Teresina',bairro:bairro,descricao:texto,urgencia:'Normal',resumoCaderno:'Orçamento compartilhado: '+vcOrcamentoResumo(o),orcamentoCliente:o,orcamentoCompartilhadoEm:agora,profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',categorias:[cat],viaFilial:true,filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:cat,categorias:[cat,'Mestre de obra'],bairro:'Real Copagri'},status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agora,confirmacaoAutomaticaEm:agora+20000,visitaStatus:'aguardando-confirmacao',criadoEm:agora,ultimaMensagemEm:agora,ultimaMensagemTexto:texto,ultimaMensagemAutor:nomeCli,ultimaAtividadeEm:agora,origem:'botao-orcamento-perfil-conectado'};
   var respondeu=false;
   var prazo=setTimeout(function(){if(respondeu)return;if(btn){btn.disabled=false;btn.textContent='📩 Enviar este orçamento para o meu perfil conectado'}alert('Demorou para confirmar o envio. Confira em Conversas se o orçamento já chegou antes de tocar de novo, para não duplicar.')},15000);
@@ -5376,7 +5398,7 @@ function resumoCaderno(){try{var els=document.querySelectorAll('#caderno [class*
 function criarPedido(p,cat,cidade,bairro){
  if(!me){try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:p.uid||'',nome:p.nome,categoria:cat,categorias:p.categorias||[p.categoria||cat],bairro:p.bairro||'',cidade:cidade||p.cidade||'Teresina',lat:p.lat,lng:p.lng,filial:!!p.filial,universal:!!p.universal,servicos:p.servicos||'',foto:(typeof vcFotoDe==='function'?vcFotoDe(p):(p.foto||'')),gpsBase:!!p.gpsBase,localAproximado:p.localAproximado!==false,quando:Date.now()}))}catch(e){}document.body.classList.add('vc-travado');var _chat=$('vc-chat');if(_chat)_chat.style.display='flex';vcCpSaidaExplicita=true;renderLogin();var _err=$('vc-err');if(_err){_err.style.color='#087f23';_err.textContent='Entre ou crie sua conta de cliente: o profissional e o orçamento continuam guardados e o formulário abre direto.'}return}
  if(myPro&&!isAdmin()){document.body.classList.add('vc-travado');var _chat2=$('vc-chat');if(_chat2)_chat2.style.display='flex';renderPro();return}
- busy(false);var _orc=vcOrcamentoGuardado()||vcOrcamentoSnapshot();var _orcDesc=_orc?('Orçamento do site: '+_orc.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(_orc.total)+' mão de obra.'):'';if(_orc&&_orc.cliente&&_orc.cliente.local&&!bairro&&_orc.cliente.local.length<=80)bairro=_orc.cliente.local;var EX={'Telhador':'Ex.: trocar telhas quebradas e reparar goteira','Armador de ferragens':'Ex.: armar ferragem de viga e pilar','Pedreiro':'Ex.: levantar parede e rebocar','Encanador / Bombeiro hidráulico':'Ex.: reparar vazamento e trocar torneira','Eletricista':'Ex.: trocar tomadas e revisar quadro','Pintor':'Ex.: pintar sala e corrigir massa','Manutenção de climatizadores':'Ex.: climatizador fraco, com barulho ou vazando; informe o modelo'};
+ busy(false);var _orc=vcOrcamentoGuardado()||vcOrcamentoSnapshot();var _orcDesc=_orc?('Orçamento do site: '+_orc.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(vcOrcamentoTotal(_orc))+' mão de obra.'):'';if(_orc&&_orc.cliente&&_orc.cliente.local&&!bairro&&_orc.cliente.local.length<=80)bairro=_orc.cliente.local;var EX={'Telhador':'Ex.: trocar telhas quebradas e reparar goteira','Armador de ferragens':'Ex.: armar ferragem de viga e pilar','Pedreiro':'Ex.: levantar parede e rebocar','Encanador / Bombeiro hidráulico':'Ex.: reparar vazamento e trocar torneira','Eletricista':'Ex.: trocar tomadas e revisar quadro','Pintor':'Ex.: pintar sala e corrigir massa','Manutenção de climatizadores':'Ex.: climatizador fraco, com barulho ou vazando; informe o modelo'};
  var rasc={};try{rasc=JSON.parse(localStorage.getItem('vc-rascunho')||'{}')}catch(e){}
  var _fotoPro=vcFotoDe(p),_stPro=statusOf(p),_distPro=(typeof vcMpDistancia==='function')?vcMpDistancia(p):null;if(_distPro==null&&typeof p.dist==='number')_distPro=p.dist;
  var _metaPro=((typeof p.avaliacao==='number'&&p.avaliacao>0&&p.avaliacao<=5)?'<span>⭐ <b>'+p.avaliacao.toFixed(1).replace('.',',')+'</b>'+(p.avaliacoes?' ('+esc(p.avaliacoes)+' avaliações)':'')+'</span>':'')+(_distPro!=null?'<span>📍 '+(_distPro<1?Math.round(_distPro*1000)+' m':_distPro.toFixed(1).replace('.',',')+' km')+'</span>':'')+'<span class="vc-ped-disp'+(_stPro[0]==='online'?'':_stPro[0]==='ocupado'?' ocupado':' offline')+'">● '+(_stPro[0]==='online'?'Disponível':_stPro[0]==='ocupado'?'Ocupado':'Offline')+'</span>';
@@ -5399,7 +5421,7 @@ function criarPedido(p,cat,cidade,bairro){
    var id=db.ref('pedidos').push().key;
    var agoraPedido=Date.now();
    var _compartilharOrc=!!(_orc&&document.getElementById('vc-ped-orcamento')&&document.getElementById('vc-ped-orcamento').checked);
-   var valorCaderno=0;try{valorCaderno=_compartilharOrc?vcArred(_orc.total):((typeof cartTotal==='function')?vcArred(cartTotal()):0)}catch(e){}
+   var valorCaderno=0;try{valorCaderno=_compartilharOrc?vcArred(vcOrcamentoTotal(_orc)):((typeof cartTotal==='function')?vcArred(cartTotal()):0)}catch(e){}
    var bonusSolic=(typeof carteiraAtual!=='undefined'&&carteiraAtual)?vcCarteiraResumo(carteiraAtual).bonus:0;
    var valoresSolic=valorCaderno>0?vcValoresComDesconto(valorCaderno,bonusSolic):null;
    var ped={valorServicoOriginal:valoresSolic?valoresSolic.valorOriginal:null,descontoCliente:valoresSolic?valoresSolic.descontoCliente:null,descontoPct:valoresSolic?valoresSolic.descontoPct:null,valorLiquidoProfissional:valoresSolic?valoresSolic.valorLiquidoProfissional:null,bonusClienteNaSolicitacao:bonusSolic,clienteUid:me.uid,clienteNome:myProfile.nome,categoria:cat,cidade:cidade,bairro:bai,descricao:texto,urgencia:urg,resumoCaderno:_compartilharOrc?('Orçamento compartilhado: '+vcOrcamentoResumo(_orc)+' — '+_orc.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')):resumoCaderno(),orcamentoCliente:_compartilharOrc?_orc:null,orcamentoCompartilhadoEm:_compartilharOrc?agoraPedido:null,profissionalUid:p.filial?ADMIN_UID:p.uid,profissionalNome:p.nome,profissionalFoto:vcFotoDe(p),categorias:p.categorias||[p.categoria],filialEscolhida:p.filial?{uid:p.uid,nome:p.nome,categoria:p.categoria,categorias:p.categorias||[p.categoria],bairro:p.bairro,servicos:p.servicos||'',foto:vcFotoDe(p),lat:p.lat,lng:p.lng}:null,clienteLat:clientPosExato?clientPos[0]:null,clienteLng:clientPosExato?clientPos[1]:null,clienteGpsExato:!!clientPosExato,clientePrecisao:clientPosPrecisao,profissionalLat:(p.lat!=null?p.lat:null),profissionalLng:(p.lng!=null?p.lng:null),profissionalGpsBase:!!p.gpsBase,profissionalLocalAproximado:p.filial?true:(p.localAproximado!==false&&!p.gpsBase),viaFilial:!!p.filial,status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agoraPedido,confirmacaoAutomaticaEm:p.filial?agoraPedido+20000:null,visitaStatus:'aguardando-confirmacao',criadoEm:agoraPedido,ultimaMensagemEm:agoraPedido,ultimaMensagemTexto:texto,ultimaMensagemAutor:myProfile.nome,ultimaAtividadeEm:agoraPedido};
