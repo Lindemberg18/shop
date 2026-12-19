@@ -3491,7 +3491,7 @@ function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-p
    if(tipo==='profissional'){var bairro=$('vc-bairro').value.trim(),pos=BAIRROS[bairro]||null;
     myPro={nome:nome,foto:me.photoURL||'',categoria:$('vc-cat').value,cidade:$('vc-cidade').value.trim()||'Teresina',bairro:bairro,lat:proPos?proPos.lat:(pos?pos[0]:null),lng:proPos?proPos.lng:(pos?pos[1]:null),gpsBase:!!proPos,localAproximado:!proPos,precisao:proPos?proPos.precisao:null,aprovado:false,statusManual:'disponivel',presenca:false,ultimoVisto:Date.now()};
     return db.ref('profissionais/'+me.uid).set(myPro)}
-  }).then(render)}}
+  }).then(render).catch(function(e){alert('Não consegui salvar seu cadastro agora. Confira a internet e toque em Salvar de novo.')})}}
 function confirmarSair(){if(confirm('Sair da conta? Você volta para a tela de entrar e pode entrar com outra conta. Suas conversas ficam guardadas.'))sairLimpo()}
 function header(t){return '<div class="vc-row" style="justify-content:space-between"><h3>'+t+'</h3><button class="vc-sec" id="vc-out" type="button">Sair da conta</button></div>'}
 function bindOut(){var o=$('vc-out');if(o)o.onclick=confirmarSair}
@@ -4586,7 +4586,7 @@ function renderClient(){
  var _nm=$('vc-cli2-nav-mapa');if(_nm)_nm.onclick=abrirMapa;
  var _no=$('vc-cli2-nav-obras');if(_no)_no.onclick=function(){meusPedidos()};
  var _np=$('vc-cli2-nav-perfil');if(_np)_np.onclick=renderDados;
- var _dd=document.getElementById('vc-dash-detalhes');if(_dd)_dd.onclick=function(){meusPedidos()};var _dv=document.getElementById('vc-dash-visita');if(_dv)_dv.onclick=function(){meusPedidos()};var _dc=document.getElementById('vc-dash-docs');if(_dc)_dc.onclick=function(){meusPedidos()};Array.prototype.forEach.call(document.querySelectorAll('[data-dash]'),function(b){b.onclick=function(){if(b.getAttribute('data-dash')==='pagamentos'){var w=document.querySelector('.vc-cli2-wallet');if(w)w.scrollIntoView({behavior:'smooth',block:'start'})}else meusPedidos()}});vcDashObra();try{var _iv=localStorage.getItem('vc-intencao-visita');if(_iv){localStorage.removeItem('vc-intencao-visita');var _catIv='Pedreiro';try{var _oIv=JSON.parse(_iv);if(_oIv&&_oIv.categoria)_catIv=_oIv.categoria}catch(e2){}setTimeout(function(){abrirMapaFiliais(_catIv,'Teresina','',null,{filtroCategoria:_catIv})},50)}}catch(e){}$('vc-buscar').onclick=function(){buscar(0)};$('vc-cat').onchange=function(){buscar(0)};setTimeout(function(){buscar(0)},60);setTimeout(vcChecaLinkProfissional,80);$('vc-meus').onclick=function(){meusPedidos()};var vd=$('vc-dados');if(vd)vd.onclick=renderDados}
+ var _dd=document.getElementById('vc-dash-detalhes');if(_dd)_dd.onclick=function(){meusPedidos()};var _dv=document.getElementById('vc-dash-visita');if(_dv)_dv.onclick=function(){meusPedidos()};var _dc=document.getElementById('vc-dash-docs');if(_dc)_dc.onclick=function(){meusPedidos()};Array.prototype.forEach.call(document.querySelectorAll('[data-dash]'),function(b){b.onclick=function(){if(b.getAttribute('data-dash')==='pagamentos'){var w=document.querySelector('.vc-cli2-wallet');if(w)w.scrollIntoView({behavior:'smooth',block:'start'})}else meusPedidos()}});vcDashObra();try{vcConfirmarFiliaisVencidas()}catch(e){}try{if(vcRetomarIntencaoMapaPro())return}catch(e){}try{var _iv=localStorage.getItem('vc-intencao-visita');if(_iv){localStorage.removeItem('vc-intencao-visita');var _catIv='Pedreiro';try{var _oIv=JSON.parse(_iv);if(_oIv&&_oIv.categoria)_catIv=_oIv.categoria}catch(e2){}setTimeout(function(){abrirMapaFiliais(_catIv,'Teresina','',null,{filtroCategoria:_catIv})},50)}}catch(e){}$('vc-buscar').onclick=function(){buscar(0)};$('vc-cat').onchange=function(){buscar(0)};setTimeout(function(){buscar(0)},60);setTimeout(vcChecaLinkProfissional,80);$('vc-meus').onclick=function(){meusPedidos()};var vd=$('vc-dados');if(vd)vd.onclick=renderDados}
 function buscar(tentativa){tentativa=tentativa||0;var catEl=$('vc-cat'),cidEl=$('vc-cidade'),baiEl=$('vc-bairro'),listaEl=$('vc-list');if(!catEl||!listaEl)return;var cat=catEl.value,cidade=cidEl?cidEl.value.trim():'Teresina',bairro=baiEl?baiEl.value.trim():'';
  var basePos=clientPosExato?clientPos:(BAIRROS[bairro]||null);
  if(!tentativa)listaEl.innerHTML='<p>Carregando profissionais disponíveis…</p>';
@@ -4636,10 +4636,8 @@ function buscar(tentativa){tentativa=tentativa||0;var catEl=$('vc-cat'),cidEl=$(
 
 function vcMapaPedir(el,f,cat,cidade,bairro){
  if(el&&el._todos&&!me){
-  try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:f.uid||'',nome:f.nome,categoria:f.categoria,quando:Date.now()}))}catch(e){}
-  vcMapaAvisoAtualiza(el);
-  var card=el.querySelector('#vc-mu-card');if(card){card.classList.remove('recolhida');card.classList.add('expandido');card.scrollTop=0}
-  var st=el.querySelector('#vc-mf-status');if(st)st.textContent='Entre ou crie sua conta para pedir orçamento com '+f.nome;
+  try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:f.uid||'',nome:f.nome,categoria:(cat&&cat!=='Todas'?cat:f.categoria),categorias:f.categorias||[f.categoria],bairro:f.bairro||'',cidade:cidade||f.cidade||'Teresina',lat:f.lat,lng:f.lng,filial:!!f.filial,universal:!!f.universal,servicos:f.servicos||'',foto:(typeof vcFotoDe==='function'?vcFotoDe(f):(f.foto||'')),gpsBase:!!f.gpsBase,localAproximado:f.localAproximado!==false,presenca:!!f.presenca,ultimoVisto:f.ultimoVisto||null,statusManual:f.statusManual||'',quando:Date.now()}))}catch(e){}
+  vcMapaEntrarExplicito(false);
   return;
  }
  if(el&&el._todos&&me&&(isAdmin()||myPro)){
@@ -4656,6 +4654,34 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
  criarPedido(Object.assign({},f),catPedido,cidade||f.cidade||'Teresina',bairro||'');
 }
 
+ function vcRetomarIntencaoMapaPro(){
+  if(!me||!myProfile||myPro||isAdmin())return false;
+  var o=null;try{o=JSON.parse(localStorage.getItem('vc-intencao-mapa-pro')||'null')}catch(e){}
+  if(!o||!o.nome||!o.categoria||Date.now()-(o.quando||0)>86400000)return false;
+  try{localStorage.removeItem('vc-intencao-mapa-pro')}catch(e){}
+  var el=document.getElementById('vc-mapa-filiais-tela');if(el)el.style.display='none';
+  try{document.documentElement.classList.remove('vc-rota-pd')}catch(e){}
+  document.body.classList.add('vc-travado');var chat=$('vc-chat');if(chat)chat.style.display='flex';
+  criarPedido(o,o.categoria,o.cidade||'Teresina','');
+  return true;
+ }
+ function vcConfirmarFiliaisVencidas(){
+  if(!me||myPro||isAdmin())return;
+  db.ref('pedidos').orderByChild('clienteUid').equalTo(me.uid).once('value').then(function(sn){
+   sn.forEach(function(c){var p=c.val()||{};
+    if(!p.viaFilial||p.status!=='aguardando-confirmacao'||p.visitaStatus==='cancelada')return;
+    var prazo=p.confirmacaoAutomaticaEm||((p.confirmacaoSolicitadaEm||p.criadoEm||0)+20000);
+    if(Date.now()<prazo)return;
+    var id=c.key,agora=Date.now();
+    db.ref('pedidos/'+id).transaction(function(atual){
+     if(!atual||atual.status==='aceito'||atual.status==='cancelado'||atual.visitaStatus==='cancelada')return;
+     atual.status='aceito';atual.aceiteAutomaticoFilial=true;atual.aceitoEm=agora;
+     if(atual.visitaStatus==='aguardando-confirmacao')atual.visitaStatus='aguardando-pagamento';
+     return atual;
+    }).then(function(res){if(res&&res.committed&&typeof vcEnviarMensagem==='function')vcEnviarMensagem(id,{autorUid:me.uid,autorNome:'Viana Construção',tipo:'sistema',texto:'✅ Profissional confirmado. Mapa e rota liberados; pague a visita via Pix para liberar a saída do profissional.',criadoEm:Date.now()}).catch(function(){})}).catch(function(){});
+   });
+  }).catch(function(){});
+ }
 /* Distancia do mapa (gerente 2026-12-18): cliente com localizacao ativada x
    ULTIMA localizacao registrada do profissional (fica registrada mesmo
    offline). O pino publico continua aproximado (bairro); a distancia usa a
@@ -6748,6 +6774,7 @@ function vcRenderProfissionaisDisponiveisSeNecessario(){
  if(!vcEhRotaProfissionaisDisponiveis())return false;
  document.body.classList.add('vc-travado');
  try{document.documentElement.classList.add('vc-rota-pd');document.title='Profissionais disponíveis — Viana Construção'}catch(e){}
+ if(typeof vcRetomarIntencaoMapaPro==='function'&&vcRetomarIntencaoMapaPro())return true;
  var chat=$('vc-chat');if(chat)chat.style.display='none';
  abrirMapaFiliais('Todas','Teresina','',null,{todos:true});
  return true;
