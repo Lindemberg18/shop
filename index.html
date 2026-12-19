@@ -10082,5 +10082,67 @@ window.vcSalvarEstadoCliente=salvar;
 #vc-chat .vc-visita-urg-grupo{margin:8px 0 4px}
 @media(max-width:400px){#vc-chat .vc-ped-urg-btn span{font-size:14.5px}#vc-chat .vc-ped-urg-btn small{font-size:11.5px}}
 </style>
+<!-- Correcao chat video gerente 2026-12-19 19:41: conversa tela cheia,
+     mensagens rolam por dentro, barra de escrever fixa embaixo com campo
+     largo, acoes em faixa unica e rota/contrato compactos acima da barra. -->
+<style id="vc-chat-video-20261219">
+#vc-chat .vc-box:has(#vc-wa){display:flex!important;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden;padding:0}
+#vc-chat .vc-box:has(#vc-wa)>.vc-row{flex:none;padding:8px 12px 2px;margin:0;align-items:center}
+#vc-chat .vc-box:has(#vc-wa)>.vc-row h2{font-size:19px;margin:0}
+#vc-chat .vc-box:has(#vc-wa)>.vc-row #vc-close{min-height:40px;padding:0 16px}
+#vc-chat .vc-box:has(#vc-wa)>#vc-sub{display:none!important}
+#vc-chat #vc-body:has(#vc-wa){display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;padding:0 8px}
+#vc-chat #vc-body:has(#vc-wa)>button.vc-sec{flex:none;align-self:flex-start;min-height:36px;font-size:13px;padding:0 12px;margin:2px 0 4px}
+#vc-chat #vc-body:has(#vc-wa) .vc-conv-acoes{flex:none;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;margin:0 0 6px;padding:2px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#vc-chat #vc-body:has(#vc-wa) .vc-conv-acoes::-webkit-scrollbar{display:none}
+#vc-chat #vc-body:has(#vc-wa) .vc-conv-acoes button{flex:0 0 auto;min-width:0;min-height:40px;font-size:13.5px;font-weight:800;padding:0 13px;border-radius:999px;white-space:nowrap;margin:0!important}
+#vc-chat #vc-body:has(#vc-wa) #vc-conv-cancelar-visita,#vc-chat #vc-body:has(#vc-wa) #vc-conv-nova-visita{min-height:40px!important}
+#vc-chat #vc-wa{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0;border-radius:16px}
+#vc-chat #vc-wa-head{flex:none;padding:8px 12px}
+#vc-chat #vc-wa-head b{font-size:16px}
+#vc-chat #vc-status-chip{flex:none;align-self:flex-start;margin:6px 10px 0;font-size:13px;padding:4px 10px}
+#vc-chat #vc-wa .vc-detalhes{flex:none;margin:2px 10px 4px;font-size:13.5px}
+#vc-chat #vc-msgs{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 10px 12px;background:#ece5dd}
+#vc-chat #vc-msgs .vc-m{max-width:88%;overflow-wrap:anywhere}
+#vc-chat #vc-msgs .vc-msg-excluir{width:26px;height:26px;min-height:26px;font-size:12px;opacity:.55;padding:0}
+#vc-chat #vc-mapa-box{flex:none;margin:6px 0 0;padding:8px 12px;border-radius:14px}
+#vc-chat #vc-mapa-box b{font-size:14.5px}
+#vc-chat #vc-mapa-box p{margin:3px 0 6px;font-size:13.5px;line-height:1.35;max-height:2.7em;overflow:hidden}
+#vc-chat #vc-mapa-box #vc-mapa-abrir{min-height:46px!important;font-size:15.5px!important}
+#vc-chat #vc-body:has(#vc-wa)>details.vc-card{flex:none;margin:6px 0 0;padding:8px 12px;border-radius:14px;max-height:38dvh;overflow-y:auto}
+#vc-chat #vc-preview{flex:none}
+#vc-chat #vc-preview:empty{display:none}
+#vc-chat #vc-wa-bar{flex:none;display:flex;gap:6px;align-items:flex-end;padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px));background:#f0f0f0;border-top:1px solid #dde5ee;position:static}
+#vc-chat #vc-wa-bar textarea{flex:1 1 auto;min-width:0;width:auto;border:none;border-radius:22px;padding:12px 15px;font-size:16px;line-height:1.3;resize:none;max-height:96px;outline:none;background:#fff;box-sizing:border-box}
+#vc-chat #vc-wa-bar textarea::placeholder{white-space:nowrap}
+#vc-chat #vc-wa-bar button{width:44px;height:44px;min-height:44px;border-radius:50%;border:none;background:#0b2343;color:#fff;font-size:18px;flex:none;margin:0;padding:0}
+#vc-chat #vc-wa-bar #vc-send{background:#1a9e4b}
+#vc-chat #vc-wa-bar #vc-minhas-fotos{width:auto;border-radius:22px;padding:0 12px;font-size:13.5px}
+@media(max-width:420px){
+ #vc-chat #vc-wa-bar{gap:5px}
+ #vc-chat #vc-wa-bar button{width:41px;height:41px;min-height:41px;font-size:16.5px}
+ #vc-chat #vc-wa-bar textarea{padding:11px 13px}
+}
+</style>
+<script id="vc-chat-video-js-20261219">
+/* Move a barra de escrever (e a previa do audio) para o fim da tela da
+   conversa: ela fica fixa embaixo, depois da rota e do contrato, igual
+   aplicativo de mensagem. Roda de novo a cada conversa aberta. */
+(function(){
+ function arruma(){
+  var wa=document.getElementById('vc-wa');if(!wa)return;
+  var body=document.getElementById('vc-body');if(!body||!body.contains(wa))return;
+  var bar=document.getElementById('vc-wa-bar');
+  var prev=document.getElementById('vc-preview');
+  if(bar&&bar.parentNode!==body)body.appendChild(bar);
+  if(prev&&bar&&prev.parentNode===body&&prev.nextElementSibling!==bar)body.insertBefore(prev,bar);
+  var msgs=document.getElementById('vc-msgs');
+  if(msgs&&!msgs._vcFim){msgs._vcFim=true;requestAnimationFrame(function(){msgs.scrollTop=msgs.scrollHeight})}
+ }
+ var obs=new MutationObserver(function(){arruma()});
+ function liga(){var b=document.getElementById('vc-body');if(b){obs.observe(b,{childList:true});arruma()}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
+})();
+</script>
 </body>
 </html>
