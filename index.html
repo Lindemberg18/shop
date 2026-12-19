@@ -1348,7 +1348,7 @@ body.screen-caderno main>.sec-head{display:none!important}
 #caderno #waSendBtn{grid-column:1/-1;background:#1a9e4b;color:#fff;font-size:17px;min-height:60px}
 #caderno #waGroupBtn,#caderno #copyBudgetBtn,#caderno #toggleBudgetBtn{background:#fff;color:#0b2343;border:1.5px solid #d7e1ef;font-size:12.5px;min-height:52px;padding:8px 6px}
 #caderno #waGroupBtn{grid-column:1/-1}
-#caderno #clearCartBtn{grid-column:1/-1;background:transparent;border:0;color:#d32f2f;min-height:44px}
+#caderno #clearCartBtn{grid-column:1/-1;background:#fff1f1;border:2px solid #d32f2f;color:#d32f2f;min-height:48px;font-weight:800;border-radius:10px}
 #caderno .nb-fineprint{color:#7a8aa3;margin:12px 18px 0}
 #caderno #budgetText{background:#fff;color:#0b2343;border:1px solid #d7e1ef;margin:12px 14px 0;width:calc(100% - 28px)}
 #caderno #pdfNotice{margin:12px 14px 0!important}
@@ -1767,6 +1767,7 @@ var SERVICE_LINKS={"visita-tecnica": ["locacao-gabarito", "limpeza-inicial", "pr
 function complementaryLinks(id){
   return (SERVICE_LINKS[id]||[]).map(function(cid){var it=itemById(cid);return it?{id:cid,name:it.name,unit:it.unit,price:it.price}:null;}).filter(Boolean);
 }
+function vcEquipeBate(prof,stages){var p=String(prof||'');var txt=(stages||[]).map(function(st){return (st.steps||[]).join(' ')}).join(' ').toLowerCase();if((/servente|ajudante/.test(txt))&&!(/servente|ajudante|equipe/.test(p.toLowerCase())))p=p+' e servente/ajudante';return p;}
 function detailFor(id){
   var it=itemById(id), sec=null;
   SERVICES.forEach(function(s){s.items.forEach(function(x){if(x.id===id)sec=s;});});
@@ -1774,7 +1775,7 @@ function detailFor(id){
   var d=SERVICE_DETAILS[id];
   if(!d)return null;
   var duration=it.duration||'Prazo estimado após vistoria; depende da metragem, condições da base, clima, equipe e tempo de cura/secagem dos materiais.';
-  return {id:id,name:it.name,professional:d.professional,description:d.description,unit:it.unit,price:it.price,priceBasis:it.priceBasis||'Estimativa de mão de obra para Teresina/PI; preço editável e sujeito à vistoria.',duration:duration,stages:d.stages,links:complementaryLinks(id)};
+  return {id:id,name:it.name,professional:vcEquipeBate(d.professional,d.stages),description:d.description,unit:it.unit,price:it.price,priceBasis:it.priceBasis||'Estimativa de mão de obra para Teresina/PI; preço editável e sujeito à vistoria.',duration:duration,stages:d.stages,links:complementaryLinks(id)};
 }
 
 /* Link complementar (correção do gerente, 14/12/2026): vai ao TOPO do produto, onde ficam preço e quantidade; a descrição a pessoa abre se quiser, pelo botão Detalhes. */
@@ -1945,7 +1946,7 @@ function saveServiceSchedule(id){
 var cart={};
 function vcSalvarPedido(){try{var dados={cart:{},cliente:{}};Object.keys(cart).forEach(function(id){var c=cart[id];if(c&&c.qty>0)dados.cart[id]={qty:c.qty,price:c.price,km:(c.km!=null?c.km:null),schedule:(id==='casa-modelo-70'?c.schedule:null)};});['cliNome','cliFone','cliLocal','cliObs'].forEach(function(id){var el=document.getElementById(id);dados.cliente[id]=el?el.value:'';});localStorage.setItem('vc-seu-pedido-v1',JSON.stringify(dados));}catch(e){}}
 function vcRestaurarPedido(){try{var dados=JSON.parse(localStorage.getItem('vc-seu-pedido-v1')||'null');if(!dados)return;Object.keys(dados.cart||{}).forEach(function(id){var c=dados.cart[id];if(c&&Number(c.qty)>0&&(itemById(id)||id==='casa-modelo-70'))cart[id]={qty:Number(c.qty),price:Number(c.price)||0,km:(c.km!=null?Number(c.km):null),schedule:c.schedule||detailFor(id)};});Object.keys(dados.cliente||{}).forEach(function(id){var el=document.getElementById(id);if(el&&dados.cliente[id])el.value=dados.cliente[id];});}catch(e){}}
-function cartLines(){var lines=[];Object.keys(cart).forEach(function(id){var it=itemById(id);if(it&&cart[id].qty>0)lines.push({id:id,name:it.name,unit:it.unit,qty:cart[id].qty,price:cart[id].price,km:(cart[id].km!=null?cart[id].km:null),routePrice:!!it.routePrice,sub:cart[id].qty*cart[id].price,schedule:cart[id].schedule||detailFor(id)});});return lines;}
+function cartLines(){var lines=[];Object.keys(cart).forEach(function(id){var it=itemById(id);if(it&&cart[id].qty>0)lines.push({id:id,name:it.name,unit:it.unit,qty:cart[id].qty,price:cart[id].price,km:(cart[id].km!=null?cart[id].km:null),routePrice:!!it.routePrice,sub:cart[id].qty*cart[id].price,schedule:(function(sc){if(sc&&sc.stages)sc.professional=vcEquipeBate(sc.professional,sc.stages);return sc;})(cart[id].schedule||detailFor(id))});});return lines;}
 function cartTotal(){return cartLines().reduce(function(a,l){return a+l.sub;},0);}
 function clientData(){return {nome:document.getElementById('cliNome').value.trim(),fone:document.getElementById('cliFone').value.trim(),local:document.getElementById('cliLocal').value.trim(),obs:document.getElementById('cliObs').value.trim()};}
 function brasiliaParts(d){
@@ -1977,7 +1978,28 @@ function vcCronogramaPiso(l){
   var ceil1=function(x){return Math.max(0.1,Math.ceil(x*10)/10);};
   var materiais=[], traco='Conforme projeto, fabricante e conferência no local', tempo='', esp='', titulo=nome;
   function dias(rate){var d=Math.max(0.5,Math.ceil((q/rate)*2)/2);return d===1?'1 dia':String(d).replace('.',',')+' dias';}
-  if(id==='contrapiso'){
+  if(id==='casa-modelo-70'){
+    materiais=[['Material da casa','Por conta do cliente, com lista entregue'],['Projeto e estrutura','Conforme Modelo Padrão 01 — Casa 70 m²']];
+    traco='Traços e quantidades por etapa conforme projeto e lista de material entregue'; tempo='90 dias corridos'; titulo='CASA MODELO 70 m² — PACOTE';
+  } else if(id==='visita-tecnica'){
+    materiais=[['Material','Nenhum para a visita'],['Foto, medidas e bairro','Enviar para fechar o orçamento']];
+    traco='Valor pela rota: R$ 2,00/km, sem base fixa'; tempo='conforme agendamento e rota';
+  } else if(/^(equipe2|diaria-)/.test(id)){
+    materiais=[['Material do dia','Conforme serviço combinado, por conta do cliente'],['Ferramentas','Conforme frente de trabalho combinada']];
+    traco='Diária de mão de obra; material separado, salvo indicação contrária'; tempo=dias(1);
+  } else if(id==='colocacao-grama'){
+    materiais=[['Grama esmeralda em placas',vcNumCronograma(ceil1(q*1.05))+' m² (com perda)'],['Areia/terra de preparo','Conforme nível do solo']];
+    traco='Mão de obra R$ 20,00/m²; material estimado R$ 19,00/m²; instalada R$ 39,00/m²'; tempo=dias(25);
+  } else if(/trinca|fissura|infiltracao|rejunte/.test(id)){
+    materiais=[['Massa/argamassa de reparo',Math.max(1,Math.ceil(q/5))+' kg/saco(s) — conferir abertura'],['Selante/impermeabilizante','Conforme causa conferida no local']];
+    traco='Abrir, limpar e preencher conforme produto; tratar a causa antes do acabamento'; tempo=dias(10);
+  } else if(/soleira|bancada/.test(id)){
+    materiais=[['Pedra/soleira/bancada',Math.max(1,Math.ceil(q))+' peça(s), medida conferida'],['Argamassa/silicone de assentamento','Conforme peça e base']];
+    traco='Nível, apoio e vedação conferidos na instalação'; tempo=dias(3);
+  } else if(/forma-|escoramento|armadura/.test(id)){
+    materiais=[['Madeira/forma/escoras','Conforme projeto e reaproveitamento'],['Aço/pregos/arame','Conforme projeto estrutural']];
+    traco='Montagem conforme projeto; escoramento só retirar após cura e liberação'; tempo=dias(20);
+  } else if(id==='contrapiso'){
     var areia=Math.max(0.1,Math.ceil((q*0.5/17)*10)/10), cimento=Math.max(1,Math.ceil(q*4/17));
     materiais=[['Areia',vcNumCronograma(areia)+' m³'],['Cimento',cimento+' saco(s) de 50 kg']];
     traco='12 baldes de areia para 1 saco de cimento — total '+(cimento*12)+' baldes de areia para '+cimento+' saco(s)';
@@ -1996,20 +2018,20 @@ function vcCronogramaPiso(l){
   } else if(/concret|sapata|estaca|baldrame|escada-concreto/.test(id)){
     var vol=unit==='m³'?q:q*0.15, c3=Math.max(1,Math.ceil(vol*7));
     materiais=[['Cimento',c3+' saco(s) de 50 kg'],['Areia',vcNumCronograma(ceil1(vol*0.6))+' m³'],['Brita',vcNumCronograma(ceil1(vol*0.8))+' m³']];
-    traco='Concreto manual: conferir traço do projeto; referência 1 saco : 4 baldes de areia : 6 baldes de brita'; tempo=dias(unit==='m³'?3:20);
+    traco='Concreto manual: conferir traço do projeto; referência 1 saco : 4 baldes de areia : 6 baldes de brita'+(/laje/.test(id)?'; manter escoramento e cura antes de liberar':''); tempo=dias(unit==='m³'?3:20);
   } else if(/piso|azulejo|revestimento|porcelanato|ceramico|paver|podotatil/.test(id)){
     materiais=[['Piso/revestimento',vcNumCronograma(ceil1(q*1.1))+' m² (com perda)'],['Argamassa colante',Math.max(1,Math.ceil(q/4))+' saco(s) de 20 kg'],['Rejunte',Math.max(1,Math.ceil(q/10))+' kg']];
     traco='Argamassa e rejunte conforme fabricante; juntas e paginação conferidas no local'; tempo=dias(15);
   } else if(/pintura|massa|selador|textura|grafiato|verniz|esmalte|fundo/.test(id)){
     materiais=[['Tinta/massa/textura',Math.max(1,Math.ceil(q/8))+' lata(s)/balde(s) — conferir rendimento'],['Selador/fundo','Conforme área e absorção'],['Lixa, fita e proteção','Conforme local']];
     traco='Demãos e diluição conforme fabricante; não diluir além do indicado'; tempo=dias(30);
-  } else if(/telh|calha|rufo|cumeeira|condutor/.test(id)){
+  } else if(/telh|calha|rufo|cumeeira|condutor|goteira/.test(id)){
     materiais=[['Telhas/peças de cobertura','Conforme modelo e perda do local'],['Madeira/perfil/ferragens','Conforme estrutura conferida'],['Vedação e fixação','Conforme arremates']];
     traco='Fixação e sobreposição conforme fabricante e inclinação do telhado'; tempo=dias(25);
   } else if(/eletric|ponto-eletrico|quadro|disjuntor|luminaria|ventilador|chuveiro-eletrico|eletroduto|fios|aterramento|interfone|exaustor/.test(id)){
     materiais=[['Cabos/eletrodutos','Conforme distância e circuito'],['Dispositivos/proteção','Conforme projeto e NBR 5410'],['Caixas e acabamentos',Math.max(1,Math.ceil(q))+' conjunto(s)']];
     traco='Dimensionamento conforme carga, distância e proteção do circuito'; tempo=dias(6);
-  } else if(/hidraul|esgoto|agua|caixa|vaso|lavat|torneira|ralo|tubo|vazamento|descarga|banheiro/.test(id)){
+  } else if(/hidraul|esgoto|agua|caixa|vaso|lavat|torneira|ralo|tubo|vazamento|descarga|banheiro|encanamento|chuveiro/.test(id)){
     materiais=[['Tubos e conexões','Conforme traçado conferido'],['Louças/metais/peças',Math.max(1,Math.ceil(q))+' conjunto(s)'],['Vedação e acabamento','Conforme ponto']];
     traco='Declividade, vedação e teste de estanqueidade antes de fechar'; tempo=dias(4);
   } else if(/gesso|drywall|forro|sanca|moldura|cortineiro|alcapao|junta|rebaixo/.test(id)){
@@ -2035,8 +2057,10 @@ function vcCronogramaPiso(l){
       {titulo:'Etapa 4 — Preparo da base',tempo:'cerca de 30 min',passos:['Umedecer a base e aplicar nata de cimento.']},
       {titulo:'Etapa 5 — Nivelamento e sarrafeamento',tempo:t5,passos:['Espalhar a massa entre as taliscas.','Sarrafear com régua no nível marcado.']},
       {titulo:'Etapa 6 — Acabamento, conferência e cura',tempo:'cerca de 1 hora + cura',passos:['Desempenar, conferir nível e limpar.','Proteger e respeitar a cura.']}];
+  } else if(id==='casa-modelo-70'){
+    etapas=[{titulo:'Etapa 1 — Fundação e estrutura',tempo:'início dos 90 dias',passos:['Baldrame, sapatas, pilares e vigas conforme projeto.']},{titulo:'Etapa 2 — Alvenaria, laje e telhado',tempo:'execução',passos:['Paredes, laje pré-moldada e telhado de madeira com telha cerâmica.']},{titulo:'Etapa 3 — Reboco, contrapiso, piso e pintura',tempo:'acabamento',passos:['Regularização, piso, pintura e instalações.']},{titulo:'Etapa 4 — Conferência e entrega',tempo:'até 90 dias corridos',passos:['Conferir acabamento, limpar e entregar.']}];
   } else if(l.schedule&&l.schedule.stages&&l.schedule.stages.length){
-    etapas=l.schedule.stages.map(function(st){return {titulo:st.title,tempo:st.days||tempo,passos:st.steps||[]};});
+    etapas=l.schedule.stages.map(function(st,idx){return {titulo:st.title,tempo:(idx===1?tempo:(st.days||tempo)),passos:st.steps||[]};});
   } else {
     etapas=[{titulo:'Etapa 1 — Conferência e preparo',tempo:'início',passos:['Conferir medidas, material e condições do local.']},{titulo:'Etapa 2 — Execução',tempo:tempo,passos:['Executar o serviço na sequência correta, com material e traço acima.']},{titulo:'Etapa 3 — Conferência e entrega',tempo:'final',passos:['Conferir acabamento, limpar e entregar.']}];
   }
@@ -2091,7 +2115,7 @@ function renderCart(keepQtyId){
   if(!lines.length){
     wrap.innerHTML='<div class="nb-empty"><strong>Seu pedido está vazio</strong>Volte à calculadora, informe a quantidade de cada serviço e toque em “Adicionar ao Seu Pedido”.<br><a href="#calculadora">Ir para a calculadora ↑</a></div>';
   }else{
-    var h='<ul class="nb-list">';
+    var h='<button type="button" data-clear-cart="1" style="width:100%;min-height:48px;margin:0 0 12px;background:#fff1f1;border:2px solid #d32f2f;color:#d32f2f;border-radius:10px;font-weight:800">🗑️ Esvaziar pedido</button><ul class="nb-list">';
     lines.forEach(function(l){
       h+='<li class="nb-item"><div class="nb-item-head"><h4>'+esc(l.name)+'</h4><button class="nb-remove" type="button" data-remove="'+l.id+'" aria-label="Remover '+esc(l.name)+'">🗑️</button></div>'
         +'<div class="nb-item-meta">'+(l.routePrice?('Valor conforme a distância: '+(l.km||0)+' km × R$ 2,00 = '+fmt(l.price)+' por visita · total fecha pela rota/localização do cliente'):(fmt(l.price)+' por '+esc(l.unit)+' · mão de obra'))+'</div>'
@@ -2219,6 +2243,7 @@ document.addEventListener('click',function(e){
     setTimeout(function(){addBtn.classList.remove('added');addBtn.textContent=old;},1600);
     return;
   }
+  var cc=t.closest?t.closest('[data-clear-cart]'):null;if(cc){cart={};try{localStorage.removeItem('vc-visita-km');localStorage.setItem('vc-visita-cancelada',String(Date.now()))}catch(e){}renderCart();return;}
   var rm=t.closest?t.closest('[data-remove]'):null;
   if(rm){var rid=rm.getAttribute('data-remove');if(rid==='visita-tecnica'&&window.removerVisitaDoCaderno){removerVisitaDoCaderno()}else{delete cart[rid];renderCart()}return;}
 });
