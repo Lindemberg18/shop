@@ -8072,5 +8072,23 @@ input,select,textarea{font-size:max(16px,1rem);max-width:100%}
  if(window.visualViewport)window.visualViewport.addEventListener('resize',vcAjustaTela,{passive:true});
 })();
 </script>
+<style id="vc-2telas-video-20261219">
+/* Tela 1: rota administrador - fluxo, nada sobre texto */
+.vc-admin-rota-tela{display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box}
+.vc-admin-rota-tela #vc-admin-rota-banner{position:relative!important;top:auto!important;left:auto!important;right:auto!important;flex:0 0 auto}
+.vc-admin-rota-tela .vc-admin-rota-acoes{position:relative!important;top:auto!important;left:auto!important;right:auto!important;flex:0 0 auto}
+.vc-admin-rota-tela #vc-admin-rota-status{position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;flex:0 0 auto;border-radius:16px!important;white-space:normal;overflow-wrap:break-word}
+.vc-admin-rota-tela #vc-admin-rota-map{position:relative!important;inset:auto!important;flex:1 1 auto;min-height:120px!important;height:auto!important;border-radius:18px!important;overflow:hidden}
+.vc-admin-rota-tela #vc-admin-rota-card{position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;flex:0 1 auto;max-height:34dvh}
+.vc-admin-rota-tela #vc-admin-rota-eta{font-size:clamp(18px,5vw,27px)!important;overflow-wrap:break-word}
+.vc-admin-rota-tela .vc-admin-rota-pro{min-width:0}.vc-admin-rota-tela .vc-admin-rota-pro>div{min-width:0}
+/* Tela 2: painel administrador - abas e lista sem apertar */
+#vc-chat .vc-admin-abas{background:#fff;padding:6px 0}
+#vc-chat .vc-admin-abas button{font-size:clamp(12px,3.4vw,15px)!important;line-height:1.25;overflow-wrap:normal;word-break:normal;hyphens:none;padding:8px 4px!important}
+#vc-chat .vc-admin-abas button span{font-size:11.5px}
+#vc-chat #vc-list,#vc-chat #vc-list *{min-width:0;box-sizing:border-box}
+#vc-chat #vc-list{overflow-x:hidden}
+#vc-chat #vc-list img,#vc-chat #vc-list .vc-mu-ava{flex:0 0 auto}
+</style>
 </body>
 </html>
