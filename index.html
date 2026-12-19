@@ -1346,7 +1346,7 @@ body.screen-caderno main>.sec-head{display:none!important}
 #caderno #jpegBtn,#caderno #printBtn,#caderno #jpegShareBtn{background:#fff;color:#0b2343;border:1.5px solid #d7e1ef}
 #caderno #jpegShareBtn{grid-column:1/-1;min-height:48px}
 #caderno #waSendBtn{grid-column:1/-1;background:#1a9e4b;color:#fff;font-size:17px;min-height:60px}
-#caderno #sendBudgetProBtn{grid-column:1/-1;background:#0b2343;color:#fff;border:3px solid #ffd400;font-size:18px;font-weight:900;min-height:64px}
+#caderno #sendBudgetProBtn{grid-column:1/-1;background:#0b2343;color:#fff;border:3px solid #ffd400;font-size:18px;font-weight:900;min-height:64px;position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;cursor:pointer;scroll-margin-bottom:120px}
 #caderno #sendBudgetProBtn:disabled{opacity:.45}
 .vc-orc-seguindo{background:#fff8db;border:2px solid #ffd400;border-radius:14px;padding:12px;margin:0 0 12px;color:#0b2343;line-height:1.45}
 .vc-orc-card{background:#fff;border:2px solid #0b2343;border-radius:14px;overflow:hidden;color:#0b2343;min-width:min(320px,78vw)}
@@ -1489,7 +1489,7 @@ body.screen-caderno main>.sec-head{display:none!important}
       <div class="nb-actions">
         <button class="btn" type="button" data-screen="calculadora">＋ Continuar fazendo orçamento</button>
         <button class="btn" id="sendBudgetProBtn" type="button">👷 Enviar orçamento para um profissional</button>
-        <p style="grid-column:1/-1;margin:0;line-height:1.5"><b>É fácil:</b> 1) toque no botão azul &nbsp;•&nbsp; 2) escolha o profissional no mapa &nbsp;•&nbsp; 3) confira o bairro e toque em <b>Enviar pedido</b>. O orçamento entra direto na conversa com o profissional.</p>
+        <p style="grid-column:1/-1;margin:0;line-height:1.5"><b>É fácil:</b> 1) toque no botão azul &nbsp;•&nbsp; 2) escolha o profissional no mapa &nbsp;•&nbsp; 3) confira o bairro e toque em <b>Enviar pedido</b>. O orçamento entra direto na conversa com o profissional. Se você preencher nome, telefone e bairro, esses dados vão junto para o profissional escolhido.</p>
         <p id="sendBudgetProMsg" style="grid-column:1/-1;margin:0;font-weight:700;line-height:1.45"></p>
         <button class="btn" id="jpegBtn" type="button">🖼️ Gerar JPEG</button><button class="btn" id="printBtn" type="button">📄 Gerar PDF</button>
         <button class="btn" id="jpegShareBtn" type="button">Compartilhar JPEG</button>
@@ -2138,10 +2138,12 @@ function vcOrcamentoSnapshot(){
  var lines=cartLines();if(!lines.length)return null;
  var c=clientData(),total=cartTotal();
  var itens=lines.map(function(l){
-  var cron=(typeof vcCronogramaPiso==='function')?vcCronogramaPiso(l):null;
+  var cron=null,cronTxt='';
+  try{cron=(typeof vcCronogramaPiso==='function')?vcCronogramaPiso(l):null}catch(e){}
+  try{cronTxt=(typeof vcCronogramaPisoTexto==='function')?vcCronogramaPisoTexto(l):''}catch(e){}
   return {id:l.id,nome:l.name,unidade:l.unit,quantidade:l.qty,preco:l.price,subtotal:l.sub,km:(l.km!=null?l.km:null),rota:!!l.routePrice,
    equipe:(l.schedule&&l.schedule.professional)||'',descricao:(l.schedule&&l.schedule.description)||'',
-   material:cron?cron.materiais:[],traco:cron?cron.traco:'',tempo:cron?cron.tempo:'',cronograma:(typeof vcCronogramaPisoTexto==='function')?vcCronogramaPisoTexto(l):''};
+   material:cron?cron.materiais:[],traco:cron?cron.traco:'',tempo:cron?cron.tempo:'',cronograma:cronTxt};
  });
  var txt='ORÇAMENTO GERADO NO SITE — VIANA CONSTRUÇÃO\n'+COMPANY.owner+' · CNPJ '+COMPANY.cnpj+'\n'+COMPANY.addr+'\nWhatsApp '+COMPANY.phone+' · '+COMPANY.site+'\nGerado em: '+nowBrasiliaStr()+' (horário de Brasília)\n';
  if(c.nome)txt+='\nCliente: '+c.nome;
@@ -2159,9 +2161,57 @@ function vcOrcamentoSnapshot(){
  txt+='TOTAL (só mão de obra, sem materiais): '+fmt(total)+'\nMaterial por conta do cliente, salvo combinado na conversa.\nTotal fechado após medir e vistoriar o local. Parcelamento em até 18 vezes, conforme condições combinadas.';
  return {versao:1,geradoEm:Date.now(),atualizadoEm:Date.now(),categoria:vcOrcCategoriaSugerida(lines),cliente:c,itens:itens,total:total,texto:txt.slice(0,60000)};
 }
+function vcOrcamentoSnapshotSimples(){
+ var lines=cartLines();if(!lines.length)return null;
+ var c={nome:'',fone:'',local:'',obs:''};try{c=clientData()}catch(e){}
+ var itens=lines.map(function(l){return {id:l.id,nome:l.name,unidade:l.unit,quantidade:l.qty,preco:l.price,subtotal:l.sub,km:(l.km!=null?l.km:null),rota:!!l.routePrice,equipe:(l.schedule&&l.schedule.professional)||'',descricao:'',material:[],traco:'',tempo:'',cronograma:''}});
+ var total=cartTotal();
+ var txt='ORÇAMENTO GERADO NO SITE — VIANA CONSTRUÇÃO\n'+COMPANY.owner+' · CNPJ '+COMPANY.cnpj+'\n'+COMPANY.addr+'\nWhatsApp '+COMPANY.phone+' · '+COMPANY.site+'\n';
+ if(c.nome)txt+='\nCliente: '+c.nome;
+ if(c.fone)txt+='\nTelefone: '+c.fone;
+ if(c.local)txt+='\nObra/bairro: '+c.local;
+ if(c.obs)txt+='\nObservações: '+c.obs;
+ txt+='\n\nITENS DO ORÇAMENTO:\n'+itens.map(function(it){return '• '+it.nome+': '+qtyFmt(it.quantidade)+' '+it.unidade+' × '+fmt(it.preco)+' = '+fmt(it.subtotal)}).join('\n');
+ txt+='\n\nTOTAL (só mão de obra, sem materiais): '+fmt(total)+'\nMaterial por conta do cliente, salvo combinado na conversa.\nTotal fechado após medir e vistoriar o local. Parcelamento em até 18 vezes, conforme condições combinadas.';
+ return {versao:1,geradoEm:Date.now(),atualizadoEm:Date.now(),categoria:vcOrcCategoriaSugerida(lines),cliente:c,itens:itens,total:total,texto:txt};
+}
+function vcOrcamentoValido(o){return !!(o&&o.itens&&o.itens.length&&Date.now()-(o.atualizadoEm||o.geradoEm||0)<=7*86400000)}
+function vcGuardarOrcamento(o){
+ window.__vcOrcamentoPendente=o||null;
+ if(!o){try{localStorage.removeItem('vc-orcamento-para-profissional')}catch(e){}return false}
+ try{localStorage.setItem('vc-orcamento-para-profissional',JSON.stringify(o));return true}catch(e){}
+ try{
+  var leve=JSON.parse(JSON.stringify(o));
+  leve.texto=String(leve.texto||'').slice(0,12000);
+  leve.itens=leve.itens.map(function(it){delete it.cronograma;delete it.descricao;return it});
+  localStorage.setItem('vc-orcamento-para-profissional',JSON.stringify(leve));return true;
+ }catch(e2){return false}
+}
+function vcLimparOrcamentoGuardado(){
+ window.__vcOrcamentoPendente=null;window.__vcIntencaoOrcamento=null;
+ try{localStorage.removeItem('vc-orcamento-para-profissional');localStorage.removeItem('vc-intencao-visita')}catch(e){}
+}
+function vcGuardarIntencaoOrcamento(o){
+ var intencao={mapa:true,categoria:(o&&o.categoria)||'Pedreiro',orcamento:true,bairro:(o&&o.cliente&&o.cliente.local&&o.cliente.local.length<=80)?o.cliente.local:'',quando:Date.now()};
+ window.__vcIntencaoOrcamento=intencao;
+ try{localStorage.setItem('vc-intencao-visita',JSON.stringify(intencao))}catch(e){}
+ return intencao;
+}
+function vcIntencaoOrcamento(){
+ if(window.__vcIntencaoOrcamento)return window.__vcIntencaoOrcamento;
+ try{var i=JSON.parse(localStorage.getItem('vc-intencao-visita')||'null');if(i){window.__vcIntencaoOrcamento=i;return i}}catch(e){}
+ return null;
+}
+function vcConsumirIntencaoOrcamento(){
+ var i=vcIntencaoOrcamento();window.__vcIntencaoOrcamento=null;
+ try{localStorage.removeItem('vc-intencao-visita')}catch(e){}
+ return i;
+}
 function vcOrcamentoGuardado(){
+ if(vcOrcamentoValido(window.__vcOrcamentoPendente))return window.__vcOrcamentoPendente;
  try{var o=JSON.parse(localStorage.getItem('vc-orcamento-para-profissional')||'null');
-  if(!o||!o.itens||!o.itens.length||Date.now()-(o.atualizadoEm||o.geradoEm||0)>7*86400000)return null;return o}catch(e){return null}
+  if(vcOrcamentoValido(o)){window.__vcOrcamentoPendente=o;return o}}catch(e){}
+ return null;
 }
 function vcOrcamentoResumo(o){
  if(!o)return '';
@@ -2182,38 +2232,96 @@ function vcLigaOrcamentoSeguindo(){
  if(ep)ep.onclick=function(){if(typeof vcEnviarOrcamentoPerfilConectado==='function')vcEnviarOrcamentoPerfilConectado(ep);else alert('Aguarde um instante o chat carregar e toque de novo. O orçamento continua guardado.')};
  var tc=document.getElementById('vc-orc-trocar-cliente');
  if(tc)tc.onclick=function(){if(typeof sairLimpo==='function'){if(confirm('Sair desta conta e entrar como cliente? O orçamento continua guardado e, ao entrar, o mapa abre na categoria dele.'))sairLimpo()}else alert('Use o botão Sair da conta e entre como cliente. O orçamento continua guardado.')}
- if(v)v.onclick=function(){var chat=document.getElementById('vc-chat');if(chat)chat.style.display='none';document.body.classList.remove('vc-travado');if(typeof show==='function')show('caderno');var el=document.getElementById('caderno');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
- if(r)r.onclick=function(){try{localStorage.removeItem('vc-orcamento-para-profissional')}catch(e){}var box=document.getElementById('vc-orc-seguindo');if(box)box.remove()};
+ if(v)v.onclick=function(){if(typeof vcFecharChatOrcamento==='function'){vcFecharChatOrcamento();return}var chat=document.getElementById('vc-chat');if(chat)chat.style.display='none';document.body.classList.remove('vc-travado');if(typeof show==='function')show('caderno');var el=document.getElementById('caderno');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+ if(r)r.onclick=function(){vcLimparOrcamentoGuardado();var box=document.getElementById('vc-orc-seguindo');if(box)box.remove()};
 }
 function vcAtualizarOrcamentoSeguindo(){
  try{
-  if(!localStorage.getItem('vc-orcamento-para-profissional'))return;
-  var o=vcOrcamentoSnapshot();
-  if(o)localStorage.setItem('vc-orcamento-para-profissional',JSON.stringify(o));
-  else localStorage.removeItem('vc-orcamento-para-profissional');
+  if(!vcOrcamentoGuardado())return;
+  var o=null;try{o=vcOrcamentoSnapshot()}catch(e){o=vcOrcamentoSnapshotSimples()}
+  if(o)vcGuardarOrcamento(o);else vcLimparOrcamentoGuardado();
  }catch(e){}
+}
+function vcFecharChatOrcamento(){
+ var mapa=document.getElementById('vc-mapa-filiais-tela');if(mapa)mapa.style.display='none';
+ var chat=document.getElementById('vc-chat');if(chat)chat.style.display='none';
+ document.body.classList.remove('vc-travado');
+ if(typeof show==='function')show('caderno');
+ var el=document.getElementById('caderno');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function vcOrcamentoFallbackHtml(motivo){
+ var o=vcOrcamentoGuardado();
+ var wa='https://wa.me/'+COMPANY.wa+'?text='+encodeURIComponent('Olá, montei um orçamento no site da Viana Construção e quero enviar para um profissional.');
+ return '<h3>Enviar orçamento para um profissional</h3>'
+  +(o?'<p><b>✓ Orçamento guardado:</b> '+esc(vcOrcamentoResumo(o))+'.</p>':'')
+  +'<p>'+esc(motivo||'A tela da conta demorou para abrir. Seu orçamento continua guardado no Seu Pedido.')+'</p>'
+  +'<button type="button" onclick="vcAbrirChatOrcamento()" style="width:100%;min-height:60px;font-size:17px;font-weight:900">Tentar abrir de novo</button>'
+  +'<button type="button" onclick="vcFecharChatOrcamento()" style="width:100%;min-height:56px;margin-top:10px;font-weight:900">Voltar ao meu orçamento</button>'
+  +'<p style="margin-top:14px"><a href="'+wa+'" target="_blank" rel="noopener"><b>Enviar pelo WhatsApp da Viana Construção</b></a></p>';
 }
 function vcAbrirChatOrcamento(){
- var chat=document.getElementById('vc-chat');
+ var chat=document.getElementById('vc-chat'),bodyEl=document.getElementById('vc-body');
+ var mapaAntigo=document.getElementById('vc-mapa-filiais-tela');if(mapaAntigo)mapaAntigo.style.display='none';
  document.body.classList.add('vc-travado');
- if(chat)chat.style.display='flex';
+ if(chat){chat.style.display='flex';chat.style.visibility='visible';chat.style.opacity='1';chat.style.pointerEvents='auto';chat.style.zIndex='99999'}
  try{if(location.hash!=='#chat')history.replaceState(null,'',location.pathname+location.search+'#chat')}catch(e){}
- if(typeof render==='function'){render();return}
- var b=document.getElementById('vc-body');
- if(b&&!b.innerHTML)b.innerHTML='<h3>Chat Viana Construção</h3><p>Carregando… aguarde um instante. Seu orçamento já está guardado; se não abrir, toque em Fechar e no botão azul de novo.</p>';
+ var abriu=false;
+ try{if(typeof render==='function'){render();abriu=true}}catch(e){abriu=false}
+ if(!abriu){
+  if(bodyEl)bodyEl.innerHTML=vcOrcamentoFallbackHtml('Não consegui abrir a tela da conta agora. Confira a internet e toque em tentar de novo.');
+  return false;
+ }
+ setTimeout(function(){
+  try{
+   var mapa=document.getElementById('vc-mapa-filiais-tela');
+   var mapaAberto=!!(mapa&&mapa.style.display&&mapa.style.display!=='none');
+   var intencao=vcIntencaoOrcamento();
+   var clienteLogado=(typeof me!=='undefined'&&!!me&&typeof myProfile!=='undefined'&&!!myProfile&&!(typeof myPro!=='undefined'&&myPro)&&!(typeof isAdmin==='function'&&isAdmin()));
+   if(clienteLogado&&intencao&&!mapaAberto&&typeof abrirMapaFiliais==='function'){
+    vcConsumirIntencaoOrcamento();
+    abrirMapaFiliais(intencao.categoria||'Pedreiro','Teresina',intencao.bairro||'',null,{filtroCategoria:intencao.categoria||'Pedreiro'});
+   }
+  }catch(e){}
+ },450);
+ setTimeout(function(){
+  try{
+   var splash=document.getElementById('vc-vc-splash');
+   var b=document.getElementById('vc-body');
+   var mapa=document.getElementById('vc-mapa-filiais-tela');
+   var mapaAberto=!!(mapa&&mapa.style.display&&mapa.style.display!=='none');
+   if(!mapaAberto&&chat&&chat.style.display!=='none'&&(splash||!b||!String(b.innerHTML||'').trim())){
+    if(splash)splash.remove();
+    if(b)b.innerHTML=vcOrcamentoFallbackHtml('A conta demorou para responder. Confira a internet e toque em tentar de novo; o orçamento continua guardado.');
+   }
+  }catch(e){}
+ },6000);
+ return true;
 }
 function vcEnviarOrcamentoParaProfissional(){
- var o=vcOrcamentoSnapshot(),msg=document.getElementById('sendBudgetProMsg');
- if(!o){if(msg)msg.textContent='Primeiro adicione um serviço ao Seu Pedido: na calculadora, informe a quantidade e toque em “Adicionar ao Seu Pedido”. Depois volte aqui e toque no botão azul.';var calc=document.getElementById('calculadora');if(calc)calc.scrollIntoView({behavior:'smooth',block:'start'});return}
- var c=o.cliente||{};
- if((c.nome||c.fone||c.local)&&!confirm('O orçamento leva para o profissional escolhido os dados preenchidos no Seu Pedido (nome, telefone e obra/bairro). Continuar?'))return;
+ var btn=document.getElementById('sendBudgetProBtn'),msg=document.getElementById('sendBudgetProMsg');
+ if(btn&&btn.dataset.vcOrcAbrindo==='1')return;
  try{
-  localStorage.setItem('vc-orcamento-para-profissional',JSON.stringify(o));
-  localStorage.setItem('vc-intencao-visita',JSON.stringify({mapa:true,categoria:o.categoria||'Pedreiro',orcamento:true}));
- }catch(e){}
- if(msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Agora escolha o profissional no mapa; ele recebe este orçamento na conversa.';
- try{if(typeof me!=='undefined'&&me&&typeof isAdmin==='function'&&isAdmin()&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está no perfil do administrador: na próxima tela, toque em “Enviar este orçamento para o meu perfil conectado” ou saia e entre como cliente.';else if(typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está como profissional: na próxima tela, saia e entre como cliente para escolher no mapa.'}catch(e){}
- vcAbrirChatOrcamento();
+  var o=null;
+  try{o=vcOrcamentoSnapshot()}catch(e1){o=null}
+  if(!o){try{o=vcOrcamentoSnapshotSimples()}catch(e2){o=null}}
+  if(!o){
+   if(msg){msg.textContent='Primeiro adicione um serviço ao Seu Pedido: na calculadora, informe a quantidade e toque em “Adicionar ao Seu Pedido”. Depois volte aqui e toque no botão azul.';msg.scrollIntoView({behavior:'smooth',block:'center'})}
+   var calc=document.getElementById('calculadora');if(calc)setTimeout(function(){calc.scrollIntoView({behavior:'smooth',block:'start'})},700);
+   return;
+  }
+  if(btn){
+   btn.dataset.vcOrcAbrindo='1';btn.disabled=true;btn.textContent='Abrindo profissionais…';
+   setTimeout(function(){btn.dataset.vcOrcAbrindo='';btn.disabled=false;try{btn.textContent='👷 Enviar orçamento para um profissional • '+fmt(cartTotal())}catch(e){btn.textContent='👷 Enviar orçamento para um profissional'}},1500);
+  }
+  vcGuardarOrcamento(o);
+  vcGuardarIntencaoOrcamento(o);
+  if(msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Agora escolha o profissional no mapa; ele recebe este orçamento na conversa.';
+  try{if(typeof me!=='undefined'&&me&&typeof isAdmin==='function'&&isAdmin()&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está no perfil do administrador: na próxima tela, toque em “Enviar este orçamento para o meu perfil conectado” ou saia e entre como cliente.';else if(typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está como profissional: na próxima tela, saia e entre como cliente para escolher no mapa.'}catch(e){}
+  vcAbrirChatOrcamento();
+ }catch(e){
+  if(btn){btn.dataset.vcOrcAbrindo='';btn.disabled=false;btn.textContent='👷 Enviar orçamento para um profissional'}
+  if(msg){msg.textContent='Não consegui abrir agora, mas seu orçamento continua no Seu Pedido. Confira a internet e toque no botão azul de novo.';msg.scrollIntoView({behavior:'smooth',block:'center'})}
+ }
 }
 function vcOrcamentoCardHtml(o,autor,hora){
  if(!o||!o.itens)return esc((o&&o.texto)||'Orçamento compartilhado');
@@ -2390,7 +2498,7 @@ document.addEventListener('click',function(e){
 ['cliNome','cliFone','cliLocal','cliObs'].forEach(function(id){document.getElementById(id).addEventListener('input',renderCart);});
 document.getElementById('clearBtn').addEventListener('click',function(){SERVICES.forEach(function(s){s.items.forEach(function(it){qtyDraft[it.id]='';var q=document.getElementById('qty-'+it.id);if(q)q.value='';});});recalcSubs();});
 document.getElementById('clearCartBtn').addEventListener('click',function(){cart={};try{localStorage.removeItem('vc-visita-km');localStorage.setItem('vc-visita-cancelada',String(Date.now()))}catch(e){}renderCart();});
-document.getElementById('sendBudgetProBtn').addEventListener('click',vcEnviarOrcamentoParaProfissional);
+var _sendBudgetProBtn=document.getElementById('sendBudgetProBtn');if(_sendBudgetProBtn){_sendBudgetProBtn.dataset.vcOrcBound='1';_sendBudgetProBtn.addEventListener('click',vcEnviarOrcamentoParaProfissional)}
 document.getElementById('toggleBudgetBtn').addEventListener('click',function(){var ta=document.getElementById('budgetText');if(!cartLines().length){ta.value='Adicione serviços ao Seu Pedido para gerar o texto do orçamento.';}ta.classList.toggle('show');});
 document.getElementById('waGroupBtn').addEventListener('click',function(){
   if(!cartLines().length){var ta=document.getElementById('budgetText');ta.value='Escolha a quantidade na calculadora e adicione o serviço ao Seu Pedido antes de compartilhar no grupo Profissionais Disponíveis.';ta.classList.add('show');return;}
@@ -4711,7 +4819,7 @@ function renderClient(){
  var _nm=$('vc-cli2-nav-mapa');if(_nm)_nm.onclick=abrirMapa;
  var _no=$('vc-cli2-nav-obras');if(_no)_no.onclick=function(){meusPedidos()};
  var _np=$('vc-cli2-nav-perfil');if(_np)_np.onclick=renderDados;
- var _dd=document.getElementById('vc-dash-detalhes');if(_dd)_dd.onclick=function(){meusPedidos()};var _dv=document.getElementById('vc-dash-visita');if(_dv)_dv.onclick=function(){meusPedidos()};var _dc=document.getElementById('vc-dash-docs');if(_dc)_dc.onclick=function(){meusPedidos()};Array.prototype.forEach.call(document.querySelectorAll('[data-dash]'),function(b){b.onclick=function(){if(b.getAttribute('data-dash')==='pagamentos'){var w=document.querySelector('.vc-cli2-wallet');if(w)w.scrollIntoView({behavior:'smooth',block:'start'})}else meusPedidos()}});vcDashObra();try{vcConfirmarFiliaisVencidas()}catch(e){}try{if(vcRetomarIntencaoMapaPro())return}catch(e){}try{var _iv=localStorage.getItem('vc-intencao-visita');if(_iv){localStorage.removeItem('vc-intencao-visita');var _catIv='Pedreiro';try{var _oIv=JSON.parse(_iv);if(_oIv&&_oIv.categoria)_catIv=_oIv.categoria}catch(e2){}setTimeout(function(){abrirMapaFiliais(_catIv,'Teresina','',null,{filtroCategoria:_catIv})},50)}}catch(e){}$('vc-buscar').onclick=function(){buscar(0)};$('vc-cat').onchange=function(){buscar(0)};setTimeout(function(){buscar(0)},60);setTimeout(vcChecaLinkProfissional,80);$('vc-meus').onclick=function(){meusPedidos()};var vd=$('vc-dados');if(vd)vd.onclick=renderDados}
+ var _dd=document.getElementById('vc-dash-detalhes');if(_dd)_dd.onclick=function(){meusPedidos()};var _dv=document.getElementById('vc-dash-visita');if(_dv)_dv.onclick=function(){meusPedidos()};var _dc=document.getElementById('vc-dash-docs');if(_dc)_dc.onclick=function(){meusPedidos()};Array.prototype.forEach.call(document.querySelectorAll('[data-dash]'),function(b){b.onclick=function(){if(b.getAttribute('data-dash')==='pagamentos'){var w=document.querySelector('.vc-cli2-wallet');if(w)w.scrollIntoView({behavior:'smooth',block:'start'})}else meusPedidos()}});vcDashObra();try{vcConfirmarFiliaisVencidas()}catch(e){}try{if(vcRetomarIntencaoMapaPro())return}catch(e){}try{var _oIv=(typeof vcConsumirIntencaoOrcamento==='function')?vcConsumirIntencaoOrcamento():null;if(_oIv){var _catIv=_oIv.categoria||'Pedreiro';var _baiIv=_oIv.bairro||'';setTimeout(function(){abrirMapaFiliais(_catIv,'Teresina',_baiIv,null,{filtroCategoria:_catIv})},50)}}catch(e){}$('vc-buscar').onclick=function(){buscar(0)};$('vc-cat').onchange=function(){buscar(0)};setTimeout(function(){buscar(0)},60);setTimeout(vcChecaLinkProfissional,80);$('vc-meus').onclick=function(){meusPedidos()};var vd=$('vc-dados');if(vd)vd.onclick=renderDados}
 function buscar(tentativa){tentativa=tentativa||0;var catEl=$('vc-cat'),cidEl=$('vc-cidade'),baiEl=$('vc-bairro'),listaEl=$('vc-list');if(!catEl||!listaEl)return;var cat=catEl.value,cidade=cidEl?cidEl.value.trim():'Teresina',bairro=baiEl?baiEl.value.trim():'';
  var basePos=clientPosExato?clientPos:(BAIRROS[bairro]||null);
  if(!tentativa)listaEl.innerHTML='<p>Carregando profissionais disponíveis…</p>';
@@ -4809,7 +4917,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   var prazo=setTimeout(function(){if(respondeu)return;if(btn){btn.disabled=false;btn.textContent='📩 Enviar este orçamento para o meu perfil conectado'}alert('Demorou para confirmar o envio. Confira em Conversas se o orçamento já chegou antes de tocar de novo, para não duplicar.')},15000);
   db.ref('pedidos/'+id).set(ped).then(function(){
    respondeu=true;clearTimeout(prazo);
-   try{localStorage.removeItem('vc-orcamento-para-profissional');localStorage.removeItem('vc-intencao-visita')}catch(e){}
+   try{if(typeof vcLimparOrcamentoGuardado==='function')vcLimparOrcamentoGuardado();else{localStorage.removeItem('vc-orcamento-para-profissional');localStorage.removeItem('vc-intencao-visita')}}catch(e){}
    vcEnviarMensagem(id,{autorUid:me.uid,autorNome:nomeCli,tipo:'texto',texto:texto,criadoEm:agora});
    vcEnviarMensagem(id,{autorUid:me.uid,autorNome:nomeCli,tipo:'orcamento',texto:'📋 Orçamento compartilhado: '+vcOrcamentoResumo(o),orcamento:o,criadoEm:agora+1}).catch(function(){alert('Pedido criado no seu perfil, mas o cartão do orçamento não entrou na conversa. O orçamento continua guardado no pedido.')});
    abrirConversa(id,ped);
@@ -5286,7 +5394,7 @@ function criarPedido(p,cat,cidade,bairro){
    var valoresSolic=valorCaderno>0?vcValoresComDesconto(valorCaderno,bonusSolic):null;
    var ped={valorServicoOriginal:valoresSolic?valoresSolic.valorOriginal:null,descontoCliente:valoresSolic?valoresSolic.descontoCliente:null,descontoPct:valoresSolic?valoresSolic.descontoPct:null,valorLiquidoProfissional:valoresSolic?valoresSolic.valorLiquidoProfissional:null,bonusClienteNaSolicitacao:bonusSolic,clienteUid:me.uid,clienteNome:myProfile.nome,categoria:cat,cidade:cidade,bairro:bai,descricao:texto,urgencia:urg,resumoCaderno:_compartilharOrc?('Orçamento compartilhado: '+vcOrcamentoResumo(_orc)+' — '+_orc.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')):resumoCaderno(),orcamentoCliente:_compartilharOrc?_orc:null,orcamentoCompartilhadoEm:_compartilharOrc?agoraPedido:null,profissionalUid:p.filial?ADMIN_UID:p.uid,profissionalNome:p.nome,profissionalFoto:vcFotoDe(p),categorias:p.categorias||[p.categoria],filialEscolhida:p.filial?{uid:p.uid,nome:p.nome,categoria:p.categoria,categorias:p.categorias||[p.categoria],bairro:p.bairro,servicos:p.servicos||'',foto:vcFotoDe(p),lat:p.lat,lng:p.lng}:null,clienteLat:clientPosExato?clientPos[0]:null,clienteLng:clientPosExato?clientPos[1]:null,clienteGpsExato:!!clientPosExato,clientePrecisao:clientPosPrecisao,profissionalLat:(p.lat!=null?p.lat:null),profissionalLng:(p.lng!=null?p.lng:null),profissionalGpsBase:!!p.gpsBase,profissionalLocalAproximado:p.filial?true:(p.localAproximado!==false&&!p.gpsBase),viaFilial:!!p.filial,status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agoraPedido,confirmacaoAutomaticaEm:p.filial?agoraPedido+20000:null,visitaStatus:'aguardando-confirmacao',criadoEm:agoraPedido,ultimaMensagemEm:agoraPedido,ultimaMensagemTexto:texto,ultimaMensagemAutor:myProfile.nome,ultimaAtividadeEm:agoraPedido};
    var prazo2=setTimeout(function(){falhou('tempo')},15000);
-   db.ref('pedidos/'+id).set(ped).then(function(){clearTimeout(prazo2);try{var a=JSON.parse(localStorage.getItem('vc-meus-pedidos')||'[]');if(a.indexOf(id)<0)a.push(id);localStorage.setItem('vc-meus-pedidos',JSON.stringify(a));try{var b=JSON.parse(localStorage.getItem('vc-meus-pedidos-'+me.uid)||'[]');if(b.indexOf(id)<0)b.push(id);localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(b))}catch(e2){}}catch(e){} abrirConversa(id,ped);vcEnviarMensagem(id,{autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:texto,criadoEm:Date.now()});if(_compartilharOrc){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:myProfile.nome,tipo:'orcamento',texto:'📋 Orçamento compartilhado: '+vcOrcamentoResumo(_orc),orcamento:_orc,criadoEm:Date.now()+1}).catch(function(){alert('Pedido enviado, mas o cartão do orçamento não entrou na conversa. O orçamento continua guardado no pedido.')});try{localStorage.removeItem('vc-orcamento-para-profissional')}catch(e){}}vcEnviarMensagem(id,{autorUid:me.uid,autorNome:'Viana Construção',tipo:'sistema',texto:'⏳ Aguardando confirmação do profissional. Assim que confirmar, o mapa, a rota e o pagamento da visita via Pix são liberados aqui.',criadoEm:Date.now()}).catch(function(){});if(foto)vcEnviarMensagem(id,{autorUid:me.uid,autorNome:myProfile.nome,tipo:'imagem',imagem:foto,criadoEm:Date.now()}).catch(function(){alert('Pedido enviado. A foto não subiu; envie de novo pelo botão de imagem na conversa.')})}).catch(function(e){clearTimeout(prazo2);falhou((e&&e.code)||'permissao')})}
+   db.ref('pedidos/'+id).set(ped).then(function(){clearTimeout(prazo2);try{var a=JSON.parse(localStorage.getItem('vc-meus-pedidos')||'[]');if(a.indexOf(id)<0)a.push(id);localStorage.setItem('vc-meus-pedidos',JSON.stringify(a));try{var b=JSON.parse(localStorage.getItem('vc-meus-pedidos-'+me.uid)||'[]');if(b.indexOf(id)<0)b.push(id);localStorage.setItem('vc-meus-pedidos-'+me.uid,JSON.stringify(b))}catch(e2){}}catch(e){} abrirConversa(id,ped);vcEnviarMensagem(id,{autorUid:me.uid,autorNome:myProfile.nome,tipo:'texto',texto:texto,criadoEm:Date.now()});if(_compartilharOrc){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:myProfile.nome,tipo:'orcamento',texto:'📋 Orçamento compartilhado: '+vcOrcamentoResumo(_orc),orcamento:_orc,criadoEm:Date.now()+1}).catch(function(){alert('Pedido enviado, mas o cartão do orçamento não entrou na conversa. O orçamento continua guardado no pedido.')});try{if(typeof vcLimparOrcamentoGuardado==='function')vcLimparOrcamentoGuardado();else localStorage.removeItem('vc-orcamento-para-profissional')}catch(e){}}vcEnviarMensagem(id,{autorUid:me.uid,autorNome:'Viana Construção',tipo:'sistema',texto:'⏳ Aguardando confirmação do profissional. Assim que confirmar, o mapa, a rota e o pagamento da visita via Pix são liberados aqui.',criadoEm:Date.now()}).catch(function(){});if(foto)vcEnviarMensagem(id,{autorUid:me.uid,autorNome:myProfile.nome,tipo:'imagem',imagem:foto,criadoEm:Date.now()}).catch(function(){alert('Pedido enviado. A foto não subiu; envie de novo pelo botão de imagem na conversa.')})}).catch(function(e){clearTimeout(prazo2);falhou((e&&e.code)||'permissao')})}
   var f=$('vc-ped-foto').files[0];if(f&&(!/^image\//.test(f.type)||f.size>2500000)){$('vc-ped-err').textContent='Foto inválida: envie imagem até 2,5 MB.';$('vc-ped-enviar').disabled=false;$('vc-ped-enviar').textContent='Enviar pedido';return}
   if(f){var r=new FileReader();r.onload=function(){enviar(r.result)};r.readAsDataURL(f)}else enviar(null)}}
 
@@ -5891,7 +5999,7 @@ function abrirConversaAdminLeitura(id,ped){
 }
 function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaCleanup()}catch(e){}if(isAdmin()){abrirConversaAdminLeitura(id,ped);return}window.__vcCombAdmin=false;currentPedido=id;var alvo=body;
  alvo.innerHTML=audioBtn(myPro?'conversa-profissional':'conversa-cliente')+'<div class="vc-conv-acoes"><button id="vc-conv-combinado" type="button">🤝 Fazer combinado</button><button class="vc-sec" id="vc-conv-outro" type="button">👷 Escolher outro profissional</button><button id="vc-conv-mapa" type="button">🗺️ Ver no mapa</button><button class="vc-sec vc-sair-conta" id="vc-conv-sair" type="button">Sair da conta</button><button id="vc-conv-cancelar-visita" type="button" style="background:#d32f2f;color:#fff;border:0;border-radius:12px;min-height:48px;font-weight:800;padding:0 14px">✕ Cancelar visita</button><button id="vc-conv-nova-visita" type="button" style="display:none;background:#1a9e4b;color:#fff;border:0;border-radius:12px;min-height:48px;font-weight:800;padding:0 14px">Pedir nova visita</button></div><div id="vc-wa"><div id="vc-wa-head"><span'+vcAttrMapaPro(vcInfoMapaPro({},ped))+'>'+vcAvatarHtml(ped.viaFilial&&ped.filialEscolhida?ped.filialEscolhida.nome:ped.profissionalNome,ped.profissionalFoto,'vc-mu-ava',{categoria:(ped.filialEscolhida&&ped.filialEscolhida.categoria)||ped.categoria,categorias:(ped.filialEscolhida&&ped.filialEscolhida.categorias)||ped.categorias})+'</span><div><b'+vcAttrMapaPro(vcInfoMapaPro({},ped))+'>🗺️ '+esc((ped.filialEscolhida&&ped.filialEscolhida.nome)||ped.profissionalNome||'Viana Construção')+'</b><span>'+esc(ped.categoria)+((ped.filialEscolhida&&ped.filialEscolhida.bairro)?' • '+esc(ped.filialEscolhida.bairro):'')+'</span><br><span id="vc-wa-status">'+(ped.status==='aguardando-profissional-online'?'profissional não está online — mensagem aguardando':'online')+'</span> <span id="vc-digitando" style="display:none">✍️ digitando…</span></div></div><span id="vc-status-chip" class="vc-status-chip'+(ped.status==='aceito'?'':' aguardando')+'">'+(ped.status==='aceito'?'✅ Aceito — conversa aberta':'⏳ Aguardando confirmação')+'</span><details class="vc-detalhes"><summary>Detalhes, termos e suporte</summary><p>Termos e privacidade — suporte WhatsApp (86) 99496-9565</p><button class="vc-sec" id="vc-denunciar" type="button">Denunciar/bloquear</button></details><div id="vc-msgs"></div><div id="vc-wa-bar"><textarea id="vc-text" rows="1" placeholder="Mensagem"></textarea><button id="vc-img" title="Enviar imagem">🖼</button>'+(myPro?'<button id="vc-minhas-fotos" type="button" title="Minhas fotos de serviços" style="min-height:48px;font-weight:800">📷 Minhas fotos</button>':'')+'<input type="file" id="vc-img-file" accept="image/*" style="display:none"><button id="vc-ligar-voz" title="Ligar (voz)">📞</button><button id="vc-ligar-video" title="Ligar (vídeo)">🎥</button><button id="vc-rec" title="Gravar áudio até 2 min">🎙</button><button id="vc-send" title="Enviar">➤</button></div></div><div id="vc-preview"></div><div class="vc-card" id="vc-mapa-box"><b>🗺️ Acompanhar no mapa</b><p id="vc-mapa-msg">GPS exato do cliente e base do profissional aparecem rotulados no mapa. Visita técnica: R$ 2,00/km pela rota.</p><button id="vc-mapa-abrir" type="button" style="width:100%;min-height:56px;font-size:17px">Ver profissional no mapa</button></div><details class="vc-card"><summary><b>Contrato e medição</b></summary>'+audioBtn('contrato')+'<button id="vc-contrato">Gerar contrato para medição</button><label>Enviar via assinada (foto ou PDF)</label><input type="file" id="vc-assinado" accept="image/*,application/pdf"><p id="vc-assinado-msg"></p></div>';
- var co=$('vc-conv-outro');if(co)co.onclick=function(){try{if(ped.orcamentoCliente)localStorage.setItem('vc-orcamento-para-profissional',JSON.stringify(ped.orcamentoCliente))}catch(e){}try{if(msgRef)msgRef.off()}catch(e){}msgRef=null;currentPedido=null;renderClient();abrirMapaFiliais(ped.categoria||'Pedreiro',ped.cidade||'Teresina',ped.bairro||'')};var cm=$('vc-conv-mapa');if(cm)cm.onclick=function(){var b=$('vc-mapa-abrir');if(b)b.click()};var cs=$('vc-conv-sair');if(cs)cs.onclick=confirmarSair;var cb=$('vc-conv-combinado');if(cb)cb.onclick=function(){vcAbrirCombinado(id,ped)};vcLigaNomeMapa(alvo);
+ var co=$('vc-conv-outro');if(co)co.onclick=function(){try{if(ped.orcamentoCliente&&typeof vcGuardarOrcamento==='function')vcGuardarOrcamento(ped.orcamentoCliente);else if(ped.orcamentoCliente)localStorage.setItem('vc-orcamento-para-profissional',JSON.stringify(ped.orcamentoCliente))}catch(e){}try{if(msgRef)msgRef.off()}catch(e){}msgRef=null;currentPedido=null;renderClient();abrirMapaFiliais(ped.categoria||'Pedreiro',ped.cidade||'Teresina',ped.bairro||'')};var cm=$('vc-conv-mapa');if(cm)cm.onclick=function(){var b=$('vc-mapa-abrir');if(b)b.click()};var cs=$('vc-conv-sair');if(cs)cs.onclick=confirmarSair;var cb=$('vc-conv-combinado');if(cb)cb.onclick=function(){vcAbrirCombinado(id,ped)};vcLigaNomeMapa(alvo);
  function vcVisitaCancelada(){return ped.status==='cancelado'||ped.visitaStatus==='cancelada'}
  function vcAtualizaBotoesVisita(){var bc=$('vc-conv-cancelar-visita'),bn=$('vc-conv-nova-visita');if(bc)bc.style.display=vcVisitaCancelada()?'none':'';if(bn)bn.style.display=vcVisitaCancelada()?'':'none';
   var bm=document.getElementById('vc-mu-cancelar-visita'),bmn=document.getElementById('vc-mu-nova-visita');if(bm)bm.style.display=vcVisitaCancelada()?'none':'block';if(bmn)bmn.style.display=vcVisitaCancelada()?'block':'none';
@@ -7819,5 +7927,18 @@ main{padding-top:16px!important}
  .vc-entrada-btn{min-height:56px!important;font-size:16px!important;width:100%!important}
 }
 </style>
+<script>
+/* Reserva do botão Enviar orçamento: só age se a ligação principal não tiver acontecido. */
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('#sendBudgetProBtn'):null;
+ if(!b||b.dataset.vcOrcBound==='1')return;
+ e.preventDefault();
+ if(typeof vcEnviarOrcamentoParaProfissional==='function'){vcEnviarOrcamentoParaProfissional();return}
+ var chat=document.getElementById('vc-chat'),bodyEl=document.getElementById('vc-body');
+ document.body.classList.add('vc-travado');
+ if(chat){chat.style.display='flex';chat.style.visibility='visible';chat.style.opacity='1';chat.style.pointerEvents='auto';chat.style.zIndex='99999'}
+ if(bodyEl&&!bodyEl.innerHTML)bodyEl.innerHTML='<h3>Enviar orçamento para um profissional</h3><p>Seu orçamento continua no Seu Pedido. Atualize a página e toque no botão azul de novo.</p>';
+},true);
+</script>
 </body>
 </html>
