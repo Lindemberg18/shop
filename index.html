@@ -3455,6 +3455,7 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
   var valor=vcRotaValorVisita(km);
   var dados={nome:f.nome||'',uid:f.uid||'',categoria:f.categoria||'',km:Math.round(km*10)/10,
    tempoMin:Math.round(tempoMin),valorVisita:valor,estimado:!!estimado,
+   proLat:+f.lat,proLng:+f.lng,casaLat:+casa.lat,casaLng:+casa.lng,
    destinoAproximado:!!casa.aproximado,bairroDestino:casa.bairro||bairro||'',quando:Date.now()};
   el._rotaPrevia=dados;el._rotaCalculando=false;window.__vcRotaPreviaEscolha=dados;
   if(pts)vcDesenhaRotaPrevia(el,f,casa,pts);
@@ -9660,6 +9661,216 @@ window.vcSalvarEstadoCliente=salvar;
   new MutationObserver(function(){procurar()}).observe(document.body,{childList:true,subtree:true});
  }
  window.__vcEnderecoAuto={parse:parseEndereco,chave:CHAVE};
+})();
+</script>
+<!-- Rota atualiza pelo endereco corrigido (gerente 2026-12-19):
+     se a rua/numero que veio da localizacao estiver errado e a pessoa
+     corrigir no Solicitar servico, a rota do profissional escolhido e
+     refeita sozinha para o endereco corrigido e o valor da visita
+     (R$ 2,00/km) muda na hora, sem tocar em botao. Vale tambem na
+     confirmacao do endereco do Pix (localiza sozinho ao corrigir).
+     Endereco nao localizado nao inventa rota: avisa e mantem o valor
+     anterior rotulado ate localizar. -->
+<style id="vc-rota-endereco-css">
+.vc-rota-end-status{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b90d;color:#0b2343;font-size:15px;line-height:1.45;font-weight:700}
+.vc-rota-end-status.ok{background:#e8f5e9;border-color:#1a9e4b}
+.vc-rota-end-status.erro{background:#fdecea;border-color:#d32f2f}
+#vc-ped-tela .vc-ped-rota .vc-rota-end-status{margin-left:-60px;margin-right:-78px}
+@media(max-width:400px){#vc-ped-tela .vc-ped-rota .vc-rota-end-status{margin-right:0}}
+</style>
+<script id="vc-rota-endereco-js">
+(function(){
+ 'use strict';
+ var CENTRO={lat:-5.0892,lng:-42.8019};
+ function campo(id){return document.getElementById(id)}
+ function moeda(v){return (typeof vcMoeda==='function')?vcMoeda(v):'R$ '+Number(v||0).toFixed(2).replace('.',',')}
+ function fmtKm(km){return (typeof vcRotaFmtKm==='function')?vcRotaFmtKm(km):(km.toFixed(1).replace('.',',')+' km')}
+ function fmtTempo(m){return (typeof vcRotaFmtTempo==='function')?vcRotaFmtTempo(m):Math.max(1,Math.round(m))+' min'}
+ function valorVisita(km){return Math.round(km*2*100)/100}
+ function distReta(a,b){
+  if(typeof distKm==='function')return distKm([a.lat,a.lng],[b.lat,b.lng]);
+  var R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
+  var x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.sqrt(x));
+ }
+ function pertoDeTeresina(lat,lng){return isFinite(lat)&&isFinite(lng)&&distReta(CENTRO,{lat:lat,lng:lng})<=70}
+ function consultaEndereco(d){
+  var partes=[d.rua];
+  if(d.numero&&!/^s\/?n$/i.test(d.numero))partes.push(d.numero);
+  if(d.bairro)partes.push(d.bairro);
+  partes.push(d.cidade||'Teresina','Piauí','Brasil');
+  return partes.join(', ');
+ }
+ function geocodificar(d){
+  var url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q='+encodeURIComponent(consultaEndereco(d));
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},8000):null;
+  return fetch(url,{headers:{'Accept':'application/json'},signal:ctrl?ctrl.signal:undefined})
+   .then(function(r){if(!r.ok)throw new Error('geocode');return r.json()})
+   .then(function(j){
+    if(timer)clearTimeout(timer);
+    if(!j||!j[0])return null;
+    var lat=parseFloat(j[0].lat),lng=parseFloat(j[0].lon);
+    if(!pertoDeTeresina(lat,lng))return null;
+    return {lat:lat,lng:lng};
+   })
+   .catch(function(e){if(timer)clearTimeout(timer);throw e});
+ }
+ function rotaEntre(pro,casa){
+  var url='https://router.project-osrm.org/route/v1/driving/'+pro.lng+','+pro.lat+';'+casa.lng+','+casa.lat+'?overview=false';
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},7000):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:undefined)
+   .then(function(r){return r.json()})
+   .then(function(j){
+    if(timer)clearTimeout(timer);
+    if(!j.routes||!j.routes[0])throw new Error('sem-rota');
+    return {km:j.routes[0].distance/1000,tempoMin:j.routes[0].duration/60,estimado:false};
+   })
+   .catch(function(e){
+    if(timer)clearTimeout(timer);
+    var km=distReta(pro,casa)*1.25;
+    return {km:km,tempoMin:km/28*60,estimado:true};
+   });
+ }
+ function lerEnderecoPedido(){
+  var b=campo('vc-ped-bairro'),r=campo('vc-ped-rua'),n=campo('vc-ped-numero');
+  if(!r||!n)return null;
+  return {bairro:b?b.value.trim():'',rua:r.value.trim(),numero:n.value.trim(),cidade:'Teresina'};
+ }
+ function statusEl(){
+  var card=document.querySelector('.vc-ped-rota');
+  var host=card||campo('vc-end-auto-bloco');
+  if(!host)return null;
+  var el=host.querySelector('.vc-rota-end-status');
+  if(!el){
+   el=document.createElement('div');
+   el.className='vc-rota-end-status';
+   el.setAttribute('role','status');
+   host.appendChild(el);
+  }
+  return el;
+ }
+ function mostrarStatus(texto,classe){
+  var el=statusEl();if(!el)return;
+  el.className='vc-rota-end-status'+(classe?' '+classe:'');
+  el.innerHTML=texto;
+ }
+ function atualizarCartaoRota(r,d){
+  var card=document.querySelector('.vc-ped-rota');
+  if(card){
+   var b=card.querySelector('b');
+   if(b)b.innerHTML='Rota até sua casa: '+fmtKm(r.km)+' • '+fmtTempo(r.tempoMin)+(r.estimado?' (estimado)':'');
+   var v=card.querySelector('.vc-rota-visita-valor');
+   if(v)v.innerHTML='🚐 Visita técnica: <b>'+moeda(r.valorVisita)+'</b> ('+fmtKm(r.km)+' × R$ 2,00/km)';
+  }
+  mostrarStatus('✅ <b>Rota atualizada pelo endereço corrigido:</b> '
+   +d.rua+(d.numero?', '+d.numero:'')+(d.bairro?' • '+d.bairro:'')
+   +' — '+fmtKm(r.km)+' • '+fmtTempo(r.tempoMin)
+   +' • visita técnica <b>'+moeda(r.valorVisita)+'</b> ('+fmtKm(r.km)+' × R$ 2,00/km).'
+   +(r.estimado?' Valor estimado; confirma na rota do Pix.':''),'ok');
+ }
+ var seq=0,ultimaAssinatura='';
+ function atualizarRotaEndereco(){
+  var d=lerEnderecoPedido();
+  if(!d)return Promise.resolve(null);
+  if(d.rua.length<3||!d.numero||d.bairro.length<2)return Promise.resolve(null);
+  var assinatura=consultaEndereco(d).toLowerCase();
+  if(assinatura===ultimaAssinatura)return Promise.resolve(null);
+  var previa=window.__vcRotaPreviaEscolha;
+  if(!previa||previa.proLat==null||previa.proLng==null){
+   mostrarStatus('📍 Endereço corrigido anotado. A rota e o valor da visita recalculam para esse endereço no pedido e no Pix.','');
+   ultimaAssinatura=assinatura;
+   return Promise.resolve(null);
+  }
+  ultimaAssinatura=assinatura;
+  var minhaSeq=++seq;
+  mostrarStatus('🗺️ Atualizando a rota e o valor da visita pelo endereço corrigido…','');
+  return geocodificar(d).then(function(casa){
+   if(minhaSeq!==seq)return null;
+   if(!casa){
+    mostrarStatus('⚠️ Não localizei esse endereço no mapa. Confira a rua, o número e o bairro — a rota e o valor acima continuam os do endereço anterior até localizar o corrigido.','erro');
+    ultimaAssinatura='';
+    return null;
+   }
+   return rotaEntre({lat:+previa.proLat,lng:+previa.proLng},casa).then(function(rota){
+    if(minhaSeq!==seq)return null;
+    var r=Object.assign({},previa,{
+     km:Math.round(rota.km*10)/10,
+     tempoMin:Math.round(rota.tempoMin),
+     valorVisita:valorVisita(rota.km),
+     estimado:!!rota.estimado,
+     casaLat:casa.lat,casaLng:casa.lng,
+     destinoAproximado:false,
+     bairroDestino:d.bairro,
+     enderecoCorrigido:d.rua+', '+d.numero+' • '+d.bairro,
+     quando:Date.now()
+    });
+    window.__vcRotaPreviaEscolha=r;
+    try{
+     var draft=JSON.parse(localStorage.getItem('vc-endereco-pedido-draft')||'{}')||{};
+     draft.bairro=d.bairro;draft.rua=d.rua;draft.numero=d.numero;
+     draft.lat=casa.lat;draft.lng=casa.lng;draft.fonte='endereco-corrigido';draft.quando=Date.now();
+     localStorage.setItem('vc-endereco-pedido-draft',JSON.stringify(draft));
+    }catch(e){}
+    atualizarCartaoRota(r,d);
+    return r;
+   });
+  }).catch(function(){
+   if(minhaSeq!==seq)return null;
+   mostrarStatus('⚠️ Não consegui atualizar a rota agora (internet). Confira o endereço e toque de novo no campo — o valor acima ainda é o do endereço anterior.','erro');
+   ultimaAssinatura='';
+   return null;
+  });
+ }
+ var timer=null;
+ function agendar(){
+  if(timer)clearTimeout(timer);
+  timer=setTimeout(function(){timer=null;atualizarRotaEndereco()},900);
+ }
+ function ligarPedido(){
+  ['vc-ped-bairro','vc-ped-rua','vc-ped-numero'].forEach(function(id){
+   var el=campo(id);
+   if(!el||el._vcRotaEnderecoLigado)return;
+   el._vcRotaEnderecoLigado=true;
+   el.addEventListener('input',agendar);
+   el.addEventListener('change',function(){if(timer)clearTimeout(timer);atualizarRotaEndereco()});
+  });
+ }
+ /* Confirmacao do endereco do Pix: corrigiu rua/numero/bairro, localiza
+    sozinho (mesmo botao de sempre), sem precisar tocar em Localizar. */
+ var timerPix=null,ultimaPix='';
+ function ligarPix(){
+  var rua=campo('vc-end-rua'),num=campo('vc-end-numero'),bai=campo('vc-end-bairro');
+  if(!rua||!num||rua._vcRotaEnderecoLigado)return;
+  rua._vcRotaEnderecoLigado=true;
+  function tenta(){
+   var d={rua:rua.value.trim(),numero:num.value.trim(),bairro:bai?bai.value.trim():''};
+   if(d.rua.length<3||!d.numero||d.bairro.length<2)return;
+   var assinatura=(d.rua+'|'+d.numero+'|'+d.bairro).toLowerCase();
+   if(assinatura===ultimaPix)return;
+   ultimaPix=assinatura;
+   var btn=campo('vc-end-localizar');
+   if(btn&&!btn.disabled)btn.click();
+  }
+  [rua,num,bai].forEach(function(el){
+   if(!el)return;
+   el.addEventListener('input',function(){
+    if(timerPix)clearTimeout(timerPix);
+    timerPix=setTimeout(tenta,1100);
+   });
+   el.addEventListener('change',function(){
+    if(timerPix)clearTimeout(timerPix);
+    tenta();
+   });
+  });
+ }
+ function procurar(){ligarPedido();ligarPix()}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',procurar);else procurar();
+ if(window.MutationObserver&&document.body){
+  new MutationObserver(function(){procurar()}).observe(document.body,{childList:true,subtree:true});
+ }
+ window.__vcRotaEndereco={atualizar:atualizarRotaEndereco,consulta:consultaEndereco,valor:valorVisita,perto:pertoDeTeresina};
 })();
 </script>
 </body>
