@@ -9126,5 +9126,541 @@ window.vcSalvarEstadoCliente=salvar;
 #vc-chat #vc-ped-nav-inicio{color:#0b2343;font-weight:900}
 @media(max-width:400px){.vc-ped-hero h3{font-size:30px}.vc-ped-pro h4{font-size:20px}.vc-ped-ava{width:66px;height:66px}.vc-ped-para{font-size:15.5px}#vc-ped-tela .vc-ped-rota{padding-right:16px}.vc-ped-rota-mapa{display:none!important}#vc-ped-tela .vc-ped-rota>span:nth-of-type(3){margin-right:0}#vc-chat .vc-ped-urg-btn{font-size:14.5px}#vc-chat #vc-ped-enviar{font-size:15.5px}}
 </style>
+<style id="vc-sugestoes-servico-pedido-css">
+/* Sugestões da calculadora na primeira pergunta do pedido (gerente, 19/12/2026) */
+#vc-chat .vc-ped-sugestoes{margin:8px 0 4px;border:1.5px solid #d7e3f2;border-radius:16px;background:#fff;box-shadow:0 12px 28px rgba(10,34,66,.12);overflow:hidden}
+#vc-chat .vc-ped-sugestoes[hidden],#vc-chat .vc-ped-servico-escolhido[hidden]{display:none!important}
+#vc-chat .vc-ped-sug-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:#0a2242;color:#fff;font-size:14px;font-weight:900;line-height:1.3}
+#vc-chat .vc-ped-sug-cab small{color:#ffe08a;font-size:12.5px;font-weight:800;white-space:nowrap}
+#vc-chat .vc-ped-sug-lista{max-height:342px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#vc-chat button.vc-ped-sug-item{display:flex;width:100%;min-height:62px;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:11px 14px;border:0;border-top:1px solid #edf2f8;border-radius:0;background:#fff;color:#0b2343;text-align:left;cursor:pointer}
+#vc-chat button.vc-ped-sug-item:first-child{border-top:0}
+#vc-chat button.vc-ped-sug-item:active,#vc-chat button.vc-ped-sug-item.ativa{background:#fff3cd}
+#vc-chat .vc-ped-sug-texto{min-width:0;flex:1}
+#vc-chat .vc-ped-sug-nome{display:block;font-size:16px;font-weight:900;line-height:1.3;color:#0b2343}
+#vc-chat .vc-ped-sug-meta{display:block;margin-top:3px;font-size:13.5px;font-weight:650;line-height:1.35;color:#5b6b82}
+#vc-chat .vc-ped-sug-preco{flex:none;max-width:42%;padding:7px 9px;border-radius:11px;background:#fff3cd;color:#0b2343;font-size:13.5px;font-weight:900;line-height:1.3;text-align:center}
+#vc-chat .vc-ped-sug-vazio{padding:15px 14px;color:#43536b;font-size:15px;line-height:1.5}
+#vc-chat .vc-ped-sug-rodape{padding:9px 14px;border-top:1px solid #edf2f8;background:#f7fafc;color:#5b6b82;font-size:12.5px;font-weight:700;line-height:1.4}
+#vc-chat .vc-ped-servico-escolhido{margin:8px 0 4px;padding:13px 14px;border:1.5px solid #9bd8ae;border-radius:16px;background:#eefaf1;color:#0b2343}
+#vc-chat .vc-ped-escolhido-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#vc-chat .vc-ped-escolhido-nome{font-size:16px;font-weight:900;line-height:1.35}
+#vc-chat .vc-ped-escolhido-preco{flex:none;padding:7px 9px;border-radius:11px;background:#fff;color:#087f23;font-size:13.5px;font-weight:900;line-height:1.3;text-align:center}
+#vc-chat .vc-ped-escolhido-meta{margin-top:5px;color:#43536b;font-size:13.5px;font-weight:650;line-height:1.45}
+#vc-chat button.vc-ped-escolhido-trocar{min-height:44px;margin:10px 0 0;padding:8px 13px;border:1.5px solid #0a2242;border-radius:12px;background:#fff;color:#0a2242;font-size:14px;font-weight:900}
+@media(max-width:430px){#vc-chat button.vc-ped-sug-item{align-items:flex-start}#vc-chat .vc-ped-sug-preco{max-width:38%;font-size:12.5px}#vc-chat .vc-ped-escolhido-topo{display:block}#vc-chat .vc-ped-escolhido-preco{display:inline-block;margin-top:8px;text-align:left}}
+</style>
+<script id="vc-sugestoes-servico-pedido-js">
+(function(){
+ 'use strict';
+ var catalogoCache=null;
+ var PARADAS={a:1,ao:1,aos:1,as:1,com:1,da:1,das:1,de:1,do:1,dos:1,e:1,em:1,eu:1,fazer:1,meu:1,minha:1,na:1,nas:1,no:1,nos:1,o:1,orcamento:1,os:1,para:1,por:1,preciso:1,quero:1,servico:1,servicos:1,um:1,uma:1};
+ var SINONIMOS={
+  telhado:['telha','cobertura','retelhamento','telhamento','goteira','calha','impermeabilizacao'],
+  telha:['telhado','cobertura','retelhamento','telhamento','goteira'],
+  cobertura:['telhado','telha','retelhamento','telhamento'],
+  goteira:['telhado','telha','calha','impermeabilizacao'],
+  calha:['telhado','cobertura','pluvial','goteira'],
+  laje:['impermeabilizacao','manta','concreto','escoramento','forma'],
+  piso:['ceramica','porcelanato','revestimento','contrapiso','rejunte','azulejo'],
+  ceramica:['piso','porcelanato','revestimento','azulejo'],
+  porcelanato:['piso','ceramica','revestimento'],
+  parede:['alvenaria','reboco','chapisco','emboco','pintura','massa'],
+  muro:['alvenaria','reboco','pintura'],
+  pintura:['tinta','massa','textura','grafiato','pintor'],
+  tinta:['pintura','massa','textura'],
+  vazamento:['encanador','hidraulica','cano','tubulacao'],
+  cano:['tubulacao','encanador','hidraulica','esgoto','agua'],
+  esgoto:['caixa','tubulacao','encanador','ralo','fossa'],
+  caixa:['esgoto','gordura','passagem','acoplada'],
+  banheiro:['vaso','lavatorio','chuveiro','box','ralo','torneira'],
+  vaso:['sanitario','caixa','acoplada','descarga'],
+  tomada:['eletrica','interruptor','fio'],
+  eletrica:['eletricista','ponto','tomada','interruptor','quadro','fio'],
+  fio:['eletrica','fiacao','cabo','ponto'],
+  luz:['eletrica','luminaria','interruptor','ponto'],
+  forro:['gesso','pvc','drywall','teto'],
+  gesso:['forro','drywall','teto','sanca'],
+  teto:['forro','gesso','reboco','pintura'],
+  porta:['esquadria','madeira','fechadura','vidro'],
+  janela:['esquadria','vidro','aluminio'],
+  vidro:['vidraceiro','janela','box','espelho'],
+  climatizador:['filtro','colmeia'],
+  ar:['climatizador','condicionado'],
+  piscina:['impermeabilizacao','pastilha','alvenaria','reboco'],
+  grama:['jardim','plantio','colocacao'],
+  jardim:['grama','plantio'],
+  fundacao:['sapata','baldrame','estaca','bloco','escavacao'],
+  concreto:['concretagem','laje','fundacao','pilar','viga'],
+  rachadura:['trinca','reboco','massa'],
+  trinca:['rachadura','reboco','massa'],
+  umidade:['impermeabilizacao','infiltracao','vazamento','manta'],
+  infiltracao:['impermeabilizacao','umidade','vazamento','manta']
+ };
+ function norm(x){
+  if(typeof normSearch==='function')return normSearch(x);
+  x=String(x||'').toLowerCase();
+  return x.normalize?x.normalize('NFD').replace(/[\u0300-\u036f]/g,''):x;
+ }
+ function escHtml(x){
+  if(typeof esc==='function')return esc(x);
+  return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+ }
+ function moeda(v){
+  if(typeof fmt==='function')return fmt(Number(v)||0);
+  return (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ }
+ function raiz(t){
+  t=norm(t).replace(/[^a-z0-9]/g,'');
+  if(t.length>5&&/oes$/.test(t))t=t.slice(0,-3)+'ao';
+  else if(t.length>4&&/s$/.test(t))t=t.slice(0,-1);
+  return t;
+ }
+ function tokens(x){
+  return norm(x).replace(/[^a-z0-9]+/g,' ').split(/\s+/).filter(Boolean);
+ }
+ function tokensBusca(x){
+  var vistos={},saida=[];
+  tokens(x).forEach(function(t){
+   var r=raiz(t);
+   if(r.length<2||PARADAS[r]||vistos[r]||/^\d+$/.test(r))return;
+   vistos[r]=1;saida.push(r);
+  });
+  return saida;
+ }
+ function categoriaLimpa(x){return String(x||'').replace(/^\s*\d+\s*·\s*/,'').trim();}
+ function precoTexto(it){
+  if(it.routePrice||it.quoteRoute)return it.priceBasis||(moeda(it.price)+'/km');
+  if(it.id==='casa-modelo-70')return moeda(it.price)+' · pacote mão de obra';
+  return moeda(it.price)+' / '+(it.unit||'un')+' · mão de obra';
+ }
+ function catalogo(){
+  if(catalogoCache)return catalogoCache;
+  var lista=[],vistos={};
+  function adiciona(x,ordem){
+   if(!x||!x.item||!x.item.id||vistos[x.item.id])return;
+   vistos[x.item.id]=1;
+   var it=x.item;
+   var nome=norm(it.name),apelidos=norm(it.aliases||''),cat=norm(categoriaLimpa(x.catLabel||'')),prof=norm(it.professional||''),id=norm(String(it.id).replace(/-/g,' '));
+   lista.push({
+    item:it,catLabel:categoriaLimpa(x.catLabel||''),ordem:ordem,
+    nome:nome,apelidos:apelidos,cat:cat,prof:prof,id:id,
+    nomeTokens:tokens(nome).map(raiz),apelidoTokens:tokens(apelidos).map(raiz),
+    catTokens:tokens(cat).map(raiz),profTokens:tokens(prof).map(raiz),idTokens:tokens(id).map(raiz),
+    tudo:nome+' '+apelidos+' '+cat+' '+prof+' '+id
+   });
+  }
+  if(typeof allServices==='function')allServices().forEach(adiciona);
+  if(typeof itemById==='function'){
+   var casa=itemById('casa-modelo-70');
+   if(casa)adiciona({item:Object.assign({},casa,{aliases:'casa modelo pacote casa completa construir casa planta projeto'}),catLabel:'Pacote Casa Completa'},lista.length);
+  }
+  catalogoCache=lista;
+  return lista;
+ }
+ function contemToken(lista,termo){return lista.indexOf(termo)>=0;}
+ function buscar(texto,categoriaProfissional){
+  var consulta=tokensBusca(texto);
+  if(!consulta.length)return [];
+  var frase=consulta.join(' ');
+  var catProf=norm(categoriaProfissional||'');
+  var resultados=[];
+  catalogo().forEach(function(x){
+   var pontos=0,achouOriginal=0,achouAlgum=0;
+   if(frase.length>2){
+    if(x.nome.indexOf(frase)>=0)pontos+=130;
+    else if(x.apelidos.indexOf(frase)>=0)pontos+=95;
+    else if(x.prof.indexOf(frase)>=0)pontos+=35;else if(x.cat.indexOf(frase)>=0)pontos+=12;
+   }
+   consulta.forEach(function(t){
+    var original=0;
+    if(contemToken(x.nomeTokens,t))original=Math.max(original,52);
+    else if(x.nome.indexOf(t)>=0)original=Math.max(original,38);
+    if(contemToken(x.apelidoTokens,t))original=Math.max(original,44);
+    else if(x.apelidos.indexOf(t)>=0)original=Math.max(original,30);
+    if(contemToken(x.idTokens,t))original=Math.max(original,34);
+    if(contemToken(x.catTokens,t))original=Math.max(original,6);
+    if(contemToken(x.profTokens,t))original=Math.max(original,16);
+    if(original){achouOriginal++;achouAlgum++;pontos+=original;}
+    var melhorSinonimo=0;
+    (SINONIMOS[t]||[]).forEach(function(s){
+     var termo=raiz(s),valor=0;
+     if(contemToken(x.nomeTokens,termo))valor=Math.max(valor,28);
+     else if(x.nome.indexOf(termo)>=0)valor=Math.max(valor,19);
+     if(contemToken(x.apelidoTokens,termo))valor=Math.max(valor,24);
+     else if(x.apelidos.indexOf(termo)>=0)valor=Math.max(valor,15);
+     if(contemToken(x.profTokens,termo))valor=Math.max(valor,10);else if(contemToken(x.catTokens,termo))valor=Math.max(valor,4);
+     melhorSinonimo=Math.max(melhorSinonimo,valor);
+    });
+    if(melhorSinonimo){achouAlgum++;pontos+=melhorSinonimo;}
+   });
+   if(!achouAlgum)return;
+   if(consulta.length>1&&achouOriginal===consulta.length)pontos+=45;
+   if(consulta.length>1&&achouOriginal===0)pontos-=12;
+   if(catProf){
+    if(catProf.indexOf('telhador')>=0&&/telhad|telha|cobertura/.test(x.tudo))pontos+=7;
+    else if(catProf.indexOf('pintor')>=0&&/pintura|pintor|massa|textura|grafiato/.test(x.tudo))pontos+=7;
+    else if(catProf.indexOf('eletricista')>=0&&/eletric|ponto|tomada|quadro|climatizador/.test(x.tudo))pontos+=7;
+    else if(catProf.indexOf('encanador')>=0&&/encanador|hidraulic|esgoto|agua|vaso|torneira/.test(x.tudo))pontos+=7;
+    else if(catProf.indexOf('azulejista')>=0&&/piso|azulejo|ceramica|porcelanato|revestimento/.test(x.tudo))pontos+=7;
+    else if(catProf.indexOf('gesseiro')>=0&&/gesso|forro|drywall/.test(x.tudo))pontos+=7;
+    else if(catProf.indexOf('pedreiro')>=0&&/pedreiro|alvenaria|reboco|contrapiso|piso|muro/.test(x.tudo))pontos+=5;
+   }
+   if(consulta.length>1&&achouOriginal<consulta.length)pontos-=35*(consulta.length-achouOriginal);
+   var posNome=x.nomeTokens.indexOf(consulta[0]);
+   if(posNome>=0)pontos+=Math.max(0,18-posNome*3);
+   if(consulta.length===1&&x.nome.indexOf('('+consulta[0])>=0)pontos-=45;
+   var principais={
+    telhado:{'telhado-revisao':25,'retelhamento-casa-apartamento':72,'telhamento':82,'reparo-goteira':18,'troca-telha-unidade':18,'calha-instalacao':10,'limpeza-calha':8,'painel-solar':-145,'impermeabilizacao-laje':14},
+    telha:{'telhado-revisao':30,'troca-telha-unidade':30,'retelhamento-casa-apartamento':35,'telhamento':30,'painel-solar':-70},
+    piso:{'piso-ceramico-convencional':38,'piso-sobre-piso':28,'piso-porcelanato':122,'contrapiso':12,'rejuntamento-piso':-12,'protecao-ambientes':-18,'ralo-piso':-18},
+    parede:{'alvenaria-bloco-ceramico':38,'alvenaria-bloco-concreto':34,'reboco-interno':28,'reboco-externo':24,'chapisco':18},
+    pintura:{'pintura-int-simples':30,'pintura-int-massa':28,'pintura-ext':26,'pintura-acrilica-duas':22},
+    vazamento:{'reparo-vazamento':40},
+    tomada:{'ponto-eletrico-simples':35,'ponto-eletrico-rasgo':28}
+   };
+   consulta.forEach(function(t){var mapa=principais[t];if(mapa&&mapa[x.item.id])pontos+=mapa[x.item.id];});
+   resultados.push({item:x.item,catLabel:x.catLabel,pontos:pontos,ordem:x.ordem});
+  });
+  resultados.sort(function(a,b){return b.pontos-a.pontos||a.ordem-b.ordem;});
+  var corte=resultados.length&&resultados[0].pontos>=100?45:25;
+  return resultados.filter(function(x){return x.pontos>=corte;});
+ }
+ function detalheDigitado(original,consulta){
+  var d=String(original||'').trim().replace(/\s+/g,' ');
+  var antes;
+  do{antes=d;d=d.replace(/^(quero|preciso|gostaria de|vou|fazer|orcamento para|orçamento para|servico de|serviço de|de|para)\s+/i,'').trim();}while(d!==antes);
+  var palavras=d.split(/\s+/);
+  if(palavras.length>1&&consulta.indexOf(raiz(palavras[0]))>=0)d=palavras.slice(1).join(' ').trim();
+  if(consulta.length===1&&raiz(d)===consulta[0])return '';
+  if(d.length<3)return '';
+  return d;
+ }
+ function textoEscolhido(original,x){
+  var nome=x.item.name,consulta=tokensBusca(original),detalhe=detalheDigitado(original,consulta);
+  var texto=nome;
+  if(detalhe&&norm(detalhe)!==norm(nome))texto+=' — '+detalhe;
+  else if(x.item.unit==='m²'||x.item.unit==='m')texto+=' — medida: ';
+  else if(x.item.unit&&x.item.unit!=='pacote')texto+=' — quantidade: ';
+  return texto.slice(0,200);
+ }
+ function ajustarAltura(campo){
+  var n=String(campo.value||'').length;
+  campo.rows=n>92?3:(n>46?2:1);
+ }
+ function categoriaDoFormulario(campo){
+  var tela=campo.closest?campo.closest('#vc-ped-tela'):null;
+  var cat=tela?tela.querySelector('.vc-ped-cat'):null;
+  return cat?cat.textContent.replace(/[⛑️]/g,'').trim():'';
+ }
+ function montar(campo){
+  if(!campo||campo.dataset.vcSugestoesCalculadora==='1')return;
+  campo.dataset.vcSugestoesCalculadora='1';
+  campo.setAttribute('autocomplete','off');
+  campo.setAttribute('role','combobox');
+  campo.setAttribute('aria-autocomplete','list');
+  campo.setAttribute('aria-expanded','false');
+  campo.setAttribute('aria-controls','vc-ped-sugestoes');
+  var caixa=document.createElement('div');
+  caixa.id='vc-ped-sugestoes';caixa.className='vc-ped-sugestoes';caixa.hidden=true;
+  caixa.setAttribute('role','listbox');caixa.setAttribute('aria-label','Serviços da calculadora');
+  var escolhido=document.createElement('div');
+  escolhido.id='vc-ped-servico-escolhido';escolhido.className='vc-ped-servico-escolhido';escolhido.hidden=true;
+  var conta=document.getElementById('vc-ped-conta');
+  if(conta&&conta.parentNode===campo.parentNode){campo.parentNode.insertBefore(caixa,conta);campo.parentNode.insertBefore(escolhido,conta);}
+  else{campo.parentNode.insertBefore(escolhido,campo.nextSibling);campo.parentNode.insertBefore(caixa,escolhido);}
+  var resultados=[],ativo=-1,editou=false,suprimir=false,selecionado=null;
+  function fechar(){
+   caixa.hidden=true;ativo=-1;campo.setAttribute('aria-expanded','false');campo.removeAttribute('aria-activedescendant');
+  }
+  function pintarAtivo(){
+   Array.prototype.forEach.call(caixa.querySelectorAll('.vc-ped-sug-item'),function(b,i){
+    b.classList.toggle('ativa',i===ativo);
+    b.setAttribute('aria-selected',i===ativo?'true':'false');
+    if(i===ativo){campo.setAttribute('aria-activedescendant',b.id);b.scrollIntoView({block:'nearest'});}
+   });
+   if(ativo<0)campo.removeAttribute('aria-activedescendant');
+  }
+  function mostrarEscolhido(x){
+   selecionado=x;
+   if(!x){escolhido.hidden=true;escolhido.innerHTML='';return;}
+   var meta=[x.catLabel,x.item.professional].filter(Boolean).join(' · ');
+   escolhido.innerHTML='<div class="vc-ped-escolhido-topo"><div><div class="vc-ped-escolhido-nome">✓ '+escHtml(x.item.name)+'</div>'+(meta?'<div class="vc-ped-escolhido-meta">'+escHtml(meta)+'</div>':'')+'</div><div class="vc-ped-escolhido-preco">'+escHtml(precoTexto(x.item))+'</div></div><div class="vc-ped-escolhido-meta">Serviço da calculadora. Valor de mão de obra; material separado quando houver. Complete a medida ou quantidade no campo acima, se souber.</div><button type="button" class="vc-ped-escolhido-trocar">Trocar serviço</button>';
+   escolhido.hidden=false;
+   escolhido.querySelector('.vc-ped-escolhido-trocar').onclick=function(){
+    selecionado=null;escolhido.hidden=true;campo.value='';ajustarAltura(campo);editou=true;
+    suprimir=true;campo.dispatchEvent(new Event('input',{bubbles:true}));suprimir=false;
+    campo.focus();fechar();
+   };
+  }
+  function escolher(x){
+   var original=campo.value;
+   campo.value=textoEscolhido(original,x);
+   ajustarAltura(campo);mostrarEscolhido(x);fechar();
+   suprimir=true;campo.dispatchEvent(new Event('input',{bubbles:true}));suprimir=false;
+   campo.focus();
+   try{campo.setSelectionRange(campo.value.length,campo.value.length);}catch(e){}
+  }
+  function renderizar(){
+   if(suprimir||!editou)return;
+   var texto=campo.value.trim();
+   if(selecionado&&norm(texto).indexOf(norm(selecionado.item.name))!==0)mostrarEscolhido(null);
+   if(texto.length<2||!tokensBusca(texto).length){fechar();return;}
+   resultados=buscar(texto,categoriaDoFormulario(campo));
+   ativo=-1;
+   if(!resultados.length){
+    caixa.innerHTML='<div class="vc-ped-sug-cab"><span>Serviços da calculadora</span><small>0 encontrados</small></div><div class="vc-ped-sug-vazio">Não achei esse serviço pelo nome digitado. Continue descrevendo com suas palavras, informe a medida e o bairro que o profissional entende.</div>';
+    caixa.hidden=false;campo.setAttribute('aria-expanded','true');return;
+   }
+   var mostrar=resultados.slice(0,20);
+   caixa.innerHTML='<div class="vc-ped-sug-cab"><span>Toque no serviço certo</span><small>'+resultados.length+' da calculadora</small></div><div class="vc-ped-sug-lista">'+mostrar.map(function(x,i){
+    var meta=[x.catLabel,x.item.professional].filter(Boolean).join(' · ');
+    return '<button type="button" class="vc-ped-sug-item" id="vc-ped-sug-'+i+'" role="option" aria-selected="false" data-i="'+i+'"><span class="vc-ped-sug-texto"><span class="vc-ped-sug-nome">'+escHtml(x.item.name)+'</span>'+(meta?'<span class="vc-ped-sug-meta">'+escHtml(meta)+'</span>':'')+'</span><span class="vc-ped-sug-preco">'+escHtml(precoTexto(x.item))+'</span></button>';
+   }).join('')+'</div><div class="vc-ped-sug-rodape">Preço da calculadora, mão de obra. Material separado quando houver; total fechado após medir e vistoriar o local.</div>';
+   caixa.hidden=false;campo.setAttribute('aria-expanded','true');
+   Array.prototype.forEach.call(caixa.querySelectorAll('.vc-ped-sug-item'),function(b){
+    b.addEventListener('pointerdown',function(e){e.preventDefault();});
+    b.onclick=function(){escolher(mostrar[Number(b.getAttribute('data-i'))]);};
+   });
+  }
+  campo.addEventListener('input',function(){editou=true;ajustarAltura(campo);renderizar();});
+  campo.addEventListener('focus',function(){if(editou)renderizar();});
+  campo.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==campo)fechar();},180);});
+  campo.addEventListener('keydown',function(e){
+   if(caixa.hidden)return;
+   var total=Math.min(resultados.length,20);
+   if(e.key==='ArrowDown'){e.preventDefault();ativo=Math.min(total-1,ativo+1);pintarAtivo();}
+   else if(e.key==='ArrowUp'){e.preventDefault();ativo=Math.max(0,ativo-1);pintarAtivo();}
+   else if(e.key==='Enter'&&ativo>=0){e.preventDefault();escolher(resultados[ativo]);}
+   else if(e.key==='Escape'){e.preventDefault();fechar();}
+  });
+  ajustarAltura(campo);
+  var inicial=norm(campo.value.trim());
+  if(inicial){
+   var achado=catalogo().filter(function(x){return inicial.indexOf(x.nome)===0;})[0];
+   if(achado)mostrarEscolhido({item:achado.item,catLabel:achado.catLabel});
+  }
+ }
+ function procurar(){montar(document.getElementById('vc-ped-desc'));}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',procurar);else procurar();
+ if(window.MutationObserver&&document.body){
+  new MutationObserver(function(){procurar();}).observe(document.body,{childList:true,subtree:true});
+ }
+ window.__vcSugestoesServicoPedido={buscar:buscar,catalogo:catalogo,textoEscolhido:textoEscolhido};
+})();
+</script>
+<!-- Bairro e rua automaticos no Solicitar servico (gerente 2026-12-19):
+     pela localizacao que o cliente ja deu no mapa, bairro e rua ja vem
+     preenchidos; falta so o numero da casa, com mensagem para conferir.
+     Sem GPS, botao usa a localizacao e preenche na hora; nada e inventado
+     a partir do bairro aproximado. Endereco fica em rascunho local e
+     preenche depois a confirmacao do endereco do Pix, para conferir. -->
+<style id="vc-endereco-auto-css">
+.vc-end-auto-msg{background:#eaf4ff;border:1.5px solid #cfe3f7;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#0b2343;font-size:15px;line-height:1.45}
+.vc-end-auto-msg b{display:block;font-size:16px;margin-bottom:2px}
+.vc-end-auto-msg button{width:100%;min-height:50px;margin-top:10px;border:2px solid #0b2343;border-radius:14px;background:#fff;color:#0b2343;font-weight:900;font-size:16px}
+.vc-end-auto-dupla{display:flex;gap:10px}
+.vc-end-auto-dupla>div{flex:1;min-width:0}
+.vc-end-auto-dupla input{width:100%;box-sizing:border-box}
+#vc-ped-rua,#vc-ped-numero,#vc-ped-complemento{width:100%;box-sizing:border-box;min-height:54px;border:1.5px solid #cfd9e6;border-radius:14px;padding:12px 14px;font-size:17px;background:#fff;color:#0b2343}
+#vc-ped-numero{border-color:#f5b90d;background:#fffaf0;font-weight:800}
+.vc-end-auto-falta{outline:3px solid #f5b90d!important;outline-offset:1px}
+</style>
+<script id="vc-endereco-auto-js">
+(function(){
+ 'use strict';
+ var CHAVE='vc-endereco-pedido-draft';
+ function norm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+ function lerDraft(){try{return JSON.parse(localStorage.getItem(CHAVE)||'{}')||{}}catch(e){return{}}}
+ function gravarDraft(d){try{d.quando=Date.now();localStorage.setItem(CHAVE,JSON.stringify(d))}catch(e){}}
+ function bairroConhecido(nome){
+  if(!nome||typeof BAIRROS==='undefined')return nome||'';
+  var alvo=norm(nome),achado='';
+  Object.keys(BAIRROS).forEach(function(b){if(norm(b)===alvo)achado=b});
+  return achado||nome;
+ }
+ function parseEndereco(j){
+  var a=(j&&j.address)||{};
+  return {
+   rua:a.road||a.pedestrian||a.footway||a.path||a.residential||'',
+   numero:a.house_number||'',
+   bairro:bairroConhecido(a.suburb||a.neighbourhood||a.quarter||a.city_district||''),
+   cidade:a.city||a.town||a.municipality||a.village||'',
+   cep:a.postcode||''
+  };
+ }
+ function reverter(lat,lng){
+  var url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=pt-BR&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lng);
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},8000):null;
+  return fetch(url,{headers:{'Accept':'application/json'},signal:ctrl?ctrl.signal:undefined})
+   .then(function(r){if(!r.ok)throw new Error('reverse');return r.json()})
+   .then(function(j){if(timer)clearTimeout(timer);return parseEndereco(j)})
+   .catch(function(e){if(timer)clearTimeout(timer);throw e});
+ }
+ function campo(id){return document.getElementById(id)}
+ function preencherSeVazio(el,valor){
+  if(!el||!valor)return false;
+  if(el.value&&el.value.trim())return false;
+  el.value=valor;
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  return true;
+ }
+ function salvarDoFormulario(){
+  var d=lerDraft();
+  var b=campo('vc-ped-bairro'),r=campo('vc-ped-rua'),n=campo('vc-ped-numero'),c=campo('vc-ped-complemento');
+  if(b)d.bairro=b.value.trim();
+  if(r)d.rua=r.value.trim();
+  if(n)d.numero=n.value.trim();
+  if(c)d.complemento=c.value.trim();
+  if(!d.cidade)d.cidade='Teresina';
+  gravarDraft(d);
+  return d;
+ }
+ function mensagem(estado,det){
+  var box=campo('vc-end-auto-msg');if(!box)return;
+  var html='';
+  if(estado==='buscando'){
+   html='<b>📍 Confira seu endereço</b>Buscando bairro e rua pela sua localização…';
+  }else if(estado==='ok'){
+   html='<b>📍 Confira seu endereço</b>Pela sua localização, já deixamos <b>bairro e rua</b> preenchidos. '
+    +(det&&det.numero?'Confira se está tudo certo. Se não estiver, corrija aqui.':'Complete só o <b>número da casa</b> e confira se está certo. Se não estiver, corrija aqui.');
+  }else if(estado==='parcial'){
+   html='<b>📍 Confira seu endereço</b>Preenchemos o que a sua localização mostrou. Complete o que faltar — rua e <b>número da casa</b> — e confira se está certo.';
+  }else if(estado==='sem-gps'){
+   html='<b>📍 Confira seu endereço</b>Toque abaixo para usar sua localização e preencher bairro e rua automaticamente. Depois é só completar o <b>número da casa</b> e conferir.'
+    +'<button type="button" id="vc-end-auto-gps">📍 Usar minha localização</button>';
+  }else{
+   html='<b>📍 Confira seu endereço</b>Não consegui identificar a rua pela localização agora. Confira o bairro, escreva a rua e o <b>número da casa</b>.'
+    +'<button type="button" id="vc-end-auto-gps">📍 Tentar minha localização de novo</button>';
+  }
+  if(box.innerHTML!==html)box.innerHTML=html;
+  var btn=campo('vc-end-auto-gps');
+  if(btn&&!btn._vcLigado){btn._vcLigado=true;btn.onclick=function(){pedirGps(true)}}
+ }
+ function aplicarDetectado(det,lat,lng){
+  var d=lerDraft();
+  preencherSeVazio(campo('vc-ped-bairro'),det.bairro);
+  preencherSeVazio(campo('vc-ped-rua'),det.rua);
+  preencherSeVazio(campo('vc-ped-numero'),det.numero);
+  d=salvarDoFormulario();
+  if(det.cidade)d.cidade=det.cidade;
+  if(det.cep)d.cep=det.cep;
+  if(lat!=null){d.lat=lat;d.lng=lng;d.fonte='gps-cliente'}
+  gravarDraft(d);
+  var rua=campo('vc-ped-rua'),num=campo('vc-ped-numero');
+  if(rua&&rua.value.trim()&&num&&!num.value.trim()){
+   mensagem('ok',det);
+   num.classList.add('vc-end-auto-falta');
+  }else if(rua&&rua.value.trim()){
+   mensagem('ok',det);
+  }else{
+   mensagem('parcial',det);
+  }
+ }
+ function buscarPeloGps(lat,lng){
+  mensagem('buscando');
+  return reverter(lat,lng).then(function(det){aplicarDetectado(det,lat,lng);return det})
+   .catch(function(){mensagem('erro');return null});
+ }
+ function pedirGps(manual){
+  if(!navigator.geolocation){mensagem('erro');return}
+  mensagem('buscando');
+  navigator.geolocation.getCurrentPosition(function(p){
+   try{clientPos=[p.coords.latitude,p.coords.longitude];clientPosExato=true;clientPosPrecisao=Math.round(p.coords.accuracy||0)}catch(e){}
+   buscarPeloGps(p.coords.latitude,p.coords.longitude);
+  },function(){mensagem(manual?'erro':'sem-gps')},{enableHighAccuracy:true,maximumAge:60000,timeout:15000});
+ }
+ function montar(){
+  var bairro=campo('vc-ped-bairro');
+  if(!bairro||campo('vc-ped-rua'))return;
+  var secao=bairro.closest?bairro.closest('.vc-ped-secao'):bairro.parentNode;
+  if(!secao||!secao.parentNode)return;
+  var d=lerDraft();
+  var bloco=document.createElement('div');
+  bloco.id='vc-end-auto-bloco';
+  bloco.innerHTML=
+   '<div class="vc-end-auto-msg" id="vc-end-auto-msg" role="status"></div>'
+   +'<div class="vc-ped-secao"><label class="vc-ped-rot" for="vc-ped-rua">Rua <span class="vc-ped-obrig">*</span></label>'
+   +'<input id="vc-ped-rua" autocomplete="street-address" placeholder="Sua rua" value=""></div>'
+   +'<div class="vc-ped-secao vc-end-auto-dupla">'
+   +'<div><label class="vc-ped-rot" for="vc-ped-numero">Número da casa <span class="vc-ped-obrig">*</span></label>'
+   +'<input id="vc-ped-numero" inputmode="numeric" autocomplete="address-line2" placeholder="Ex.: 2447 ou S/N" value=""></div>'
+   +'<div><label class="vc-ped-rot" for="vc-ped-complemento">Complemento</label>'
+   +'<input id="vc-ped-complemento" placeholder="Se tiver" value=""></div>'
+   +'</div>';
+  secao.parentNode.insertBefore(bloco,secao.nextSibling);
+  /* Rascunho anterior entra sem apagar bairro ja escolhido no mapa. */
+  preencherSeVazio(bairro,d.bairro);
+  preencherSeVazio(campo('vc-ped-rua'),d.rua);
+  preencherSeVazio(campo('vc-ped-numero'),d.numero);
+  preencherSeVazio(campo('vc-ped-complemento'),d.complemento);
+  ['vc-ped-bairro','vc-ped-rua','vc-ped-numero','vc-ped-complemento'].forEach(function(id){
+   var el=campo(id);if(!el)return;
+   el.addEventListener('input',function(){
+    el.classList.remove('vc-end-auto-falta');
+    var err=campo('vc-ped-err');if(err)err.textContent='';
+    salvarDoFormulario();
+   });
+  });
+  /* Texto da rota acompanha: conferir servico e endereco. */
+  Array.prototype.forEach.call(document.querySelectorAll('.vc-ped-rota span'),function(sp){
+   if(sp.textContent.indexOf('Confira o serviço e o bairro')>=0){
+    sp.innerHTML=sp.innerHTML.replace('Confira o serviço e o bairro','Confira o serviço e o endereço abaixo');
+   }
+  });
+  var rua=campo('vc-ped-rua'),num=campo('vc-ped-numero');
+  if(rua.value.trim()&&num.value.trim()){mensagem('ok',{numero:num.value.trim()});return}
+  if(typeof clientPosExato!=='undefined'&&clientPosExato&&typeof clientPos!=='undefined'&&clientPos){
+   buscarPeloGps(clientPos[0],clientPos[1]);
+  }else if(navigator.permissions&&navigator.permissions.query){
+   navigator.permissions.query({name:'geolocation'}).then(function(st){
+    if(st.state==='granted')pedirGps(false);
+    else mensagem(rua.value.trim()?'parcial':'sem-gps');
+   }).catch(function(){mensagem(rua.value.trim()?'parcial':'sem-gps')});
+  }else{
+   mensagem(rua.value.trim()?'parcial':'sem-gps');
+  }
+ }
+ /* Validacao antes do envio: bairro, rua e numero conferidos. */
+ document.addEventListener('click',function(e){
+  var btn=e.target&&e.target.closest?e.target.closest('#vc-ped-enviar'):null;
+  if(!btn||!campo('vc-ped-rua'))return;
+  var desc=campo('vc-ped-desc');
+  if(desc&&desc.value.trim().length<8)return; /* erro do servico vem primeiro, como ja era */
+  var bairro=campo('vc-ped-bairro'),rua=campo('vc-ped-rua'),num=campo('vc-ped-numero');
+  var falta=null,texto='';
+  if(bairro&&!bairro.value.trim()){falta=bairro;texto='Confira o bairro do serviço.'}
+  else if(rua&&rua.value.trim().length<3){falta=rua;texto='Confira a rua da casa — ela ajuda o profissional a chegar no ponto certo.'}
+  else if(num&&!num.value.trim()){falta=num;texto='Falta só o número da casa. Complete e confira o endereço.'}
+  if(falta){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   var err=campo('vc-ped-err');if(err)err.textContent=texto;
+   falta.classList.add('vc-end-auto-falta');
+   falta.scrollIntoView({behavior:'smooth',block:'center'});
+   setTimeout(function(){try{falta.focus()}catch(x){}},250);
+   return;
+  }
+  salvarDoFormulario();
+ },true);
+ /* Na confirmacao do endereco do Pix, o mesmo endereco ja entra para conferir. */
+ function preencherConfirmacaoPix(){
+  var rua=campo('vc-end-rua');if(!rua||rua._vcAutoPreenchido)return;
+  var d=lerDraft();if(!d.rua&&!d.numero)return;
+  rua._vcAutoPreenchido=true;
+  preencherSeVazio(rua,d.rua);
+  preencherSeVazio(campo('vc-end-numero'),d.numero);
+  preencherSeVazio(campo('vc-end-complemento'),d.complemento);
+  preencherSeVazio(campo('vc-end-bairro'),d.bairro);
+  preencherSeVazio(campo('vc-end-cidade'),d.cidade);
+ }
+ function procurar(){montar();preencherConfirmacaoPix()}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',procurar);else procurar();
+ if(window.MutationObserver&&document.body){
+  new MutationObserver(function(){procurar()}).observe(document.body,{childList:true,subtree:true});
+ }
+ window.__vcEnderecoAuto={parse:parseEndereco,chave:CHAVE};
+})();
+</script>
 </body>
 </html>
