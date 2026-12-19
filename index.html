@@ -1377,6 +1377,159 @@ body.screen-caderno main>.sec-head{display:none!important}
 </style>
 </head>
 <body>
+
+<script id="vc-baloes-profissionais-20261219">
+/* Baloes de confirmacao/aviso no design oficial da Viana Construcao.
+   Substitui os baloes nativos do navegador (www... diz / Cancelar / OK)
+   em todo o site: confirmar, avisar e perguntar texto. */
+(function(){
+'use strict';
+var fila=[],aberto=false;
+function escT(t){return String(t==null?'':t)}
+function tipoDe(msg){
+ var m=escT(msg).toLowerCase();
+ if(/excluir|remover|recusar|estornar|revogar|cancelar esta|cancelar a visita/.test(m))return'perigo';
+ if(/pagou|pagar|pagamento|pix|saque|saldo/.test(m))return'pagamento';
+ if(/sair/.test(m))return'sair';
+ return'confirmar';
+}
+function tituloDe(tipo,msg){
+ if(tipo==='perigo')return'Tem certeza?';
+ if(tipo==='pagamento')return'Confirmar pagamento';
+ if(tipo==='sair')return'Sair da conta?';
+ return'Confirme para continuar';
+}
+function botaoDe(tipo,msg){
+ var m=escT(msg).toLowerCase();
+ if(/cancelar/.test(m)&&tipo==='perigo')return'Sim, cancelar';
+ if(/excluir/.test(m))return'Sim, excluir';
+ if(/remover/.test(m))return'Sim, remover';
+ if(/recusar/.test(m))return'Sim, recusar';
+ if(/estornar/.test(m))return'Sim, estornar';
+ if(/revogar/.test(m))return'Sim, revogar';
+ if(tipo==='pagamento')return'Confirmar pagamento';
+ if(tipo==='sair')return'Sim, sair';
+ return'Confirmar';
+}
+function iconeDe(tipo){
+ if(tipo==='perigo')return'⚠';
+ if(tipo==='pagamento')return'💠';
+ if(tipo==='sair')return'👋';
+ if(tipo==='aviso')return'ℹ';
+ if(tipo==='pergunta')return'📍';
+ return'✓';
+}
+function garanteEstilo(){
+ if(document.getElementById('vc-balao-estilo'))return;
+ var st=document.createElement('style');st.id='vc-balao-estilo';
+ st.textContent=[
+ '.vc-balao-fundo{position:fixed;inset:0;z-index:2147483000;background:rgba(6,24,48,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;padding:14px;box-sizing:border-box;animation:vcBalaoFundo .18s ease-out}',
+ '@media(min-width:560px){.vc-balao-fundo{align-items:center}}',
+ '@keyframes vcBalaoFundo{from{opacity:0}to{opacity:1}}',
+ '@keyframes vcBalaoSobe{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}',
+ '@media(prefers-reduced-motion:reduce){.vc-balao-fundo,.vc-balao{animation:none}}',
+ '.vc-balao{width:100%;max-width:430px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(3,17,36,.45);font-family:inherit;animation:vcBalaoSobe .22s ease-out;box-sizing:border-box}',
+ '.vc-balao-topo{background:#0A2540;padding:14px 18px 12px;display:flex;align-items:center;gap:12px}',
+ '.vc-balao-icone{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#FFC107;color:#0A2540;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;line-height:1}',
+ '.vc-balao.perigo .vc-balao-icone{background:#c62828;color:#fff}',
+ '.vc-balao-marca{color:#FFC107;font-weight:900;letter-spacing:.4px;font-size:16px;line-height:1.15}',
+ '.vc-balao-sub{color:#dbe7f5;font-size:12.5px;margin-top:2px}',
+ '.vc-balao-corpo{padding:18px 18px 6px}',
+ '.vc-balao-titulo{color:#0A2540;font-size:21px;font-weight:900;line-height:1.2;margin:0 0 8px}',
+ '.vc-balao-texto{color:#37474f;font-size:16px;line-height:1.5;margin:0;white-space:pre-line;word-wrap:break-word}',
+ '.vc-balao-campo{width:100%;box-sizing:border-box;margin-top:14px;min-height:52px;border:2px solid #cfd8e3;border-radius:14px;padding:12px 14px;font-size:16px;color:#0A2540;background:#fbfcfe;outline:none}',
+ '.vc-balao-campo:focus{border-color:#FFC107;box-shadow:0 0 0 3px rgba(255,193,7,.35)}',
+ '.vc-balao-botoes{display:flex;gap:10px;padding:16px 18px 18px}',
+ '.vc-balao-btn{flex:1 1 0;min-height:54px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;padding:10px 8px;line-height:1.2;font-family:inherit}',
+ '.vc-balao-cancelar{background:#fff;color:#0A2540;border:2px solid #0A2540}',
+ '.vc-balao-ok{background:#FFC107;color:#111;border:2px solid #FFC107}',
+ '.vc-balao.perigo .vc-balao-ok{background:#c62828;color:#fff;border-color:#c62828}',
+ '.vc-balao-btn:active{transform:scale(.98)}',
+ '.vc-balao-btn:focus-visible{outline:3px solid #0A2540;outline-offset:2px}',
+ '@media(max-width:359px){.vc-balao-botoes{flex-direction:column-reverse}.vc-balao-btn{width:100%}}',
+ '.vc-balao-rodape{height:5px;background:linear-gradient(90deg,#FFC107 0 70%,#25D366 70% 100%)}'
+ ].join('\n');
+ (document.head||document.documentElement).appendChild(st);
+}
+function mostra(item){
+ aberto=true;garanteEstilo();
+ var tipo=item.tipo==='aviso'?'aviso':(item.tipo==='pergunta'?'pergunta':tipoDe(item.msg));
+ var fundo=document.createElement('div');fundo.className='vc-balao-fundo';
+ var caixa=document.createElement('div');caixa.className='vc-balao'+(tipo==='perigo'?' perigo':'');
+ caixa.setAttribute('role','dialog');caixa.setAttribute('aria-modal','true');
+ caixa.setAttribute('aria-label',item.tipo==='aviso'?'Aviso da Viana Construção':tituloDe(tipo,item.msg));
+ var topo=document.createElement('div');topo.className='vc-balao-topo';
+ var ic=document.createElement('div');ic.className='vc-balao-icone';ic.textContent=iconeDe(tipo);ic.setAttribute('aria-hidden','true');
+ var marcaBox=document.createElement('div');
+ var marca=document.createElement('div');marca.className='vc-balao-marca';marca.textContent='VIANA CONSTRUÇÃO';
+ var sub=document.createElement('div');sub.className='vc-balao-sub';sub.textContent='Pedreiro em Teresina/PI';
+ marcaBox.appendChild(marca);marcaBox.appendChild(sub);
+ topo.appendChild(ic);topo.appendChild(marcaBox);
+ var corpo=document.createElement('div');corpo.className='vc-balao-corpo';
+ var tit=document.createElement('h2');tit.className='vc-balao-titulo';
+ tit.textContent=item.tipo==='aviso'?'Aviso':(item.tipo==='pergunta'?'Complete para continuar':tituloDe(tipo,item.msg));
+ var txt=document.createElement('p');txt.className='vc-balao-texto';txt.textContent=escT(item.msg);
+ corpo.appendChild(tit);corpo.appendChild(txt);
+ var campo=null;
+ if(item.tipo==='pergunta'){
+  campo=document.createElement('input');campo.className='vc-balao-campo';campo.type='text';
+  campo.value=item.valorPadrao||'';campo.setAttribute('aria-label',escT(item.msg));
+  corpo.appendChild(campo);
+ }
+ var botoes=document.createElement('div');botoes.className='vc-balao-botoes';
+ var btnCancelar=null,btnOk=document.createElement('button');
+ btnOk.type='button';btnOk.className='vc-balao-btn vc-balao-ok';
+ btnOk.textContent=item.tipo==='aviso'?'Entendi':botaoDe(tipo,item.msg);
+ if(item.tipo!=='aviso'){
+  btnCancelar=document.createElement('button');btnCancelar.type='button';
+  btnCancelar.className='vc-balao-btn vc-balao-cancelar';btnCancelar.textContent='Cancelar';
+  botoes.appendChild(btnCancelar);
+ }
+ botoes.appendChild(btnOk);
+ var rodape=document.createElement('div');rodape.className='vc-balao-rodape';
+ caixa.appendChild(topo);caixa.appendChild(corpo);caixa.appendChild(botoes);caixa.appendChild(rodape);
+ fundo.appendChild(caixa);
+ var rolagemAntes=document.documentElement.style.overflow;
+ document.documentElement.style.overflow='hidden';
+ var focoAntes=document.activeElement;
+ function fecha(valor){
+  document.removeEventListener('keydown',tecla,true);
+  document.documentElement.style.overflow=rolagemAntes;
+  if(fundo.parentNode)fundo.parentNode.removeChild(fundo);
+  aberto=false;
+  try{if(focoAntes&&focoAntes.focus)focoAntes.focus()}catch(e){}
+  item.resolver(valor);
+  var proximo=fila.shift();if(proximo)mostra(proximo);
+ }
+ function tecla(e){
+  if(e.key==='Escape'){e.preventDefault();fecha(item.tipo==='pergunta'?null:false)}
+  else if(e.key==='Enter'&&item.tipo==='pergunta'&&document.activeElement===campo){e.preventDefault();fecha(campo.value)}
+ }
+ document.addEventListener('keydown',tecla,true);
+ btnOk.onclick=function(){fecha(item.tipo==='pergunta'?campo.value:true)};
+ if(btnCancelar)btnCancelar.onclick=function(){fecha(item.tipo==='pergunta'?null:false)};
+ (document.body||document.documentElement).appendChild(fundo);
+ setTimeout(function(){
+  try{
+   if(campo){campo.focus();campo.select()}
+   else if(tipo==='perigo'&&btnCancelar)btnCancelar.focus();
+   else btnOk.focus();
+  }catch(e){}
+ },30);
+}
+function enfileira(tipo,msg,valorPadrao){
+ return new Promise(function(resolver){
+  var item={tipo:tipo,msg:msg,valorPadrao:valorPadrao,resolver:resolver};
+  if(aberto)fila.push(item);else mostra(item);
+ });
+}
+window.vcConfirm=function(msg){return enfileira('confirmar',msg)};
+window.vcAlert=function(msg){return enfileira('aviso',msg)};
+window.vcPrompt=function(msg,valorPadrao){return enfileira('pergunta',msg,valorPadrao)};
+/* Todo aviso do site passa pelo balao profissional, sem o "www... diz". */
+window.alert=function(msg){window.vcAlert(msg)};
+})();
+</script>
 <div id="jsWarn" style="display:none;background:#fdf6e0;color:#5c4a08;border-bottom:2px solid #ecd28a;padding:13px 16px;font-size:14px;line-height:1.55;font-family:system-ui,Arial,sans-serif"><strong>As funções desta página não carregaram neste visualizador.</strong> A calculadora, Seu Pedido e o PDF precisam do JavaScript liberado. Abra este arquivo no <strong>Chrome</strong> (ou em outro navegador) que tudo funciona: buscar serviços, adicionar ao caderno e gerar o orçamento.</div>
 <noscript><div style="background:#fdf6e0;color:#5c4a08;padding:13px 16px;font-size:14px;line-height:1.55;font-family:system-ui,Arial,sans-serif"><strong>JavaScript desligado.</strong> Abra este arquivo no Chrome com o JavaScript ativado para usar a calculadora e o Seu Pedido.</div></noscript>
 <script>window.__vianaWatchdog=setTimeout(function(){if(!window.__vianaReady){var w=document.getElementById('jsWarn');if(w)w.style.display='block';}},4000);</script>
@@ -2263,7 +2416,7 @@ function vcLigaOrcamentoSeguindo(){
  var ep=document.getElementById('vc-orc-enviar-perfil');
  if(ep)ep.onclick=function(){if(typeof vcEnviarOrcamentoPerfilConectado==='function')vcEnviarOrcamentoPerfilConectado(ep);else alert('Aguarde um instante o chat carregar e toque de novo. O orçamento continua guardado.')};
  var tc=document.getElementById('vc-orc-trocar-cliente');
- if(tc)tc.onclick=function(){if(typeof sairLimpo==='function'){if(confirm('Sair desta conta e entrar como cliente? O orçamento continua guardado e, ao entrar, o mapa abre na categoria dele.'))sairLimpo()}else alert('Use o botão Sair da conta e entre como cliente. O orçamento continua guardado.')}
+ if(tc)tc.onclick=async function(){if(typeof sairLimpo==='function'){if(await vcConfirm('Sair desta conta e entrar como cliente? O orçamento continua guardado e, ao entrar, o mapa abre na categoria dele.'))sairLimpo()}else alert('Use o botão Sair da conta e entre como cliente. O orçamento continua guardado.')}
  if(v)v.onclick=function(){if(typeof vcFecharChatOrcamento==='function'){vcFecharChatOrcamento();return}var chat=document.getElementById('vc-chat');if(chat)chat.style.display='none';document.body.classList.remove('vc-travado');if(typeof show==='function')show('caderno');var el=document.getElementById('caderno');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
  if(r)r.onclick=function(){vcLimparOrcamentoGuardado();var box=document.getElementById('vc-orc-seguindo');if(box)box.remove()};
 }
@@ -3748,10 +3901,10 @@ function vcLigaBotoesRotaTroca(el,id,ped){
   };}
 }
 function vcBtnExcluir(attr,id,rotulo){return '<button type="button" class="vc-excluir" '+attr+'="'+esc(id)+'" aria-label="'+esc(rotulo)+'">🗑 Excluir</button>'}
-function vcExcluirPedido(id,aoTerminar){
+async function vcExcluirPedido(id,aoTerminar){
  var admin=isAdmin();
  var pergunta=admin?'Excluir este pedido/conversa de vez? Ele sai da lista do administrador e não volta ao atualizar.':'Excluir esta conversa da sua lista? Ela some para você e não volta ao atualizar. A conversa do outro lado não é apagada.';
- if(!confirm(pergunta))return;
+ if(!await vcConfirm(pergunta))return;
  vcMarcarOculto('pedidos',id);vcTirarIdLocal(id);
  function fim(){if(aoTerminar)aoTerminar()}
  if(admin){
@@ -3762,17 +3915,17 @@ function vcExcluirPedido(id,aoTerminar){
    fim();
  }
 }
-function vcExcluirProfissional(uid,aoTerminar){
- if(!confirm('Excluir este cadastro de profissional? Ele sai da lista e da busca e não volta ao atualizar.'))return;
+async function vcExcluirProfissional(uid,aoTerminar){
+ if(!await vcConfirm('Excluir este cadastro de profissional? Ele sai da lista e da busca e não volta ao atualizar.'))return;
  vcMarcarOculto('profissionais',uid);
  function fim(){if(aoTerminar)aoTerminar()}
  db.ref('profissionais/'+uid).remove().then(fim)
  .catch(function(){db.ref('profissionais/'+uid).update({excluido:true,excluidoEm:Date.now(),aprovado:false,presenca:false}).then(fim).catch(fim)});
 }
-function vcExcluirMensagem(pedidoId,msgId,m,el){
+async function vcExcluirMensagem(pedidoId,msgId,m,el){
  var minha=me&&m&&m.autorUid===me.uid,admin=isAdmin();
  var pergunta=(admin||minha)?'Excluir esta mensagem? Ela sai da conversa e não volta ao atualizar.':'Ocultar esta mensagem só para você? Ela continua visível para o outro lado.';
- if(!confirm(pergunta))return;
+ if(!await vcConfirm(pergunta))return;
  function some(aviso){vcMarcarOculto('mensagens',pedidoId,msgId);if(el&&el.parentNode)el.parentNode.removeChild(el);if(aviso)alert(aviso)}
  if(admin||minha){
    db.ref('conversas/'+pedidoId+'/mensagens/'+msgId).remove().then(function(){some('')})
@@ -4239,7 +4392,7 @@ function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-p
     myPro={nome:nome,foto:me.photoURL||'',categoria:$('vc-cat').value,cidade:$('vc-cidade').value.trim()||'Teresina',bairro:bairro,lat:proPos?proPos.lat:(pos?pos[0]:null),lng:proPos?proPos.lng:(pos?pos[1]:null),gpsBase:!!proPos,localAproximado:!proPos,precisao:proPos?proPos.precisao:null,aprovado:false,statusManual:'disponivel',presenca:false,ultimoVisto:Date.now()};
     return db.ref('profissionais/'+me.uid).set(myPro)}
   }).then(render).catch(function(e){alert('Não consegui salvar seu cadastro agora. Confira a internet e toque em Salvar de novo.')})}}
-function confirmarSair(){if(confirm('Sair da conta? Você volta para a tela de entrar e pode entrar com outra conta. Suas conversas ficam guardadas.'))sairLimpo()}
+async function confirmarSair(){if(await vcConfirm('Sair da conta? Você volta para a tela de entrar e pode entrar com outra conta. Suas conversas ficam guardadas.'))sairLimpo()}
 function header(t){return '<div class="vc-row" style="justify-content:space-between"><h3>'+t+'</h3><button class="vc-sec" id="vc-out" type="button">Sair da conta</button></div>'}
 function bindOut(){var o=$('vc-out');if(o)o.onclick=confirmarSair}
 
@@ -4671,7 +4824,7 @@ function vcLigaCarteira(){
    +'<div id="vc-cli-pix-qr" class="vc-cli-qr"></div><small>Segure o QR para pagar pelo banco ou copie o código:</small>'
    +'<textarea id="vc-cli-pix-copia" readonly rows="3">'+esc(payload)+'</textarea>'
    +'<button type="button" id="vc-cli-pix-copiar" style="width:100%;min-height:54px">📋 Copiar código Pix</button>'
-   +'<button type="button" id="vc-cli-pix-ja-paguei" style="width:100%;min-height:58px;margin-top:8px;background:#1a9e4b;color:#fff;border:0;border-radius:14px;font-weight:900">✅ Já paguei — registrar para conferência</button></div>';
+   +'<button type="button" id="vc-cli-pix-ja-paguei" style="width:100%;min-height:58px;margin-top:8px;background:#1a9e4b;color:#fff;border:0;border-radius:14px;font-weight:900">✅ Já paguei — registrar para conferência</button><p><small>🧾 Depois de confirmar o pagamento, o comprovante de pagamento Pix é gerado aqui na tela, no mesmo modelo do site.</small></p></div>';
   var qr=$('vc-cli-pix-qr');
   function desenhaQr(){try{new QRCode(qr,{text:payload,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){qr.innerHTML='<small>QR não carregou — use o Pix copia e cola.</small>'}}
   if(window.QRCode)desenhaQr();else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=desenhaQr;sc.onerror=function(){qr.innerHTML='<small>QR não carregou — use o Pix copia e cola.</small>'};document.head.appendChild(sc)}
@@ -4679,8 +4832,8 @@ function vcLigaCarteira(){
    function ok(){$('vc-cli-pix-copiar').textContent='✓ Código Pix copiado'}
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(function(){try{document.execCommand('copy');ok()}catch(e){msg.textContent='Código selecionado: segure e toque em Copiar.'}});
    else{try{document.execCommand('copy');ok()}catch(e){msg.textContent='Código selecionado: segure e toque em Copiar.'}}};
-  $('vc-cli-pix-ja-paguei').onclick=function(){
-   if(!confirm('Confirmar que você pagou '+vcMoeda(valor)+' de crédito no Pix do CNPJ '+VC_CREDITO_CONFIG.cnpjTexto+'? O lançamento fica aguardando a conferência do escritório e só depois o saldo entra.'))return;
+  $('vc-cli-pix-ja-paguei').onclick=async function(){
+   if(!await vcConfirm('Confirmar que você pagou '+vcMoeda(valor)+' de crédito no Pix do CNPJ '+VC_CREDITO_CONFIG.cnpjTexto+'? O lançamento fica aguardando a conferência do escritório e só depois o saldo entra.'))return;
    var btn=this;btn.disabled=true;btn.textContent='Registrando…';
    var ref=db.ref('usuarios/'+me.uid+'/carteira/extrato').push();
    var _registrado=false;
@@ -4690,7 +4843,7 @@ function vcLigaCarteira(){
     msg.style.color='#087f23';msg.textContent='✅ Registrado. Assim que o escritório conferir o Pix, o saldo de '+vcMoeda(valor)+' entra na sua carteira.';
     box.innerHTML='';vcMostrarComprovantePix({tipo:'Crédito na carteira + bônus até 30%',codigo:txid,cliente:(myProfile&&myProfile.nome)||'Cliente',itens:[{descricao:'Crédito para contratar serviços',quantidade:1,unidade:'un',valorUnitario:valor,valor:valor}],subtotal:valor,total:valor,bonus:vcBonusDeposito(valor),detalhe:'Bônus de R$ 0,30 por R$ 1 confirmado'});
    }).catch(function(){
-    if(_registrado){msg.style.color='#b71c1c';msg.textContent='⚠️ Crédito registrado na sua carteira, mas a lista do escritório não respondeu agora. Não pague outra vez — avise no WhatsApp (86) 99496-9565.';box.innerHTML='';return}
+    if(_registrado){msg.style.color='#b71c1c';msg.textContent='⚠️ Crédito registrado na sua carteira, mas a lista do escritório não respondeu agora. Não pague outra vez — avise no WhatsApp (86) 99496-9565.';box.innerHTML='';vcMostrarComprovantePix({tipo:'Crédito na carteira + bônus até 30%',codigo:txid,cliente:(myProfile&&myProfile.nome)||'Cliente',itens:[{descricao:'Crédito para contratar serviços',quantidade:1,unidade:'un',valorUnitario:valor,valor:valor}],subtotal:valor,total:valor,bonus:vcBonusDeposito(valor),detalhe:'Bônus de R$ 0,30 por R$ 1 confirmado'});return}
     btn.disabled=false;btn.textContent='✅ Já paguei — registrar para conferência';msg.style.color='#b71c1c';msg.textContent='Não consegui registrar agora. Confira a internet e toque de novo — não pague outra vez.'});
   };
  };
@@ -5131,8 +5284,8 @@ function vcEtapasHtml(e,podeConfirmar){
 }
 function vcLigaConfirmarEtapas(raiz,recarregar){
  Array.prototype.forEach.call((raiz||document).querySelectorAll('[data-confirmar-etapa]'),function(b){
-  b.onclick=function(){var p=b.getAttribute('data-confirmar-etapa').split('|');
-   if(!confirm('Confirmar que esta etapa foi concluída e liberar o valor na carteira do profissional?'))return;
+  b.onclick=async function(){var p=b.getAttribute('data-confirmar-etapa').split('|');
+   if(!await vcConfirm('Confirmar que esta etapa foi concluída e liberar o valor na carteira do profissional?'))return;
    b.disabled=true;b.textContent='Liberando…';
    vcLiberarEtapaEscrow(p[0],Number(p[1]),'etapa-concluida').then(function(){if(recarregar)recarregar()})
     .catch(function(err){b.disabled=false;alert(err&&err.message==='aguardando-conferencia-pix'?
@@ -5210,8 +5363,8 @@ function vcFormPagarServico(v){
   if(x.entrada>x.total){msg.textContent='A entrada não pode passar do valor líquido já descontado.';return null}
   if(x.total-x.entrada>0&&x.qtd<1){msg.textContent='Informe pelo menos 1 etapa para o restante.';return null}
   msg.textContent='';return x}
- $('vc-pg-saldo').onclick=function(){var x=valida();if(!x)return;
-  if(!confirm('Pagar '+vcMoeda(x.total)+' com seu saldo? O valor fica retido com o administrador e libera por etapa.'))return;
+ $('vc-pg-saldo').onclick=async function(){var x=valida();if(!x)return;
+  if(!await vcConfirm('Pagar '+vcMoeda(x.total)+' com seu saldo? O valor fica retido com o administrador e libera por etapa.'))return;
   var btn=this;btn.disabled=true;btn.textContent='Debitando e retendo…';
   vcDebitarSaldoCliente(x.total,'Serviço retido — '+(p.categoria||''),v.id,p.profissionalNome,Date.now())
    .then(function(cart){var liquido=vcArred(cart._valorLiquido!=null?cart._valorLiquido:x.total);
@@ -5233,10 +5386,10 @@ function vcFormPagarServico(v){
    ''+(x.desconto>0?'<br>Valor original '+vcMoeda(x.total)+' − desconto '+vcMoeda(x.desconto)+' = líquido já descontado.':'')+'<textarea readonly rows="3" id="vc-pg-pix-copia">'+esc(payload)+'</textarea>'+
    '<button type="button" id="vc-pg-pix-copiar" style="width:100%;min-height:52px">📋 Copiar código Pix</button>'+
    '<button type="button" id="vc-pg-pix-ja" style="width:100%;min-height:56px;margin-top:8px;background:#1a9e4b;color:#fff;border:0;border-radius:14px;font-weight:900">✅ Já paguei — registrar retenção</button>'+
-   '<p><small>O escritório confere o Pix; depois a entrada fica disponível ao profissional e as etapas ficam retidas.</small></p></div>';
+   '<p><small>O escritório confere o Pix; depois a entrada fica disponível ao profissional e as etapas ficam retidas. 🧾 Depois de confirmar o pagamento, o comprovante de pagamento Pix é gerado aqui na tela.</small></p></div>';
   $('vc-pg-pix-copiar').onclick=function(){var t=$('vc-pg-pix-copia');t.focus();t.select();
    if(navigator.clipboard)navigator.clipboard.writeText(t.value).catch(function(){});this.textContent='✓ Código Pix copiado'};
-   $('vc-pg-pix-ja').onclick=function(){if(!confirm('Confirmar pagamento de '+vcMoeda(x.liquido)+' (líquido já descontado) no Pix do CNPJ? Fica aguardando conferência do escritório.'))return;
+   $('vc-pg-pix-ja').onclick=async function(){if(!await vcConfirm('Confirmar pagamento de '+vcMoeda(x.liquido)+' (líquido já descontado) no Pix do CNPJ? Fica aguardando conferência do escritório.'))return;
    var btn=this;btn.disabled=true;var compLiquido=x.liquido,compDesconto=x.desconto;
    vcConsumirBonusCliente(x.total,'Desconto aplicado — serviço '+(p.categoria||''),v.id,p.profissionalNome,Date.now())
    .then(function(cart){var liquido=vcArred(cart._valorLiquido!=null?cart._valorLiquido:x.liquido);
@@ -5309,12 +5462,12 @@ function vcLigaCarteiraPro(){
    .then(function(s){abrirConversa(lista[0].pedidoId,s.val())})};
  }).catch(function(){});
  var bs=$('vc-pro-solicitar-saque');
- if(bs)bs.onclick=function(){var valor=vcArred(parseFloat(String($('vc-pro-saque-valor').value||'').replace(',','.'))||0);
+ if(bs)bs.onclick=async function(){var valor=vcArred(parseFloat(String($('vc-pro-saque-valor').value||'').replace(',','.'))||0);
   var msg=$('vc-pro-carteira-msg');
   var calcSaque=vcCalculaSaquePro(valor);
   if(!calcSaque.valido){msg.style.color='#b71c1c';msg.textContent='Saque mínimo de '+vcMoeda(calcSaque.minimo)+' (taxa de manutenção de '+vcMoeda(calcSaque.taxaManutencao)+' por saque; você recebe pelo menos '+vcMoeda(1)+').';return}
   if(!vcTravaRecente('profissional')){vcTravaBloquear('profissional');alert('Para sacar, a trava precisa estar recente. Destrave a carteira de novo com PIN e selfie.');renderPro();return}
-  if(!confirm('Solicitar saque bruto de '+vcMoeda(calcSaque.valorBruto)+' do seu saldo disponível? Taxa de manutenção de '+vcMoeda(calcSaque.taxaManutencao)+' para a empresa; você recebe o líquido de '+vcMoeda(calcSaque.valorLiquido)+'.'))return;
+  if(!await vcConfirm('Solicitar saque bruto de '+vcMoeda(calcSaque.valorBruto)+' do seu saldo disponível? Taxa de manutenção de '+vcMoeda(calcSaque.taxaManutencao)+' para a empresa; você recebe o líquido de '+vcMoeda(calcSaque.valorLiquido)+'.'))return;
   bs.disabled=true;
   vcSolicitarSaquePro(valor).then(function(){msg.style.color='#087f23';
    msg.textContent='✅ Saque solicitado: bruto '+vcMoeda(calcSaque.valorBruto)+' − taxa '+vcMoeda(calcSaque.taxaManutencao)+' = líquido '+vcMoeda(calcSaque.valorLiquido)+' a receber. Aguarde o escritório transferir.';bs.disabled=false})
@@ -5424,7 +5577,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   var _temOrc=(typeof vcOrcamentoGuardado==='function'&&vcOrcamentoGuardado());
   if(aviso){aviso.innerHTML='<div class="vc-pd-aviso">'+(vcIntencaoPixMapa()?'<b>Para pagar o Pix da visita, entre como cliente.</b><br>':'')+'Você está logado como <b>'+(isAdmin()?'administrador':'profissional')+'</b>, então esta tela está em conferência. O pedido de orçamento é feito pela conta do cliente.'+(_temOrc&&isAdmin()?'<br><button type="button" id="vc-mf-orc-perfil" style="width:100%;min-height:56px;margin-top:10px;font-weight:900">📩 Enviar o orçamento para o meu perfil conectado</button>':'')+'<br><button type="button" id="vc-mf-trocar-cliente" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente</button></div>';
    var _bp=aviso.querySelector('#vc-mf-orc-perfil');if(_bp)_bp.onclick=function(){vcEnviarOrcamentoPerfilConectado(_bp)};
-   var _bt=aviso.querySelector('#vc-mf-trocar-cliente');if(_bt)_bt.onclick=function(){if(confirm('Sair desta conta e entrar como cliente? O orçamento continua guardado.')){if(el)el.style.display='none';sairLimpo()}};
+   var _bt=aviso.querySelector('#vc-mf-trocar-cliente');if(_bt)_bt.onclick=async function(){if(await vcConfirm('Sair desta conta e entrar como cliente? O orçamento continua guardado.')){if(el)el.style.display='none';sairLimpo()}};
    aviso.scrollIntoView({behavior:'smooth',block:'start'});}
   if(card2){card2.classList.remove('recolhida');card2.classList.add('expandido');card2.scrollTop=0}
   return;
@@ -5447,12 +5600,12 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   criarPedido(o,o.categoria,o.cidade||'Teresina',o.bairroCliente||(vcIntencaoPixMapa()||{}).bairroCliente||'');
   return true;
  }
- function vcEnviarOrcamentoPerfilConectado(btn){
+ async function vcEnviarOrcamentoPerfilConectado(btn){
   if(!me||!isAdmin()){alert('Este envio direto é só no perfil do administrador conectado. Entre como cliente para escolher o profissional no mapa.');return}
   var o=(typeof vcOrcamentoGuardado==='function'?vcOrcamentoGuardado():null)||(typeof vcOrcamentoSnapshot==='function'?vcOrcamentoSnapshot():null);
   if(!o||!o.itens||!o.itens.length){alert('Monte o orçamento no Seu Pedido e toque no botão azul de novo.');return}
   var bairro=(o.cliente&&o.cliente.local&&o.cliente.local.length<=80)?o.cliente.local:'';
-  if(!bairro){bairro=(prompt('Bairro da obra para o orçamento chegar no seu perfil:','Real Copagri')||'').trim();if(!bairro)return}
+  if(!bairro){bairro=(await vcPrompt('Bairro da obra para o orçamento chegar no seu perfil:','Real Copagri')||'').trim();if(!bairro)return}
   if(btn){btn.disabled=true;btn.textContent='Enviando para seu perfil…'}
   var agora=Date.now(),id=db.ref('pedidos').push().key,cat=o.categoria||'Pedreiro';
   var nomeCli=(o.cliente&&o.cliente.nome)||(myProfile&&myProfile.nome)||'Cliente';
@@ -6396,11 +6549,11 @@ function vcCombLigaCard(el,id,ped,m,key,admin){
  if(!el)return;
  var botoes=el.querySelectorAll('[data-comb-acao]');
  Array.prototype.forEach.call(botoes,function(b){
-  b.onclick=function(){
+  b.onclick=async function(){
    var acao=b.getAttribute('data-comb-acao');
    if(acao==='pdf'){vcCombPdf(id,ped,m);return}
    if(acao==='confirmar'){
-    if(!confirm('Confirmar este combinado do jeito que está escrito?'))return;
+    if(!await vcConfirm('Confirmar este combinado do jeito que está escrito?'))return;
     b.disabled=true;b.textContent='Confirmando…';
     var nome=(myProfile&&myProfile.nome)||me.displayName||'Viana Construção';
     db.ref('conversas/'+id+'/mensagens/'+key+'/combinado/confirmacoes/'+me.uid)
@@ -6581,10 +6734,10 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   var ba=document.getElementById('vc-mu-add-caderno');if(ba&&vcVisitaCancelada()){ba.disabled=true;ba.textContent='Visita cancelada'}
   if(vcVisitaCancelada()){try{muStatus('✕ Visita cancelada');muMsg('Visita e rota canceladas. O valor saiu do Seu Pedido. Toque em Pedir nova visita ou escolha outro profissional.')}catch(e){}}}
  window.__vcAtualizaBotoesVisita=vcAtualizaBotoesVisita;
- function vcCancelarVisita(){
+ async function vcCancelarVisita(){
   if(vcVisitaCancelada())return;
   var eraPaga=(ped.visitaPaga===true||ped.visitaStatus==='paga'||ped.visitaStatus==='liberada'),formaPag=ped.visitaFormaPagamento||'',souCliCanc=me.uid===ped.clienteUid;
-  if(!confirm('Cancelar esta visita e a rota? O valor da visita sai do Seu Pedido e o compartilhamento de localização encerra.'+(eraPaga?(formaPag==='saldo-credito'&&souCliCanc?' O valor pago com saldo volta para a sua carteira.':' A visita já foi paga: o escritório confere o estorno.'):'' )+' Você pode pedir nova visita depois.'))return;
+  if(!await vcConfirm('Cancelar esta visita e a rota? O valor da visita sai do Seu Pedido e o compartilhamento de localização encerra.'+(eraPaga?(formaPag==='saldo-credito'&&souCliCanc?' O valor pago com saldo volta para a sua carteira.':' A visita já foi paga: o escritório confere o estorno.'):'' )+' Você pode pedir nova visita depois.'))return;
   var statusAntes=ped.status,visitaAntes=ped.visitaStatus;
   ped.status='cancelado';ped.visitaStatus='cancelada';ped.visitaCanceladaEm=Date.now();try{if(window.__vcParaConfirmacao)window.__vcParaConfirmacao()}catch(e){}
   try{if(window.removerVisitaDoCaderno)removerVisitaDoCaderno()}catch(e){}
@@ -6596,8 +6749,8 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
   }).catch(function(){ped.status=statusAntes;ped.visitaStatus=visitaAntes;vcAtualizaBotoesVisita();try{vcAtualizaPagamento()}catch(e){}alert('Não consegui gravar o cancelamento agora. Confira a internet e toque em Cancelar visita de novo.')});
   vcAtualizaBotoesVisita();try{vcAtualizaConfirmacaoUI()}catch(e){}
  }
- function vcNovaVisita(){
-  if(!confirm('Pedir nova visita com este profissional? A rota e o valor serão calculados de novo.'))return;
+ async function vcNovaVisita(){
+  if(!await vcConfirm('Pedir nova visita com este profissional? A rota e o valor serão calculados de novo.'))return;
   try{if(typeof mu!=='undefined'&&mu&&mu.rotaToken)db.ref('rotasPublicas/'+mu.rotaToken).update({ativo:false,encerradoEm:Date.now(),motivo:'nova-visita'}).catch(function(){});if(typeof mu!=='undefined'&&mu){mu.rotaToken=null;mu.rotaAtiva=false;mu.distM=null;mu.durS=null;mu.distInicialM=null;mu.avisado={};mu.saidaMarcada=false;mu.centralizouRota=false}}catch(e){}
   ped.status='aguardando-confirmacao';ped.visitaStatus='aguardando-confirmacao';ped.visitaPaga=false;ped.visitaLiberada=false;ped.visitaValor=null;ped.visitaKm=null;ped.visitaFormaPagamento=null;ped.visitaPagamentoConfirmadoClienteEm=null;ped.visitaPagamentoConferencia=null;ped.rotaToken=null;ped.rotaAtiva=false;ped.visitaEstornoPendente=false;ped.visitaAgendamentoData=null;ped.visitaAgendamentoHora=null;ped.visitaAgendamentoEm=null;ped.visitaAgendamentoTexto=null;if(ped.visitaEndereco)ped.visitaEnderecoAnterior=ped.visitaEndereco;ped.visitaEndereco=null;try{window.__vcPixReset&&window.__vcPixReset()}catch(e){}ped.aceiteAutomaticoFilial=false;ped.confirmacaoSolicitadaEm=Date.now();ped.confirmacaoAutomaticaEm=ped.viaFilial?ped.confirmacaoSolicitadaEm+20000:null;delete ped.visitaCanceladaEm;
   try{localStorage.removeItem('vc-visita-cancelada')}catch(e){}
@@ -6902,7 +7055,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
    vcPixAssinatura=assinatura;
    if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){window.__vcPixReset();box.innerHTML='✕ <b>Visita cancelada.</b> Nenhum pagamento é devido por esta rota.';return}
    if(ped.status!=='aceito'){box.innerHTML='⏳ <b>Aguardando confirmação do profissional <span class="vc-aguardando-dots"><span>•</span><span>•</span><span>•</span></span></b>'+(ped.viaFilial?'<br>Confirmação em <span class="vc-contagem-confirmacao">20s</span>.':'<br>O profissional parceiro precisa confirmar primeiro.')+'<br><small>Depois da confirmação e da rota, você agenda o horário e o Pix da visita entra aqui.</small>';try{vcAtualizaConfirmacaoUI()}catch(e){}return}
-   if(vcVisitaPaga()){box.innerHTML='✅ <b>Visita paga — saída do profissional liberada.</b>'+(agTexto?'<br>📅 <b>Horário agendado: '+esc(agTexto)+'</b>':'')+(endOk?'<br>🏠 <b>Endereço da visita: '+esc(vcEnderecoTexto(ped.visitaEndereco))+'</b>':'')+'<br><small>Pix no CNPJ 40.232.119/0001-04 (Empresa PJ). O escritório confere o recebimento. Rota em tempo real e compartilhar liberados.</small>';return}
+   if(vcVisitaPaga()){box.innerHTML='✅ <b>Visita paga — saída do profissional liberada.</b>'+(agTexto?'<br>📅 <b>Horário agendado: '+esc(agTexto)+'</b>':'')+(endOk?'<br>🏠 <b>Endereço da visita: '+esc(vcEnderecoTexto(ped.visitaEndereco))+'</b>':'')+'<br><small>Pix no CNPJ 40.232.119/0001-04 (Empresa PJ). O escritório confere o recebimento. Rota em tempo real e compartilhar liberados.</small><button id="vc-mu-ver-comprovante" type="button" style="width:100%;min-height:56px;margin-top:10px;border:2px solid #0b2343;border-radius:16px;background:#ffd400;color:#0b2343;font-weight:900;font-size:16px">🧾 Ver comprovante de pagamento</button>';var bcv=document.getElementById('vc-mu-ver-comprovante');if(bcv)bcv.onclick=function(){var quando=ped.visitaPagamentoConfirmadoClienteEm||Date.now(),vcomp=Number(ped.visitaValor)||valorRota||0,kmcomp=Number(ped.visitaKm)||Math.round(vcomp/2*10)/10;vcMostrarComprovantePix({tipo:'Visita técnica',codigo:'VISITA-'+Number(quando).toString(36).toUpperCase(),cliente:ped.clienteNome||(myProfile&&myProfile.nome)||'Cliente',profissional:ped.profissionalNome||'',itens:[{descricao:'Visita técnica — '+(ped.categoria||'profissional'),quantidade:kmcomp,unidade:'km',valorUnitario:2,valor:vcomp}],subtotal:vcomp,total:vcomp,criadoEm:quando,detalhe:(agTexto||'Horário agendado')+' • R$ 2,00/km'})};return}
    if(souCliente&&(!endOk||endEditando)){box.innerHTML=vcFormEnderecoHtml();vcLigaFormEndereco(box);return}
    if(valorRota==null){box.innerHTML='⏳ <b>Profissional aguardando pagamento da visita.</b><br><small>A rota e o local do profissional já aparecem. Assim que a distância calcular, você agenda o horário e gera o Pix. A saída só libera depois do pagamento.</small>';return}
    var valor=vcPixAberto&&vcPixValorGerado!=null?vcPixValorGerado:valorRota;
@@ -6949,7 +7102,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
     +'<p id="vc-mu-pix-copiado" style="display:none;color:#137333;font-weight:900;margin:8px 0 0">✓ Código Pix copiado. Cole no aplicativo do banco.</p>'
     +'<button id="vc-mu-pix-ja-paguei" type="button" style="width:100%;min-height:58px;margin-top:10px;border:0;border-radius:16px;background:#ffd400;color:#0b2343;font-weight:900;font-size:17px">✅ Já paguei — liberar saída do profissional</button>'
     +'<button id="vc-mu-trocar-horario" type="button" style="width:100%;min-height:50px;margin-top:8px;border:2px solid #0b2343;border-radius:14px;background:#fff;color:#0b2343;font-weight:900;font-size:15px">📅 Trocar data/horário</button>'
-    +'<p style="font-size:13px;color:#455a6b;text-align:left">Ao tocar em “Já paguei”, a saída e a rota em tempo real liberam aqui. O escritório confere o Pix recebido no CNPJ da empresa.</p></div>';
+    +'<p style="font-size:13px;color:#455a6b;text-align:left">Ao tocar em “Já paguei” e confirmar, a saída e a rota em tempo real liberam aqui e o comprovante de pagamento Pix é gerado na tela. O escritório confere o Pix recebido no CNPJ da empresa.</p></div>';
    function desenhaPix(){
     if(!vcPixPayloadGerado){vcPixValorGerado=valor;vcPixPayloadGerado=vcPixPayload(valor)}
     var payload=vcPixPayloadGerado;
@@ -6963,9 +7116,9 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
    var bp=document.getElementById('vc-mu-pagar-pix');
    if(bp)bp.onclick=function(){if(!vcEnderecoConfirmado()){mu.enderecoEditando=true;vcPixAssinatura='';vcAtualizaPagamento();return}vcPixAberto=true;vcPixValorGerado=valorRota;vcPixPayloadGerado=vcPixPayload(valorRota);vcPixAssinatura='';vcAtualizaPagamento();setTimeout(function(){var det=document.getElementById('vc-mu-pix-detalhe');if(det)det.scrollIntoView({behavior:'smooth',block:'center'})},80)};
    var bsaldo=document.getElementById('vc-mu-pagar-saldo');
-   if(bsaldo)bsaldo.onclick=function(){
+   if(bsaldo)bsaldo.onclick=async function(){
     if(!vcEnderecoConfirmado()){mu.enderecoEditando=true;vcPixAssinatura='';vcAtualizaPagamento();return}
-    if(!confirm('Pagar a visita de '+vtxt+' com o saldo da sua carteira? O valor é debitado do saldo e registrado no seu extrato.'))return;
+    if(!await vcConfirm('Pagar a visita de '+vtxt+' com o saldo da sua carteira? O valor é debitado do saldo e registrado no seu extrato.'))return;
     bsaldo.disabled=true;bsaldo.textContent='Debitando do saldo…';
     vcDebitarSaldoCliente(valor,'Visita técnica — '+(ped.categoria||'profissional'),id,ped.profissionalNome||'Profissional',ped.confirmacaoSolicitadaEm||ped.criadoEm).then(function(cartVisita){var liquidoVisita=vcArred(cartVisita&&cartVisita._valorLiquido!=null?cartVisita._valorLiquido:valor);
      var agora=Date.now();
@@ -6981,7 +7134,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
     });
    };
    var bt=document.getElementById('vc-mu-trocar-horario');
-   if(bt)bt.onclick=function(){if(!confirm('Trocar a data/horário? O QR atual fecha e um novo Pix é gerado para o novo horário.'))return;window.__vcPixReset();ped.visitaAgendamentoData=null;ped.visitaAgendamentoHora=null;ped.visitaAgendamentoEm=null;ped.visitaAgendamentoTexto=null;db.ref('pedidos/'+id).update({visitaAgendamentoData:null,visitaAgendamentoHora:null,visitaAgendamentoEm:null,visitaAgendamentoTexto:null}).catch(function(){});vcAtualizaPagamento()};
+   if(bt)bt.onclick=async function(){if(!await vcConfirm('Trocar a data/horário? O QR atual fecha e um novo Pix é gerado para o novo horário.'))return;window.__vcPixReset();ped.visitaAgendamentoData=null;ped.visitaAgendamentoHora=null;ped.visitaAgendamentoEm=null;ped.visitaAgendamentoTexto=null;db.ref('pedidos/'+id).update({visitaAgendamentoData:null,visitaAgendamentoHora:null,visitaAgendamentoEm:null,visitaAgendamentoTexto:null}).catch(function(){});vcAtualizaPagamento()};
    var bcop=document.getElementById('vc-mu-pix-copiar');
    if(bcop)bcop.onclick=function(){var t=document.getElementById('vc-mu-pix-copia');if(!t.value&&vcPixPayloadGerado)t.value=vcPixPayloadGerado;t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}
     function ok(){bcop.textContent='✓ Código Pix copiado';var c=document.getElementById('vc-mu-pix-copiado');if(c)c.style.display='block'}
@@ -6989,9 +7142,9 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(function(){try{document.execCommand('copy')?ok():falhou()}catch(e){falhou()}});
     else{try{document.execCommand('copy')?ok():falhou()}catch(e){falhou()}}};
    var bj=document.getElementById('vc-mu-pix-ja-paguei');
-   if(bj)bj.onclick=function(){
+   if(bj)bj.onclick=async function(){
     if(!vcEnderecoConfirmado()){mu.enderecoEditando=true;vcPixAssinatura='';vcAtualizaPagamento();return}
-    if(!confirm('Confirmar que você pagou '+vtxt+' no Pix do CNPJ 40.232.119/0001-04 para o horário '+(agTexto||'agendado')+'? A saída do profissional será liberada e o escritório confere o recebimento.'))return;
+    if(!await vcConfirm('Confirmar que você pagou '+vtxt+' no Pix do CNPJ 40.232.119/0001-04 para o horário '+(agTexto||'agendado')+'? A saída do profissional será liberada e o escritório confere o recebimento.'))return;
     bj.disabled=true;bj.textContent='Liberando saída…';
     var agora=Date.now();
     db.ref('pedidos/'+id).update({visitaStatus:'paga',visitaPaga:true,visitaLiberada:true,visitaValor:valor,visitaKm:Math.round(mu.distM/100)/10,visitaPixChave:'40.232.119/0001-04',visitaAgendamentoData:ped.visitaAgendamentoData||null,visitaAgendamentoHora:ped.visitaAgendamentoHora||null,visitaAgendamentoEm:ped.visitaAgendamentoEm||null,visitaAgendamentoTexto:agTexto||null,visitaPagamentoConfirmadoClienteEm:agora,visitaPagamentoConferencia:'pendente-escritorio'}).then(function(){
@@ -7412,14 +7565,14 @@ function vcLigaPerfilPro(){
    var leg=($('vc-pro-galeria-legenda').value||'').trim();
    var ref=db.ref('profissionais/'+me.uid+'/galeriaFotos').push();
    ref.set({imagem:data,legenda:leg,criadoEm:Date.now()}).then(function(){myPro.galeriaFotos=myPro.galeriaFotos||{};myPro.galeriaFotos[ref.key]={imagem:data,legenda:leg,criadoEm:Date.now()};renderPro()}).catch(function(){if(m){m.style.color='#c62828';m.textContent='Não consegui guardar a foto. Confira a internet e tente de novo.'}})})};
- Array.prototype.forEach.call(document.querySelectorAll('[data-del-foto]'),function(b){b.onclick=function(){if(!confirm('Remover esta foto dos seus serviços?'))return;var id=b.getAttribute('data-del-foto');db.ref('profissionais/'+me.uid+'/galeriaFotos/'+id).remove().then(function(){if(myPro.galeriaFotos)delete myPro.galeriaFotos[id];renderPro()}).catch(function(){alert('Não consegui remover agora. Confira a internet.')})}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-del-foto]'),function(b){b.onclick=async function(){if(!await vcConfirm('Remover esta foto dos seus serviços?'))return;var id=b.getAttribute('data-del-foto');db.ref('profissionais/'+me.uid+'/galeriaFotos/'+id).remove().then(function(){if(myPro.galeriaFotos)delete myPro.galeriaFotos[id];renderPro()}).catch(function(){alert('Não consegui remover agora. Confira a internet.')})}});
  var va=$('vc-pro-video-add');
  if(va)va.onclick=function(){var url=$('vc-pro-video-url').value.trim(),tit=$('vc-pro-video-titulo').value.trim(),m=$('vc-pro-video-msg');
   if(!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url)){if(m){m.style.color='#c62828';m.textContent='Cole um link válido do YouTube (youtube.com ou youtu.be).'}return}
   if(vcVideosLista(myPro).length>=12){if(m){m.style.color='#c62828';m.textContent='Limite de 12 vídeos atingido.'}return}
   var ref=db.ref('profissionais/'+me.uid+'/videosServicos').push();
   ref.set({url:url,titulo:tit,criadoEm:Date.now()}).then(function(){myPro.videosServicos=myPro.videosServicos||{};myPro.videosServicos[ref.key]={url:url,titulo:tit,criadoEm:Date.now()};renderPro()}).catch(function(){if(m){m.style.color='#c62828';m.textContent='Não consegui guardar o vídeo. Confira a internet.'}})};
- Array.prototype.forEach.call(document.querySelectorAll('[data-del-video]'),function(b){b.onclick=function(){if(!confirm('Remover este vídeo guardado?'))return;var id=b.getAttribute('data-del-video');db.ref('profissionais/'+me.uid+'/videosServicos/'+id).remove().then(function(){if(myPro.videosServicos)delete myPro.videosServicos[id];renderPro()}).catch(function(){alert('Não consegui remover agora. Confira a internet.')})}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-del-video]'),function(b){b.onclick=async function(){if(!await vcConfirm('Remover este vídeo guardado?'))return;var id=b.getAttribute('data-del-video');db.ref('profissionais/'+me.uid+'/videosServicos/'+id).remove().then(function(){if(myPro.videosServicos)delete myPro.videosServicos[id];renderPro()}).catch(function(){alert('Não consegui remover agora. Confira a internet.')})}});
  /* contador ao vivo no painel */
  try{db.ref('profissionais/'+me.uid+'/visualizacoesPerfil').on('value',function(sn){var v=sn.val()||0;myPro.visualizacoesPerfil=v;var el=document.querySelector('.vc-pro-stat');if(el)el.textContent='👀 '+v+' visualizaç'+(v===1?'ão':'ões')+' do perfil no mapa'})}catch(e){}
 }
@@ -7639,7 +7792,7 @@ function vcConviteExpirado(c){return !c||!c.e||Date.now()>Number(c.e)}
 function vcConviteAudioHtml(){return '<button type="button" id="vc-convite-audio" style="width:100%;min-height:76px;font-size:21px;font-weight:900;background:#ffd400;color:#0b2343;border:0;border-radius:16px;margin:8px 0 14px">🔊 OUVIR ORIENTAÇÃO</button><audio id="vc-convite-audio-el" preload="none" src="'+VC_AUDIO_CONVITE_PRO+'"></audio>'}
 function vcLigaConviteAudio(){var b=$('vc-convite-audio'),a=$('vc-convite-audio-el');if(b&&a)b.onclick=function(){if(a.paused){a.play();b.textContent='⏸ PAUSAR ORIENTAÇÃO'}else{a.pause();b.textContent='🔊 OUVIR ORIENTAÇÃO'}};if(a)a.onended=function(){if(b)b.textContent='🔊 OUVIR ORIENTAÇÃO'}}
 function vcConviteProAdminHtml(){return '<details id="vc-convite-admin" style="background:#eef6ff;border:2px solid #0b2343;border-radius:16px;padding:12px;margin:0 0 12px"><summary style="font-size:19px;font-weight:900;cursor:pointer;min-height:48px">🔗 Gerar link de cadastro do profissional</summary><p>Monte os dados do profissional do grupo. Ele abre o link, cria a senha dele e o PIN + selfie da carteira. O link expira e só pode ser usado uma vez.</p><label>Nome do profissional</label><input id="vc-conv-nome" autocomplete="off" placeholder="Ex.: Charles Augusto"><label>Profissão</label><select id="vc-conv-cat">'+CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select><label>Bairro</label><input id="vc-conv-bairro" list="vc-conv-bairros" placeholder="Ex.: Primavera"><datalist id="vc-conv-bairros">'+Object.keys(BAIRROS).map(function(b){return '<option value="'+esc(b)+'">'}).join('')+'</datalist><label>Cidade</label><input id="vc-conv-cidade" value="Teresina"><label>Disponibilidade</label><select id="vc-conv-disp"><option>Segunda a sexta</option><option>Segunda a sábado</option><option>Todos os dias</option><option>Só fins de semana</option><option>Urgência / emergência</option></select><label>WhatsApp do profissional</label><input id="vc-conv-tel" inputmode="tel" placeholder="86 99999-9999"><label>E-mail dele (se tiver; se não, o site cria um login)</label><input id="vc-conv-email" type="email" placeholder="Opcional"><label>Validade do link</label><select id="vc-conv-validade"><option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="15">15 dias</option></select><button type="button" id="vc-conv-gerar" style="width:100%;min-height:64px;font-size:19px;font-weight:900">🔗 GERAR LINK</button><p id="vc-conv-msg" aria-live="polite"></p><div id="vc-conv-resultado"></div><div id="vc-conv-lista"></div></details>'}
-function vcLigaConviteProAdmin(){var btn=$('vc-conv-gerar');if(!btn)return;function lista(){var box=$('vc-conv-lista');if(!box)return;db.ref('convitesProfissionais').orderByChild('criadoEm').limitToLast(10).once('value').then(function(sn){var itens=[];sn.forEach(function(ch){var v=ch.val()||{};v.id=ch.key;itens.push(v)});itens.reverse();box.innerHTML=itens.length?'<h4>Links gerados</h4>'+itens.map(function(v){var st=v.revogado?'⛔ revogado':(v.usado?'✅ usado':(Date.now()>v.expiraEm?'⌛ expirado':'🟢 aguardando'));return '<p><b>'+esc((v.dados||{}).nome||'Profissional')+'</b> • '+esc((v.dados||{}).categoria||'')+' • '+st+(v.usado||v.revogado?'':' <button type="button" class="vc-sec" data-conv-revogar="'+esc(v.id)+'">Revogar</button>')+'</p>'}).join(''):'';Array.prototype.forEach.call(box.querySelectorAll('[data-conv-revogar]'),function(b){b.onclick=function(){if(confirm('Revogar este link? Ele para de funcionar.'))db.ref('convitesProfissionais/'+b.getAttribute('data-conv-revogar')).update({revogado:true,revogadoEm:Date.now()}).then(lista)}})}).catch(function(){box.innerHTML='<p>⚠️ Para gerar/listar links com segurança, publique a regra de <b>convitesProfissionais</b> no Firebase (arquivo de regras entregue ao gerente).</p>'})}lista();
+function vcLigaConviteProAdmin(){var btn=$('vc-conv-gerar');if(!btn)return;function lista(){var box=$('vc-conv-lista');if(!box)return;db.ref('convitesProfissionais').orderByChild('criadoEm').limitToLast(10).once('value').then(function(sn){var itens=[];sn.forEach(function(ch){var v=ch.val()||{};v.id=ch.key;itens.push(v)});itens.reverse();box.innerHTML=itens.length?'<h4>Links gerados</h4>'+itens.map(function(v){var st=v.revogado?'⛔ revogado':(v.usado?'✅ usado':(Date.now()>v.expiraEm?'⌛ expirado':'🟢 aguardando'));return '<p><b>'+esc((v.dados||{}).nome||'Profissional')+'</b> • '+esc((v.dados||{}).categoria||'')+' • '+st+(v.usado||v.revogado?'':' <button type="button" class="vc-sec" data-conv-revogar="'+esc(v.id)+'">Revogar</button>')+'</p>'}).join(''):'';Array.prototype.forEach.call(box.querySelectorAll('[data-conv-revogar]'),function(b){b.onclick=async function(){if(await vcConfirm('Revogar este link? Ele para de funcionar.'))db.ref('convitesProfissionais/'+b.getAttribute('data-conv-revogar')).update({revogado:true,revogadoEm:Date.now()}).then(lista)}})}).catch(function(){box.innerHTML='<p>⚠️ Para gerar/listar links com segurança, publique a regra de <b>convitesProfissionais</b> no Firebase (arquivo de regras entregue ao gerente).</p>'})}lista();
  btn.onclick=function(){var dados=vcConviteLimparDados({nome:$('vc-conv-nome').value,categoria:$('vc-conv-cat').value,bairro:$('vc-conv-bairro').value,cidade:$('vc-conv-cidade').value,disponibilidade:$('vc-conv-disp').value,telefone:$('vc-conv-tel').value,email:$('vc-conv-email').value});var msg=$('vc-conv-msg'),res=$('vc-conv-resultado');
   if(!dados.nome||!dados.bairro){msg.textContent='Informe nome e bairro do profissional.';return}
   if(dados.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(dados.email)){msg.textContent='E-mail inválido. Corrija ou deixe em branco.';return}
@@ -8018,8 +8171,8 @@ function renderLinkVisita(){
      function ok(){b.textContent='✅ Código Pix copiado'}
      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok).catch(function(){try{document.execCommand('copy');ok()}catch(e){}});
      else{try{document.execCommand('copy');ok()}catch(e){}}};
-    $('vc-visita-ja-paguei').onclick=function(){
-     if(!confirm('Confirmar que você pagou '+vcMoeda(valor)+' da visita técnica no Pix do CNPJ 40.232.119/0001-04? O escritório confere o recebimento e libera a saída.'))return;
+    $('vc-visita-ja-paguei').onclick=async function(){
+     if(!await vcConfirm('Confirmar que você pagou '+vcMoeda(valor)+' da visita técnica no Pix do CNPJ 40.232.119/0001-04? O escritório confere o recebimento e libera a saída.'))return;
      var b=this;b.disabled=true;b.textContent='Registrando…';
      var agora=Date.now();
      vcVisitaGravaPedido(dados,{visitaStatus:'paga-liberada-conferencia',visitaFormaPagamento:'pix-cnpj',
@@ -8174,12 +8327,12 @@ function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML='<div class="v
    Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-rota-admin]'),function(b){b.onclick=function(){var id=b.getAttribute('data-rota-admin');db.ref('pedidos/'+id).once('value').then(function(s2){abrirRotaAdminLeitura(id,s2.val()||{},renderAdmin)})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-ok').split('|');if(!confirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito confirmado!','Saldo e bônus de R$ 0,30 por R$ 1,00 entraram na carteira do cliente. Lista atualizada.');else if(res.motivo==='confirmado')vcAdminAvisar('Crédito já estava confirmado','Saldo e bônus já tinham entrado na carteira do cliente. Lista atualizada.');else if(res.motivo==='recusado')vcAdminAvisar('Crédito já estava recusado','Nada entrou na carteira do cliente. Lista atualizada.','erro');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente. Avise o escritório.','erro');else vcAdminAvisar('Ainda não confirmou','O crédito continua pendente em conferência. Toque em Confirmar de novo.','erro');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✓ Confirmar';alert('Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-no').split('|');if(!confirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;b.textContent='Recusando…';vcRecusarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='recusado')vcAdminAvisar('Crédito já estava recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='confirmado')vcAdminAvisar('Crédito já estava confirmado','Saldo e bônus já tinham entrado na carteira do cliente. Lista atualizada.','erro');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente.','erro');else vcAdminAvisar('Ainda não recusou','O crédito continua pendente em conferência. Toque em Recusar de novo.','erro');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✕ Recusar';alert('Não consegui recusar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=async function(){var p=b.getAttribute('data-cred-ok').split('|');if(!await vcConfirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito confirmado!','Saldo e bônus de R$ 0,30 por R$ 1,00 entraram na carteira do cliente. Lista atualizada.');else if(res.motivo==='confirmado')vcAdminAvisar('Crédito já estava confirmado','Saldo e bônus já tinham entrado na carteira do cliente. Lista atualizada.');else if(res.motivo==='recusado')vcAdminAvisar('Crédito já estava recusado','Nada entrou na carteira do cliente. Lista atualizada.','erro');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente. Avise o escritório.','erro');else vcAdminAvisar('Ainda não confirmou','O crédito continua pendente em conferência. Toque em Confirmar de novo.','erro');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✓ Confirmar';alert('Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=async function(){var p=b.getAttribute('data-cred-no').split('|');if(!await vcConfirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;b.textContent='Recusando…';vcRecusarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='recusado')vcAdminAvisar('Crédito já estava recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='confirmado')vcAdminAvisar('Crédito já estava confirmado','Saldo e bônus já tinham entrado na carteira do cliente. Lista atualizada.','erro');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente.','erro');else vcAdminAvisar('Ainda não recusou','O crédito continua pendente em conferência. Toque em Recusar de novo.','erro');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✕ Recusar';alert('Não consegui recusar agora. Confira a conexão e tente de novo.')})}});
    vcLigaConfirmarEtapas(document,renderAdmin);
-   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-pix-ok]'),function(b){b.onclick=function(){if(!confirm('Confirmar que o Pix caiu na conta da empresa? O valor fica retido e a entrada libera ao profissional.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarPixEscrow(b.getAttribute('data-escrow-pix-ok')).then(function(e){alert(e&&e._jaConfirmado?'ℹ️ Este Pix já estava confirmado. Atualizando o painel.':'✅ Pix confirmado: valor retido com o administrador e entrada liberada ao profissional.');renderAdmin()}).catch(function(err){b.disabled=false;b.textContent='✓ Confirmar Pix recebido e reter';alert(err&&err.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-estornar]'),function(b){b.onclick=function(){if(!confirm('Estornar o valor retido ao cliente? Só faça se o serviço não vai acontecer.'))return;b.disabled=true;b.textContent='Estornando…';vcEstornarEscrow(b.getAttribute('data-escrow-estornar')).then(function(e){alert(e&&e._jaEstornado?'ℹ️ Este valor já estava estornado. Atualizando o painel.':(e&&e.origem==='saldo'?'↩️ Estorno feito: valor voltou para a carteira do cliente.':'↩️ Estorno registrado: o escritório devolve o Pix ao cliente.'));renderAdmin()}).catch(function(e){b.disabled=false;b.textContent='↩️ Estornar valor retido ao cliente';alert(e&&e.message==='ja-tem-etapa-liberada'?'Já existe etapa liberada; estorno precisa de conferência do escritório.':(e&&e.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui estornar agora. Confira a conexão e tente de novo.'))})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-saque-pago]'),function(b){b.onclick=function(){var x=saquesAdmin.filter(function(y){return y.id===b.getAttribute('data-saque-pago')})[0];if(!x)return;if(!confirm('Confirmar que o saque líquido de '+vcMoeda(x.valor)+' foi transferido ao profissional'+((Number(x.taxaManutencao)||0)?' (bruto '+vcMoeda(x.valorBruto)+' − taxa de manutenção '+vcMoeda(x.taxaManutencao)+' da empresa)':'')+'?'))return;b.disabled=true;vcPagarSaqueAdmin(x).then(renderAdmin).catch(function(){b.disabled=false;alert('Não consegui marcar o saque agora.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-pix-ok]'),function(b){b.onclick=async function(){if(!await vcConfirm('Confirmar que o Pix caiu na conta da empresa? O valor fica retido e a entrada libera ao profissional.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarPixEscrow(b.getAttribute('data-escrow-pix-ok')).then(function(e){alert(e&&e._jaConfirmado?'ℹ️ Este Pix já estava confirmado. Atualizando o painel.':'✅ Pix confirmado: valor retido com o administrador e entrada liberada ao profissional.');renderAdmin()}).catch(function(err){b.disabled=false;b.textContent='✓ Confirmar Pix recebido e reter';alert(err&&err.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-estornar]'),function(b){b.onclick=async function(){if(!await vcConfirm('Estornar o valor retido ao cliente? Só faça se o serviço não vai acontecer.'))return;b.disabled=true;b.textContent='Estornando…';vcEstornarEscrow(b.getAttribute('data-escrow-estornar')).then(function(e){alert(e&&e._jaEstornado?'ℹ️ Este valor já estava estornado. Atualizando o painel.':(e&&e.origem==='saldo'?'↩️ Estorno feito: valor voltou para a carteira do cliente.':'↩️ Estorno registrado: o escritório devolve o Pix ao cliente.'));renderAdmin()}).catch(function(e){b.disabled=false;b.textContent='↩️ Estornar valor retido ao cliente';alert(e&&e.message==='ja-tem-etapa-liberada'?'Já existe etapa liberada; estorno precisa de conferência do escritório.':(e&&e.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui estornar agora. Confira a conexão e tente de novo.'))})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-saque-pago]'),function(b){b.onclick=async function(){var x=saquesAdmin.filter(function(y){return y.id===b.getAttribute('data-saque-pago')})[0];if(!x)return;if(!await vcConfirm('Confirmar que o saque líquido de '+vcMoeda(x.valor)+' foi transferido ao profissional'+((Number(x.taxaManutencao)||0)?' (bruto '+vcMoeda(x.valorBruto)+' − taxa de manutenção '+vcMoeda(x.taxaManutencao)+' da empresa)':'')+'?'))return;b.disabled=true;vcPagarSaqueAdmin(x).then(renderAdmin).catch(function(){b.disabled=false;alert('Não consegui marcar o saque agora.')})}});
    vcLigaExclusoes(document,renderAdmin);vcLigaNomeMapa(document);
   });
  }).catch(function(e){if(_seq!==vcAdminRenderSeq)return;var l=$('vc-list');if(l){l.innerHTML='<p>Não consegui carregar os dados agora.</p><button type="button" data-recarregar-carteira="1" style="width:100%;min-height:52px">🔄 Tentar de novo</button>';Array.prototype.forEach.call(l.querySelectorAll('[data-recarregar-carteira]'),function(b){b.onclick=function(){renderAdmin()}})}})}
@@ -9871,6 +10024,41 @@ window.vcSalvarEstadoCliente=salvar;
   new MutationObserver(function(){procurar()}).observe(document.body,{childList:true,subtree:true});
  }
  window.__vcRotaEndereco={atualizar:atualizarRotaEndereco,consulta:consultaEndereco,valor:valorVisita,perto:pertoDeTeresina};
+})();
+</script>
+<script id="vc-comprovante-pix-sempre-20261219">
+/* Comprovante apos confirmar o Pix (gerente 2026-12-19): toda confirmacao de
+   pagamento Pix (credito, servico retido, visita na conversa e visita pelo
+   link) gera o mesmo comprovante em cupom do site, na tela, com imprimir,
+   baixar imagem/PDF e compartilhar. Guarda o historico no aparelho para
+   reabrir depois; status continua aguardando conferencia do escritorio. */
+(function(){
+ var original=window.vcMostrarComprovantePix;
+ if(typeof original!=='function'||window.__vcComprovanteSempre)return;
+ window.__vcComprovanteSempre=true;
+ window.vcMostrarComprovantePix=function(dados){
+  var d=null;
+  try{d=(typeof vcComprovanteDados==='function')?vcComprovanteDados(dados):dados}catch(e){d=dados}
+  try{
+   var lista=[];
+   try{lista=JSON.parse(localStorage.getItem('vc-comprovantes-pix')||'[]')}catch(e){lista=[]}
+   if(!Array.isArray(lista))lista=[];
+   lista=lista.filter(function(x){return x&&!(x.codigo===d.codigo&&x.criadoEm===d.criadoEm)});
+   lista.unshift(d);lista=lista.slice(0,30);
+   localStorage.setItem('vc-comprovantes-pix',JSON.stringify(lista));
+   localStorage.setItem('vc-ultimo-comprovante-pix',JSON.stringify(d));
+  }catch(e){}
+  original(d);
+  setTimeout(function(){
+   var ov=document.getElementById('vc-comp-overlay');
+   if(!ov){original(d);ov=document.getElementById('vc-comp-overlay')}
+   if(ov){ov.scrollTop=0;var f=document.getElementById('vc-comp-fechar');if(f&&f.focus)f.focus()}
+  },60);
+ };
+ window.vcReabrirUltimoComprovantePix=function(){
+  try{var d=JSON.parse(localStorage.getItem('vc-ultimo-comprovante-pix')||'null');if(d){window.vcMostrarComprovantePix(d);return true}}catch(e){}
+  return false;
+ };
 })();
 </script>
 </body>
