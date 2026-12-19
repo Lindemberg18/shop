@@ -7248,7 +7248,7 @@ function vcLigaVisitaAdmin(){var cp=$('vc-visita-copiar');if(!cp)return;
 function vcVisitaRascunho(){try{return JSON.parse(sessionStorage.getItem('vc-visita-rascunho')||'{}')}catch(e){return{}}}
 function vcVisitaSalvarRascunho(d){try{sessionStorage.setItem('vc-visita-rascunho',JSON.stringify(d||{}))}catch(e){}}
 function vcVisitaColeta(){var g=function(id){var e=$(id);return e?String(e.value||'').trim():''};
- return {nome:g('vc-v-nome'),telefone:g('vc-v-tel'),email:g('vc-v-email'),categoria:g('vc-v-cat')||'Pedreiro',descricao:g('vc-v-desc'),rua:g('vc-v-rua'),numero:g('vc-v-num'),complemento:g('vc-v-comp'),bairro:g('vc-v-bairro'),cidade:g('vc-v-cidade')||'Teresina',data:g('vc-v-data'),hora:g('vc-v-hora')}}
+ return {nome:g('vc-v-nome'),telefone:g('vc-v-tel'),email:g('vc-v-email'),categoria:g('vc-v-cat')||'Pedreiro',descricao:g('vc-v-desc'),medida:g('vc-v-medida'),rua:g('vc-v-rua'),numero:g('vc-v-num'),complemento:g('vc-v-comp'),bairro:g('vc-v-bairro'),cidade:g('vc-v-cidade')||'Teresina',data:g('vc-v-data'),hora:g('vc-v-hora')}}
 function vcVisitaEnderecoTexto(d){return [d.rua+(d.numero?', '+d.numero:''),d.complemento,d.bairro,d.cidade].filter(Boolean).join(' — ')}
 function vcVisitaProDoBanco(v){
  var base=filialPorUid('filial-real-copagri')||{lat:-5.135,lng:-42.815,bairro:'Real Copagri'};
@@ -7345,7 +7345,7 @@ function vcVisitaPedidoDados(d,extra){
   lat:st.cli?st.cli.lat:null,lng:st.cli?st.cli.lng:null,fonte:st.cli?st.cli.fonte:'endereco',confirmado:true,confirmadoEm:agora};
  var ped={clienteUid:me.uid,clienteNome:d.nome||(myProfile&&myProfile.nome)||'Cliente',clienteTelefone:d.telefone||'',
   categoria:d.categoria,cidade:d.cidade,bairro:d.bairro,
-  descricao:'Visita técnica para orçamento — '+(d.descricao||d.categoria)+' (Bairro: '+d.bairro+')',
+  descricao:'Visita técnica para orçamento — '+(d.descricao||d.categoria)+(d.medida?' — medida aproximada: '+d.medida+' m²':'')+' (Bairro: '+d.bairro+')',fotoLocal:(function(){try{return sessionStorage.getItem('vc-visita-foto')||''}catch(e){return ''}})(),
   urgencia:'Normal',profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',profissionalFoto:'',
   categorias:['Mestre de obra'],filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obra',categorias:['Mestre de obra'],bairro:'Real Copagri',servicos:'Todas as áreas da construção e reforma',foto:'',lat:-5.135,lng:-42.815},
   clienteLat:st.cli&&st.cli.exato?st.cli.lat:null,clienteLng:st.cli&&st.cli.exato?st.cli.lng:null,
@@ -7379,35 +7379,54 @@ function vcVisitaGravaPedido(d,extra){
 function renderLinkVisita(){
  try{sessionStorage.setItem('vc-link-visita','1')}catch(e){}
  document.body.classList.add('vc-travado');var chat=$('vc-chat');if(chat)chat.style.display='flex';
- var r=vcVisitaRascunho();var d=Object.assign({nome:(myProfile&&myProfile.nome)||'',telefone:'',email:'',categoria:'Pedreiro',descricao:'',rua:'',numero:'',complemento:'',bairro:'',cidade:'Teresina',data:'',hora:''},r);
+ var r=vcVisitaRascunho();var d=Object.assign({nome:(myProfile&&myProfile.nome)||'',telefone:'',email:'',categoria:'Pedreiro',descricao:'',medida:'',rua:'',numero:'',complemento:'',bairro:'',cidade:'Teresina',data:'',hora:''},r);
  var hoje=new Date();var minData=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
  var inp='style="font-size:20px;min-height:60px;width:100%"',lab='style="font-size:19px;font-weight:800;display:block;margin-top:12px"';
- body.innerHTML='<h3 style="font-size:28px">🧭 Visita técnica para orçamento</h3>'+vcVisitaAudioHtml()
- +'<p style="font-size:19px;line-height:1.5">Preencha rapidinho, confirme onde é a obra e veja a <b>rota do Viana até você</b>. A visita custa <b>R$ 2,00 por km</b>, paga no Pix do CNPJ da empresa.</p>'
- +'<label '+lab+'>Seu nome</label><input id="vc-v-nome" '+inp+' autocomplete="name" value="'+esc(d.nome)+'">'
- +'<label '+lab+'>Seu WhatsApp</label><input id="vc-v-tel" '+inp+' inputmode="tel" autocomplete="tel" placeholder="86 99999-9999" value="'+esc(d.telefone)+'">'
- +'<label '+lab+'>O que você quer orçar?</label><select id="vc-v-cat" '+inp+'>'+CATS.map(function(c){return '<option'+(c===d.categoria?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select>'
- +'<input id="vc-v-desc" '+inp+' placeholder="Ex.: reformar banheiro, trocar telhado…" value="'+esc(d.descricao)+'">'
- +(me?'':'<label '+lab+'>Seu e-mail (se tiver; se não, o site cria um login pelo WhatsApp)</label><input id="vc-v-email" '+inp+' type="email" autocomplete="email" placeholder="Opcional" value="'+esc(d.email)+'">'
- +'<label '+lab+'>Crie uma senha sua</label><input id="vc-v-senha" '+inp+' type="password" autocomplete="new-password" placeholder="Pelo menos 6 letras ou números">'
+ body.innerHTML='<div class="vc-visita-tela">'
+ +'<div class="vc-visita-topo"><button type="button" class="vc-visita-voltar-topo" id="vc-v-voltar-topo" aria-label="Voltar">‹</button><div class="vc-visita-logo"><span class="vc-visita-logo-v">V</span><span>VIANA<small>CONSTRUÇÃO</small></span></div><div class="vc-visita-topo-dir"><b>Pedreiro em<br>Teresina/PI</b><span class="vc-visita-online">● Atendendo agora</span></div></div>'
+ +'<div class="vc-visita-faixa"><span>🪪 CNPJ<br><b>40.232.119/0001-04</b></span><span>🛡️ <b>Real Copagri</b></span><span>💬 WhatsApp<br><b>(86) 99496-9565</b></span></div>'
+ +'<div class="vc-visita-raquel"><span class="vc-visita-raquel-ava" aria-hidden="true">R</span><div class="vc-visita-balao"><p><b>Oi! Sou a Raquel da Viana.</b> 👋</p><p>Para agendar sua visita de orçamento, me manda:</p><ol><li>Seu nome,</li><li>Bairro em Teresina,</li><li>Foto do local,</li><li>Medida aproximada</li></ol><small>✓ Viana Construção • agora</small></div></div>'
+ +'<div class="vc-visita-cliente-balao" id="vc-v-balao-cliente">Quero orçamento para …</div>'
+ +'<div class="vc-visita-card"><div class="vc-visita-card-topo"><span class="vc-visita-card-ico">📋</span><div><h3>Dados para visita</h3><p>Preencha e envie para confirmar o agendamento</p></div><span class="vc-visita-selo">🏠 Visita R$ 2,00/km</span></div>'
+ +vcVisitaAudioHtml()
+ +'<p class="vc-visita-intro">Confirme onde é a obra e veja a <b>rota do Viana até você</b>. A visita custa <b>R$ 2,00 por km</b>, sem base fixa, paga no Pix do CNPJ da empresa.</p>'
+ +'<label '+lab+' for="vc-v-nome">Nome completo</label><input id="vc-v-nome" '+inp+' autocomplete="name" placeholder="Seu nome" value="'+esc(d.nome)+'">'
+ +'<label '+lab+' for="vc-v-tel">Seu WhatsApp</label><input id="vc-v-tel" '+inp+' inputmode="tel" autocomplete="tel" placeholder="86 99999-9999" value="'+esc(d.telefone)+'">'
+ +'<label '+lab+' for="vc-v-bairro">Bairro</label><input id="vc-v-bairro" '+inp+' list="vc-v-bairros" placeholder="Ex.: Centro, Fátima, Noivos…" value="'+esc(d.bairro)+'"><datalist id="vc-v-bairros">'+Object.keys(BAIRROS).map(function(b){return '<option value="'+esc(b)+'">'}).join('')+'</datalist>'
+ +'<label '+lab+' for="vc-v-medida">Medida em m²</label><div class="vc-visita-medida"><input id="vc-v-medida" '+inp+' inputmode="decimal" placeholder="Ex.: 17" value="'+esc(d.medida)+'"><span>m²</span></div>'
+ +'<span '+lab+'>📷 Foto do local</span><label class="vc-visita-foto" for="vc-v-foto"><span class="vc-visita-foto-ico">🖼️</span><span><b>Adicionar foto</b><small>JPG, PNG — comprimida aqui antes de salvar</small><small id="vc-v-foto-nome"></small></span><span class="vc-visita-anexar">📷 Anexar</span></label><input type="file" id="vc-v-foto" accept="image/*" style="display:none">'
+ +'<label '+lab+' for="vc-v-cat">🛠️ Tipo de serviço</label><select id="vc-v-cat" '+inp+'>'+CATS.map(function(c){return '<option'+(c===d.categoria?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select>'
+ +'<div class="vc-visita-chips"><button type="button" data-vchip="Alvenaria" data-vcat="Pedreiro">Alvenaria</button><button type="button" data-vchip="Piso" data-vcat="Azulejista">Piso</button><button type="button" data-vchip="Reboco" data-vcat="Pedreiro">Reboco</button><button type="button" data-vchip="Pintura" data-vcat="Pintor">Pintura</button></div>'
+ +'<label '+lab+' for="vc-v-desc">O que você quer orçar?</label><input id="vc-v-desc" '+inp+' placeholder="Ex.: reformar banheiro, trocar telhado…" value="'+esc(d.descricao)+'">'
+ +(me?'':'<label '+lab+' for="vc-v-email">Seu e-mail (se tiver; se não, o site cria um login pelo WhatsApp)</label><input id="vc-v-email" '+inp+' type="email" autocomplete="email" placeholder="Opcional" value="'+esc(d.email)+'">'
+ +'<label '+lab+' for="vc-v-senha">Crie uma senha sua</label><input id="vc-v-senha" '+inp+' type="password" autocomplete="new-password" placeholder="Pelo menos 6 letras ou números">'
  +'<button type="button" id="vc-v-entrar" class="vc-sec" style="width:100%;min-height:56px;font-size:18px;margin-top:8px">Já tenho conta — entrar com essa senha</button>')
  +'<h4 style="font-size:22px;margin:20px 0 4px">🏠 Onde é a obra?</h4>'
- +'<label '+lab+'>Rua</label><input id="vc-v-rua" '+inp+' autocomplete="street-address" value="'+esc(d.rua)+'">'
- +'<div class="vc-row"><div style="flex:1"><label '+lab+'>Número</label><input id="vc-v-num" '+inp+' value="'+esc(d.numero)+'"></div><div style="flex:1"><label '+lab+'>Complemento</label><input id="vc-v-comp" '+inp+' value="'+esc(d.complemento)+'"></div></div>'
- +'<label '+lab+'>Bairro</label><input id="vc-v-bairro" '+inp+' list="vc-v-bairros" value="'+esc(d.bairro)+'"><datalist id="vc-v-bairros">'+Object.keys(BAIRROS).map(function(b){return '<option value="'+esc(b)+'">'}).join('')+'</datalist>'
- +'<label '+lab+'>Cidade</label><input id="vc-v-cidade" '+inp+' value="'+esc(d.cidade)+'">'
+ +'<label '+lab+' for="vc-v-rua">Rua</label><input id="vc-v-rua" '+inp+' autocomplete="street-address" value="'+esc(d.rua)+'">'
+ +'<div class="vc-row"><div style="flex:1"><label '+lab+' for="vc-v-num">Número</label><input id="vc-v-num" '+inp+' value="'+esc(d.numero)+'"></div><div style="flex:1"><label '+lab+' for="vc-v-comp">Complemento</label><input id="vc-v-comp" '+inp+' value="'+esc(d.complemento)+'"></div></div>'
+ +'<label '+lab+' for="vc-v-cidade">Cidade</label><input id="vc-v-cidade" '+inp+' value="'+esc(d.cidade)+'">'
  +'<label style="display:flex;gap:10px;align-items:flex-start;font-size:18px;margin-top:14px"><input type="checkbox" id="vc-v-consent" style="width:28px;height:28px;flex:none"> <span>Autorizo a Viana Construção a usar este endereço'+(me?'':' e meu cadastro')+' para calcular a rota, agendar e fazer a visita do orçamento.</span></label>'
- +'<button type="button" id="vc-v-localizar" style="width:100%;min-height:72px;font-size:21px;font-weight:900;margin-top:12px">📍 CONFIRMAR ENDEREÇO NO MAPA</button>'
+ +'<button type="button" id="vc-v-localizar" class="vc-visita-cta">ENVIAR PARA VISITA DE ORÇAMENTO <span>›</span></button>'
+ +'<p class="vc-visita-cta-nota">Ao tocar, o site confirma o endereço no mapa e calcula a rota e o valor da visita (R$ 2,00/km). O Pix aparece logo abaixo, depois do dia e horário.</p>'
  +'<button type="button" id="vc-v-gps" class="vc-sec" style="width:100%;min-height:64px;font-size:19px;font-weight:900;margin-top:8px">📍 Usar minha localização agora (GPS)</button>'
  +'<p id="vc-v-gps-msg" aria-live="polite"></p>'
  +'<div id="vc-visita-map" style="height:380px;border-radius:16px;overflow:hidden;border:2px solid #0b2343;margin-top:10px;background:#dbe7f5"></div><p id="vc-visita-map-erro" aria-live="polite"></p>'
  +'<div id="vc-visita-resumo" style="background:#eef6ff;border:2px solid #0b2343;border-radius:16px;padding:14px;font-size:19px;line-height:1.5;margin-top:10px">Confirme o endereço para calcular a rota e o valor da visita.</div>'
  +'<h4 style="font-size:22px;margin:20px 0 4px">🗓️ Dia e horário da visita</h4>'
- +'<div class="vc-row"><div style="flex:1"><label '+lab+'>Dia</label><input id="vc-v-data" type="date" min="'+minData+'" '+inp+' value="'+esc(d.data)+'"></div><div style="flex:1"><label '+lab+'>Horário</label><input id="vc-v-hora" type="time" '+inp+' value="'+esc(d.hora)+'"></div></div>'
- +'<button type="button" id="vc-visita-pix-btn" disabled style="width:100%;min-height:76px;font-size:22px;font-weight:900;margin-top:14px">💠 GERAR PIX DA VISITA</button>'
+ +'<div class="vc-row"><div style="flex:1"><label '+lab+' for="vc-v-data">Dia</label><input id="vc-v-data" type="date" min="'+minData+'" '+inp+' value="'+esc(d.data)+'"></div><div style="flex:1"><label '+lab+' for="vc-v-hora">Horário</label><input id="vc-v-hora" type="time" '+inp+' value="'+esc(d.hora)+'"></div></div>'
+ +'<button type="button" id="vc-visita-pix-btn" disabled class="vc-visita-cta">💠 GERAR PIX DA VISITA</button>'
  +'<div id="vc-visita-pix"></div><p class="vc-err" id="vc-err" aria-live="polite"></p>'
- +'<p style="font-size:15px">Empresa PJ — CNPJ 40.232.119/0001-04 • www.vianaconstrucao.com.br • WhatsApp (86) 99496-9565</p>';
+ +'<button type="button" id="vc-v-voltar-orc" class="vc-visita-voltar">← Voltar ao meu orçamento</button>'
+ +'<p class="vc-visita-rodape">🛡️ Total fechado após medir e vistoriar o local.<br>Parcelamento em até <b>18 vezes</b>.</p>'
+ +'</div><div class="vc-visita-site">🌐 www.vianaconstrucao.com.br</div></div>';
  vcLigaVisitaAudio();vcVisitaMapa();vcVisitaOuvirAdmin();
+ function vcVisitaBalao(){var b=$('vc-v-balao-cliente');if(!b)return;var desc=($('vc-v-desc')||{}).value||'',med=($('vc-v-medida')||{}).value||'';desc=String(desc).trim();med=String(med).trim();b.textContent='Quero orçamento para '+(desc?desc.toLowerCase():'…')+(med?' '+med+' m²':'')}
+ ['vc-v-desc','vc-v-medida'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',vcVisitaBalao)});vcVisitaBalao();
+ Array.prototype.forEach.call(body.querySelectorAll('[data-vchip]'),function(ch){ch.onclick=function(){var nome=ch.getAttribute('data-vchip'),cat=ch.getAttribute('data-vcat');var sel=$('vc-v-cat');if(sel&&cat)sel.value=cat;var di=$('vc-v-desc');if(di&&!di.value.trim())di.value=nome;Array.prototype.forEach.call(body.querySelectorAll('[data-vchip]'),function(o){o.classList.toggle('ativa',o===ch)});vcVisitaBalao();if(di)di.dispatchEvent(new Event('change',{bubbles:true}))}});
+ var _vf=$('vc-v-foto');if(_vf)_vf.addEventListener('change',function(){var f=this.files&&this.files[0];var nm=$('vc-v-foto-nome');if(!f)return;if(nm)nm.textContent='Preparando '+f.name+'…';vcComprimeFoto(f,900,675,0.72,function(data,erro){if(erro||!data){if(nm)nm.textContent='⚠️ '+(erro||'Não consegui preparar a foto.');return}try{sessionStorage.setItem('vc-visita-foto',data)}catch(e){}if(nm)nm.textContent='✔ '+f.name+' — vai junto com o pedido da visita'});});
+ function vcVisitaVoltarOrc(){try{sessionStorage.removeItem('vc-link-visita')}catch(e){}var c=$('vc-chat');if(c)c.style.display='none';document.body.classList.remove('vc-travado');location.hash='caderno'}
+ var _vb=$('vc-v-voltar-orc');if(_vb)_vb.onclick=vcVisitaVoltarOrc;var _vt=$('vc-v-voltar-topo');if(_vt)_vt.onclick=vcVisitaVoltarOrc;
+
  function erro(t){var e=$('vc-err');if(e)e.textContent=t||''}
  function salva(){vcVisitaSalvarRascunho(vcVisitaColeta())}
  Array.prototype.forEach.call(body.querySelectorAll('input,select'),function(el){el.addEventListener('change',salva)});
@@ -8336,5 +8355,45 @@ body.screen-inicio .module .go span{color:#b58900;font-size:18px}
  }catch(e){}
 })();
 </script>
+<style id="vc-design-visita-imagem-20261219">
+.vc-visita-tela{max-width:760px;margin:0 auto;color:#12263f}
+.vc-visita-topo{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#071a33,#0a2540 60%,#123a63);color:#fff;border-radius:0 0 26px 26px;padding:16px 18px;border-bottom:3px solid #ffc107}
+.vc-visita-voltar-topo{background:transparent;border:0;color:#fff;font-size:34px;line-height:1;min-width:44px;min-height:52px;cursor:pointer}
+.vc-visita-logo{display:flex;align-items:center;gap:10px;color:#f3c969;font-family:Georgia,'Times New Roman',serif;line-height:.95}
+.vc-visita-logo-v{font-size:44px;font-weight:700}
+.vc-visita-logo span{font-size:27px;letter-spacing:.08em}
+.vc-visita-logo small{display:block;font-size:10.5px;letter-spacing:.4em;margin-top:4px}
+.vc-visita-topo-dir{margin-left:auto;text-align:right;font-size:16px;line-height:1.25}
+.vc-visita-online{display:inline-block;margin-top:7px;background:#1faa55;color:#fff;font-weight:800;font-size:13.5px;padding:6px 12px;border-radius:999px}
+.vc-visita-faixa{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e3eaf3;border-radius:14px;padding:11px 14px;margin:12px 0;font-size:13.5px;line-height:1.35}
+.vc-visita-raquel{display:flex;gap:10px;align-items:flex-start;margin:14px 0 8px}
+.vc-visita-raquel-ava{flex:none;width:52px;height:52px;border-radius:50%;background:#0a2540;color:#ffc107;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;border:2px solid #ffc107}
+.vc-visita-balao{background:#fff;border:1px solid #e3eaf3;border-radius:6px 18px 18px 18px;padding:14px 16px;box-shadow:0 4px 16px rgba(10,37,64,.08);font-size:17px;line-height:1.45;max-width:92%}
+.vc-visita-balao p{margin:0 0 8px}.vc-visita-balao ol{margin:6px 0 8px;padding-left:24px}.vc-visita-balao small{color:#5b6b80}
+.vc-visita-cliente-balao{margin:10px 0 16px auto;width:fit-content;max-width:92%;background:#fff3b0;border:1px solid #f0d96a;border-radius:18px 6px 18px 18px;padding:12px 16px;font-size:17px;font-weight:700;color:#12263f}
+.vc-visita-card{background:#fff;border:1px solid #e3eaf3;border-radius:20px;padding:18px;box-shadow:0 8px 28px rgba(10,37,64,.10)}
+.vc-visita-card-topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vc-visita-card-ico{width:52px;height:52px;border-radius:14px;background:#0a2540;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.vc-visita-card-topo h3{margin:0;font-size:24px;color:#0a2540}
+.vc-visita-card-topo p{margin:2px 0 0;color:#5b6b80;font-size:14.5px}
+.vc-visita-selo{margin-left:auto;background:#fff3b0;color:#7a5b00;font-weight:800;font-size:13.5px;padding:8px 12px;border-radius:999px}
+.vc-visita-intro{font-size:17px;line-height:1.5}
+.vc-visita-card input,.vc-visita-card select{border:1.5px solid #cfdbe8;border-radius:14px;padding:0 14px;background:#fff;color:#12263f;box-sizing:border-box}
+.vc-visita-medida{position:relative}.vc-visita-medida span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:800;color:#5b6b80}
+.vc-visita-foto{display:flex;align-items:center;gap:14px;border:1.8px dashed #9db8d2;border-radius:16px;padding:16px;margin-top:8px;cursor:pointer;background:#f7fbff}
+.vc-visita-foto-ico{font-size:34px}.vc-visita-foto b{display:block;font-size:18px;color:#0a2540}
+.vc-visita-foto small{display:block;color:#5b6b80;margin-top:2px}
+.vc-visita-anexar{margin-left:auto;background:#eef3f9;border:1px solid #cfdbe8;border-radius:12px;padding:11px 14px;font-weight:800;color:#0a2540;white-space:nowrap}
+.vc-visita-chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.vc-visita-chips button{min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #cfdbe8;background:#fff;color:#0a2540;font-weight:800;font-size:16px;cursor:pointer}
+.vc-visita-chips button.ativa{background:#0a2540;color:#fff;border-color:#0a2540}
+.vc-visita-cta{width:100%;min-height:68px;margin-top:16px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd83d,#ffc107);color:#12263f;font-size:19px;font-weight:900;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 20px rgba(255,193,7,.35);padding:10px 14px}
+.vc-visita-cta:disabled{opacity:.55;box-shadow:none}
+.vc-visita-cta-nota{font-size:14.5px;color:#5b6b80;line-height:1.45;margin:8px 2px 0}
+.vc-visita-voltar{width:100%;min-height:58px;margin-top:14px;border:1.5px solid #cfdbe8;border-radius:16px;background:#fff;color:#0a2540;font-size:17px;font-weight:800;cursor:pointer}
+.vc-visita-rodape{text-align:center;color:#33475e;font-size:15px;line-height:1.55;margin:16px 0 4px}
+.vc-visita-site{background:#0a2540;color:#fff;border-radius:16px;padding:14px 18px;margin-top:14px;font-weight:700}
+@media(max-width:480px){.vc-visita-logo span{font-size:21px}.vc-visita-logo-v{font-size:34px}.vc-visita-topo-dir{font-size:13.5px}.vc-visita-faixa{font-size:11.5px;padding:10px}.vc-visita-card{padding:14px}.vc-visita-selo{margin-left:0}.vc-visita-cta{font-size:16.5px}}
+</style>
 </body>
 </html>
