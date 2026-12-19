@@ -10144,5 +10144,283 @@ window.vcSalvarEstadoCliente=salvar;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
 })();
 </script>
+<!-- Design chat imagem gerente 2026-12-19 19:43: topo da marca,
+     titulo do chat, acoes em grade, cartao do profissional, conversa,
+     rota/contrato, aviso 18x e campo de mensagem, com dados reais.
+     Mantem a correcao do video: mensagens rolam por dentro e o campo
+     de escrever fica fixo embaixo. -->
+<style id="vc-chat-imagem-20261219">
+#vc-chat .vc-box:has(#vc-wa-bar){background:#eef3f9;color:#0a2540}
+#vc-chat .vc-chat-marca{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:8px 14px;background:radial-gradient(circle at 88% 0,rgba(255,193,7,.20),transparent 34%),linear-gradient(120deg,#061a33,#0a2540 62%,#0d3158);color:#fff;overflow:hidden;position:relative}
+#vc-chat .vc-chat-marca:after{content:"";position:absolute;right:-70px;bottom:-72px;width:230px;height:120px;border:2px solid rgba(212,175,55,.55);border-radius:50%;transform:rotate(-12deg)}
+#vc-chat .vc-chat-marca-logo{display:flex;align-items:center;gap:10px;min-width:0;position:relative;z-index:1}
+#vc-chat .vc-chat-marca-logo img{width:52px;height:52px;object-fit:cover;border-radius:12px;flex:none}
+#vc-chat .vc-chat-marca-v{width:48px;height:48px;display:grid;place-items:center;border:2px solid #d4af37;border-radius:12px;color:#f2c94c;font-size:30px;font-weight:900;font-family:Georgia,serif;flex:none}
+#vc-chat .vc-chat-marca-nome{line-height:1.02;min-width:0}
+#vc-chat .vc-chat-marca-nome b{display:block;color:#e8c766;font-family:Georgia,serif;font-size:25px;letter-spacing:2.5px;font-weight:700;white-space:nowrap}
+#vc-chat .vc-chat-marca-nome span{display:block;color:#fff;font-size:11px;letter-spacing:4.5px;font-weight:700;white-space:nowrap}
+#vc-chat .vc-chat-marca-nome small{display:block;margin-top:3px;color:#dbe7f5;font-size:11.5px;font-style:italic;white-space:nowrap}
+#vc-chat .vc-chat-atendendo{position:relative;z-index:1;flex:none;background:linear-gradient(180deg,#20c95d,#07983d);color:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.22);white-space:nowrap}
+#vc-chat .vc-box:has(#vc-wa-bar)>.vc-row{flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px 7px;background:#f7fafd;border-bottom:1px solid #e1eaf4}
+#vc-chat .vc-chat-titulo-ico{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;background:#0a2540;color:#fff;font-size:22px}
+#vc-chat .vc-chat-titulo{min-width:0;flex:1}
+#vc-chat .vc-box:has(#vc-wa-bar)>.vc-row h2{font-size:21px;line-height:1.15;margin:0;color:#0a2540;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vc-chat .vc-chat-titulo small{display:block;margin-top:2px;color:#5b6b82;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vc-chat .vc-box:has(#vc-wa-bar)>.vc-row #vc-close{flex:none;min-height:42px;padding:0 15px;border:1.5px solid #d7e3ef;border-radius:12px;background:#fff;color:#0a2540;font-size:15px;font-weight:900}
+#vc-chat .vc-chat-audio-topo{flex:none;width:42px;height:42px;min-height:42px!important;padding:0!important;border-radius:50%!important;background:#fff3cd!important;color:#0a2540!important;border:1.5px solid #f0d48a!important;font-size:18px!important}
+#vc-chat #vc-body:has(#vc-wa-bar){padding:8px 10px 0;gap:7px;background:#eef3f9}
+#vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes{display:grid;grid-template-columns:1fr 1fr;gap:7px;overflow:visible;margin:0;padding:0}
+#vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes button{display:flex;align-items:center;gap:9px;width:100%;min-height:56px;padding:8px 12px;border-radius:15px;border:1.5px solid #d7e3ef;background:#fff;color:#0a2540;font-size:15.5px;line-height:1.18;font-weight:900;text-align:left;white-space:normal;box-shadow:0 3px 10px rgba(10,37,64,.06)}
+#vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes .vc-acao-ico{flex:none;font-size:23px;line-height:1}
+#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-combinado{background:linear-gradient(180deg,#ffd54d,#ffc107);border-color:#ffc107;color:#0a2540}
+#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-mapa{background:#0a2540;border-color:#0a2540;color:#fff}
+#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-cancelar-visita,#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-nova-visita{grid-column:1/-1;justify-content:center;min-height:44px!important;text-align:center}
+#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-cancelar-visita{background:#fff!important;color:#d32f2f!important;border:1.5px solid #ef9a9a!important}
+#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-nova-visita{background:#e8f7ee!important;color:#087f23!important;border:1.5px solid #8fd0a4!important}
+#vc-chat #vc-wa{background:transparent;border-radius:0;overflow:visible}
+#vc-chat #vc-wa-head{position:relative;flex:none;display:flex;align-items:center;gap:11px;padding:9px 12px;background:#fff;color:#0a2540;border:1px solid #e1eaf4;border-radius:17px;box-shadow:0 4px 14px rgba(10,37,64,.07)}
+#vc-chat #vc-wa-head .vc-mu-ava,#vc-chat #vc-wa-head img{width:50px;height:50px;flex:none;border-radius:50%}
+#vc-chat .vc-chat-pro-info{min-width:0;flex:1}
+#vc-chat #vc-wa-head b{display:inline;font-size:17px;line-height:1.2;color:#0a2540}
+#vc-chat .vc-chat-verificado{display:inline-grid;place-items:center;width:19px;height:19px;margin-left:5px;border-radius:50%;background:#2196f3;color:#fff;font-size:12px;font-weight:900;vertical-align:-3px}
+#vc-chat .vc-chat-pro-meta{display:block;margin-top:2px;color:#5b6b82;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vc-chat .vc-chat-pro-dir{flex:none;text-align:right}
+#vc-chat #vc-wa-status{display:block;color:#07983d;font-size:13px;font-weight:900;white-space:nowrap}
+#vc-chat #vc-wa-status.vc-off{color:#7a8798}
+#vc-chat #vc-status-chip{display:inline-block;margin:5px 0 0;padding:3px 8px;border-radius:999px;background:#e8f7ee;color:#087f23;font-size:11.5px;font-weight:900}
+#vc-chat #vc-status-chip.aguardando{background:#fff3cd;color:#7a5b00}
+#vc-chat #vc-wa .vc-detalhes{margin:2px 0 0;font-size:12px;text-align:right}
+#vc-chat #vc-wa .vc-detalhes summary{padding:2px 0;color:#5b6b82;font-weight:800}
+#vc-chat #vc-wa .vc-detalhes[open]{position:absolute;right:10px;top:calc(100% - 4px);z-index:6;width:min(240px,80vw);padding:9px 11px;background:#fff;border:1px solid #d7e3ef;border-radius:13px;box-shadow:0 10px 24px rgba(10,37,64,.18);text-align:left}
+#vc-chat #vc-aguardando-confirmacao,#vc-chat #vc-confirmado-banner{flex:none;margin:7px 0 0!important;padding:10px 12px!important;border-radius:16px!important;font-size:14.5px;line-height:1.42;box-shadow:0 3px 10px rgba(10,37,64,.06)}
+#vc-chat #vc-confirmado-banner{background:#dff5e5!important;border:1px solid #a9dcb7!important;color:#102a43}
+#vc-chat #vc-aguardando-confirmacao{background:#fff8db!important;border:1.5px solid #f0d48a!important;color:#102a43}
+#vc-chat #vc-aguardando-confirmacao p{font-size:14px!important;margin:5px 0!important}
+#vc-chat #vc-msgs{margin-top:7px;padding:9px 8px 11px;background:#f4f8fc;background-image:radial-gradient(rgba(10,37,64,.045) 1px,transparent 1px);background-size:14px 14px;border:1px solid #e1eaf4;border-radius:17px}
+#vc-chat #vc-msgs .vc-m{background:#fff;border-radius:14px;border-top-left-radius:4px;box-shadow:0 2px 7px rgba(10,37,64,.08);font-size:15px}
+#vc-chat #vc-msgs .vc-me{background:#dcf8c6;border-top-left-radius:14px;border-top-right-radius:4px}
+#vc-chat #vc-msgs .vc-sistema{background:#dff5e5!important;border:1px solid #a9dcb7!important;border-radius:14px!important;text-align:left!important}
+#vc-chat #vc-mapa-box{flex:none;margin:0;padding:9px 12px;background:#fff;border:1px solid #e1eaf4;border-radius:17px;box-shadow:0 4px 14px rgba(10,37,64,.07)}
+#vc-chat .vc-chat-rota-topo{display:flex;align-items:center;gap:10px}
+#vc-chat .vc-chat-rota-ico{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:#0a2540;color:#ffc107;font-size:21px}
+#vc-chat .vc-chat-rota-tit{min-width:0;flex:1}
+#vc-chat #vc-mapa-box .vc-chat-rota-tit b{display:block;font-size:16.5px;color:#0a2540;line-height:1.2}
+#vc-chat .vc-chat-rota-status{display:block;margin-top:2px;color:#e65100;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vc-chat .vc-chat-rota-status.ok{color:#087f23}
+#vc-chat .vc-chat-rota-agenda{flex:none;background:#fff3cd;color:#8a5a00;border-radius:10px;padding:6px 9px;font-size:13px;font-weight:900;white-space:nowrap}
+#vc-chat #vc-mapa-msg{margin:6px 0 0;font-size:12.5px;line-height:1.35;color:#5b6b82;max-height:2.7em;overflow:hidden}
+#vc-chat .vc-chat-rota-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#vc-chat #vc-mapa-box #vc-mapa-abrir,#vc-chat #vc-chat-contrato-btn{width:100%;min-height:46px!important;margin:0;padding:7px 9px;border-radius:13px;font-size:14.5px!important;font-weight:900;line-height:1.2}
+#vc-chat #vc-mapa-box #vc-mapa-abrir{background:#0a2540;color:#fff;border:0}
+#vc-chat #vc-chat-contrato-btn{background:#fff;color:#0a2540;border:1.5px solid #d7e3ef}
+#vc-chat #vc-mapa-box>details.vc-card{margin:8px 0 0;padding:9px 11px;border:1px solid #e1eaf4;border-radius:13px;max-height:30dvh;overflow-y:auto;background:#f7fafd}
+#vc-chat #vc-mapa-box>details.vc-card>summary{display:none}
+#vc-chat .vc-chat-nota18{flex:none;display:flex;gap:8px;align-items:center;padding:7px 10px;background:#fff6d8;border:1px solid #f0df9e;border-radius:11px;color:#263746;font-size:12.5px;line-height:1.3}
+#vc-chat .vc-chat-nota18 b{color:#0a2540}
+#vc-chat #vc-wa-bar{gap:8px;align-items:center;padding:7px 0 calc(7px + env(safe-area-inset-bottom,0px));background:#eef3f9;border-top:0}
+#vc-chat .vc-chat-campo{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px;background:#fff;border:1.5px solid #d7e3ef;border-radius:999px;padding:3px 6px 3px 4px;box-shadow:0 3px 10px rgba(10,37,64,.06)}
+#vc-chat #vc-wa-bar textarea{flex:1 1 auto;min-width:0;border:0;border-radius:999px;padding:10px 8px 10px 13px;font-size:16px;background:transparent}
+#vc-chat #vc-wa-bar .vc-chat-campo button{width:38px;height:38px;min-height:38px;background:transparent;color:#0a2540;font-size:19px}
+#vc-chat #vc-wa-bar #vc-send{width:52px;height:52px;min-height:52px;background:#12b76a;color:#fff;font-size:22px;box-shadow:0 5px 14px rgba(18,183,106,.35)}
+#vc-chat #vc-wa-bar #vc-minhas-fotos{width:auto;height:38px;min-height:38px;border-radius:999px;padding:0 10px;background:#fff3cd;color:#0a2540;font-size:12.5px}
+@media(max-width:420px){
+ #vc-chat .vc-chat-marca{min-height:66px;padding:7px 10px}
+ #vc-chat .vc-chat-marca-logo img,#vc-chat .vc-chat-marca-v{width:44px;height:44px}
+ #vc-chat .vc-chat-marca-nome b{font-size:21px;letter-spacing:1.8px}
+ #vc-chat .vc-chat-marca-nome span{font-size:9.5px;letter-spacing:3.4px}
+ #vc-chat .vc-chat-atendendo{font-size:11.5px;padding:7px 9px}
+ #vc-chat .vc-chat-titulo-ico{width:40px;height:40px;font-size:19px}
+ #vc-chat .vc-box:has(#vc-wa-bar)>.vc-row h2{font-size:18.5px}
+ #vc-chat .vc-chat-titulo small{font-size:11.5px}
+ #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes button{min-height:52px;font-size:14px;padding:7px 9px;gap:7px}
+ #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes .vc-acao-ico{font-size:20px}
+ #vc-chat #vc-wa-head .vc-mu-ava,#vc-chat #vc-wa-head img{width:44px;height:44px}
+ #vc-chat #vc-wa-head b{font-size:15.5px}
+ #vc-chat #vc-wa-status{font-size:12px}
+ #vc-chat .vc-chat-rota-agenda{font-size:12px;padding:5px 7px}
+ #vc-chat #vc-wa-bar .vc-chat-campo button{width:34px;height:34px;min-height:34px;font-size:17px}
+ #vc-chat #vc-wa-bar #vc-send{width:48px;height:48px;min-height:48px}
+}
+@media(max-height:760px){
+ #vc-chat .vc-chat-marca{min-height:54px;padding:5px 12px}
+ #vc-chat .vc-chat-marca-logo img,#vc-chat .vc-chat-marca-v{width:40px;height:40px}
+ #vc-chat .vc-chat-marca-nome b{font-size:19px}
+ #vc-chat .vc-chat-marca-nome small{display:none}
+ #vc-chat .vc-box:has(#vc-wa-bar)>.vc-row{padding:6px 10px 5px}
+ #vc-chat .vc-chat-titulo-ico{width:36px;height:36px}
+ #vc-chat #vc-body:has(#vc-wa-bar){gap:5px;padding-top:6px}
+ #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes button{min-height:44px}
+ #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-cancelar-visita,#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-nova-visita{min-height:36px!important}
+ #vc-chat #vc-wa-head{padding:6px 10px}
+ #vc-chat #vc-wa-head .vc-mu-ava,#vc-chat #vc-wa-head img{width:40px;height:40px}
+ #vc-chat #vc-aguardando-confirmacao,#vc-chat #vc-confirmado-banner{padding:7px 10px!important;font-size:13.5px}
+ #vc-chat #vc-msgs{margin-top:5px}
+ #vc-chat #vc-mapa-box{padding:7px 10px}
+ #vc-chat .vc-chat-rota-ico{width:36px;height:36px}
+ #vc-chat #vc-mapa-msg{display:none}
+ #vc-chat .vc-chat-rota-acoes{margin-top:6px}
+ #vc-chat #vc-mapa-box #vc-mapa-abrir,#vc-chat #vc-chat-contrato-btn{min-height:40px!important}
+ #vc-chat .vc-chat-nota18{padding:5px 8px;font-size:11.5px}
+}
+</style>
+<script id="vc-chat-imagem-js-20261219">
+(function(){
+ var mexendo=false;
+ function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
+ function escHtml(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+ function pedAtual(){var c=window.__vcConversaAtual;return c&&c.ped?c.ped:null}
+ function agendaCurta(ped){
+  if(!ped)return '';
+  if(ped.visitaAgendamentoData&&ped.visitaAgendamentoHora){var d=String(ped.visitaAgendamentoData).split('-');if(d.length===3)return d[2]+'/'+d[1]+' • '+ped.visitaAgendamentoHora}
+  var t=ped.visitaAgendamentoTexto||'';var m=String(t).match(/(\d{2})\/(\d{2})\/\d{4}\s*(?:às|as)?\s*(\d{2}:\d{2})/);return m?m[1]+'/'+m[2]+' • '+m[3]:'';
+ }
+ function limparForaDaConversa(box){
+  var marca=box.querySelector('.vc-chat-marca');if(marca)marca.remove();
+  var row=box.querySelector('.vc-row');if(!row)return;
+  var audio=row.querySelector('.vc-chat-audio-topo');if(audio)audio.remove();
+  var audioEl=row.querySelector('.vc-chat-audio-el');if(audioEl)audioEl.remove();
+  var ico=row.querySelector('.vc-chat-titulo-ico');if(ico)ico.remove();
+  var wrap=row.querySelector('.vc-chat-titulo'),h2=row.querySelector('h2'),close=document.getElementById('vc-close');
+  if(wrap&&h2){row.insertBefore(h2,close||null);wrap.remove()}
+ }
+ function arruma(){
+  if(mexendo)return;
+  var body=document.getElementById('vc-body');if(!body)return;
+  var box=body.closest?body.closest('.vc-box'):null;if(!box)return;
+  var wa=document.getElementById('vc-wa'),bar=document.getElementById('vc-wa-bar'),acoes=body.querySelector('.vc-conv-acoes');
+  if(!wa||!bar||!acoes||!body.contains(wa)){limparForaDaConversa(box);return}
+  mexendo=true;
+  try{
+   var row=box.querySelector('.vc-row'),h2=row?row.querySelector('h2'):null,close=document.getElementById('vc-close');
+   if(row&&!box.querySelector('.vc-chat-marca')){
+    var marca=document.createElement('div');marca.className='vc-chat-marca';
+    marca.innerHTML='<div class="vc-chat-marca-logo">'+(window.VC_FLUXO_LOGO?'<img alt="Viana Construção" src="'+window.VC_FLUXO_LOGO+'">':'<span class="vc-chat-marca-v">V</span>')+'<span class="vc-chat-marca-nome"><b>VIANA</b><span>CONSTRUÇÃO</span><small>Pedreiro em Teresina/PI</small></span></div><span class="vc-chat-atendendo">● Atendendo agora</span>';
+    box.insertBefore(marca,row);
+   }
+   if(row&&h2&&!row.querySelector('.vc-chat-titulo')){
+    var ico=document.createElement('span');ico.className='vc-chat-titulo-ico';ico.textContent='💬';ico.setAttribute('aria-hidden','true');
+    var wrap=document.createElement('div');wrap.className='vc-chat-titulo';
+    row.insertBefore(ico,h2);row.insertBefore(wrap,h2);wrap.appendChild(h2);
+    var sub=document.createElement('small');sub.textContent='Atendimento rápido • Seg. a Sáb. 08h às 18h';wrap.appendChild(sub);
+   }
+   if(close&&txt(close).indexOf('Fechar')>=0&&txt(close)!=='× Fechar')close.textContent='× Fechar';
+   var audio=body.querySelector(':scope > button.vc-sec')||row.querySelector('.vc-chat-audio-topo');
+   if(audio&&row){var audioEl=audio.nextElementSibling&&audio.nextElementSibling.tagName==='AUDIO'?audio.nextElementSibling:row.querySelector('.vc-chat-audio-el');audio.classList.add('vc-chat-audio-topo');audio.setAttribute('aria-label','Ouvir orientação desta tela');audio.title='Ouvir orientação desta tela';audio.textContent=audioEl&&!audioEl.paused?'⏸':'🔊';row.insertBefore(audio,close||null);if(audioEl){audioEl.classList.add('vc-chat-audio-el');audioEl.style.display='none';row.insertBefore(audioEl,close||null)}}
+
+   var ordem=[['vc-conv-combinado','🤝','Fazer combinado'],['vc-conv-outro','⇄','Trocar profissional no mapa'],['vc-conv-mapa','📍',null],['vc-conv-sair','↪','Sair da conta'],['vc-conv-cancelar-visita','📅','Cancelar visita'],['vc-conv-nova-visita','📅','Pedir nova visita']];
+   ordem.forEach(function(item){
+    var b=document.getElementById(item[0]);if(!b)return;
+    acoes.appendChild(b);
+    var rotulo=item[2]||txt(b).replace(/^[^\p{L}]+/u,'');if(rotulo==='Ver rota até a casa do cliente')rotulo='Ver rota até o cliente';
+    if(b.getAttribute('data-vc-rotulo')!==rotulo){b.setAttribute('data-vc-rotulo',rotulo);b.innerHTML='<span class="vc-acao-ico" aria-hidden="true">'+item[1]+'</span><span>'+rotulo+'</span>'}
+   });
+   if(acoes.parentNode!==body||body.firstElementChild!==acoes)body.insertBefore(acoes,body.firstElementChild);
+   if(wa.parentNode!==body||acoes.nextElementSibling!==wa)body.insertBefore(wa,acoes.nextElementSibling);
+
+   var head=document.getElementById('vc-wa-head');
+   if(head){
+    var info=head.querySelector(':scope > div:not(.vc-chat-pro-dir)');
+    if(info&&!info.classList.contains('vc-chat-pro-info'))info.classList.add('vc-chat-pro-info');
+    var nome=head.querySelector('b');
+    if(nome){var nomeLimpo=txt(nome).replace(/^🗺️\s*/,'');if(txt(nome)!==nomeLimpo)nome.textContent=nomeLimpo;
+     if(!head.querySelector('.vc-chat-verificado')){var selo=document.createElement('span');selo.className='vc-chat-verificado';selo.textContent='✓';selo.title='Profissional aprovado';nome.after(selo)}}
+    if(info){Array.prototype.forEach.call(info.querySelectorAll(':scope > span'),function(sp){if(sp.id!=='vc-wa-status'&&sp.id!=='vc-digitando'&&sp.id!=='vc-status-chip')sp.classList.add('vc-chat-pro-meta')})}
+    var dir=head.querySelector('.vc-chat-pro-dir');
+    if(!dir){dir=document.createElement('div');dir.className='vc-chat-pro-dir';head.appendChild(dir)}
+    var status=document.getElementById('vc-wa-status');
+    if(status&&status.parentNode!==dir)dir.appendChild(status);
+    if(status){var st=txt(status).toLowerCase();var novo=st==='online'?'● Online agora':(st==='ocupado'?'● Ocupado':(st.indexOf('digitando')>=0?'✍️ digitando…':(st.indexOf('não está online')>=0||st.indexOf('nao esta online')>=0?'● Offline':txt(status))));
+     if(txt(status)!==novo)status.textContent=novo;
+     status.classList.toggle('vc-off',novo.indexOf('Offline')>=0)}
+    var chip=document.getElementById('vc-status-chip');
+    if(chip&&info&&chip.parentNode!==info)info.appendChild(chip);
+    var detalhes=wa.querySelector(':scope > .vc-detalhes');
+    if(detalhes&&detalhes.parentNode!==dir)dir.appendChild(detalhes);
+   }
+
+   var ped=pedAtual();
+   var banner=document.getElementById('vc-confirmado-banner');
+   if(banner&&ped){
+    var nomePro=(ped.filialEscolhida&&ped.filialEscolhida.nome)||ped.profissionalNome||'Viana Construção';
+    var paga=ped.visitaPaga===true||ped.visitaStatus==='paga'||ped.visitaStatus==='liberada';
+    var agenda=ped.visitaAgendamentoTexto||'';
+    var novoBanner='🛡️ <b>Serviço confirmado por '+escHtml(nomePro)+'.</b>'+(agenda?'<br>Visita técnica agendada para '+escHtml(agenda)+'.':'')+(paga?'<br>Visita paga — saída do profissional liberada.':'<br>Pague o Pix da visita para liberar a saída do profissional.');
+    if(banner.getAttribute('data-vc-banner')!==novoBanner){banner.setAttribute('data-vc-banner',novoBanner);banner.innerHTML=novoBanner}
+   }
+
+   var mapa=document.getElementById('vc-mapa-box');
+   if(mapa){
+    if(mapa.parentNode!==body||wa.nextElementSibling!==mapa)body.insertBefore(mapa,wa.nextElementSibling);
+    var titulo=mapa.querySelector(':scope > b');
+    var topo=mapa.querySelector('.vc-chat-rota-topo');
+    if(!topo){
+     topo=document.createElement('div');topo.className='vc-chat-rota-topo';
+     topo.innerHTML='<span class="vc-chat-rota-ico" aria-hidden="true">📍</span><span class="vc-chat-rota-tit"></span><span class="vc-chat-rota-agenda" style="display:none"></span>';
+     mapa.insertBefore(topo,mapa.firstChild);
+     if(titulo)topo.querySelector('.vc-chat-rota-tit').appendChild(titulo);
+     var statusRota=document.createElement('span');statusRota.className='vc-chat-rota-status';topo.querySelector('.vc-chat-rota-tit').appendChild(statusRota);
+    }
+    if(titulo&&txt(titulo)!=='Rota até a casa do cliente')titulo.textContent='Rota até a casa do cliente';
+    var chipAgenda=topo.querySelector('.vc-chat-rota-agenda'),agenda=agendaCurta(ped);
+    if(chipAgenda){chipAgenda.textContent=agenda?'◷ '+agenda:'';chipAgenda.style.display=agenda?'':'none'}
+    var statusRota=topo.querySelector('.vc-chat-rota-status');
+    if(statusRota){
+     var textoStatus='',ok=false;
+     if(ped&&(ped.status==='cancelado'||ped.visitaStatus==='cancelada'))textoStatus='● Visita cancelada';
+     else if(ped&&(ped.visitaPaga===true||ped.visitaStatus==='paga'||ped.visitaStatus==='liberada')){textoStatus='● Visita paga — saída liberada';ok=true}
+     else if(ped&&ped.status==='aceito')textoStatus=agenda?'● Aguardando pagamento da visita':'● Agende dia e horário e pague o Pix';
+     else if(ped)textoStatus='● Aguardando confirmação do profissional';
+     else {var chip2=document.getElementById('vc-status-chip');textoStatus=chip2&&txt(chip2).indexOf('Confirmado')>=0?'● Aguardando pagamento da visita':'● Aguardando confirmação do profissional'}
+     if(txt(statusRota)!==textoStatus)statusRota.textContent=textoStatus;
+     statusRota.classList.toggle('ok',ok);
+    }
+    var acoesRota=mapa.querySelector('.vc-chat-rota-acoes');
+    if(!acoesRota){acoesRota=document.createElement('div');acoesRota.className='vc-chat-rota-acoes';mapa.appendChild(acoesRota)}
+    var abrir=document.getElementById('vc-mapa-abrir');
+    if(abrir){if(abrir.parentNode!==acoesRota)acoesRota.appendChild(abrir);if(txt(abrir)!=='📍 Ver rota no mapa')abrir.textContent='📍 Ver rota no mapa'}
+    var contrato=body.querySelector(':scope > details.vc-card')||mapa.querySelector(':scope > details.vc-card');
+    var btnContrato=document.getElementById('vc-chat-contrato-btn');
+    if(!btnContrato){btnContrato=document.createElement('button');btnContrato.id='vc-chat-contrato-btn';btnContrato.type='button';btnContrato.textContent='📄 Contrato e medição'}
+    if(btnContrato.parentNode!==acoesRota)acoesRota.appendChild(btnContrato);
+    if(contrato){if(contrato.parentNode!==mapa)mapa.appendChild(contrato);
+     btnContrato.onclick=function(){contrato.open=!contrato.open}}
+   }
+
+   var preview=document.getElementById('vc-preview');
+   if(preview&&preview.parentNode!==body)body.appendChild(preview);
+   var nota=body.querySelector('.vc-chat-nota18');
+   if(!nota){nota=document.createElement('div');nota.className='vc-chat-nota18';nota.innerHTML='<span aria-hidden="true">ⓘ</span><span>Total fechado após medir e vistoriar o local. <b>Parcelamento em até 18 vezes.</b></span>'}
+   if(nota.parentNode!==body)body.appendChild(nota);
+   if(bar.parentNode!==body)body.appendChild(bar);
+   if(preview&&preview.nextElementSibling!==nota)body.insertBefore(preview,nota);
+   if(nota.nextElementSibling!==bar)body.insertBefore(nota,bar);
+
+   var campo=bar.querySelector('.vc-chat-campo');
+   if(!campo){campo=document.createElement('div');campo.className='vc-chat-campo';bar.insertBefore(campo,bar.firstChild)}
+   ['vc-text','vc-img','vc-ligar-voz','vc-ligar-video','vc-rec'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==campo)campo.appendChild(el)});
+   var fotos=document.getElementById('vc-minhas-fotos');
+   if(fotos&&fotos.parentNode!==bar)bar.insertBefore(fotos,campo);
+   var send=document.getElementById('vc-send');
+   if(send&&send.parentNode!==bar)bar.appendChild(send);
+   var texto=document.getElementById('vc-text');
+   if(texto&&texto.placeholder!=='Digite sua mensagem...')texto.placeholder='Digite sua mensagem...';
+   var img=document.getElementById('vc-img');if(img&&txt(img)!=='🖼️')img.textContent='🖼️';
+   var voz=document.getElementById('vc-ligar-voz');if(voz&&txt(voz)!=='📞')voz.textContent='📞';
+   var video=document.getElementById('vc-ligar-video');if(video&&txt(video)!=='🎥')video.textContent='🎥';
+   var rec=document.getElementById('vc-rec');if(rec&&txt(rec)!=='🎙️')rec.textContent='🎙️';
+   if(send&&txt(send)!=='➤')send.textContent='➤';
+  }catch(e){}
+  mexendo=false;
+ }
+ function liga(){
+  var body=document.getElementById('vc-body');if(!body)return;
+  var obs=new MutationObserver(function(){arruma()});
+  obs.observe(body,{childList:true,subtree:true,characterData:true});
+  arruma();
+  setInterval(arruma,1200);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
+})();
+</script>
 </body>
 </html>
