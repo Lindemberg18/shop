@@ -7993,5 +7993,84 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffc4
 #vc-chat-btn{display:none!important}
 @media(max-width:560px){.vc-entrada-botoes{grid-template-columns:1fr}.bottom button,.bottom a{font-size:10.5px}}
 </style>
+<style id="vc-zoom-automatico-20261219">
+/* Ajuste automatico de tela (gerente, video 19/12/2026): o site se encaixa
+   na largura real de cada navegador (Chrome, navegador interno do YouTube/
+   WhatsApp/Instagram, Safari), sem travar o zoom do dedo de quem precisa
+   ampliar. Causa do video: o navegador inflava a letra (text autosizing)
+   e os cartoes estouravam, com o preco quebrando "R$ 18,0 / 0". */
+html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+img,video,iframe,canvas,svg{max-width:100%}
+body{font-size:clamp(15px,4.3vw,17px)}
+main,.hero-in{width:min(100%,1180px);margin-inline:auto}
+h1,h2,h3,h4,p,button,a,label{overflow-wrap:break-word}
+/* Campo com 16px: o celular nao da zoom sozinho ao tocar para digitar */
+input,select,textarea{font-size:max(16px,1rem);max-width:100%}
+/* Cabecalho e entrada encaixam sem cortar */
+.topline{flex-wrap:wrap}
+.brand{font-size:clamp(19px,5.6vw,34px)!important}
+.hero-copy h1{font-size:clamp(24px,7vw,40px)!important}
+.status{font-size:clamp(10px,3vw,13px)!important}
+/* Banner Casa Modelo 70: titulo fluido e botoes no padrao oficial */
+#vc-calc-pacote-casa70{max-width:100%}
+#vc-calc-pacote-casa70 h3{font-size:clamp(20px,6vw,26px)!important;line-height:1.2}
+#vc-calc-pacote-casa70 .vc-row{display:flex;flex-wrap:wrap;gap:10px}
+#vc-calc-pacote-casa70 .vc-row button{flex:1 1 150px;min-height:54px;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:900;line-height:1.25;white-space:normal;cursor:pointer}
+#vc-calc-pacote-casa70 .vc-row button[data-casa-modelo-70]{background:#ffc107;color:#0a2540;border:0}
+#vc-calc-pacote-casa70 .vc-row button[data-screen]{background:#fff;color:#0a2540;border:2px solid #ffc107}
+/* Calculadora: preco nunca quebra no meio do numero */
+#calcCards .svc-top{grid-template-columns:minmax(0,1fr) minmax(88px,auto)!important}
+#calcCards .svc h4{font-size:clamp(15px,4.6vw,18px)!important;overflow-wrap:break-word}
+#calcCards .svc-price{min-width:88px;max-width:132px}
+#calcCards .svc-price strong{font-size:clamp(15px,4.8vw,20px)!important;white-space:nowrap!important;overflow-wrap:normal!important}
+#calcCards .svc-price small{font-size:11px}
+#calcCards .svc-controls{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}
+#calcCards .field label{font-size:10.5px}
+#calcCards .stepper{grid-template-columns:40px minmax(0,1fr) 40px!important}
+#calcCards .svc-sub strong{white-space:nowrap;font-size:clamp(16px,5vw,20px)}
+#calcCards .svc-card-actions,#calcCards .svc-share-actions{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important}
+#calcCards .svc-detail-btn,#calcCards .add-btn,#calcCards .svc-copy-link,#calcCards .svc-whatsapp-link{font-size:clamp(13px,3.9vw,15px);min-width:0}
+/* Menu unico inferior: 5 itens sempre dentro da tela */
+.bottom{width:min(680px,calc(100% - 16px))!important;max-width:calc(100vw - 16px)}
+.bottom a,.bottom button{min-width:0;flex:1 1 0;font-size:clamp(9px,2.8vw,10.5px)!important;overflow-wrap:break-word}
+.bottom a svg,.bottom button svg{width:20px;height:20px}
+/* Chat/conta em tela cheia encaixados na largura do aparelho */
+#vc-chat .vc-box{width:100%;max-width:min(560px,100vw)}
+/* Tela estreita ou letra grande do aparelho: empilha em vez de apertar */
+@media(max-width:380px){
+ main{padding-left:12px!important;padding-right:12px!important}
+ #calcCards .svc{padding:14px 12px 14px 15px}
+ #calcCards .svc-top{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ #calcCards .svc-price{justify-self:start;max-width:100%}
+ #calcCards .svc-controls{grid-template-columns:minmax(0,1fr)!important}
+ #calcCards .svc-card-actions,#calcCards .svc-share-actions{grid-template-columns:minmax(0,1fr)!important}
+ #vc-calc-pacote-casa70 .vc-row button{flex-basis:100%}
+ .hero-copy{padding:14px 12px!important}
+}
+@media(min-width:700px){.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<script>
+/* Le a largura real que cada navegador entrega (inclusive navegador
+   interno de aplicativo) e marca a tela; ao girar o celular ou mudar o
+   zoom, reajusta na hora, sem recarregar e sem perder o que foi digitado. */
+(function(){
+ function vcAjustaTela(){
+  try{
+   var w=(window.visualViewport&&window.visualViewport.width)||window.innerWidth||document.documentElement.clientWidth||0;
+   var r=document.documentElement;
+   r.classList.toggle('vc-tela-estreita',w>0&&w<=380);
+   r.classList.toggle('vc-tela-celular',w>380&&w<=700);
+   r.classList.toggle('vc-tela-grande',w>700);
+   r.style.setProperty('--vc-largura-tela',Math.round(w)+'px');
+  }catch(e){}
+ }
+ vcAjustaTela();
+ window.addEventListener('resize',vcAjustaTela,{passive:true});
+ window.addEventListener('orientationchange',function(){setTimeout(vcAjustaTela,120)},{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',vcAjustaTela,{passive:true});
+})();
+</script>
 </body>
 </html>
