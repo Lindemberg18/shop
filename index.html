@@ -1489,6 +1489,7 @@ body.screen-caderno main>.sec-head{display:none!important}
       <div class="nb-actions">
         <button class="btn" type="button" data-screen="calculadora">＋ Continuar fazendo orçamento</button>
         <button class="btn" id="sendBudgetProBtn" type="button">👷 Enviar orçamento para um profissional</button>
+        <p style="grid-column:1/-1;margin:0;line-height:1.5"><b>É fácil:</b> 1) toque no botão azul &nbsp;•&nbsp; 2) escolha o profissional no mapa &nbsp;•&nbsp; 3) confira o bairro e toque em <b>Enviar pedido</b>. O orçamento entra direto na conversa com o profissional.</p>
         <p id="sendBudgetProMsg" style="grid-column:1/-1;margin:0;font-weight:700;line-height:1.45"></p>
         <button class="btn" id="jpegBtn" type="button">🖼️ Gerar JPEG</button><button class="btn" id="printBtn" type="button">📄 Gerar PDF</button>
         <button class="btn" id="jpegShareBtn" type="button">Compartilhar JPEG</button>
@@ -2168,10 +2169,19 @@ function vcOrcamentoResumo(o){
 }
 function vcOrcamentoSeguindoHtml(){
  var o=vcOrcamentoGuardado();if(!o)return '';
- return '<div class="vc-orc-seguindo" id="vc-orc-seguindo"><b>📋 Seu orçamento está seguindo com você</b><br>'+esc(vcOrcamentoResumo(o))+'<br><small>Ao escolher o profissional e enviar o pedido, este orçamento entra na conversa para ele ver. Categoria sugerida: '+esc(o.categoria||'Pedreiro')+'.</small><br><button type="button" id="vc-orc-voltar-pedido" style="min-height:48px;margin-top:8px">✏️ Conferir ou mudar o orçamento</button> <button type="button" id="vc-orc-remover" style="min-height:48px;margin-top:8px">Não levar este orçamento</button></div>';
+ var admin=false,pro=false;
+ try{admin=(typeof isAdmin==='function'&&isAdmin());pro=(typeof myPro!=='undefined'&&!!myPro)}catch(e){}
+ var acoes='';
+ if(admin)acoes='<br><button type="button" id="vc-orc-enviar-perfil" style="width:100%;min-height:60px;margin-top:10px;font-size:17px;font-weight:900">📩 Enviar este orçamento para o meu perfil conectado</button><br><button type="button" id="vc-orc-trocar-cliente" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente para escolher no mapa</button><br><small>Você está no perfil do administrador (Antônio Viana). No botão amarelo, o orçamento chega neste perfil, na conversa. Para testar como cliente, use o segundo botão: o orçamento continua guardado.</small>';
+ else if(pro)acoes='<br><button type="button" id="vc-orc-trocar-cliente" style="width:100%;min-height:56px;margin-top:10px;font-weight:900">Sair e entrar como cliente para enviar</button><br><small>Você está como profissional. O pedido é feito pela conta do cliente; o orçamento continua guardado ao trocar de conta.</small>';
+ return '<div class="vc-orc-seguindo" id="vc-orc-seguindo"><b>📋 Seu orçamento está seguindo com você</b><br>'+esc(vcOrcamentoResumo(o))+'<br><small>Ao escolher o profissional e enviar o pedido, este orçamento entra na conversa para ele ver. Categoria sugerida: '+esc(o.categoria||'Pedreiro')+'.</small>'+acoes+'<br><button type="button" id="vc-orc-voltar-pedido" style="min-height:48px;margin-top:8px">✏️ Conferir ou mudar o orçamento</button> <button type="button" id="vc-orc-remover" style="min-height:48px;margin-top:8px">Não levar este orçamento</button></div>';
 }
 function vcLigaOrcamentoSeguindo(){
  var v=document.getElementById('vc-orc-voltar-pedido'),r=document.getElementById('vc-orc-remover');
+ var ep=document.getElementById('vc-orc-enviar-perfil');
+ if(ep)ep.onclick=function(){if(typeof vcEnviarOrcamentoPerfilConectado==='function')vcEnviarOrcamentoPerfilConectado(ep);else alert('Aguarde um instante o chat carregar e toque de novo. O orçamento continua guardado.')};
+ var tc=document.getElementById('vc-orc-trocar-cliente');
+ if(tc)tc.onclick=function(){if(typeof sairLimpo==='function'){if(confirm('Sair desta conta e entrar como cliente? O orçamento continua guardado e, ao entrar, o mapa abre na categoria dele.'))sairLimpo()}else alert('Use o botão Sair da conta e entre como cliente. O orçamento continua guardado.')}
  if(v)v.onclick=function(){var chat=document.getElementById('vc-chat');if(chat)chat.style.display='none';document.body.classList.remove('vc-travado');if(typeof show==='function')show('caderno');var el=document.getElementById('caderno');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
  if(r)r.onclick=function(){try{localStorage.removeItem('vc-orcamento-para-profissional')}catch(e){}var box=document.getElementById('vc-orc-seguindo');if(box)box.remove()};
 }
@@ -2183,18 +2193,27 @@ function vcAtualizarOrcamentoSeguindo(){
   else localStorage.removeItem('vc-orcamento-para-profissional');
  }catch(e){}
 }
+function vcAbrirChatOrcamento(){
+ var chat=document.getElementById('vc-chat');
+ document.body.classList.add('vc-travado');
+ if(chat)chat.style.display='flex';
+ try{if(location.hash!=='#chat')history.replaceState(null,'',location.pathname+location.search+'#chat')}catch(e){}
+ if(typeof render==='function'){render();return}
+ var b=document.getElementById('vc-body');
+ if(b&&!b.innerHTML)b.innerHTML='<h3>Chat Viana Construção</h3><p>Carregando… aguarde um instante. Seu orçamento já está guardado; se não abrir, toque em Fechar e no botão azul de novo.</p>';
+}
 function vcEnviarOrcamentoParaProfissional(){
  var o=vcOrcamentoSnapshot(),msg=document.getElementById('sendBudgetProMsg');
- if(!o){if(msg)msg.textContent='Adicione um serviço ao Seu Pedido antes de enviar o orçamento para um profissional.';return}
+ if(!o){if(msg)msg.textContent='Primeiro adicione um serviço ao Seu Pedido: na calculadora, informe a quantidade e toque em “Adicionar ao Seu Pedido”. Depois volte aqui e toque no botão azul.';var calc=document.getElementById('calculadora');if(calc)calc.scrollIntoView({behavior:'smooth',block:'start'});return}
  var c=o.cliente||{};
  if((c.nome||c.fone||c.local)&&!confirm('O orçamento leva para o profissional escolhido os dados preenchidos no Seu Pedido (nome, telefone e obra/bairro). Continuar?'))return;
  try{
   localStorage.setItem('vc-orcamento-para-profissional',JSON.stringify(o));
   localStorage.setItem('vc-intencao-visita',JSON.stringify({mapa:true,categoria:o.categoria||'Pedreiro',orcamento:true}));
  }catch(e){}
- if(msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Escolha o profissional; ele recebe este orçamento na conversa.';
- try{if(typeof me!=='undefined'&&me&&(typeof isAdmin==='function'&&isAdmin()||typeof myPro!=='undefined'&&myPro)&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está como administrador/profissional: saia e entre na conta do cliente para escolher o profissional e enviar.'}catch(e){}
- var cb=document.getElementById('vc-chat-btn');if(cb)cb.click();
+ if(msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Agora escolha o profissional no mapa; ele recebe este orçamento na conversa.';
+ try{if(typeof me!=='undefined'&&me&&typeof isAdmin==='function'&&isAdmin()&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está no perfil do administrador: na próxima tela, toque em “Enviar este orçamento para o meu perfil conectado” ou saia e entre como cliente.';else if(typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está como profissional: na próxima tela, saia e entre como cliente para escolher no mapa.'}catch(e){}
+ vcAbrirChatOrcamento();
 }
 function vcOrcamentoCardHtml(o,autor,hora){
  if(!o||!o.itens)return esc((o&&o.texto)||'Orçamento compartilhado');
@@ -2242,7 +2261,7 @@ function renderCart(keepQtyId){
   document.getElementById('stickyTotal').textContent=fmt(total);
   document.getElementById('stickyLabel').textContent='Seu Pedido · '+lines.length+(lines.length===1?' item':' itens');
   document.getElementById('nbSticky').classList.toggle('show', total>0);document.body.classList.toggle('vc-com-caderno', total>0);
-  vcAtualizarOrcamentoSeguindo();var _sb=document.getElementById('sendBudgetProBtn');if(_sb){_sb.disabled=!lines.length;_sb.textContent=lines.length?('👷 Enviar orçamento para um profissional • '+fmt(total)):'👷 Enviar orçamento para um profissional'}var _sm=document.getElementById('sendBudgetProMsg');if(_sm&&lines.length&&vcOrcamentoGuardado())_sm.textContent='✓ Orçamento seguindo com você: '+vcOrcamentoResumo(vcOrcamentoGuardado())+'. Toque no botão azul para escolher o profissional.';
+  vcAtualizarOrcamentoSeguindo();var _sb=document.getElementById('sendBudgetProBtn');if(_sb){_sb.disabled=false;_sb.textContent=lines.length?('👷 Enviar orçamento para um profissional • '+fmt(total)):'👷 Enviar orçamento para um profissional'}var _sm=document.getElementById('sendBudgetProMsg');if(_sm){if(lines.length&&vcOrcamentoGuardado())_sm.textContent='✓ Orçamento seguindo com você: '+vcOrcamentoResumo(vcOrcamentoGuardado())+'. Toque no botão azul para escolher o profissional.';else if(!lines.length)_sm.textContent=''}
   document.getElementById('budgetText').value=lines.length?budgetText():'';
   document.getElementById('waSendBtn').href='https://wa.me/'+COMPANY.wa+'?text='+encodeURIComponent(lines.length?budgetText():'Olá, quero um orçamento com a Viana Construção.');var bw=document.getElementById('bottomWaBtn');if(bw)bw.href=document.getElementById('waSendBtn').href;
   buildPrintSheet();
@@ -3417,7 +3436,7 @@ function vcEfetivoPublico(d){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',abre);else abre();
 })();
 if(vcConviteDaUrl()||vcEhRotaCadastroProfissionais()){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex'}
-$('vc-chat-btn').onclick=function(){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';if(!(currentPedido&&$('vc-wa')))render()};
+$('vc-chat-btn').onclick=function(){document.body.classList.add('vc-travado');$('vc-chat').style.display='flex';var _temOrc=false;try{_temOrc=!!localStorage.getItem('vc-intencao-visita')}catch(e){}if(_temOrc||!(currentPedido&&$('vc-wa')))render()};
 $('vc-close').onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#vc-chat audio'),function(a){a.pause()});if(vcEhRotaCadastroProfissionais()&&location.pathname.replace(/\/+$/,'')==='/cadastro_de_profissionais'){location.href='/';return}if(vcEhRotaProfissionaisDisponiveis()){$('vc-chat').style.display='none';render();return}$('vc-chat').style.display='none';document.body.classList.remove('vc-travado')};
 auth.onAuthStateChanged(function(u){if(u&&me&&u.uid===me.uid&&currentPedido&&$('vc-wa'))return;var seq=++vcAuthSeq;authReady=true;me=u;myProfile=null;myPro=null;stopPresence();if(u){vcSaindo=false;vcEntrando=false;reabrirSeIntencao();limparIntencao()}if(!u){currentPedido=null;vcEntrando=false;if(vcSaindo)return;render();return}
  db.ref('usuarios/'+u.uid).once('value').then(function(s){if(seq!==vcAuthSeq||!me||me.uid!==u.uid)return null;myProfile=s.val();return db.ref('profissionais/'+u.uid).once('value')}).then(function(s){if(!s||seq!==vcAuthSeq||!me||me.uid!==u.uid)return;myPro=s.val();if(myPro&&myPro.aprovado)startPresence();render()}).catch(function(){if(seq===vcAuthSeq&&me&&me.uid===u.uid)render()})});
@@ -4741,15 +4760,19 @@ function buscar(tentativa){tentativa=tentativa||0;var catEl=$('vc-cat'),cidEl=$(
  })}
 
 function vcMapaPedir(el,f,cat,cidade,bairro){
- if(el&&el._todos&&!me){
+ if(!me){
   try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:f.uid||'',nome:f.nome,categoria:(cat&&cat!=='Todas'?cat:f.categoria),categorias:f.categorias||[f.categoria],bairro:f.bairro||'',cidade:cidade||f.cidade||'Teresina',lat:f.lat,lng:f.lng,filial:!!f.filial,universal:!!f.universal,servicos:f.servicos||'',foto:(typeof vcFotoDe==='function'?vcFotoDe(f):(f.foto||'')),gpsBase:!!f.gpsBase,localAproximado:f.localAproximado!==false,presenca:!!f.presenca,ultimoVisto:f.ultimoVisto||null,statusManual:f.statusManual||'',quando:Date.now()}))}catch(e){}
   vcMapaEntrarExplicito(false);
   return;
  }
- if(el&&el._todos&&me&&(isAdmin()||myPro)){
-  var card2=el.querySelector('#vc-mu-card');
-  var aviso=el.querySelector('#vc-mf-aviso');
-  if(aviso)aviso.innerHTML='<div class="vc-pd-aviso">Você está logado como <b>'+(isAdmin()?'administrador':'profissional')+'</b>, então esta tela está em conferência. O pedido de orçamento é feito pela conta do cliente.</div>';
+ if(me&&(isAdmin()||myPro)){
+  var card2=el?el.querySelector('#vc-mu-card'):null;
+  var aviso=el?el.querySelector('#vc-mf-aviso'):null;
+  var _temOrc=(typeof vcOrcamentoGuardado==='function'&&vcOrcamentoGuardado());
+  if(aviso){aviso.innerHTML='<div class="vc-pd-aviso">Você está logado como <b>'+(isAdmin()?'administrador':'profissional')+'</b>, então esta tela está em conferência. O pedido de orçamento é feito pela conta do cliente.'+(_temOrc&&isAdmin()?'<br><button type="button" id="vc-mf-orc-perfil" style="width:100%;min-height:56px;margin-top:10px;font-weight:900">📩 Enviar o orçamento para o meu perfil conectado</button>':'')+'<br><button type="button" id="vc-mf-trocar-cliente" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente</button></div>';
+   var _bp=aviso.querySelector('#vc-mf-orc-perfil');if(_bp)_bp.onclick=function(){vcEnviarOrcamentoPerfilConectado(_bp)};
+   var _bt=aviso.querySelector('#vc-mf-trocar-cliente');if(_bt)_bt.onclick=function(){if(confirm('Sair desta conta e entrar como cliente? O orçamento continua guardado.')){if(el)el.style.display='none';sairLimpo()}};
+   aviso.scrollIntoView({behavior:'smooth',block:'start'});}
   if(card2){card2.classList.remove('recolhida');card2.classList.add('expandido');card2.scrollTop=0}
   return;
  }
@@ -4770,6 +4793,27 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   document.body.classList.add('vc-travado');var chat=$('vc-chat');if(chat)chat.style.display='flex';
   criarPedido(o,o.categoria,o.cidade||'Teresina','');
   return true;
+ }
+ function vcEnviarOrcamentoPerfilConectado(btn){
+  if(!me||!isAdmin()){alert('Este envio direto é só no perfil do administrador conectado. Entre como cliente para escolher o profissional no mapa.');return}
+  var o=(typeof vcOrcamentoGuardado==='function'?vcOrcamentoGuardado():null)||(typeof vcOrcamentoSnapshot==='function'?vcOrcamentoSnapshot():null);
+  if(!o||!o.itens||!o.itens.length){alert('Monte o orçamento no Seu Pedido e toque no botão azul de novo.');return}
+  var bairro=(o.cliente&&o.cliente.local&&o.cliente.local.length<=80)?o.cliente.local:'';
+  if(!bairro){bairro=(prompt('Bairro da obra para o orçamento chegar no seu perfil:','Real Copagri')||'').trim();if(!bairro)return}
+  if(btn){btn.disabled=true;btn.textContent='Enviando para seu perfil…'}
+  var agora=Date.now(),id=db.ref('pedidos').push().key,cat=o.categoria||'Pedreiro';
+  var nomeCli=(o.cliente&&o.cliente.nome)||(myProfile&&myProfile.nome)||'Cliente';
+  var texto='Orçamento do site: '+o.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(o.total)+' mão de obra. (Bairro: '+bairro+'; Urgência: Normal)';
+  var ped={clienteUid:me.uid,clienteNome:nomeCli,categoria:cat,cidade:'Teresina',bairro:bairro,descricao:texto,urgencia:'Normal',resumoCaderno:'Orçamento compartilhado: '+vcOrcamentoResumo(o),orcamentoCliente:o,orcamentoCompartilhadoEm:agora,profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',categorias:[cat],viaFilial:true,filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:cat,categorias:[cat,'Mestre de obra'],bairro:'Real Copagri'},status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agora,confirmacaoAutomaticaEm:agora+20000,visitaStatus:'aguardando-confirmacao',criadoEm:agora,ultimaMensagemEm:agora,ultimaMensagemTexto:texto,ultimaMensagemAutor:nomeCli,ultimaAtividadeEm:agora,origem:'botao-orcamento-perfil-conectado'};
+  var respondeu=false;
+  var prazo=setTimeout(function(){if(respondeu)return;if(btn){btn.disabled=false;btn.textContent='📩 Enviar este orçamento para o meu perfil conectado'}alert('Demorou para confirmar o envio. Confira em Conversas se o orçamento já chegou antes de tocar de novo, para não duplicar.')},15000);
+  db.ref('pedidos/'+id).set(ped).then(function(){
+   respondeu=true;clearTimeout(prazo);
+   try{localStorage.removeItem('vc-orcamento-para-profissional');localStorage.removeItem('vc-intencao-visita')}catch(e){}
+   vcEnviarMensagem(id,{autorUid:me.uid,autorNome:nomeCli,tipo:'texto',texto:texto,criadoEm:agora});
+   vcEnviarMensagem(id,{autorUid:me.uid,autorNome:nomeCli,tipo:'orcamento',texto:'📋 Orçamento compartilhado: '+vcOrcamentoResumo(o),orcamento:o,criadoEm:agora+1}).catch(function(){alert('Pedido criado no seu perfil, mas o cartão do orçamento não entrou na conversa. O orçamento continua guardado no pedido.')});
+   abrirConversa(id,ped);
+  }).catch(function(e){respondeu=true;clearTimeout(prazo);if(btn){btn.disabled=false;btn.textContent='📩 Enviar este orçamento para o meu perfil conectado'}alert('Não consegui enviar agora ('+errPt(e)+'). Confira a internet e toque de novo. O orçamento continua guardado.')});
  }
  function vcConfirmarFiliaisVencidas(){
   if(!me||myPro||isAdmin())return;
@@ -5211,7 +5255,10 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
   Array.prototype.forEach.call(c.querySelectorAll('[data-fil]'),function(b){b.onclick=function(){var f=listaR[+b.getAttribute('data-fil')];if(el._mostraCartao)el._mostraCartao(f);else vcMapaPedir(el,f,cat,cidade,bairro)}})}});
 }
 function resumoCaderno(){try{var els=document.querySelectorAll('#caderno [class*=item], #caderno li, #caderno tr');var t=[];els.forEach(function(e){var x=e.textContent.trim();if(x)t.push(x)});return t.slice(0,30).join('\n')}catch(e){return ''}}
-function criarPedido(p,cat,cidade,bairro){busy(false);var _orc=vcOrcamentoGuardado()||vcOrcamentoSnapshot();var _orcDesc=_orc?('Orçamento do site: '+_orc.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(_orc.total)+' mão de obra.'):'';if(_orc&&_orc.cliente&&_orc.cliente.local&&!bairro&&_orc.cliente.local.length<=80)bairro=_orc.cliente.local;var EX={'Telhador':'Ex.: trocar telhas quebradas e reparar goteira','Armador de ferragens':'Ex.: armar ferragem de viga e pilar','Pedreiro':'Ex.: levantar parede e rebocar','Encanador / Bombeiro hidráulico':'Ex.: reparar vazamento e trocar torneira','Eletricista':'Ex.: trocar tomadas e revisar quadro','Pintor':'Ex.: pintar sala e corrigir massa','Manutenção de climatizadores':'Ex.: climatizador fraco, com barulho ou vazando; informe o modelo'};
+function criarPedido(p,cat,cidade,bairro){
+ if(!me){try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:p.uid||'',nome:p.nome,categoria:cat,categorias:p.categorias||[p.categoria||cat],bairro:p.bairro||'',cidade:cidade||p.cidade||'Teresina',lat:p.lat,lng:p.lng,filial:!!p.filial,universal:!!p.universal,servicos:p.servicos||'',foto:(typeof vcFotoDe==='function'?vcFotoDe(p):(p.foto||'')),gpsBase:!!p.gpsBase,localAproximado:p.localAproximado!==false,quando:Date.now()}))}catch(e){}document.body.classList.add('vc-travado');var _chat=$('vc-chat');if(_chat)_chat.style.display='flex';vcCpSaidaExplicita=true;renderLogin();var _err=$('vc-err');if(_err){_err.style.color='#087f23';_err.textContent='Entre ou crie sua conta de cliente: o profissional e o orçamento continuam guardados e o formulário abre direto.'}return}
+ if(myPro&&!isAdmin()){document.body.classList.add('vc-travado');var _chat2=$('vc-chat');if(_chat2)_chat2.style.display='flex';renderPro();return}
+ busy(false);var _orc=vcOrcamentoGuardado()||vcOrcamentoSnapshot();var _orcDesc=_orc?('Orçamento do site: '+_orc.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(_orc.total)+' mão de obra.'):'';if(_orc&&_orc.cliente&&_orc.cliente.local&&!bairro&&_orc.cliente.local.length<=80)bairro=_orc.cliente.local;var EX={'Telhador':'Ex.: trocar telhas quebradas e reparar goteira','Armador de ferragens':'Ex.: armar ferragem de viga e pilar','Pedreiro':'Ex.: levantar parede e rebocar','Encanador / Bombeiro hidráulico':'Ex.: reparar vazamento e trocar torneira','Eletricista':'Ex.: trocar tomadas e revisar quadro','Pintor':'Ex.: pintar sala e corrigir massa','Manutenção de climatizadores':'Ex.: climatizador fraco, com barulho ou vazando; informe o modelo'};
  var rasc={};try{rasc=JSON.parse(localStorage.getItem('vc-rascunho')||'{}')}catch(e){}
  var _fotoPro=vcFotoDe(p),_stPro=statusOf(p),_distPro=(typeof vcMpDistancia==='function')?vcMpDistancia(p):null;if(_distPro==null&&typeof p.dist==='number')_distPro=p.dist;
  var _metaPro=((typeof p.avaliacao==='number'&&p.avaliacao>0&&p.avaliacao<=5)?'<span>⭐ <b>'+p.avaliacao.toFixed(1).replace('.',',')+'</b>'+(p.avaliacoes?' ('+esc(p.avaliacoes)+' avaliações)':'')+'</span>':'')+(_distPro!=null?'<span>📍 '+(_distPro<1?Math.round(_distPro*1000)+' m':_distPro.toFixed(1).replace('.',',')+' km')+'</span>':'')+'<span class="vc-ped-disp'+(_stPro[0]==='online'?'':_stPro[0]==='ocupado'?' ocupado':' offline')+'">● '+(_stPro[0]==='online'?'Disponível':_stPro[0]==='ocupado'?'Ocupado':'Offline')+'</span>';
@@ -6726,8 +6773,8 @@ function vcChecaLinkProfissional(){
   }).catch(function(){});
  }catch(e){}
 }
-function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profissional')+'<p>Olá, '+esc(myProfile.nome)+'. Seu cadastro está <b>aguardando aprovação</b> da Viana Construção. Depois de aprovado, você aparece para os clientes e recebe chamados aqui. Enquanto isso, capriche no seu perfil:</p>'+vcPerfilProHtml();bindOut();vcLigaPerfilPro();return}
- body.innerHTML=header('Painel do profissional')+vcPerfilProHtml()+'<div class="vc-pro-secao" id="vc-pro-situacao"><h4>🟢 Minha situação e chamados</h4>'+'<label>Minha situação</label><select id="vc-status"><option value="disponivel">Disponível</option><option value="ocupado">Ocupado</option><option value="indisponivel">Indisponível</option></select><p>Enquanto este painel estiver aberto, você aparece online. Fechar o painel tira você do online.</p><button type="button" id="vc-pro-gps-base" style="width:100%;min-height:56px">📍 Atualizar minha base com GPS exato</button><p id="vc-pro-gps-msg">'+(myPro.gpsBase?'✅ Base GPS do cadastro ativa.':'⚠️ Sua base ainda é aproximada pelo bairro. Atualize com GPS para a rota bater.')+'</p></div><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();vcLigaPerfilPro();
+function renderPro(){if(!myPro.aprovado){body.innerHTML=header('Painel do profissional')+(typeof vcOrcamentoSeguindoHtml==='function'?vcOrcamentoSeguindoHtml():'')+'<p>Olá, '+esc(myProfile.nome)+'. Seu cadastro está <b>aguardando aprovação</b> da Viana Construção. Depois de aprovado, você aparece para os clientes e recebe chamados aqui. Enquanto isso, capriche no seu perfil:</p>'+vcPerfilProHtml();bindOut();if(typeof vcLigaOrcamentoSeguindo==='function')vcLigaOrcamentoSeguindo();vcLigaPerfilPro();return}
+ body.innerHTML=header('Painel do profissional')+(typeof vcOrcamentoSeguindoHtml==='function'?vcOrcamentoSeguindoHtml():'')+vcPerfilProHtml()+'<div class="vc-pro-secao" id="vc-pro-situacao"><h4>🟢 Minha situação e chamados</h4>'+'<label>Minha situação</label><select id="vc-status"><option value="disponivel">Disponível</option><option value="ocupado">Ocupado</option><option value="indisponivel">Indisponível</option></select><p>Enquanto este painel estiver aberto, você aparece online. Fechar o painel tira você do online.</p><button type="button" id="vc-pro-gps-base" style="width:100%;min-height:56px">📍 Atualizar minha base com GPS exato</button><p id="vc-pro-gps-msg">'+(myPro.gpsBase?'✅ Base GPS do cadastro ativa.':'⚠️ Sua base ainda é aproximada pelo bairro. Atualize com GPS para a rota bater.')+'</p></div><div id="vc-list"></div><div id="vc-conv"></div>';bindOut();if(typeof vcLigaOrcamentoSeguindo==='function')vcLigaOrcamentoSeguindo();vcLigaPerfilPro();
  var vd2=$('vc-dados');if(vd2)vd2.onclick=renderDados;var sel=$('vc-status');sel.value=myPro.statusManual||'disponivel';
  var pgb=$('vc-pro-gps-base');if(pgb)pgb.onclick=function(){var m=$('vc-pro-gps-msg');if(!navigator.geolocation){if(m)m.textContent='GPS não disponível neste aparelho.';return}if(m)m.textContent='Pedindo permissão de localização… toque em Permitir.';navigator.geolocation.getCurrentPosition(function(p){var up={lat:p.coords.latitude,lng:p.coords.longitude,gpsBase:true,localAproximado:false,precisao:Math.round(p.coords.accuracy||0),ultimoVisto:Date.now(),gpsAtualizadoEm:Date.now(),ultimaLocalizacao:{lat:p.coords.latitude,lng:p.coords.longitude,consentimento:true,fonte:'gps',precisao:Math.round(p.coords.accuracy||0),gpsLigado:true,atualizadoEm:Date.now()}};Object.assign(myPro,up);db.ref('profissionais/'+me.uid).update(up).then(function(){if(m)m.textContent='✅ Base GPS atualizada (precisão ±'+up.precisao+' m). A rota dos próximos pedidos usa este ponto.'}).catch(function(){if(m)m.textContent='GPS capturado, mas não salvou. Confira a internet e toque de novo.'})},function(e){if(m)m.textContent=(e&&e.code===1?'❌ Localização negada. Permita Localização para este site nos ajustes do navegador e toque de novo.':'❌ GPS indisponível/demorou. Confira a localização do aparelho e toque de novo.')},{enableHighAccuracy:true,maximumAge:0,timeout:20000})};
  sel.onchange=function(){myPro.statusManual=sel.value;db.ref('profissionais/'+me.uid).update({statusManual:sel.value,ultimoVisto:Date.now()})};
@@ -7304,7 +7351,7 @@ function vcRenderLinkVisitaSeNecessario(){
 }
 
 
-function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML=header('Painel do administrador')+vcEscritorioHtml('Bem-vindo, Engenheiro','')+vcVisitaAdminHtml()+vcConviteProAdminHtml()+'<button type="button" id="vc-voz-painel-admin" style="width:100%;min-height:64px;font-size:18px;font-weight:800;background:#ffd400;color:#0b2343;border-radius:14px;margin:4px 0 12px">🔊 Ouvir explicação — trava, controle, carteira e saques</button><audio id="vc-voz-painel-admin-audio" preload="none" src="'+VC_AUDIO_PAINEL_ADMIN+'"></audio>'+'<div class="vc-admin-abas" role="tablist" aria-label="Escolher lista do administrador" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px;position:sticky;top:0;z-index:30"><button type="button" role="tab" aria-selected="'+(vcAdminAba==='profissionais')+'" data-aba="profissionais" class="'+(vcAdminAba==='profissionais'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">👷 Profissionais <span id="vc-aba-pro-conta"></span></button><button type="button" role="tab" aria-selected="'+(vcAdminAba==='atividades')+'" data-aba="atividades" class="'+(vcAdminAba==='atividades'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">🕐 Últimas atividades <span id="vc-aba-ativ-conta"></span></button><button type="button" role="tab" aria-selected="'+(vcAdminAba==='creditos')+'" data-aba="creditos" class="'+(vcAdminAba==='creditos'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">💰 Carteira <span id="vc-aba-cred-conta"></span></button></div><div id="vc-list">Carregando…</div><div id="vc-conv"></div>';bindOut();vcLigaEscritorio('admin');vcLigaVisitaAdmin();vcLigaConviteProAdmin();var _ba=$('vc-voz-painel-admin'),_aa=$('vc-voz-painel-admin-audio');if(_ba&&_aa)_ba.onclick=function(){if(_aa.paused){_aa.play();_ba.textContent='⏸ Pausar explicação'}else{_aa.pause();_ba.textContent='🔊 Ouvir explicação — trava, controle, carteira e saques'}};if(_aa)_aa.onended=function(){if(_ba)_ba.textContent='🔊 Ouvir explicação — trava, controle, carteira e saques'};
+function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML=header('Painel do administrador')+(typeof vcOrcamentoSeguindoHtml==='function'?vcOrcamentoSeguindoHtml():'')+vcEscritorioHtml('Bem-vindo, Engenheiro','')+vcVisitaAdminHtml()+vcConviteProAdminHtml()+'<button type="button" id="vc-voz-painel-admin" style="width:100%;min-height:64px;font-size:18px;font-weight:800;background:#ffd400;color:#0b2343;border-radius:14px;margin:4px 0 12px">🔊 Ouvir explicação — trava, controle, carteira e saques</button><audio id="vc-voz-painel-admin-audio" preload="none" src="'+VC_AUDIO_PAINEL_ADMIN+'"></audio>'+'<div class="vc-admin-abas" role="tablist" aria-label="Escolher lista do administrador" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px;position:sticky;top:0;z-index:30"><button type="button" role="tab" aria-selected="'+(vcAdminAba==='profissionais')+'" data-aba="profissionais" class="'+(vcAdminAba==='profissionais'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">👷 Profissionais <span id="vc-aba-pro-conta"></span></button><button type="button" role="tab" aria-selected="'+(vcAdminAba==='atividades')+'" data-aba="atividades" class="'+(vcAdminAba==='atividades'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">🕐 Últimas atividades <span id="vc-aba-ativ-conta"></span></button><button type="button" role="tab" aria-selected="'+(vcAdminAba==='creditos')+'" data-aba="creditos" class="'+(vcAdminAba==='creditos'?'ativa':'')+'" style="flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important">💰 Carteira <span id="vc-aba-cred-conta"></span></button></div><div id="vc-list">Carregando…</div><div id="vc-conv"></div>';bindOut();if(typeof vcLigaOrcamentoSeguindo==='function')vcLigaOrcamentoSeguindo();vcLigaEscritorio('admin');vcLigaVisitaAdmin();vcLigaConviteProAdmin();var _ba=$('vc-voz-painel-admin'),_aa=$('vc-voz-painel-admin-audio');if(_ba&&_aa)_ba.onclick=function(){if(_aa.paused){_aa.play();_ba.textContent='⏸ Pausar explicação'}else{_aa.pause();_ba.textContent='🔊 Ouvir explicação — trava, controle, carteira e saques'}};if(_aa)_aa.onended=function(){if(_ba)_ba.textContent='🔊 Ouvir explicação — trava, controle, carteira e saques'};
  Array.prototype.forEach.call(document.querySelectorAll('[data-aba]'),function(b){b.onclick=function(){vcAdminAba=b.getAttribute('data-aba');try{localStorage.setItem('vc-admin-aba',vcAdminAba)}catch(e){}renderAdmin()}});
   var _adminTravaOk=vcTravaAberta('admin');
  /* Cada fonte lê sozinha, com retry nas financeiras: se profissionais/pedidos
