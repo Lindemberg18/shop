@@ -8809,5 +8809,127 @@ button.vc-reserva-pin:focus-visible{outline:4px solid #ffc107;outline-offset:2px
 .vc-escolha-secundarias #vc-mf-outros{width:100%;min-height:56px;border:2px solid #0b2343;border-radius:16px;background:#fff;color:#0b2343;font-weight:900;font-size:15.5px;line-height:1.25;padding:10px 12px;cursor:pointer;pointer-events:auto;margin-top:0}
 @media(max-width:380px){.vc-escolha-secundarias #vc-mf-pedir,.vc-escolha-secundarias #vc-mf-outros{font-size:14.5px;padding:10px 8px}#vc-mf-confirmar-whats{font-size:17px}}
 </style>
+<script id="vc-restaurar-estado-20261219">
+/* Restaurar onde o cliente parou (gerente 2026-12-19).
+   Pesquisa: salvar a cada mudanca (a aba pode ser descartada pelo celular
+   sem aviso) + visibilitychange/pagehide como ultima chance; localStorage
+   sobrevive a fechar aba/navegador. Nao salvar senha/PIN/pagamento. */
+(function(){
+'use strict';
+var CHAVE='vc-estado-cliente-v1', VERSAO=1, VALIDADE=7*24*60*60*1000;
+var TELAS=['inicio','atendimento','obras','calculadora','caderno','catalogo','youtube','contato','projetos','casa-completa'];
+var restaurando=false, timer=null, ultimoScroll=0;
+function sensivel(el){
+ var id=(el.id||'').toLowerCase(), tipo=(el.type||'').toLowerCase();
+ return !el.id||tipo==='password'||tipo==='file'||tipo==='hidden'||
+  /pass|senha|pin|pix-copia|token|codigo|otp/.test(id)||
+  id.indexOf('price-')===0; /* preco sempre vem da tabela atual */
+}
+function telaAtual(){
+ var m=/\bscreen-([a-z0-9-]+)/.exec(document.body.className||'');
+ if(m&&TELAS.indexOf(m[1])>=0)return m[1];
+ var h=(location.hash||'').replace('#','');
+ return TELAS.indexOf(h)>=0?h:'inicio';
+}
+function coletar(){
+ var campos={}, els=document.querySelectorAll('input,textarea,select');
+ for(var i=0;i<els.length;i++){var el=els[i];if(sensivel(el))continue;
+  if(el.type==='checkbox'||el.type==='radio'){if(el.checked)campos[el.id]={c:1};}
+  else if(el.value!==''&&el.value!=null)campos[el.id]={v:String(el.value).slice(0,2000)};}
+ var chip=document.querySelector('.calc-chip.active');
+ var chat=document.getElementById('vc-chat');
+ return {v:VERSAO,quando:Date.now(),tela:telaAtual(),scroll:Math.round(window.scrollY||0),
+  campos:campos,filtro:chip?chip.getAttribute('data-filter'):null,
+  chatAberto:!!(chat&&chat.style.display==='flex')};
+}
+function salvar(){
+ if(restaurando)return;
+ try{localStorage.setItem(CHAVE,JSON.stringify(coletar()));}catch(e){}
+}
+function agendar(){clearTimeout(timer);timer=setTimeout(salvar,250);}
+function ler(){
+ try{var d=JSON.parse(localStorage.getItem(CHAVE)||'null');
+  if(!d||d.v!==VERSAO||!d.quando||Date.now()-d.quando>VALIDADE){
+   localStorage.removeItem(CHAVE);return null;}
+  return d;}catch(e){return null;}
+}
+function aplicarCampos(d,somenteVazios){
+ if(!d||!d.campos)return 0;var n=0;
+ Object.keys(d.campos).forEach(function(id){
+  var el=document.getElementById(id);if(!el||sensivel(el))return;
+  var salvo=d.campos[id];
+  if(salvo.c){if(!el.checked){el.checked=true;n++;}return;}
+  if(somenteVazios&&el.value)return;
+  if(el.value!==salvo.v){el.value=salvo.v;n++;
+   try{el.dispatchEvent(new Event('input',{bubbles:true}));
+       el.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+ });
+ return n;
+}
+function aviso(d){
+ if(document.getElementById('vc-voltou'))return;
+ var box=document.createElement('div');box.id='vc-voltou';
+ box.setAttribute('role','status');
+ box.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:100000;background:#0a2540;color:#fff;border:2px solid #ffc107;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font:700 15px/1.35 system-ui,sans-serif';
+ box.innerHTML='<span style="flex:1">✓ Voltou de onde parou. Seu orçamento e o que digitou continuam aqui.</span>'+
+  '<button type="button" id="vc-voltou-inicio" style="min-height:48px;border:0;border-radius:12px;background:#ffc107;color:#0a2540;font-weight:900;padding:10px 12px">Começar do início</button>'+
+  '<button type="button" id="vc-voltou-ok" aria-label="Fechar aviso" style="min-width:48px;min-height:48px;border:2px solid #fff;border-radius:12px;background:transparent;color:#fff;font-weight:900">✕</button>';
+ document.body.appendChild(box);
+ document.getElementById('vc-voltou-ok').onclick=function(){box.remove();};
+ document.getElementById('vc-voltou-inicio').onclick=function(){
+  try{localStorage.removeItem(CHAVE);}catch(e){}
+  box.remove();
+  if(window.__vianaShow)window.__vianaShow('inicio');
+  window.scrollTo(0,0);salvar();
+ };
+ setTimeout(function(){if(box.parentNode)box.remove();},12000);
+}
+function restaurar(){
+ var d=ler();if(!d)return;
+ /* Link direto manda: servico/visita/cadastro/profissionais/hash explicito
+    nao sao trocados pelo estado guardado. */
+ var explicito=/[?&](servico|visita-orcamento|cadastro_de_profissionais|profissionais_disponiveis)=/.test(location.search||'')||
+  /^\/(cadastro_de_profissionais|profissionais_disponiveis)\/?$/.test(location.pathname||'')||
+  (location.hash&&location.hash!=='#inicio'&&location.hash!=='#chat');
+ restaurando=true;
+ try{
+  aplicarCampos(d,false);
+  if(d.filtro&&d.filtro!=='Todas'){
+   var chip=document.querySelector('.calc-chip[data-filter="'+d.filtro.replace(/"/g,'')+'"]');
+   if(chip&&!chip.classList.contains('active'))chip.click();
+   aplicarCampos(d,false); /* busca/quantidades depois do filtro */
+  }
+  if(!explicito&&d.tela&&d.tela!=='inicio'&&window.__vianaShow){
+   window.__vianaShow(d.tela);
+  }
+  if(!explicito&&d.chatAberto&&Date.now()-d.quando<24*60*60*1000){
+   var cb=document.getElementById('vc-chat-btn');
+   if(cb)setTimeout(function(){try{cb.click();}catch(e){}},600);
+  }
+  var y=d.scroll||0;
+  if(!explicito&&y>0)[100,500,1200].forEach(function(t){
+   setTimeout(function(){if(!d.chatAberto)window.scrollTo(0,y);},t);});
+  /* Campos do chat/formulario que nascem depois: so preencher vazios. */
+  [800,2000,4000].forEach(function(t){
+   setTimeout(function(){restaurando=true;aplicarCampos(d,true);restaurando=false;},t);});
+  if(!explicito&&(d.tela!=='inicio'||d.chatAberto||Object.keys(d.campos||{}).length))aviso(d);
+ }finally{restaurando=false;}
+}
+document.addEventListener('input',agendar,true);
+document.addEventListener('change',agendar,true);
+document.addEventListener('click',function(){setTimeout(salvar,350);},true);
+window.addEventListener('scroll',function(){
+ var agora=Date.now();if(agora-ultimoScroll>800){ultimoScroll=agora;agendar();}
+},{passive:true});
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState==='hidden')salvar();});
+window.addEventListener('pagehide',salvar);
+window.addEventListener('beforeunload',salvar);
+if(document.readyState==='loading')
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(restaurar,50);});
+else setTimeout(restaurar,50);
+window.vcSalvarEstadoCliente=salvar;
+})();
+</script>
 </body>
 </html>
