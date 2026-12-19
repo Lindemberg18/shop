@@ -1972,56 +1972,102 @@ updateBrasiliaClocks();setInterval(updateBrasiliaClocks,1000);
    12 baldes de areia para 1 saco (48 baldes para 4 sacos), tempo 1 dia.
    Outras metragens escalam na mesma proporção, arredondando para não faltar. */
 function vcCronogramaPiso(l){
-  if(!l||l.id!=='contrapiso'||!(Number(l.qty)>0))return null;
-  var area=Number(l.qty);
-  var areia=Math.max(0.1,Math.ceil((area*0.5/17)*10)/10);
-  var cimento=Math.max(1,Math.ceil(area*4/17));
-  var baldes=cimento*12;
-  var dias=Math.max(1,Math.ceil((area/17)*2)/2);
-  var tempo=dias===1?'1 dia':(String(dias).replace('.',',')+' dias');
-  var h5=area*3.5/17;var tempoEtapa5='cerca de '+Math.max(1,Math.floor(h5))+' a '+Math.max(2,Math.ceil(h5))+' horas para '+area+' m²';
-  return {area:area,espessura:'2 cm',areia:areia,cimento:cimento,baldes:baldes,tempo:tempo,
-    etapas:[
-      {titulo:'Etapa 1 — Limpeza e liberação',tempo:'cerca de 40 min',passos:['Retirar entulho, sacos, baldes e tudo que estiver sobre o piso.','Varrer e lavar a base, tirando poeira e restos soltos.','Conferir buracos, tubulação exposta e pontos que precisam de reparo antes do nivelamento.']},
-      {titulo:'Etapa 2 — Nível, linhas e taliscas',tempo:'cerca de 40 min',passos:['Bater o nível de referência nas paredes e conferir pontos altos e baixos.','Marcar a espessura de 2 cm e assentar as taliscas (mestras) no nível final.','Esticar as linhas entre as taliscas e conferir caimento para ralos, portas e soleiras.']},
-      {titulo:'Etapa 3 — Massa manual, por partes',tempo:'durante todo o serviço',passos:['Misturar na mão no traço do modelo: 12 baldes de areia para 1 saco de cimento de 50 kg.','Preparar a massa por partes, conforme a aplicação, sem deixar massa pronta secando.','Manter a mesma proporção em todas as misturas para resistência e acabamento uniformes.']},
-      {titulo:'Etapa 4 — Preparo da base',tempo:'cerca de 30 min',passos:['Umedecer a base sem deixar água empoçada.','Aplicar nata de cimento para aderência da camada de nivelamento.']},
-      {titulo:'Etapa 5 — Nivelamento e sarrafeamento',tempo:tempoEtapa5,passos:['Espalhar a massa entre as taliscas/guias, completando os vazios.','Sarrafear com régua apoiada nas taliscas, seguindo o nível marcado.','Corrigir ponto alto ou baixo ainda com a massa trabalhável.']},
-      {titulo:'Etapa 6 — Acabamento, conferência e cura',tempo:'cerca de 1 hora + cura',passos:['Desempenar a superfície no ponto certo, sem ondulação nem excesso de água.','Conferir nível, encontros com paredes/soleiras e limpar a área.','Proteger o piso e respeitar a cura antes de pisar, colocar carga ou assentar revestimento.']}
-    ]};
+  if(!l||!(Number(l.qty)>0))return null;
+  var q=Number(l.qty), id=l.id||'', nome=(l.name||'Serviço').toUpperCase(), unit=l.unit||'un';
+  var ceil1=function(x){return Math.max(0.1,Math.ceil(x*10)/10);};
+  var materiais=[], traco='Conforme projeto, fabricante e conferência no local', tempo='', esp='', titulo=nome;
+  function dias(rate){var d=Math.max(0.5,Math.ceil((q/rate)*2)/2);return d===1?'1 dia':String(d).replace('.',',')+' dias';}
+  if(id==='contrapiso'){
+    var areia=Math.max(0.1,Math.ceil((q*0.5/17)*10)/10), cimento=Math.max(1,Math.ceil(q*4/17));
+    materiais=[['Areia',vcNumCronograma(areia)+' m³'],['Cimento',cimento+' saco(s) de 50 kg']];
+    traco='12 baldes de areia para 1 saco de cimento — total '+(cimento*12)+' baldes de areia para '+cimento+' saco(s)';
+    tempo=dias(17); esp='2 cm'; titulo='PISO '+vcNumCronograma(q)+' m² x 2 cm';
+  } else if(/reboco/.test(id)){
+    var areiaR=Math.max(0.1,Math.ceil((q*0.6/20)*10)/10), cimentoR=Math.max(1,Math.ceil(q*5/20));
+    materiais=[['Areia',vcNumCronograma(areiaR)+' m³'],['Cimento',cimentoR+' saco(s) de 50 kg']];
+    traco='10 baldes de areia para 1 saco de cimento — total '+(cimentoR*10)+' baldes de areia para '+cimentoR+' saco(s)';
+    tempo=dias(20); esp='2 cm'; titulo='REBOCO '+vcNumCronograma(q)+' m² x 2 cm';
+  } else if(/chapisco|embo/.test(id)){
+    var c=Math.max(1,Math.ceil(q/8)); materiais=[['Areia',vcNumCronograma(ceil1(q*0.02))+' m³'],['Cimento',c+' saco(s) de 50 kg']];
+    traco='Massa manual: 8 baldes de areia para 1 saco de cimento — total '+(c*8)+' baldes'; tempo=dias(25);
+  } else if(/alvenaria|levantamento|muro|cobogo|enchimento/.test(id)){
+    var c2=Math.max(1,Math.ceil(q/6)); materiais=[['Bloco/tijolo',Math.ceil(q*28)+' un. (conferir modelo)'],['Areia',vcNumCronograma(ceil1(q*0.04))+' m³'],['Cimento',c2+' saco(s) de 50 kg']];
+    traco='Argamassa de assentamento: 10 baldes de areia para 1 saco de cimento — total '+(c2*10)+' baldes'; tempo=dias(12);
+  } else if(/concret|sapata|estaca|baldrame|escada-concreto/.test(id)){
+    var vol=unit==='m³'?q:q*0.15, c3=Math.max(1,Math.ceil(vol*7));
+    materiais=[['Cimento',c3+' saco(s) de 50 kg'],['Areia',vcNumCronograma(ceil1(vol*0.6))+' m³'],['Brita',vcNumCronograma(ceil1(vol*0.8))+' m³']];
+    traco='Concreto manual: conferir traço do projeto; referência 1 saco : 4 baldes de areia : 6 baldes de brita'; tempo=dias(unit==='m³'?3:20);
+  } else if(/piso|azulejo|revestimento|porcelanato|ceramico|paver|podotatil/.test(id)){
+    materiais=[['Piso/revestimento',vcNumCronograma(ceil1(q*1.1))+' m² (com perda)'],['Argamassa colante',Math.max(1,Math.ceil(q/4))+' saco(s) de 20 kg'],['Rejunte',Math.max(1,Math.ceil(q/10))+' kg']];
+    traco='Argamassa e rejunte conforme fabricante; juntas e paginação conferidas no local'; tempo=dias(15);
+  } else if(/pintura|massa|selador|textura|grafiato|verniz|esmalte|fundo/.test(id)){
+    materiais=[['Tinta/massa/textura',Math.max(1,Math.ceil(q/8))+' lata(s)/balde(s) — conferir rendimento'],['Selador/fundo','Conforme área e absorção'],['Lixa, fita e proteção','Conforme local']];
+    traco='Demãos e diluição conforme fabricante; não diluir além do indicado'; tempo=dias(30);
+  } else if(/telh|calha|rufo|cumeeira|condutor/.test(id)){
+    materiais=[['Telhas/peças de cobertura','Conforme modelo e perda do local'],['Madeira/perfil/ferragens','Conforme estrutura conferida'],['Vedação e fixação','Conforme arremates']];
+    traco='Fixação e sobreposição conforme fabricante e inclinação do telhado'; tempo=dias(25);
+  } else if(/eletric|ponto-eletrico|quadro|disjuntor|luminaria|ventilador|chuveiro-eletrico|eletroduto|fios|aterramento|interfone|exaustor/.test(id)){
+    materiais=[['Cabos/eletrodutos','Conforme distância e circuito'],['Dispositivos/proteção','Conforme projeto e NBR 5410'],['Caixas e acabamentos',Math.max(1,Math.ceil(q))+' conjunto(s)']];
+    traco='Dimensionamento conforme carga, distância e proteção do circuito'; tempo=dias(6);
+  } else if(/hidraul|esgoto|agua|caixa|vaso|lavat|torneira|ralo|tubo|vazamento|descarga|banheiro/.test(id)){
+    materiais=[['Tubos e conexões','Conforme traçado conferido'],['Louças/metais/peças',Math.max(1,Math.ceil(q))+' conjunto(s)'],['Vedação e acabamento','Conforme ponto']];
+    traco='Declividade, vedação e teste de estanqueidade antes de fechar'; tempo=dias(4);
+  } else if(/gesso|drywall|forro|sanca|moldura|cortineiro|alcapao|junta|rebaixo/.test(id)){
+    materiais=[['Placas/forro',vcNumCronograma(ceil1(q*1.1))+' m² (com perda)'],['Perfis/estrutura','Conforme modulação'],['Massa, fita e parafusos','Conforme área']];
+    traco='Modulação, juntas e fixação conforme sistema do fabricante'; tempo=dias(20);
+  } else if(/porta|janela|vidro|portao|grade|fechadura|dobradica|tela|box/.test(id)){
+    materiais=[['Esquadria/vidro/peça',Math.max(1,Math.ceil(q))+' un.'],['Ferragens e fixação','Conforme modelo'],['Vedação','Conforme encontro com parede']];
+    traco='Prumo, nível, folgas e vedação conferidos na instalação'; tempo=dias(3);
+  } else if(/escav|demol|remoc|retirada|limpeza|entulho|rasgo|protecao|locacao|regularizacao|reaterro|dreno|impermeabil|manta|forma|armadura|escoramento|verga|grama/.test(id)){
+    materiais=[['Material de apoio/proteção','Conforme local'],['Sacos, caçamba ou descarte','Conforme volume'],['Insumo principal do serviço','Conferir antes de iniciar']];
+    traco='Execução conforme condições do local, segurança e conferência da etapa seguinte'; tempo=dias(unit==='m³'?5:25);
+  } else {
+    materiais=[['Material principal','Conforme serviço e conferência no local'],['Insumos e acabamento','Por conta do cliente, salvo indicação contrária']];
+    tempo=dias(unit==='dia'?1:5);
+  }
+  var etapas=[];
+  if(id==='contrapiso'){
+    var h5=q*3.5/17, t5='cerca de '+Math.max(1,Math.floor(h5))+' a '+Math.max(2,Math.ceil(h5))+' horas para '+vcNumCronograma(q)+' m²';
+    etapas=[
+      {titulo:'Etapa 1 — Limpeza e liberação',tempo:'cerca de 40 min',passos:['Retirar entulho e liberar o piso.','Varrer e lavar a base.']},
+      {titulo:'Etapa 2 — Nível, linhas e taliscas',tempo:'cerca de 40 min',passos:['Bater nível e marcar 2 cm.','Assentar taliscas e conferir caimento.']},
+      {titulo:'Etapa 3 — Massa manual, por partes',tempo:'durante todo o serviço',passos:['Misturar na mão no traço de 12 baldes pra 1 saco.','Preparar por partes, sem deixar massa pronta secando.']},
+      {titulo:'Etapa 4 — Preparo da base',tempo:'cerca de 30 min',passos:['Umedecer a base e aplicar nata de cimento.']},
+      {titulo:'Etapa 5 — Nivelamento e sarrafeamento',tempo:t5,passos:['Espalhar a massa entre as taliscas.','Sarrafear com régua no nível marcado.']},
+      {titulo:'Etapa 6 — Acabamento, conferência e cura',tempo:'cerca de 1 hora + cura',passos:['Desempenar, conferir nível e limpar.','Proteger e respeitar a cura.']}];
+  } else if(l.schedule&&l.schedule.stages&&l.schedule.stages.length){
+    etapas=l.schedule.stages.map(function(st){return {titulo:st.title,tempo:st.days||tempo,passos:st.steps||[]};});
+  } else {
+    etapas=[{titulo:'Etapa 1 — Conferência e preparo',tempo:'início',passos:['Conferir medidas, material e condições do local.']},{titulo:'Etapa 2 — Execução',tempo:tempo,passos:['Executar o serviço na sequência correta, com material e traço acima.']},{titulo:'Etapa 3 — Conferência e entrega',tempo:'final',passos:['Conferir acabamento, limpar e entregar.']}];
+  }
+  return {area:q,qty:q,unit:unit,titulo:titulo,espessura:esp,materiais:materiais,traco:traco,tempo:tempo,etapas:etapas,
+    areia:(materiais[0]&&/Areia/.test(materiais[0][0])?materiais[0][1]:''),cimento:(materiais[1]&&/Cimento/.test(materiais[1][0])?materiais[1][1]:''),baldes:0};
 }
 function vcNumCronograma(n){return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:(n%1?1:0),maximumFractionDigits:2});}
 function vcCronogramaPisoTexto(l){
   var c=vcCronogramaPiso(l);if(!c)return '';
-  var txt='  CRONOGRAMA — PISO '+vcNumCronograma(c.area)+' m² x '+c.espessura+' (sem valor nesta seção)\n';
-  txt+='  Material só do piso (por conta do cliente): areia '+vcNumCronograma(c.areia)+' m³; cimento '+c.cimento+' saco(s) de 50 kg.\n';
-  txt+='  Traço: 12 baldes de areia para 1 saco de cimento — total '+c.baldes+' baldes de areia para '+c.cimento+' saco(s).\n';
-  txt+='  Tempo estimado: '+c.tempo+' de execução do piso de '+vcNumCronograma(c.area)+' m² com '+c.espessura+' de espessura.\n';
-  txt+='  Massa manual: misturar por partes e não deixar massa pronta secando. Atenção: preparar e aplicar de forma contínua, evitando acúmulo e endurecimento antes do uso.\n';
+  var txt='  CRONOGRAMA — '+c.titulo+' (sem valor nesta seção)\n';
+  txt+='  Material (por conta do cliente): '+c.materiais.map(function(m){return m[0].toLowerCase()+' '+m[1];}).join('; ')+'.\n';
+  txt+='  Traço: '+c.traco+'.\n';
+  txt+='  Tempo estimado: '+c.tempo+' de execução.\n';
+  txt+='  Massa manual, quando houver: misturar por partes e não deixar massa pronta secando.\n';
   c.etapas.forEach(function(et){txt+='  '+et.titulo+' ('+et.tempo+')\n';et.passos.forEach(function(ps,i){txt+='    '+(i+1)+'. '+ps+'\n';});});
   return txt;
 }
-function vcResumoPisoHTML(l){var c=vcCronogramaPiso(l);if(!c)return '';return '<div class="vc-piso-resumo"><div><small>Areia</small><strong>'+vcNumCronograma(c.areia)+' m³</strong></div><div><small>Cimento</small><strong>'+c.cimento+' sacos</strong></div><div><small>Traço</small><strong>12 baldes por saco</strong><em>Total '+c.baldes+' baldes</em></div><div><small>Tempo</small><strong>'+esc(c.tempo)+'</strong></div></div><div class="nb-item-meta"><strong>'+vcNumCronograma(c.area)+' m² x '+c.espessura+'</strong></div>';}
+function vcResumoPisoHTML(l){var c=vcCronogramaPiso(l);if(!c)return '';return '<div class="vc-piso-resumo">'+c.materiais.slice(0,2).map(function(m){return '<div><small>'+esc(m[0])+'</small><strong>'+esc(m[1])+'</strong></div>';}).join('')+'<div><small>Traço</small><strong>'+esc(c.traco.split('—')[0])+'</strong></div><div><small>Tempo</small><strong>'+esc(c.tempo)+'</strong></div></div><div class="nb-item-meta"><strong>'+esc(c.titulo)+'</strong></div>';}
 function vcCronogramaPisoHTML(l){
   var c=vcCronogramaPiso(l);if(!c)return '';
   var h='<section style="margin-top:18px;border:2px solid #0a2242;border-radius:12px;overflow:hidden">';
   h+='<div style="background:#0a2242;color:#fff;padding:14px 16px"><div style="font-size:12px;letter-spacing:2px;color:#f5b90d;font-weight:bold">VIANA CONSTRUÇÃO · TERESINA/PI</div>';
-  h+='<h2 style="font-size:19px;margin:6px 0 2px;color:#fff">CRONOGRAMA — PISO '+vcNumCronograma(c.area)+' m² x '+c.espessura+'</h2>';
-  h+='<div style="font-size:12.5px;color:#dbe6f5">Etapas, tempo, material e traço · sem valor nesta seção</div></div>';
-  h+='<div style="padding:14px 16px">';
-  h+='<h3 style="font-size:14px;color:#0a2242;margin:0 0 8px">MATERIAL SÓ DO PISO — por conta do cliente</h3>';
-  h+='<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#0a2242;color:#fff"><th style="padding:8px;text-align:left">Item</th><th style="padding:8px;text-align:left">Descrição</th><th style="padding:8px;text-align:right">Quantidade</th></tr></thead><tbody>';
-  h+='<tr><td style="padding:8px;border-bottom:1px solid #dde4ee">01</td><td style="padding:8px;border-bottom:1px solid #dde4ee">Areia</td><td style="padding:8px;border-bottom:1px solid #dde4ee;text-align:right"><strong>'+vcNumCronograma(c.areia)+' m³</strong></td></tr>';
-  h+='<tr><td style="padding:8px;border-bottom:1px solid #dde4ee">02</td><td style="padding:8px;border-bottom:1px solid #dde4ee">Cimento</td><td style="padding:8px;border-bottom:1px solid #dde4ee;text-align:right"><strong>'+c.cimento+' saco(s) de 50 kg</strong></td></tr>';
-  h+='</tbody></table>';
-  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">';
-  h+='<div style="flex:1;min-width:210px;background:#fff8db;border:1px solid #f5b90d;border-radius:10px;padding:12px"><strong style="color:#0a2242">TRAÇO</strong><br>12 baldes de areia para 1 saco de cimento<br><strong>Total: '+c.baldes+' baldes de areia para '+c.cimento+' saco(s)</strong><br><small>Proporção mantida para resistência e acabamento uniformes.</small></div>';
-  h+='<div style="flex:1;min-width:210px;background:#f4f6fa;border:1px solid #dde4ee;border-radius:10px;padding:12px"><strong style="color:#0a2242">TEMPO ESTIMADO</strong><br><span style="font-size:26px;font-weight:900;color:#0a2242">'+esc(c.tempo)+'</span><br>Execução do piso de '+vcNumCronograma(c.area)+' m² com '+c.espessura+' de espessura.</div>';
-  h+='</div>';
-  h+='<h3 style="font-size:14px;color:#0a2242;margin:16px 0 6px">MASSA MANUAL</h3><ul style="font-size:12.5px;line-height:1.55;margin:0;padding-left:18px"><li><strong>Misturar por partes</strong> — preparar a massa conforme a necessidade da aplicação.</li><li><strong>Não deixar massa pronta secando</strong> — evitar perda de resistência e retrabalho.</li></ul>';
+  h+='<h2 style="font-size:19px;margin:6px 0 2px;color:#fff">CRONOGRAMA — '+esc(c.titulo)+'</h2>';
+  h+='<div style="font-size:12.5px;color:#dbe6f5">Etapas, tempo, material e traço · sem valor nesta seção</div></div><div style="padding:14px 16px">';
+  h+='<h3 style="font-size:14px;color:#0a2242;margin:0 0 8px">MATERIAL — por conta do cliente</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>';
+  c.materiais.forEach(function(m,i){h+='<tr><td style="padding:8px;border-bottom:1px solid #dde4ee">0'+(i+1)+'</td><td style="padding:8px;border-bottom:1px solid #dde4ee">'+esc(m[0])+'</td><td style="padding:8px;border-bottom:1px solid #dde4ee;text-align:right"><strong>'+esc(m[1])+'</strong></td></tr>';});
+  h+='</tbody></table><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">';
+  h+='<div style="flex:1;min-width:210px;background:#fff8db;border:1px solid #f5b90d;border-radius:10px;padding:12px"><strong style="color:#0a2242">TRAÇO</strong><br>'+esc(c.traco)+'</div>';
+  h+='<div style="flex:1;min-width:210px;background:#f4f6fa;border:1px solid #dde4ee;border-radius:10px;padding:12px"><strong style="color:#0a2242">TEMPO ESTIMADO</strong><br><span style="font-size:26px;font-weight:900;color:#0a2242">'+esc(c.tempo)+'</span></div></div>';
   c.etapas.forEach(function(et){h+='<h3 style="font-size:13.5px;color:#0a2242;margin:14px 0 4px">'+esc(et.titulo)+' <small style="color:#666">('+esc(et.tempo)+')</small></h3><ol style="font-size:12.5px;line-height:1.55;margin:0;padding-left:20px">';et.passos.forEach(function(ps){h+='<li>'+esc(ps)+'</li>';});h+='</ol>';});
-  h+='<div style="margin-top:14px;background:#fff8db;border:1px solid #f5b90d;border-radius:10px;padding:12px;font-size:12.5px;line-height:1.55"><strong>ATENÇÃO:</strong> a massa deve ser preparada e aplicada de forma contínua, evitando o acúmulo e o endurecimento antes do uso. Material exclusivo para execução do piso, sem inclusão de outros insumos.</div>';
-  h+='</div></section>';
+  h+='<div style="margin-top:14px;background:#fff8db;border:1px solid #f5b90d;border-radius:10px;padding:12px;font-size:12.5px"><strong>ATENÇÃO:</strong> quantidades estimadas para compra, conferir no local antes de fechar. Material por conta do cliente.</div></div></section>';
   return h;
 }
 
@@ -2298,7 +2344,7 @@ function gerarOrcamentoJPEG(compartilhar){
     .forEach(function(t){ctx.fillText(t,M,y);y+=38;});
   if(cronWrap.length){
     y+=18;ctx.fillStyle='#0b2343';ctx.fillRect(M,y-40,larg,64);
-    ctx.fillStyle='#ffd400';ctx.font='900 32px Arial';ctx.fillText('CRONOGRAMA DO PISO — ETAPAS, MATERIAL E TRAÇO',M+20,y+2);y+=58;
+    ctx.fillStyle='#ffd400';ctx.font='900 32px Arial';ctx.fillText('CRONOGRAMA — ETAPAS, MATERIAL E TRAÇO',M+20,y+2);y+=58;
     ctx.fillStyle='#fff8db';ctx.fillRect(M,y-34,larg,cronWrap.length*36+34);
     ctx.strokeStyle='#f5b90d';ctx.lineWidth=3;ctx.strokeRect(M,y-34,larg,cronWrap.length*36+34);ctx.lineWidth=1;
     ctx.fillStyle='#16283c';ctx.font='400 27px Arial';
