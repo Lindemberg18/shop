@@ -3474,11 +3474,11 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
 function vcBotoesEscolhaHtml(f,el){
  var mesmo=(el&&el._contextoConversa&&me&&!myPro&&!isAdmin()&&vcMesmoProfissionalEscolha(f,el._contextoConversa));
  var novo=(el&&el._contextoConversa&&me&&!myPro&&!isAdmin()&&!mesmo);
- var rotulo=mesmo?('💬 Continuar conversa com '+esc(f.nome))
-  :(novo?('💬 Iniciar nova conversa com '+esc(f.nome)):('Pedir orçamento com '+esc(f.nome)));
+ var rotulo=mesmo?('💬 Continuar no chat do site com '+esc(f.nome))
+  :(novo?('💬 Iniciar nova conversa no chat do site com '+esc(f.nome)):('💬 Falar no chat do site com '+esc(f.nome)));
  return '<div class="vc-escolha-acoes">'
-  +((f.filial||f.uid)?'<button id="vc-mf-pedir" type="button">'+rotulo+'</button>':'')
-  +'<button id="vc-mf-outros" type="button">👷 Ver outros profissionais</button></div>'
+  +((f.filial||f.uid)?'<button id="vc-mf-pedir" type="button" aria-label="'+rotulo+'">'+rotulo+'<small>Chat próprio da Viana Construção — não é WhatsApp</small></button>':'')
+  +'</div><button id="vc-mf-outros" type="button">👷 Ver outros profissionais</button>'
   +(novo?'<p class="vc-escolha-nota">A conversa anterior continua guardada em Minhas conversas.</p>':'');
 }
 function vcLigaBotoesEscolha(el,f,cat,cidade,bairro){
@@ -3695,7 +3695,7 @@ function vcCarregaLeaflet(ok,erro){
 }
 /* Mapa reserva sem Leaflet (gerente 2026-12-16: preso em "Carregando o mapa"):
    embed do OpenStreetMap + rota/pinos desenhados por cima. Nunca fica carregando. */
-function vcMapaReserva(id,pontos,rotaPts){
+function vcMapaReserva(id,pontos,rotaPts,aoClicarProfissional){
  var box=document.getElementById(id);if(!box||!pontos||!pontos.length)return;
  var lats=pontos.map(function(x){return x.lat}),lngs=pontos.map(function(x){return x.lng});
  var minLa=Math.min.apply(null,lats),maxLa=Math.max.apply(null,lats),minLo=Math.min.apply(null,lngs),maxLo=Math.max.apply(null,lngs);
@@ -3706,10 +3706,13 @@ function vcMapaReserva(id,pontos,rotaPts){
  function Y(lat){return ((maxLa-lat)/(maxLa-minLa)*100).toFixed(2)}
  var linha='';
  if(rotaPts&&rotaPts.length>1){linha='<polyline points="'+rotaPts.map(function(c){return X(c[1])+','+Y(c[0])}).join(' ')+'" fill="none" stroke="#0b2343" stroke-width="2.2" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/><polyline points="'+rotaPts.map(function(c){return X(c[1])+','+Y(c[0])}).join(' ')+'" fill="none" stroke="#ffd400" stroke-width="1" vector-effect="non-scaling-stroke"/>'}
- var pins=pontos.map(function(x){var cap=x.cli?null:vcCapaceteDe(x);return '<div class="vc-reserva-pin'+(x.cli?' cli':'')+'" style="left:'+X(x.lng)+'%;top:'+Y(x.lat)+'%"><span class="vc-reserva-ava">'+(x.cli?'🏠':vcCapaceteSvg(cap,'vc-reserva-capacete')+(x.foto?'<img src="'+esc(x.foto)+'" alt="">':vcIniciais(x.nome)))+'</span>'+esc(x.nome||'Local')+'</div>'}).join('');
+ var pins=pontos.map(function(x,i){var cap=x.cli?null:vcCapaceteDe(x);var dentro='<span class="vc-reserva-ava">'+(x.cli?'🏠':vcCapaceteSvg(cap,'vc-reserva-capacete')+(x.foto?'<img src="'+esc(x.foto)+'" alt="">':vcIniciais(x.nome)))+'</span>'+esc(x.nome||'Local');
+  if(!x.cli&&aoClicarProfissional)return '<button type="button" class="vc-reserva-pin" data-reserva-pro="'+i+'" aria-label="Escolher '+esc(x.nome||'profissional')+' e gerar a rota" style="left:'+X(x.lng)+'%;top:'+Y(x.lat)+'%">'+dentro+'</button>';
+  return '<div class="vc-reserva-pin'+(x.cli?' cli':'')+'" style="left:'+X(x.lng)+'%;top:'+Y(x.lat)+'%">'+dentro+'</div>'}).join('');
  var atual=box.querySelector('.vc-mapa-reserva');
- if(atual&&atual.getAttribute('data-chave')===chave){atual.querySelector('svg').innerHTML=linha;atual.querySelector('.vc-reserva-pins').innerHTML=pins;return}
- box.innerHTML='<div class="vc-mapa-reserva" data-chave="'+chave+'"><iframe title="Mapa" loading="eager" src="https://www.openstreetmap.org/export/embed.html?bbox='+minLo+'%2C'+minLa+'%2C'+maxLo+'%2C'+maxLa+'&layer=mapnik"></iframe><svg viewBox="0 0 100 100" preserveAspectRatio="none">'+linha+'</svg><div class="vc-reserva-pins">'+pins+'</div></div>';
+ if(atual&&atual.getAttribute('data-chave')===chave){atual.querySelector('svg').innerHTML=linha;atual.querySelector('.vc-reserva-pins').innerHTML=pins}
+ else box.innerHTML='<div class="vc-mapa-reserva" data-chave="'+chave+'"><iframe title="Mapa" loading="eager" src="https://www.openstreetmap.org/export/embed.html?bbox='+minLo+'%2C'+minLa+'%2C'+maxLo+'%2C'+maxLa+'&layer=mapnik"></iframe><svg viewBox="0 0 100 100" preserveAspectRatio="none">'+linha+'</svg><div class="vc-reserva-pins">'+pins+'</div></div>';
+ if(aoClicarProfissional)Array.prototype.forEach.call(box.querySelectorAll('[data-reserva-pro]'),function(b){b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var x=pontos[+b.getAttribute('data-reserva-pro')];if(x)aoClicarProfissional(x.pro||x)}});
 }
 /* Alça da folha inferior estilo Uber: puxar p/ baixo recolhe, p/ cima abre. */
 function vcLigaAlca(card){
@@ -5707,12 +5710,12 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
  el._desenha=desenha;
  function reservaAtual(){
   var lista=vcMapaListaAtual(el);
-  var pontosReserva=lista.map(function(f){return{lat:f.lat,lng:f.lng,nome:f.nome,foto:vcFotoDe(f),categoria:f.categoria,categorias:f.categorias}});
-  if(el._alvo&&!pontosReserva.some(function(f){return f.nome===el._alvo.nome}))pontosReserva.push({lat:el._alvo.lat,lng:el._alvo.lng,nome:el._alvo.nome,foto:vcFotoDe(el._alvo),categoria:el._alvo.categoria,categorias:el._alvo.categorias});
+  var pontosReserva=lista.map(function(f){return{lat:f.lat,lng:f.lng,nome:f.nome,foto:vcFotoDe(f),categoria:f.categoria,categorias:f.categorias,pro:f}});
+  if(el._alvo&&!pontosReserva.some(function(f){return f.nome===el._alvo.nome}))pontosReserva.push({lat:el._alvo.lat,lng:el._alvo.lng,nome:el._alvo.nome,foto:vcFotoDe(el._alvo),categoria:el._alvo.categoria,categorias:el._alvo.categorias,pro:el._alvo});
   var casaReserva=vcCasaClienteNoMapa(el,bairro),linhaReserva=null;
   if(casaReserva){pontosReserva.push({lat:casaReserva.lat,lng:casaReserva.lng,nome:casaReserva.nome,cli:true});
    if(el._alvo&&el._alvo.lat!=null)linhaReserva=(el._rotaPreviaPts&&el._rotaPreviaAlvo===(el._alvo.uid||el._alvo.nome))?el._rotaPreviaPts:[[el._alvo.lat,el._alvo.lng],[casaReserva.lat,casaReserva.lng]]}
-  if(pontosReserva.length)vcMapaReserva('vc-mf-map',pontosReserva,linhaReserva);
+  if(pontosReserva.length)vcMapaReserva('vc-mf-map',pontosReserva,linhaReserva,function(f){vcSelecionarProfissionalMapa(el,f,el._filtro||cat||'Todas',f.cidade||cidade||'Teresina',bairro||'')});
  }
  el._reservaAtual=reservaAtual;
  var _pintaPinsAntes=el._pintaPins;
@@ -8707,6 +8710,16 @@ body.screen-inicio .module .go span{color:#b58900;font-size:18px}
 .vc-escolha-acoes #vc-mf-outros{width:100%;min-height:56px;border:2px solid #0b2343;border-radius:16px;background:#fff;color:#0b2343;font-weight:900;font-size:16.5px;padding:10px 14px;cursor:pointer;pointer-events:auto}
 .vc-escolha-nota{font-size:14.5px;color:#455a6b;margin:8px 2px 0;line-height:1.4}
 #vc-mapa-uber #vc-mu-trocar-profissional,#vc-mapa-uber #vc-mu-voltar-conversa{pointer-events:auto;cursor:pointer}
+</style>
+<style id="vc-mapa-clique-rota-chat-20261219">
+/* Clique no profissional: rota gerada na hora e acao do chat do site
+   sempre visivel embaixo do cartao (gerente 2026-12-19). */
+.vc-escolha-acoes{position:sticky!important;bottom:0;z-index:30;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 22%);padding:14px 0 8px;margin:10px 0 0!important}
+.vc-escolha-acoes #vc-mf-pedir small{display:block;font-size:13px;font-weight:800;line-height:1.25;margin-top:3px}
+#vc-mf-outros{width:100%;min-height:56px;border:2px solid #0b2343;border-radius:16px;background:#fff;color:#0b2343;font-weight:900;font-size:16.5px;padding:10px 14px;cursor:pointer;pointer-events:auto;margin-top:8px}
+button.vc-reserva-pin{font:inherit;cursor:pointer;pointer-events:auto;min-height:48px;z-index:3}
+button.vc-reserva-pin:focus-visible{outline:4px solid #ffc107;outline-offset:2px}
+.vc-reserva-pins{position:absolute;inset:0;pointer-events:none}
 </style>
 </body>
 </html>
