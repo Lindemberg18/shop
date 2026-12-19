@@ -4200,10 +4200,15 @@ function vcLigaCarteira(){
    if(!confirm('Confirmar que você pagou '+vcMoeda(valor)+' de crédito no Pix do CNPJ '+VC_CREDITO_CONFIG.cnpjTexto+'? O lançamento fica aguardando a conferência do escritório e só depois o saldo entra.'))return;
    var btn=this;btn.disabled=true;btn.textContent='Registrando…';
    var ref=db.ref('usuarios/'+me.uid+'/carteira/extrato').push();
-   ref.set({tipo:'credito',valor:valor,descricao:'Crédito via Pix CNPJ',status:'pendente-conferencia',txid:txid,pixChave:VC_CREDITO_CONFIG.cnpjTexto,criadoEm:Date.now()}).then(function(){vcRegistrarCreditoPendente(ref.key,valor,txid);
+   var _registrado=false;
+   ref.set({tipo:'credito',valor:valor,descricao:'Crédito via Pix CNPJ',status:'pendente-conferencia',txid:txid,pixChave:VC_CREDITO_CONFIG.cnpjTexto,criadoEm:Date.now()})
+   .then(function(){_registrado=true;return vcRegistrarCreditoPendente(ref.key,valor,txid)})
+   .then(function(){
     msg.style.color='#087f23';msg.textContent='✅ Registrado. Assim que o escritório conferir o Pix, o saldo de '+vcMoeda(valor)+' entra na sua carteira.';
     box.innerHTML='';vcMostrarComprovantePix({tipo:'Crédito na carteira + bônus até 30%',codigo:txid,cliente:(myProfile&&myProfile.nome)||'Cliente',itens:[{descricao:'Crédito para contratar serviços',quantidade:1,unidade:'un',valorUnitario:valor,valor:valor}],subtotal:valor,total:valor,bonus:vcBonusDeposito(valor),detalhe:'Bônus de R$ 0,30 por R$ 1 confirmado'});
-   }).catch(function(){btn.disabled=false;btn.textContent='✅ Já paguei — registrar para conferência';msg.style.color='#b71c1c';msg.textContent='Não consegui registrar agora. Confira a internet e toque de novo — não pague outra vez.'});
+   }).catch(function(){
+    if(_registrado){msg.style.color='#b71c1c';msg.textContent='⚠️ Crédito registrado na sua carteira, mas a lista do escritório não respondeu agora. Não pague outra vez — avise no WhatsApp (86) 99496-9565.';box.innerHTML='';return}
+    btn.disabled=false;btn.textContent='✅ Já paguei — registrar para conferência';msg.style.color='#b71c1c';msg.textContent='Não consegui registrar agora. Confira a internet e toque de novo — não pague outra vez.'});
   };
  };
 }
@@ -4278,44 +4283,70 @@ function vcAdminFinCacheAtualizar(id,patch){
   c.financeiros=(c.financeiros||[]).map(function(x){return x&&x.id===id?Object.assign({},x,patch):x});
   c.em=Date.now();sessionStorage.setItem(vcAdminFinCacheChave(),JSON.stringify(c));}catch(e){}
 }
-/* Escritório confirma o Pix: crédito pendente vira saldo + bônus aprovado. */
-function vcConfirmarCreditoCliente(clienteUid,extratoId){
- var _p=db.ref('usuarios/'+clienteUid+'/carteira').transaction(function(c){
-  c=c||{};var ex=c.extrato&&c.extrato[extratoId];
-  if(!ex||ex.tipo!=='credito'||ex.status!=='pendente-conferencia')return;
-  ex.status='confirmado';ex.confirmadoEm=Date.now();ex.bonusGerado=vcBonusDeposito(ex.valor);
-  c.saldoCredito=vcArred((Number(c.saldoCredito)||0)+(Number(ex.valor)||0));
-  c.saldoBonus=vcArred((Number(c.saldoBonus)||0)+vcBonusDeposito(ex.valor));
-  c.totalDepositadoConfirmado=vcArred((Number(c.totalDepositadoConfirmado)||0)+(Number(ex.valor)||0));
-  ex.saldoApos=c.saldoCredito;c.atualizadoEm=Date.now();return c;
- });
- return _p.then(function(res){
-  if(!res.committed)return db.ref('usuarios/'+clienteUid+'/carteira/extrato/'+extratoId).once('value')
-   .then(function(sn){var ex=sn.val();res.motivo=!ex?'extrato-nao-encontrado':(ex.status||'ja-resolvido');return res})
-   .catch(function(){res.motivo='ja-resolvido';return res});
-  var agora=Date.now(),patch={status:'confirmado',statusFinanceiro:'confirmado',confirmadoEm:agora,atualizadoEm:agora};
-  return vcGravarAlgumaFonte([db.ref('creditosPendentes/'+extratoId).update(patch),
-   db.ref('pedidos/fin_cred_'+extratoId).update(patch)])
-   .then(function(){vcAdminFinCacheAtualizar(extratoId,patch);return res});
+/* Escritório confirma/recusa o Pix do crédito (bônus R$ 0,30 por R$ 1).
+   Correção 19/12/2026: o painel do administrador não tinha a carteira do
+   cliente carregada; a transação do Firebase chamava a função com valor
+   vazio, ela retornava undefined e ABORTAVA mesmo com o crédito pendente —
+   o aviso dizia "já estava pendente em conferência" e nada confirmava.
+   Agora lê a carteira antes (aquece o cache e confere o estado real),
+   só transaciona se estiver pendente, confere o resultado gravado e,
+   se já estava confirmado/recusado, atualiza os espelhos da lista do
+   escritório em vez de travar em pendente para sempre. */
+function vcAtualizarEspelhosCredito(extratoId,patch){
+ return vcGravarAlgumaFonte([db.ref('creditosPendentes/'+extratoId).update(patch),
+  db.ref('pedidos/fin_cred_'+extratoId).update(patch)])
+  .then(function(){vcAdminFinCacheAtualizar(extratoId,patch);return true});
+}
+function vcResolverCreditoCliente(clienteUid,extratoId,acao){
+ var ref=db.ref('usuarios/'+clienteUid+'/carteira');
+ function jaResolvido(ex){
+  var patch={status:ex.status,statusFinanceiro:ex.status,atualizadoEm:Date.now()};
+  if(ex.status==='confirmado')patch.confirmadoEm=ex.confirmadoEm||Date.now();
+  else patch.recusadoEm=ex.recusadoEm||Date.now();
+  return vcAtualizarEspelhosCredito(extratoId,patch).then(function(){
+   return {committed:false,motivo:ex.status,jaResolvido:true,valor:Number(ex.valor)||0,bonus:vcBonusDeposito(ex.valor)};
+  });
+ }
+ return ref.once('value').then(function(sn){
+  var atual=sn.val()||{},ex=atual.extrato&&atual.extrato[extratoId];
+  if(!ex||ex.tipo!=='credito')return {committed:false,motivo:'extrato-nao-encontrado'};
+  if(ex.status==='confirmado'||ex.status==='recusado')return jaResolvido(ex);
+  if(ex.status!=='pendente-conferencia')return {committed:false,motivo:ex.status||'ja-resolvido'};
+  return ref.transaction(function(c){
+   if(!c)return c; /* cache vazio não aborta: espera o valor do servidor */
+   var e=c.extrato&&c.extrato[extratoId];
+   if(!e||e.tipo!=='credito'||e.status!=='pendente-conferencia')return;
+   var agora=Date.now();
+   if(acao==='confirmado'){
+    e.status='confirmado';e.confirmadoEm=agora;e.bonusGerado=vcBonusDeposito(e.valor);
+    c.saldoCredito=vcArred((Number(c.saldoCredito)||0)+(Number(e.valor)||0));
+    c.saldoBonus=vcArred((Number(c.saldoBonus)||0)+vcBonusDeposito(e.valor));
+    c.totalDepositadoConfirmado=vcArred((Number(c.totalDepositadoConfirmado)||0)+(Number(e.valor)||0));
+    e.saldoApos=c.saldoCredito;
+   }else{
+    e.status='recusado';e.recusadoEm=agora;
+   }
+   c.atualizadoEm=agora;return c;
+  }).then(function(res){
+   var cart=(res.snapshot&&res.snapshot.val())||{};
+   var e2=cart.extrato&&cart.extrato[extratoId];
+   if(res.committed&&e2&&e2.status===acao){
+    var agora=Date.now(),patch={status:acao,statusFinanceiro:acao,atualizadoEm:agora};
+    if(acao==='confirmado')patch.confirmadoEm=e2.confirmadoEm||agora;else patch.recusadoEm=e2.recusadoEm||agora;
+    return vcAtualizarEspelhosCredito(extratoId,patch).then(function(){
+     return {committed:true,motivo:acao,valor:Number(e2.valor)||0,bonus:vcBonusDeposito(e2.valor)};
+    });
+   }
+   return ref.child('extrato/'+extratoId).once('value').then(function(sn2){
+    var e3=sn2.val();
+    if(e3&&(e3.status==='confirmado'||e3.status==='recusado'))return jaResolvido(e3);
+    return {committed:false,motivo:!e3?'extrato-nao-encontrado':(e3.status||'ja-resolvido')};
+   });
+  });
  });
 }
-/* Escritório recusa o Pix não localizado: não entra saldo nem bônus. */
-function vcRecusarCreditoCliente(clienteUid,extratoId){
- var _p=db.ref('usuarios/'+clienteUid+'/carteira').transaction(function(c){
-  c=c||{};var ex=c.extrato&&c.extrato[extratoId];
-  if(!ex||ex.tipo!=='credito'||ex.status!=='pendente-conferencia')return;
-  ex.status='recusado';ex.recusadoEm=Date.now();c.atualizadoEm=Date.now();return c;
- });
- return _p.then(function(res){
-  if(!res.committed)return db.ref('usuarios/'+clienteUid+'/carteira/extrato/'+extratoId).once('value')
-   .then(function(sn){var ex=sn.val();res.motivo=!ex?'extrato-nao-encontrado':(ex.status||'ja-resolvido');return res})
-   .catch(function(){res.motivo='ja-resolvido';return res});
-  var agora=Date.now(),patch={status:'recusado',statusFinanceiro:'recusado',recusadoEm:agora,atualizadoEm:agora};
-  return vcGravarAlgumaFonte([db.ref('creditosPendentes/'+extratoId).update(patch),
-   db.ref('pedidos/fin_cred_'+extratoId).update(patch)])
-   .then(function(){vcAdminFinCacheAtualizar(extratoId,patch);return res});
- });
-}
+function vcConfirmarCreditoCliente(clienteUid,extratoId){return vcResolverCreditoCliente(clienteUid,extratoId,'confirmado')}
+function vcRecusarCreditoCliente(clienteUid,extratoId){return vcResolverCreditoCliente(clienteUid,extratoId,'recusado')}
 
 /* ===== Carteira do administrador (retenção/escrow) + etapas do contrato =====
    Cliente paga saldo/Pix -> valor fica RETIDO com o administrador.
@@ -4374,8 +4405,8 @@ function vcRegistrarCreditoPendente(extratoId,valor,txid){
  var dados={id:extratoId,tipo:'credito',clienteUid:me.uid,clienteNome:(myProfile&&myProfile.nome)||'Cliente',
   profissionalUid:ADMIN_UID,profissionalNome:'Viana Construção',valor:vcArred(valor),txid:txid||'',
   status:'pendente-conferencia',criadoEm:Date.now()};
- db.ref('creditosPendentes/'+extratoId).set(dados).catch(function(){});
- vcEspelhoFinanceiro('cred_'+extratoId,dados).catch(function(){});
+ return vcGravarAlgumaFonte([db.ref('creditosPendentes/'+extratoId).set(dados),
+  vcEspelhoFinanceiro('cred_'+extratoId,dados)]);
 }
 function vcCreditarProDisponivel(proUid,valor,descricao,escrowId,etapaN){
  valor=vcArred(valor);if(!proUid||valor<=0)return Promise.resolve();
@@ -7608,8 +7639,8 @@ function renderAdmin(){var _seq=++vcAdminRenderSeq;body.innerHTML='<div class="v
    Array.prototype.forEach.call(document.querySelectorAll('[data-apr]'),function(b){b.onclick=function(){var uid=b.getAttribute('data-apr');db.ref('profissionais/'+uid+'/aprovado').once('value').then(function(s){return db.ref('profissionais/'+uid).update({aprovado:!s.val()})}).then(renderAdmin)}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-ped]'),function(b){b.onclick=function(){var id=b.getAttribute('data-ped');db.ref('pedidos/'+id).once('value').then(function(s2){abrirConversa(id,s2.val())})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-rota-admin]'),function(b){b.onclick=function(){var id=b.getAttribute('data-rota-admin');db.ref('pedidos/'+id).once('value').then(function(s2){abrirRotaAdminLeitura(id,s2.val()||{},renderAdmin)})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-ok').split('|');if(!confirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito atualizado!','Saldo e bônus entraram na carteira do cliente. Lista atualizada.');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente. Avise o escritório.','erro');else vcAdminAvisar('Crédito atualizado!','Este crédito já estava pendente em conferência. Lista atualizada.');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✓ Confirmar';alert('Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
-   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-no').split('|');if(!confirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;b.textContent='Recusando…';vcRecusarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente.','erro');else vcAdminAvisar('Crédito atualizado!','Este crédito já estava pendente em conferência. Lista atualizada.');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✕ Recusar';alert('Não consegui recusar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-ok').split('|');if(!confirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito confirmado!','Saldo e bônus de R$ 0,30 por R$ 1,00 entraram na carteira do cliente. Lista atualizada.');else if(res.motivo==='confirmado')vcAdminAvisar('Crédito já estava confirmado','Saldo e bônus já tinham entrado na carteira do cliente. Lista atualizada.');else if(res.motivo==='recusado')vcAdminAvisar('Crédito já estava recusado','Nada entrou na carteira do cliente. Lista atualizada.','erro');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente. Avise o escritório.','erro');else vcAdminAvisar('Ainda não confirmou','O crédito continua pendente em conferência. Toque em Confirmar de novo.','erro');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✓ Confirmar';alert('Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=function(){var p=b.getAttribute('data-cred-no').split('|');if(!confirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;b.textContent='Recusando…';vcRecusarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='recusado')vcAdminAvisar('Crédito já estava recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='confirmado')vcAdminAvisar('Crédito já estava confirmado','Saldo e bônus já tinham entrado na carteira do cliente. Lista atualizada.','erro');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente.','erro');else vcAdminAvisar('Ainda não recusou','O crédito continua pendente em conferência. Toque em Recusar de novo.','erro');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✕ Recusar';alert('Não consegui recusar agora. Confira a conexão e tente de novo.')})}});
    vcLigaConfirmarEtapas(document,renderAdmin);
    Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-pix-ok]'),function(b){b.onclick=function(){if(!confirm('Confirmar que o Pix caiu na conta da empresa? O valor fica retido e a entrada libera ao profissional.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarPixEscrow(b.getAttribute('data-escrow-pix-ok')).then(function(e){alert(e&&e._jaConfirmado?'ℹ️ Este Pix já estava confirmado. Atualizando o painel.':'✅ Pix confirmado: valor retido com o administrador e entrada liberada ao profissional.');renderAdmin()}).catch(function(err){b.disabled=false;b.textContent='✓ Confirmar Pix recebido e reter';alert(err&&err.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-estornar]'),function(b){b.onclick=function(){if(!confirm('Estornar o valor retido ao cliente? Só faça se o serviço não vai acontecer.'))return;b.disabled=true;b.textContent='Estornando…';vcEstornarEscrow(b.getAttribute('data-escrow-estornar')).then(function(e){alert(e&&e._jaEstornado?'ℹ️ Este valor já estava estornado. Atualizando o painel.':(e&&e.origem==='saldo'?'↩️ Estorno feito: valor voltou para a carteira do cliente.':'↩️ Estorno registrado: o escritório devolve o Pix ao cliente.'));renderAdmin()}).catch(function(e){b.disabled=false;b.textContent='↩️ Estornar valor retido ao cliente';alert(e&&e.message==='ja-tem-etapa-liberada'?'Já existe etapa liberada; estorno precisa de conferência do escritório.':(e&&e.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui estornar agora. Confira a conexão e tente de novo.'))})}});
