@@ -2608,103 +2608,6 @@ function budgetDocHTML(standalone){
   +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
   if(standalone){
     return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>
-<style id="vc-urgencia-valor-visivel-css">
-#vc-chat .vc-urg-valor-linha{margin:10px 0 2px;padding:13px 14px;border-radius:14px;background:#0a2242;color:#fff;font-size:16.5px;line-height:1.4;font-weight:800}
-#vc-chat .vc-urg-valor-linha b{color:#ffc400;font-size:19px}
-#vc-chat .vc-urg-valor-linha small{display:block;margin-top:3px;color:#dbe7f5;font-size:13.5px;font-weight:700}
-</style>
-<script id="vc-urgencia-valor-visivel-20261219">
-/* Urgencia com valor visivel (gerente 19/12/2026 21:01): Normal outro dia
-   sem acrescimo; Urgente hoje (mesmo dia) +30%; Emergencia agora (na hora)
-   +50% sobre a taxa da rota. O valor aparece logo abaixo dos botoes e muda
-   no toque, usando sempre o km mais novo da rota (endereco corrigido). */
-(function(){
- 'use strict';
- function moeda(v){return (typeof vcMoeda==='function')?vcMoeda(v):'R$ '+Number(v||0).toFixed(2).replace('.',',')}
- function info(urg){return (typeof vcUrgenciaInfo==='function')?vcUrgenciaInfo(urg):{nome:urg||'Normal',prazo:'outro dia',pct:0}}
- function valor(km,urg){return (typeof vcValorVisitaUrgencia==='function')?vcValorVisitaUrgencia(km,urg):Math.round(km*3*100)/100}
- function conta(km,urg){return (typeof vcContaVisitaTexto==='function')?vcContaVisitaTexto(km,urg):''}
- function kmPedido(){
-  var r=window.__vcRotaPreviaEscolha;
-  if(r&&r.km!=null&&isFinite(r.km))return Number(r.km);
-  var card=document.querySelector('.vc-ped-rota');
-  if(card){var km=parseFloat(card.getAttribute('data-km'));if(isFinite(km))return km}
-  return null;
- }
- function linha(grupo,id){
-  if(!grupo)return null;
-  var el=document.getElementById(id);
-  if(el&&el.parentNode)return el;
-  el=document.createElement('div');
-  el.id=id;el.className='vc-urg-valor-linha';el.setAttribute('aria-live','polite');
-  grupo.parentNode.insertBefore(el,grupo.nextSibling);
-  return el;
- }
- function pintaPedido(){
-  var sel=document.getElementById('vc-ped-urg');if(!sel)return;
-  var grupo=document.querySelector('.vc-ped-urg-grupo');if(!grupo)return;
-  var urg=sel.value||'Normal',i=info(urg),km=kmPedido();
-  Array.prototype.forEach.call(document.querySelectorAll('.vc-ped-urg-btn'),function(b){
-   b.classList.toggle('ativa',b.getAttribute('data-urg')===i.nome);
-  });
-  var el=linha(grupo,'vc-ped-urg-valor');if(!el)return;
-  if(km!=null&&isFinite(km)){
-   var v=valor(km,i.nome);
-   el.innerHTML='🚐 Visita técnica '+i.nome+' ('+i.prazo+'): <b>'+moeda(v)+'</b><small>'+conta(km,i.nome)+'</small>';
-   var card=document.querySelector('.vc-ped-rota');
-   if(card)card.setAttribute('data-km',km);
-   var cv=document.getElementById('vc-ped-rota-valor');
-   if(cv)cv.innerHTML='🚐 Visita técnica: <b>'+moeda(v)+'</b> ('+conta(km,i.nome)+')';
-   var nota=document.getElementById('vc-ped-rota-urgencia-nota');
-   if(nota&&(typeof vcUrgenciaResumo==='function'))nota.innerHTML=vcUrgenciaResumo(i.nome)+'. Confira o serviço e o endereço abaixo e toque em <b>Enviar pedido e continuar para o Pix</b>. Depois da confirmação do profissional, você confirma endereço, dia e horário e gera o Pix dessa rota já com o acréscimo escolhido.';
-   var r=window.__vcRotaPreviaEscolha;
-   if(r){r.urgencia=i.nome;r.acrescimoPct=i.pct;
-    if(typeof vcValorBaseVisita==='function')r.valorBaseVisita=vcValorBaseVisita(km);
-    r.valorVisita=v;window.__vcRotaPreviaEscolha=r}
-  }else{
-   el.innerHTML='🚐 Visita técnica '+i.nome+' ('+i.prazo+')'+(i.pct?' — <b>+'+i.pct+'%</b> sobre a taxa da rota':' — <b>sem acréscimo</b>')+'<small>O valor fecha pela rota: R$ 3,00/km. Confirme localização/endereço para a rota calcular e o valor aparecer aqui.</small>';
-  }
- }
- function pintaVisita(){
-  var sel=document.getElementById('vc-v-urg');if(!sel)return;
-  var grupo=document.querySelector('.vc-visita-urg-grupo');if(!grupo)return;
-  var urg=sel.value||'Normal',i=info(urg);
-  var km=(typeof vcVisitaLink!=='undefined'&&vcVisitaLink&&vcVisitaLink.km!=null)?Number(vcVisitaLink.km):null;
-  var el=linha(grupo,'vc-v-urg-valor');if(!el)return;
-  if(km!=null&&isFinite(km)){
-   el.innerHTML='🚐 Visita técnica '+i.nome+' ('+i.prazo+'): <b>'+moeda(valor(km,i.nome))+'</b><small>'+conta(km,i.nome)+'</small>';
-  }else{
-   el.innerHTML='🚐 Visita técnica '+i.nome+' ('+i.prazo+')'+(i.pct?' — <b>+'+i.pct+'%</b> sobre a taxa da rota':' — <b>sem acréscimo</b>')+'<small>O valor fecha pela rota: R$ 3,00/km, ao confirmar o endereço.</small>';
-  }
- }
- function pinta(){try{pintaPedido()}catch(e){}try{pintaVisita()}catch(e){}}
- document.addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('.vc-ped-urg-btn,.vc-visita-urg-btn'):null;
-  if(!b)return;
-  if(b.classList.contains('vc-ped-urg-btn')){
-   var sel=document.getElementById('vc-ped-urg');
-   if(sel&&sel.value!==b.getAttribute('data-urg'))sel.value=b.getAttribute('data-urg');
-   setTimeout(pintaPedido,0);
-  }else{
-   var selv=document.getElementById('vc-v-urg');
-   if(selv&&selv.value!==b.getAttribute('data-vurg'))selv.value=b.getAttribute('data-vurg');
-   setTimeout(pintaVisita,0);
-  }
- },true);
- document.addEventListener('change',function(e){
-  if(e.target&&(e.target.id==='vc-ped-urg'||e.target.id==='vc-v-urg'))setTimeout(pinta,0);
- },true);
- var ultimo='';
- function vigia(){
-  var sel=document.getElementById('vc-ped-urg'),selv=document.getElementById('vc-v-urg');
-  var assinatura=(sel?sel.value:'')+'|'+(kmPedido()||'')+'|'+(selv?selv.value:'')+'|'+((typeof vcVisitaLink!=='undefined'&&vcVisitaLink)?(vcVisitaLink.km||''):'');
-  if(assinatura!==ultimo){ultimo=assinatura;pinta()}
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){pinta();setInterval(vigia,700)});
- else{pinta();setInterval(vigia,700)}
- window.vcUrgenciaValorVisivel=pinta;
-})();
-</script>
 </body></html>';
   }
   return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
@@ -3644,7 +3547,7 @@ function vcRotaValorVisita(km,urg){return vcValorVisitaUrgencia(km,urg||'Normal'
 function vcMoedaUrg(v){return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function vcContaVisitaTexto(km,urg){var info=vcUrgenciaInfo(urg),base=vcValorBaseVisita(km),total=vcValorVisitaUrgencia(km,info.nome),kmTxt=(typeof vcRotaFmtKm==='function'?vcRotaFmtKm(Number(km)||0):(Number(km)||0).toFixed(1).replace('.',',')+' km');if(!info.pct)return kmTxt+' × R$ 3,00/km = '+vcMoedaUrg(total)+' (Normal, outro dia, sem acréscimo)';return kmTxt+' × R$ 3,00/km = '+vcMoedaUrg(base)+' + '+info.pct+'% ('+info.nome+', '+info.prazo+') = '+vcMoedaUrg(total)}
 function vcUrgenciaResumo(urg){var i=vcUrgenciaInfo(urg);return i.nome+' — '+i.prazo+(i.pct?' — acréscimo de '+i.pct+'% sobre a taxa da rota':' — sem acréscimo sobre a taxa da rota')}
-function vcItensComprovanteVisita(km,urg,descricao){var info=vcUrgenciaInfo(urg),base=vcValorBaseVisita(km),total=vcValorVisitaUrgencia(km,info.nome),itens=[{descricao:descricao||'Visita técnica',quantidade:Math.round((Number(km)||0)*10)/10,unidade:'km',valorUnitario:2,valor:base}];if(info.pct)itens.push({descricao:'Acréscimo '+info.nome+' ('+info.prazo+') — '+info.pct+'% sobre a taxa da rota',quantidade:1,unidade:'taxa',valorUnitario:Math.round((total-base)*100)/100,valor:Math.round((total-base)*100)/100});return itens}
+function vcItensComprovanteVisita(km,urg,descricao){var info=vcUrgenciaInfo(urg),base=vcValorBaseVisita(km),total=vcValorVisitaUrgencia(km,info.nome),itens=[{descricao:descricao||'Visita técnica',quantidade:Math.round((Number(km)||0)*10)/10,unidade:'km',valorUnitario:3,valor:base}];if(info.pct)itens.push({descricao:'Acréscimo '+info.nome+' ('+info.prazo+') — '+info.pct+'% sobre a taxa da rota',quantidade:1,unidade:'taxa',valorUnitario:Math.round((total-base)*100)/100,valor:Math.round((total-base)*100)/100});return itens}
 function vcDataLocalUrgencia(urg){var d=new Date();if(vcUrgenciaInfo(urg).nome==='Normal')d.setDate(d.getDate()+1);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function vcHoraLocalUrgencia(urg){if(vcUrgenciaInfo(urg).nome!=='Emergência')return '';var d=new Date(Date.now()+15*60000);d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function vcRotaPainelHtml(){
@@ -7163,7 +7066,7 @@ function abrirConversa(id,ped){try{if(window.__vcRotaCleanup)window.__vcRotaClea
    vcPixAssinatura=assinatura;
    if(ped.status==='cancelado'||ped.visitaStatus==='cancelada'){window.__vcPixReset();box.innerHTML='✕ <b>Visita cancelada.</b> Nenhum pagamento é devido por esta rota.';return}
    if(ped.status!=='aceito'){box.innerHTML='⏳ <b>Aguardando confirmação do profissional <span class="vc-aguardando-dots"><span>•</span><span>•</span><span>•</span></span></b>'+(ped.viaFilial?'<br>Confirmação em <span class="vc-contagem-confirmacao">20s</span>.':'<br>O profissional parceiro precisa confirmar primeiro.')+'<br><small>Depois da confirmação e da rota, você agenda o horário e o Pix da visita entra aqui.</small>';try{vcAtualizaConfirmacaoUI()}catch(e){}return}
-   if(vcVisitaPaga()){box.innerHTML='✅ <b>Visita paga — saída do profissional liberada.</b>'+(agTexto?'<br>📅 <b>Horário agendado: '+esc(agTexto)+'</b>':'')+(endOk?'<br>🏠 <b>Endereço da visita: '+esc(vcEnderecoTexto(ped.visitaEndereco))+'</b>':'')+'<br><small>Pix no CNPJ 40.232.119/0001-04 (Empresa PJ). O escritório confere o recebimento. Rota em tempo real e compartilhar liberados.</small><button id="vc-mu-ver-comprovante" type="button" style="width:100%;min-height:56px;margin-top:10px;border:2px solid #0b2343;border-radius:16px;background:#ffd400;color:#0b2343;font-weight:900;font-size:16px">🧾 Ver comprovante de pagamento</button>';var bcv=document.getElementById('vc-mu-ver-comprovante');if(bcv)bcv.onclick=function(){var quando=ped.visitaPagamentoConfirmadoClienteEm||Date.now(),vcomp=Number(ped.visitaValor)||valorRota||0,kmcomp=Number(ped.visitaKm)||Math.round((vcomp/(2*(1+vcUrgenciaInfo(ped.urgencia).pct/100)))*10)/10;vcMostrarComprovantePix({tipo:'Visita técnica',codigo:'VISITA-'+Number(quando).toString(36).toUpperCase(),cliente:ped.clienteNome||(myProfile&&myProfile.nome)||'Cliente',profissional:ped.profissionalNome||'',itens:vcItensComprovanteVisita(kmcomp,ped.urgencia,'Visita técnica — '+(ped.categoria||'profissional')),subtotal:vcomp,total:vcomp,criadoEm:quando,detalhe:(agTexto||'Horário agendado')+' • '+vcUrgenciaResumo(ped.urgencia)+' • '+vcContaVisitaTexto(kmcomp,ped.urgencia)})};return}
+   if(vcVisitaPaga()){box.innerHTML='✅ <b>Visita paga — saída do profissional liberada.</b>'+(agTexto?'<br>📅 <b>Horário agendado: '+esc(agTexto)+'</b>':'')+(endOk?'<br>🏠 <b>Endereço da visita: '+esc(vcEnderecoTexto(ped.visitaEndereco))+'</b>':'')+'<br><small>Pix no CNPJ 40.232.119/0001-04 (Empresa PJ). O escritório confere o recebimento. Rota em tempo real e compartilhar liberados.</small><button id="vc-mu-ver-comprovante" type="button" style="width:100%;min-height:56px;margin-top:10px;border:2px solid #0b2343;border-radius:16px;background:#ffd400;color:#0b2343;font-weight:900;font-size:16px">🧾 Ver comprovante de pagamento</button>';var bcv=document.getElementById('vc-mu-ver-comprovante');if(bcv)bcv.onclick=function(){var quando=ped.visitaPagamentoConfirmadoClienteEm||Date.now(),vcomp=Number(ped.visitaValor)||valorRota||0,kmcomp=Number(ped.visitaKm)||Math.round((vcomp/(3*(1+vcUrgenciaInfo(ped.urgencia).pct/100)))*10)/10;vcMostrarComprovantePix({tipo:'Visita técnica',codigo:'VISITA-'+Number(quando).toString(36).toUpperCase(),cliente:ped.clienteNome||(myProfile&&myProfile.nome)||'Cliente',profissional:ped.profissionalNome||'',itens:vcItensComprovanteVisita(kmcomp,ped.urgencia,'Visita técnica — '+(ped.categoria||'profissional')),subtotal:vcomp,total:vcomp,criadoEm:quando,detalhe:(agTexto||'Horário agendado')+' • '+vcUrgenciaResumo(ped.urgencia)+' • '+vcContaVisitaTexto(kmcomp,ped.urgencia)})};return}
    if(souCliente&&(!endOk||endEditando)){box.innerHTML=vcFormEnderecoHtml();vcLigaFormEndereco(box);return}
    if(valorRota==null){box.innerHTML='⏳ <b>Profissional aguardando pagamento da visita.</b><br><small>A rota e o local do profissional já aparecem. Assim que a distância calcular, você agenda o horário e gera o Pix. A saída só libera depois do pagamento.</small>';return}
    var valor=vcPixAberto&&vcPixValorGerado!=null?vcPixValorGerado:valorRota;
@@ -10518,6 +10421,103 @@ window.vcSalvarEstadoCliente=salvar;
   setInterval(arruma,1200);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
+})();
+</script>
+<style id="vc-urgencia-valor-visivel-css">
+#vc-chat .vc-urg-valor-linha{margin:10px 0 2px;padding:13px 14px;border-radius:14px;background:#0a2242;color:#fff;font-size:16.5px;line-height:1.4;font-weight:800}
+#vc-chat .vc-urg-valor-linha b{color:#ffc400;font-size:19px}
+#vc-chat .vc-urg-valor-linha small{display:block;margin-top:3px;color:#dbe7f5;font-size:13.5px;font-weight:700}
+</style>
+<script id="vc-urgencia-valor-visivel-20261219">
+/* Urgencia com valor visivel (gerente 19/12/2026 21:01): Normal outro dia
+   sem acrescimo; Urgente hoje (mesmo dia) +30%; Emergencia agora (na hora)
+   +50% sobre a taxa da rota. O valor aparece logo abaixo dos botoes e muda
+   no toque, usando sempre o km mais novo da rota (endereco corrigido). */
+(function(){
+ 'use strict';
+ function moeda(v){return (typeof vcMoeda==='function')?vcMoeda(v):'R$ '+Number(v||0).toFixed(2).replace('.',',')}
+ function info(urg){return (typeof vcUrgenciaInfo==='function')?vcUrgenciaInfo(urg):{nome:urg||'Normal',prazo:'outro dia',pct:0}}
+ function valor(km,urg){return (typeof vcValorVisitaUrgencia==='function')?vcValorVisitaUrgencia(km,urg):Math.round(km*3*100)/100}
+ function conta(km,urg){return (typeof vcContaVisitaTexto==='function')?vcContaVisitaTexto(km,urg):''}
+ function kmPedido(){
+  var r=window.__vcRotaPreviaEscolha;
+  if(r&&r.km!=null&&isFinite(r.km))return Number(r.km);
+  var card=document.querySelector('.vc-ped-rota');
+  if(card){var km=parseFloat(card.getAttribute('data-km'));if(isFinite(km))return km}
+  return null;
+ }
+ function linha(grupo,id){
+  if(!grupo)return null;
+  var el=document.getElementById(id);
+  if(el&&el.parentNode)return el;
+  el=document.createElement('div');
+  el.id=id;el.className='vc-urg-valor-linha';el.setAttribute('aria-live','polite');
+  grupo.parentNode.insertBefore(el,grupo.nextSibling);
+  return el;
+ }
+ function pintaPedido(){
+  var sel=document.getElementById('vc-ped-urg');if(!sel)return;
+  var grupo=document.querySelector('.vc-ped-urg-grupo');if(!grupo)return;
+  var urg=sel.value||'Normal',i=info(urg),km=kmPedido();
+  Array.prototype.forEach.call(document.querySelectorAll('.vc-ped-urg-btn'),function(b){
+   b.classList.toggle('ativa',b.getAttribute('data-urg')===i.nome);
+  });
+  var el=linha(grupo,'vc-ped-urg-valor');if(!el)return;
+  if(km!=null&&isFinite(km)){
+   var v=valor(km,i.nome);
+   el.innerHTML='🚐 Visita técnica '+i.nome+' ('+i.prazo+'): <b>'+moeda(v)+'</b><small>'+conta(km,i.nome)+'</small>';
+   var card=document.querySelector('.vc-ped-rota');
+   if(card)card.setAttribute('data-km',km);
+   var cv=document.getElementById('vc-ped-rota-valor');
+   if(cv)cv.innerHTML='🚐 Visita técnica: <b>'+moeda(v)+'</b> ('+conta(km,i.nome)+')';
+   var nota=document.getElementById('vc-ped-rota-urgencia-nota');
+   if(nota&&(typeof vcUrgenciaResumo==='function'))nota.innerHTML=vcUrgenciaResumo(i.nome)+'. Confira o serviço e o endereço abaixo e toque em <b>Enviar pedido e continuar para o Pix</b>. Depois da confirmação do profissional, você confirma endereço, dia e horário e gera o Pix dessa rota já com o acréscimo escolhido.';
+   var r=window.__vcRotaPreviaEscolha;
+   if(r){r.urgencia=i.nome;r.acrescimoPct=i.pct;
+    if(typeof vcValorBaseVisita==='function')r.valorBaseVisita=vcValorBaseVisita(km);
+    r.valorVisita=v;window.__vcRotaPreviaEscolha=r}
+  }else{
+   el.innerHTML='🚐 Visita técnica '+i.nome+' ('+i.prazo+')'+(i.pct?' — <b>+'+i.pct+'%</b> sobre a taxa da rota':' — <b>sem acréscimo</b>')+'<small>O valor fecha pela rota: R$ 3,00/km. Confirme localização/endereço para a rota calcular e o valor aparecer aqui.</small>';
+  }
+ }
+ function pintaVisita(){
+  var sel=document.getElementById('vc-v-urg');if(!sel)return;
+  var grupo=document.querySelector('.vc-visita-urg-grupo');if(!grupo)return;
+  var urg=sel.value||'Normal',i=info(urg);
+  var km=(typeof vcVisitaLink!=='undefined'&&vcVisitaLink&&vcVisitaLink.km!=null)?Number(vcVisitaLink.km):null;
+  var el=linha(grupo,'vc-v-urg-valor');if(!el)return;
+  if(km!=null&&isFinite(km)){
+   el.innerHTML='🚐 Visita técnica '+i.nome+' ('+i.prazo+'): <b>'+moeda(valor(km,i.nome))+'</b><small>'+conta(km,i.nome)+'</small>';
+  }else{
+   el.innerHTML='🚐 Visita técnica '+i.nome+' ('+i.prazo+')'+(i.pct?' — <b>+'+i.pct+'%</b> sobre a taxa da rota':' — <b>sem acréscimo</b>')+'<small>O valor fecha pela rota: R$ 3,00/km, ao confirmar o endereço.</small>';
+  }
+ }
+ function pinta(){try{pintaPedido()}catch(e){}try{pintaVisita()}catch(e){}}
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('.vc-ped-urg-btn,.vc-visita-urg-btn'):null;
+  if(!b)return;
+  if(b.classList.contains('vc-ped-urg-btn')){
+   var sel=document.getElementById('vc-ped-urg');
+   if(sel&&sel.value!==b.getAttribute('data-urg'))sel.value=b.getAttribute('data-urg');
+   setTimeout(pintaPedido,0);
+  }else{
+   var selv=document.getElementById('vc-v-urg');
+   if(selv&&selv.value!==b.getAttribute('data-vurg'))selv.value=b.getAttribute('data-vurg');
+   setTimeout(pintaVisita,0);
+  }
+ },true);
+ document.addEventListener('change',function(e){
+  if(e.target&&(e.target.id==='vc-ped-urg'||e.target.id==='vc-v-urg'))setTimeout(pinta,0);
+ },true);
+ var ultimo='';
+ function vigia(){
+  var sel=document.getElementById('vc-ped-urg'),selv=document.getElementById('vc-v-urg');
+  var assinatura=(sel?sel.value:'')+'|'+(kmPedido()||'')+'|'+(selv?selv.value:'')+'|'+((typeof vcVisitaLink!=='undefined'&&vcVisitaLink)?(vcVisitaLink.km||''):'');
+  if(assinatura!==ultimo){ultimo=assinatura;pinta()}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){pinta();setInterval(vigia,700)});
+ else{pinta();setInterval(vigia,700)}
+ window.vcUrgenciaValorVisivel=pinta;
 })();
 </script>
 </body>
