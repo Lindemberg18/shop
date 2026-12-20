@@ -2656,6 +2656,23 @@ document.addEventListener('click',function(e){
 window.__vcAbrePixDireto=abrePix;
 })();
 </script>
+
+<style id="vc-rota-admin-mapa-20261220">
+.vc-admin-rota-tela #vc-admin-rota-map{height:54dvh!important;min-height:380px!important;flex:0 0 auto!important}
+.vc-admin-rota-tela #vc-admin-rota-banner p{margin-top:2px!important}
+</style>
+<script id="vc-rota-admin-limpa-20261220">
+(function(){
+function limpa(){
+ document.querySelectorAll('.vc-admin-rota-tela *').forEach(function(e){
+  if(e.children.length===0&&/esc\(|'\s*\+/.test(e.textContent||''))e.textContent=e.textContent.replace(/'\s*\+\s*esc\([^)]*\)\s*\+\s*'/g,'').replace(/esc\([^)]*\)/g,'');
+ });
+ var m=document.getElementById('vc-admin-rota-map');
+ if(m&&window.L&&m._leaflet_id){/* Leaflet recalcula ao mostrar */ window.dispatchEvent(new Event('resize'));}
+}
+new MutationObserver(function(){setTimeout(limpa,50)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>';
   }
   return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
@@ -4420,6 +4437,23 @@ document.addEventListener('click',function(e){
 window.__vcAbrePixDireto=abrePix;
 })();
 </script>
+
+<style id="vc-rota-admin-mapa-20261220">
+.vc-admin-rota-tela #vc-admin-rota-map{height:54dvh!important;min-height:380px!important;flex:0 0 auto!important}
+.vc-admin-rota-tela #vc-admin-rota-banner p{margin-top:2px!important}
+</style>
+<script id="vc-rota-admin-limpa-20261220">
+(function(){
+function limpa(){
+ document.querySelectorAll('.vc-admin-rota-tela *').forEach(function(e){
+  if(e.children.length===0&&/esc\(|'\s*\+/.test(e.textContent||''))e.textContent=e.textContent.replace(/'\s*\+\s*esc\([^)]*\)\s*\+\s*'/g,'').replace(/esc\([^)]*\)/g,'');
+ });
+ var m=document.getElementById('vc-admin-rota-map');
+ if(m&&window.L&&m._leaflet_id){/* Leaflet recalcula ao mostrar */ window.dispatchEvent(new Event('resize'));}
+}
+new MutationObserver(function(){setTimeout(limpa,50)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>');
  w.document.close();
  db.ref('pedidos/'+id).update({contratoVersao:versao,contratoGeradoEm:Date.now()});
@@ -4821,6 +4855,23 @@ document.addEventListener('click',function(e){
  try{if(typeof isAdmin==='function'&&(isAdmin()||window.myPro)){e.preventDefault();e.stopImmediatePropagation();abrePix(v);}}catch(err){}
 },true);
 window.__vcAbrePixDireto=abrePix;
+})();
+</script>
+
+<style id="vc-rota-admin-mapa-20261220">
+.vc-admin-rota-tela #vc-admin-rota-map{height:54dvh!important;min-height:380px!important;flex:0 0 auto!important}
+.vc-admin-rota-tela #vc-admin-rota-banner p{margin-top:2px!important}
+</style>
+<script id="vc-rota-admin-limpa-20261220">
+(function(){
+function limpa(){
+ document.querySelectorAll('.vc-admin-rota-tela *').forEach(function(e){
+  if(e.children.length===0&&/esc\(|'\s*\+/.test(e.textContent||''))e.textContent=e.textContent.replace(/'\s*\+\s*esc\([^)]*\)\s*\+\s*'/g,'').replace(/esc\([^)]*\)/g,'');
+ });
+ var m=document.getElementById('vc-admin-rota-map');
+ if(m&&window.L&&m._leaflet_id){/* Leaflet recalcula ao mostrar */ window.dispatchEvent(new Event('resize'));}
+}
+new MutationObserver(function(){setTimeout(limpa,50)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>');w.document.close()}
@@ -6492,7 +6543,7 @@ function abrirRotaAdminLeitura(id,ped,voltar){
  body.innerHTML=audioBtn('admin-rota')+'<div class="vc-admin-rota-tela">'
   +'<div id="vc-admin-rota-banner" role="status" style="background:#0b2343;color:#fff;border-left:6px solid #ffd400;border-radius:14px;padding:14px;margin:4px 0 10px">'
   +'<b style="font-size:18px">🧭 Acompanhamento da rota — administrador</b>'
-  +'<p style="margin:6px 0 0;line-height:1.45;color:#eaf1fb">Você só acompanha: profissional <b>'+esc(nomePro)+'</b> indo para a casa de <b>'+esc(nomeCli)+'</b>. Sem participar da conversa.</p></div>'
+  +'<p style="margin:6px 0 0;line-height:1.45;color:#eaf1fb"><b>'+esc(nomePro)+'</b> → casa de <b>'+esc(nomeCli)+'</b></p></div>'
   +'<div class="vc-conv-acoes vc-admin-rota-acoes"><button class="vc-sec" id="vc-admin-rota-voltar" type="button">← Voltar</button>'
   +'<button type="button" id="vc-admin-rota-centrar" aria-pressed="true">◎ Centralizar / seguir</button><button class="vc-sec" id="vc-admin-rota-profissionais" type="button">👷 Profissionais no mapa</button></div>'
   +'<div id="vc-admin-rota-status" style="background:#fff3cd;border:1px solid #ffd400;border-radius:12px;padding:12px;font-weight:800;color:#0b2343;margin:8px 0">Carregando a rota…</div>'
@@ -6784,6 +6835,23 @@ document.addEventListener('click',function(e){
  try{if(typeof isAdmin==='function'&&(isAdmin()||window.myPro)){e.preventDefault();e.stopImmediatePropagation();abrePix(v);}}catch(err){}
 },true);
 window.__vcAbrePixDireto=abrePix;
+})();
+</script>
+
+<style id="vc-rota-admin-mapa-20261220">
+.vc-admin-rota-tela #vc-admin-rota-map{height:54dvh!important;min-height:380px!important;flex:0 0 auto!important}
+.vc-admin-rota-tela #vc-admin-rota-banner p{margin-top:2px!important}
+</style>
+<script id="vc-rota-admin-limpa-20261220">
+(function(){
+function limpa(){
+ document.querySelectorAll('.vc-admin-rota-tela *').forEach(function(e){
+  if(e.children.length===0&&/esc\(|'\s*\+/.test(e.textContent||''))e.textContent=e.textContent.replace(/'\s*\+\s*esc\([^)]*\)\s*\+\s*'/g,'').replace(/esc\([^)]*\)/g,'');
+ });
+ var m=document.getElementById('vc-admin-rota-map');
+ if(m&&window.L&&m._leaflet_id){/* Leaflet recalcula ao mostrar */ window.dispatchEvent(new Event('resize'));}
+}
+new MutationObserver(function(){setTimeout(limpa,50)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>');
@@ -11705,6 +11773,23 @@ document.addEventListener('click',function(e){
  try{if(typeof isAdmin==='function'&&(isAdmin()||window.myPro)){e.preventDefault();e.stopImmediatePropagation();abrePix(v);}}catch(err){}
 },true);
 window.__vcAbrePixDireto=abrePix;
+})();
+</script>
+
+<style id="vc-rota-admin-mapa-20261220">
+.vc-admin-rota-tela #vc-admin-rota-map{height:54dvh!important;min-height:380px!important;flex:0 0 auto!important}
+.vc-admin-rota-tela #vc-admin-rota-banner p{margin-top:2px!important}
+</style>
+<script id="vc-rota-admin-limpa-20261220">
+(function(){
+function limpa(){
+ document.querySelectorAll('.vc-admin-rota-tela *').forEach(function(e){
+  if(e.children.length===0&&/esc\(|'\s*\+/.test(e.textContent||''))e.textContent=e.textContent.replace(/'\s*\+\s*esc\([^)]*\)\s*\+\s*'/g,'').replace(/esc\([^)]*\)/g,'');
+ });
+ var m=document.getElementById('vc-admin-rota-map');
+ if(m&&window.L&&m._leaflet_id){/* Leaflet recalcula ao mostrar */ window.dispatchEvent(new Event('resize'));}
+}
+new MutationObserver(function(){setTimeout(limpa,50)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
