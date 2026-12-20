@@ -1594,7 +1594,7 @@ window.alert=function(msg){window.vcAlert(msg)};
       </article>
       <article class="module" id="catalogo">
         <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></div>
-        <div class="module-body"><h3>Catálogo de produtos</h3><p>Produtos para sua obra na loja PicPay.</p><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra/produtos/6b08cafe7bef6aa108823d4f" target="_blank" rel="noopener">Ver produto em destaque →</a><br><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra" target="_blank" rel="noopener">Ver o catálogo completo →</a></div>
+        <div class="module-body"><h3>Catálogo de produtos</h3><p>Produtos para sua obra na loja PicPay, abrindo aqui dentro do site.</p><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra/produtos/6b08cafe7bef6aa108823d4f" target="_blank" rel="noopener">Ver produto em destaque aqui →</a><br><a class="go" href="https://loja.picpay.com/profissional-para-sua-obra" target="_blank" rel="noopener">Abrir catálogo aqui no site →</a></div>
       </article>
       <article class="module" id="youtube">
         <div class="module-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10.2 9.3 4.8 2.7-4.8 2.7Z" fill="currentColor" stroke="none"/></svg></div>
@@ -10520,5 +10520,115 @@ window.vcSalvarEstadoCliente=salvar;
  window.vcUrgenciaValorVisivel=pinta;
 })();
 </script>
+
+<!-- Catalogo PicPay em webview vertical dentro do site (19/12/2026) -->
+<style id="vc-catalogo-webview-css">
+#vcCatalogoWebview{position:fixed;inset:0;z-index:2147482000;display:none;background:rgba(3,18,38,.78);backdrop-filter:blur(3px)}
+#vcCatalogoWebview.aberto{display:flex;justify-content:center}
+#vcCatalogoWebview .vc-cat-shell{width:min(100%,560px);height:100dvh;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 45px rgba(0,0,0,.45);overflow:hidden}
+#vcCatalogoWebview .vc-cat-top{background:#0A2540;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:10px;border-bottom:4px solid #FFC107}
+#vcCatalogoWebview .vc-cat-back{border:0;border-radius:999px;background:#FFC107;color:#111;font-weight:900;min-height:44px;padding:0 14px;font-size:15px;cursor:pointer;white-space:nowrap}
+#vcCatalogoWebview .vc-cat-title{min-width:0;flex:1;line-height:1.15}
+#vcCatalogoWebview .vc-cat-title b{display:block;color:#FFC107;font-size:17px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vcCatalogoWebview .vc-cat-title span{display:block;font-size:13px;color:#e8eef7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vcCatalogoWebview .vc-cat-reload{border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;width:44px;height:44px;font-size:21px;cursor:pointer;flex:0 0 auto}
+#vcCatalogoWebview .vc-cat-frame-wrap{position:relative;flex:1;min-height:0;background:#f4f6f9}
+#vcCatalogoWebview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:block}
+#vcCatalogoWebview .vc-cat-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fff;color:#0A2540;text-align:center;padding:24px;font-weight:800;z-index:2}
+#vcCatalogoWebview .vc-cat-loading[hidden]{display:none}
+#vcCatalogoWebview .vc-cat-spin{width:42px;height:42px;border-radius:50%;border:5px solid #dbe5f2;border-top-color:#FFC107;animation:vcCatSpin .8s linear infinite}
+@keyframes vcCatSpin{to{transform:rotate(360deg)}}
+#vcCatalogoWebview .vc-cat-help{display:none;background:#fff8db;color:#0A2540;padding:9px 12px;font-size:13px;line-height:1.35;border-top:1px solid #f0d36b}
+#vcCatalogoWebview .vc-cat-help.mostrar{display:block}
+#vcCatalogoWebview .vc-cat-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dbe5f2}
+#vcCatalogoWebview .vc-cat-actions button,#vcCatalogoWebview .vc-cat-actions a{min-height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-weight:900;font-size:14px;text-decoration:none;cursor:pointer;box-sizing:border-box}
+#vcCatalogoWebview .vc-cat-home{border:2px solid #0A2540;background:#fff;color:#0A2540}
+#vcCatalogoWebview .vc-cat-external{border:2px solid #FFC107;background:#FFC107;color:#111}
+@media(max-width:380px){#vcCatalogoWebview .vc-cat-title b{font-size:15px}#vcCatalogoWebview .vc-cat-back{padding:0 10px}}
+</style>
+<div id="vcCatalogoWebview" role="dialog" aria-modal="true" aria-label="Catálogo de produtos da Viana Construção" aria-hidden="true">
+  <div class="vc-cat-shell">
+    <div class="vc-cat-top">
+      <button type="button" class="vc-cat-back" id="vcCatVoltar">← Voltar</button>
+      <div class="vc-cat-title"><b>VIANA CONSTRUÇÃO</b><span>Catálogo de produtos · loja PicPay</span></div>
+      <button type="button" class="vc-cat-reload" id="vcCatRecarregar" aria-label="Recarregar catálogo" title="Recarregar catálogo">↻</button>
+    </div>
+    <div class="vc-cat-frame-wrap">
+      <div class="vc-cat-loading" id="vcCatLoading"><div class="vc-cat-spin" aria-hidden="true"></div><div>Abrindo o catálogo aqui no site…</div></div>
+      <iframe id="vcCatFrame" title="Catálogo de produtos da Viana Construção na loja PicPay" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="payment *; clipboard-write; fullscreen"></iframe>
+    </div>
+    <div class="vc-cat-help" id="vcCatHelp">Se a loja ficar em branco neste aparelho, toque em <b>Abrir no PicPay</b> aqui embaixo. O catálogo continua sendo o mesmo.</div>
+    <div class="vc-cat-actions">
+      <button type="button" class="vc-cat-home" id="vcCatInicioLoja">Ver catálogo completo</button>
+      <a class="vc-cat-external" id="vcCatExterno" href="https://loja.picpay.com/profissional-para-sua-obra" target="_blank" rel="noopener">Abrir no PicPay ↗</a>
+    </div>
+  </div>
+</div>
+<script id="vc-catalogo-webview-js">
+(function(){
+ 'use strict';
+ var LOJA='https://loja.picpay.com/profissional-para-sua-obra';
+ var overlay=document.getElementById('vcCatalogoWebview');
+ var frame=document.getElementById('vcCatFrame');
+ var loading=document.getElementById('vcCatLoading');
+ var help=document.getElementById('vcCatHelp');
+ var external=document.getElementById('vcCatExterno');
+ var atual='',timer=0,scrollAnterior=0;
+ if(!overlay||!frame)return;
+ function carregar(url){
+  url=url||LOJA;
+  external.href=url;
+  help.classList.remove('mostrar');
+  if(atual===url&&frame.getAttribute('src')){loading.hidden=true;return;}
+  atual=url;
+  loading.hidden=false;
+  clearTimeout(timer);
+  timer=setTimeout(function(){loading.hidden=true;help.classList.add('mostrar');},12000);
+  frame.src=url;
+ }
+ function abrir(url){
+  scrollAnterior=window.scrollY||0;
+  overlay.classList.add('aberto');
+  overlay.setAttribute('aria-hidden','false');
+  document.documentElement.style.overflow='hidden';
+  document.body.style.overflow='hidden';
+  carregar(url);
+  var voltar=document.getElementById('vcCatVoltar');
+  if(voltar){try{voltar.focus({preventScroll:true});}catch(e){voltar.focus();}}
+ }
+ function fechar(){
+  overlay.classList.remove('aberto');
+  overlay.setAttribute('aria-hidden','true');
+  document.documentElement.style.overflow='';
+  document.body.style.overflow='';
+  if((location.hash||'')==='#catalogo'&&window.__vianaShow)window.__vianaShow('inicio');
+  window.scrollTo(0,scrollAnterior);
+ }
+ frame.addEventListener('load',function(){
+  if(!frame.getAttribute('src'))return;
+  clearTimeout(timer);
+  loading.hidden=true;
+ });
+ document.getElementById('vcCatVoltar').addEventListener('click',fechar);
+ document.getElementById('vcCatInicioLoja').addEventListener('click',function(){carregar(LOJA);});
+ document.getElementById('vcCatRecarregar').addEventListener('click',function(){
+  var url=atual||LOJA;atual='';frame.removeAttribute('src');setTimeout(function(){carregar(url);},30);
+ });
+ document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&overlay.classList.contains('aberto'))fechar();
+ });
+ document.addEventListener('click',function(e){
+  var alvo=e.target&&e.target.closest?e.target.closest('[data-screen="catalogo"],a[href*="loja.picpay.com/profissional-para-sua-obra"]'):null;
+  if(!alvo||overlay.contains(alvo))return;
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+  abrir(alvo.getAttribute('href')||LOJA);
+ },true);
+ window.vcAbrirCatalogo=abrir;
+ if((location.hash||'')==='#catalogo')setTimeout(function(){abrir(LOJA);},80);
+})();
+</script>
+
 </body>
 </html>
