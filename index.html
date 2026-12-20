@@ -2621,7 +2621,42 @@ function budgetDocHTML(standalone){
   +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> valor fechado após medição e vistoria no local. Materiais não incluídos. Parcelamento em até 18 vezes, conforme condições combinadas. Recomenda-se pagamento por etapa entregue.</div>'
   +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
   if(standalone){
-    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p></body></html>';
+    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>
+<style id="vc-mapa-vertical-pix-20261220">
+#vc-mapa-filiais-tela .vc-pd-mapa-wrap,#vc-mapa-filiais-tela .vc-mp-mapa-wrap{flex:1 1 auto!important;min-height:56dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card{max-height:30dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card.expandido{max-height:42dvh!important}
+.vc-rota-visita span{font-size:14px!important;line-height:1.3!important}
+#vc-pix-direto{position:fixed;inset:0;z-index:99999;background:rgba(7,26,51,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#vc-pix-direto .box{background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;text-align:center;color:#0b2343}
+#vc-pix-direto button{width:100%;min-height:56px;border:0;border-radius:14px;background:#ffc107;font-weight:900;font-size:17px;margin-top:10px}
+#vc-pix-direto textarea{width:100%;font-size:13px;margin-top:10px}
+</style>
+<script id="vc-pix-direto-js-20261220">
+(function(){
+function valorBotao(b){var m=(b.textContent||'').replace(/\./g,'').match(/R\$\s*([0-9]+,[0-9]{2})/);return m?parseFloat(m[1].replace(',','.')):null}
+function abrePix(valor){
+ var txid='VISITA'+Date.now().toString(36).toUpperCase().slice(-12);
+ var payload=vcPixPayloadCredito(valor,txid);
+ var d=document.createElement('div');d.id='vc-pix-direto';
+ d.innerHTML='<div class="box"><h3>💠 Pix da visita</h3><p style="font-size:24px"><b>'+vcMoeda(valor)+'</b><br><small>Pix no CNPJ 40.232.119/0001-04</small></p><div id="vc-pix-direto-qr" style="display:flex;justify-content:center"></div><textarea readonly rows="4"></textarea><button type="button" id="vc-pix-copiar">📋 Copiar código Pix</button><button type="button" id="vc-pix-fechar" style="background:#eef4fb">Fechar</button></div>';
+ document.body.appendChild(d);d.querySelector('textarea').value=payload;
+ function qr(){try{new QRCode(d.querySelector('#vc-pix-direto-qr'),{text:payload,width:230,height:230,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+ if(window.QRCode)qr();else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=qr;document.head.appendChild(sc)}
+ d.querySelector('#vc-pix-fechar').onclick=function(){d.remove()};
+ d.querySelector('#vc-pix-copiar').onclick=function(){var t=d.querySelector('textarea');t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent='✅ Código copiado'};
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-vc-pagar-pix]');if(!b||b.disabled)return;
+ var v=valorBotao(b);if(!v)return;
+ /* Admin/profissional em conferencia: gera Pix direto (print gerente).
+    Cliente segue fluxo normal pedido->confirmacao->endereco/horario. */
+ try{if(typeof isAdmin==='function'&&(isAdmin()||window.myPro)){e.preventDefault();e.stopImmediatePropagation();abrePix(v);}}catch(err){}
+},true);
+window.__vcAbrePixDireto=abrePix;
+})();
+</script>
+</body></html>';
   }
   return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
 }
@@ -3642,9 +3677,8 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
   vcRotaPainelMostra(el,f,bairro,
    '<b>🗺️ Rota até sua casa: '+vcRotaFmtKm(km)+' • '+vcRotaFmtTempo(tempoMin)+(estimado?' (estimado)':'')+'</b>'
    +'<span class="vc-rota-visita-valor">🚐 Visita técnica Normal (outro dia): <b>'+vcMoeda(valor)+'</b> ('+vcContaVisitaTexto(km,'Normal')+')<br><small>No pedido: <b>Urgente (hoje) +30%</b> = '+vcMoeda(vcValorVisitaUrgencia(km,'Urgente'))+' • <b>Emergência (agora) +50%</b> = '+vcMoeda(vcValorVisitaUrgencia(km,'Emergência'))+' sobre a taxa da rota.</small></span>'
-   +'<span>É essa visita que faz o profissional sair até sua casa. Toque no botão amarelo <b>Pagar Pix da visita</b>, aqui embaixo: ele abre o pedido com '+esc(vcNomeLimpo(f.nome,'profissional'))+' pela rota escolhida. Depois da confirmação dele, você confirma endereço, dia e horário e gera o Pix; a saída libera depois do pagamento.'
-   +(casa.aproximado?' Destino pelo bairro aproximado — rua e número confirmam o ponto certo e o valor final.':'')
-   +(estimado?' A rota exata não calculou agora; o valor confirma no endereço.':'')+'</span>'
+   +'<span>Toque em <b>Pagar Pix da visita</b> para gerar o Pix.</span>'
+   +(casa.aproximado?' <small>Destino aproximado pelo bairro.</small>':'')
    +vcBotaoPixMapaHtml(el,f,'vc-mf-pagar-pix-rota')
    +(estimado?'<button id="vc-mf-rota-retry" type="button">↻ Calcular rota de novo</button>':''));
   vcPdStatus(el,'Rota de '+vcNomeLimpo(f.nome,'profissional')+' até sua casa: '+vcRotaFmtKm(km)+', visita Normal outro dia '+vcMoeda(valor)+'. Urgente hoje +30%; Emergência agora +50%.');
@@ -3734,7 +3768,7 @@ function vcRotuloPixMapa(el,f){
  if(ped&&(ped.visitaPaga===true||ped.visitaStatus==='paga'||ped.visitaStatus==='liberada'))
   return{principal:'✅ Visita já paga — ver rota e Pix',pequeno:'Saída liberada; escritório confere o recebimento',desabilitado:false};
  if(me&&(isAdmin()||myPro))
-  return{principal:'💠 Pagar Pix da visita'+valor,pequeno:'Entre como cliente para pagar; esta conta está em conferência',desabilitado:false};
+  return{principal:'💠 Pagar Pix da visita'+valor,pequeno:'Toque para gerar o Pix',desabilitado:false};
  if(mesmo&&ped&&ped.status==='aceito')
   return{principal:'💠 Abrir pagamento Pix da visita'+valor,pequeno:'Confirme endereço, dia e horário para gerar o Pix',desabilitado:false};
  if(mesmo)
@@ -4351,7 +4385,42 @@ function gerarContrato(id,ped){Promise.all([dadosDe(ped.clienteUid),dadosDe(ped.
  +'<h2>Condições preenchidas no local</h2>'+linha('Escopo incluído','')+linha('Materiais (quem fornece)','')+linha('Valor total (R$)','')+linha('Forma de pagamento','')+linha('Prazo','')+linha('Garantia','')+linha('Exclusões (o que não está incluído)','')
  +'<p><b>Não assine em branco.</b> Confira medidas, valor e prazo antes de assinar.</p>'
  +'<div class="assin"><div>Cliente<br>'+esc(cli.nome||ped.clienteNome||'')+'</div><div>Profissional<br>'+esc(pro.nome||ped.profissionalNome||'')+'</div></div>'
- +'<script>window.onload=function(){window.print()}<\/script></body></html>');
+ +'<script>window.onload=function(){window.print()}<\/script>
+<style id="vc-mapa-vertical-pix-20261220">
+#vc-mapa-filiais-tela .vc-pd-mapa-wrap,#vc-mapa-filiais-tela .vc-mp-mapa-wrap{flex:1 1 auto!important;min-height:56dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card{max-height:30dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card.expandido{max-height:42dvh!important}
+.vc-rota-visita span{font-size:14px!important;line-height:1.3!important}
+#vc-pix-direto{position:fixed;inset:0;z-index:99999;background:rgba(7,26,51,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#vc-pix-direto .box{background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;text-align:center;color:#0b2343}
+#vc-pix-direto button{width:100%;min-height:56px;border:0;border-radius:14px;background:#ffc107;font-weight:900;font-size:17px;margin-top:10px}
+#vc-pix-direto textarea{width:100%;font-size:13px;margin-top:10px}
+</style>
+<script id="vc-pix-direto-js-20261220">
+(function(){
+function valorBotao(b){var m=(b.textContent||'').replace(/\./g,'').match(/R\$\s*([0-9]+,[0-9]{2})/);return m?parseFloat(m[1].replace(',','.')):null}
+function abrePix(valor){
+ var txid='VISITA'+Date.now().toString(36).toUpperCase().slice(-12);
+ var payload=vcPixPayloadCredito(valor,txid);
+ var d=document.createElement('div');d.id='vc-pix-direto';
+ d.innerHTML='<div class="box"><h3>💠 Pix da visita</h3><p style="font-size:24px"><b>'+vcMoeda(valor)+'</b><br><small>Pix no CNPJ 40.232.119/0001-04</small></p><div id="vc-pix-direto-qr" style="display:flex;justify-content:center"></div><textarea readonly rows="4"></textarea><button type="button" id="vc-pix-copiar">📋 Copiar código Pix</button><button type="button" id="vc-pix-fechar" style="background:#eef4fb">Fechar</button></div>';
+ document.body.appendChild(d);d.querySelector('textarea').value=payload;
+ function qr(){try{new QRCode(d.querySelector('#vc-pix-direto-qr'),{text:payload,width:230,height:230,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+ if(window.QRCode)qr();else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=qr;document.head.appendChild(sc)}
+ d.querySelector('#vc-pix-fechar').onclick=function(){d.remove()};
+ d.querySelector('#vc-pix-copiar').onclick=function(){var t=d.querySelector('textarea');t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent='✅ Código copiado'};
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-vc-pagar-pix]');if(!b||b.disabled)return;
+ var v=valorBotao(b);if(!v)return;
+ /* Admin/profissional em conferencia: gera Pix direto (print gerente).
+    Cliente segue fluxo normal pedido->confirmacao->endereco/horario. */
+ try{if(typeof isAdmin==='function'&&(isAdmin()||window.myPro)){e.preventDefault();e.stopImmediatePropagation();abrePix(v);}}catch(err){}
+},true);
+window.__vcAbrePixDireto=abrePix;
+})();
+</script>
+</body></html>');
  w.document.close();
  db.ref('pedidos/'+id).update({contratoVersao:versao,contratoGeradoEm:Date.now()});
  alert('Contrato versão '+versao+' gerado para imprimir. Depois de assinado, envie a foto ou PDF da via assinada na conversa.')})}
@@ -4719,7 +4788,42 @@ function vcMostrarComprovantePix(dados){
  document.body.appendChild(ov);
  document.getElementById('vc-comp-fechar').onclick=function(){ov.remove()};
  document.getElementById('vc-comp-imprimir').onclick=function(){
-  var w=window.open('','_blank');if(w){w.document.write('<html><head><title>Comprovante Pix Viana Construção</title><style>body{font-family:Arial;margin:20px}.vc-comp{max-width:430px;margin:auto}</style><style>'+((document.getElementById('vc-comprovante-pix-20261217')||{}).textContent||'')+'</style></head><body>'+vcComprovanteHtml(d)+'<script>window.onload=function(){window.print()}<\/script></body></html>');w.document.close()}
+  var w=window.open('','_blank');if(w){w.document.write('<html><head><title>Comprovante Pix Viana Construção</title><style>body{font-family:Arial;margin:20px}.vc-comp{max-width:430px;margin:auto}</style><style>'+((document.getElementById('vc-comprovante-pix-20261217')||{}).textContent||'')+'</style></head><body>'+vcComprovanteHtml(d)+'<script>window.onload=function(){window.print()}<\/script>
+<style id="vc-mapa-vertical-pix-20261220">
+#vc-mapa-filiais-tela .vc-pd-mapa-wrap,#vc-mapa-filiais-tela .vc-mp-mapa-wrap{flex:1 1 auto!important;min-height:56dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card{max-height:30dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card.expandido{max-height:42dvh!important}
+.vc-rota-visita span{font-size:14px!important;line-height:1.3!important}
+#vc-pix-direto{position:fixed;inset:0;z-index:99999;background:rgba(7,26,51,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#vc-pix-direto .box{background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;text-align:center;color:#0b2343}
+#vc-pix-direto button{width:100%;min-height:56px;border:0;border-radius:14px;background:#ffc107;font-weight:900;font-size:17px;margin-top:10px}
+#vc-pix-direto textarea{width:100%;font-size:13px;margin-top:10px}
+</style>
+<script id="vc-pix-direto-js-20261220">
+(function(){
+function valorBotao(b){var m=(b.textContent||'').replace(/\./g,'').match(/R\$\s*([0-9]+,[0-9]{2})/);return m?parseFloat(m[1].replace(',','.')):null}
+function abrePix(valor){
+ var txid='VISITA'+Date.now().toString(36).toUpperCase().slice(-12);
+ var payload=vcPixPayloadCredito(valor,txid);
+ var d=document.createElement('div');d.id='vc-pix-direto';
+ d.innerHTML='<div class="box"><h3>💠 Pix da visita</h3><p style="font-size:24px"><b>'+vcMoeda(valor)+'</b><br><small>Pix no CNPJ 40.232.119/0001-04</small></p><div id="vc-pix-direto-qr" style="display:flex;justify-content:center"></div><textarea readonly rows="4"></textarea><button type="button" id="vc-pix-copiar">📋 Copiar código Pix</button><button type="button" id="vc-pix-fechar" style="background:#eef4fb">Fechar</button></div>';
+ document.body.appendChild(d);d.querySelector('textarea').value=payload;
+ function qr(){try{new QRCode(d.querySelector('#vc-pix-direto-qr'),{text:payload,width:230,height:230,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+ if(window.QRCode)qr();else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=qr;document.head.appendChild(sc)}
+ d.querySelector('#vc-pix-fechar').onclick=function(){d.remove()};
+ d.querySelector('#vc-pix-copiar').onclick=function(){var t=d.querySelector('textarea');t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent='✅ Código copiado'};
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-vc-pagar-pix]');if(!b||b.disabled)return;
+ var v=valorBotao(b);if(!v)return;
+ /* Admin/profissional em conferencia: gera Pix direto (print gerente).
+    Cliente segue fluxo normal pedido->confirmacao->endereco/horario. */
+ try{if(typeof isAdmin==='function'&&(isAdmin()||window.myPro)){e.preventDefault();e.stopImmediatePropagation();abrePix(v);}}catch(err){}
+},true);
+window.__vcAbrePixDireto=abrePix;
+})();
+</script>
+</body></html>');w.document.close()}
   else window.print()};
  document.getElementById('vc-comp-imagem').onclick=function(){vcComprovanteCanvas(d).toBlob(function(b){vcBaixarBlob(b,'comprovante-pix-viana-'+d.codigo+'.png')},'image/png')};
  document.getElementById('vc-comp-pdf').onclick=function(){vcBaixarBlob(vcComprovantePdfBlob(d),'comprovante-pix-viana-'+d.codigo+'.pdf')};
@@ -6647,7 +6751,42 @@ function vcCombPdf(id,ped,m){
   +reg
   +'<p>Código do pedido/conversa: <b>'+esc(id)+'</b></p></div>'
   +'<p class="rodape">Este documento é o registro do combinado confirmado dentro da conversa no site da Viana Construção, com nome e data/hora de cada confirmação. Para abrir a conversa, entre em www.vianaconstrucao.com.br com a sua conta.</p>'
-  +'<script>window.onload=function(){window.print()}<\/script></body></html>');
+  +'<script>window.onload=function(){window.print()}<\/script>
+<style id="vc-mapa-vertical-pix-20261220">
+#vc-mapa-filiais-tela .vc-pd-mapa-wrap,#vc-mapa-filiais-tela .vc-mp-mapa-wrap{flex:1 1 auto!important;min-height:56dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card{max-height:30dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card.expandido{max-height:42dvh!important}
+.vc-rota-visita span{font-size:14px!important;line-height:1.3!important}
+#vc-pix-direto{position:fixed;inset:0;z-index:99999;background:rgba(7,26,51,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#vc-pix-direto .box{background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;text-align:center;color:#0b2343}
+#vc-pix-direto button{width:100%;min-height:56px;border:0;border-radius:14px;background:#ffc107;font-weight:900;font-size:17px;margin-top:10px}
+#vc-pix-direto textarea{width:100%;font-size:13px;margin-top:10px}
+</style>
+<script id="vc-pix-direto-js-20261220">
+(function(){
+function valorBotao(b){var m=(b.textContent||'').replace(/\./g,'').match(/R\$\s*([0-9]+,[0-9]{2})/);return m?parseFloat(m[1].replace(',','.')):null}
+function abrePix(valor){
+ var txid='VISITA'+Date.now().toString(36).toUpperCase().slice(-12);
+ var payload=vcPixPayloadCredito(valor,txid);
+ var d=document.createElement('div');d.id='vc-pix-direto';
+ d.innerHTML='<div class="box"><h3>💠 Pix da visita</h3><p style="font-size:24px"><b>'+vcMoeda(valor)+'</b><br><small>Pix no CNPJ 40.232.119/0001-04</small></p><div id="vc-pix-direto-qr" style="display:flex;justify-content:center"></div><textarea readonly rows="4"></textarea><button type="button" id="vc-pix-copiar">📋 Copiar código Pix</button><button type="button" id="vc-pix-fechar" style="background:#eef4fb">Fechar</button></div>';
+ document.body.appendChild(d);d.querySelector('textarea').value=payload;
+ function qr(){try{new QRCode(d.querySelector('#vc-pix-direto-qr'),{text:payload,width:230,height:230,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+ if(window.QRCode)qr();else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=qr;document.head.appendChild(sc)}
+ d.querySelector('#vc-pix-fechar').onclick=function(){d.remove()};
+ d.querySelector('#vc-pix-copiar').onclick=function(){var t=d.querySelector('textarea');t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent='✅ Código copiado'};
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-vc-pagar-pix]');if(!b||b.disabled)return;
+ var v=valorBotao(b);if(!v)return;
+ /* Admin/profissional em conferencia: gera Pix direto (print gerente).
+    Cliente segue fluxo normal pedido->confirmacao->endereco/horario. */
+ try{if(typeof isAdmin==='function'&&(isAdmin()||window.myPro)){e.preventDefault();e.stopImmediatePropagation();abrePix(v);}}catch(err){}
+},true);
+window.__vcAbrePixDireto=abrePix;
+})();
+</script>
+</body></html>');
  w.document.close();
 }
 function vcAbrirCombinado(id,ped){
@@ -11533,5 +11672,40 @@ sec.appendChild(rodape);
 })();
 </script>
 
+
+<style id="vc-mapa-vertical-pix-20261220">
+#vc-mapa-filiais-tela .vc-pd-mapa-wrap,#vc-mapa-filiais-tela .vc-mp-mapa-wrap{flex:1 1 auto!important;min-height:56dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card{max-height:30dvh!important}
+#vc-mapa-filiais-tela #vc-mu-card.expandido{max-height:42dvh!important}
+.vc-rota-visita span{font-size:14px!important;line-height:1.3!important}
+#vc-pix-direto{position:fixed;inset:0;z-index:99999;background:rgba(7,26,51,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#vc-pix-direto .box{background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%;text-align:center;color:#0b2343}
+#vc-pix-direto button{width:100%;min-height:56px;border:0;border-radius:14px;background:#ffc107;font-weight:900;font-size:17px;margin-top:10px}
+#vc-pix-direto textarea{width:100%;font-size:13px;margin-top:10px}
+</style>
+<script id="vc-pix-direto-js-20261220">
+(function(){
+function valorBotao(b){var m=(b.textContent||'').replace(/\./g,'').match(/R\$\s*([0-9]+,[0-9]{2})/);return m?parseFloat(m[1].replace(',','.')):null}
+function abrePix(valor){
+ var txid='VISITA'+Date.now().toString(36).toUpperCase().slice(-12);
+ var payload=vcPixPayloadCredito(valor,txid);
+ var d=document.createElement('div');d.id='vc-pix-direto';
+ d.innerHTML='<div class="box"><h3>💠 Pix da visita</h3><p style="font-size:24px"><b>'+vcMoeda(valor)+'</b><br><small>Pix no CNPJ 40.232.119/0001-04</small></p><div id="vc-pix-direto-qr" style="display:flex;justify-content:center"></div><textarea readonly rows="4"></textarea><button type="button" id="vc-pix-copiar">📋 Copiar código Pix</button><button type="button" id="vc-pix-fechar" style="background:#eef4fb">Fechar</button></div>';
+ document.body.appendChild(d);d.querySelector('textarea').value=payload;
+ function qr(){try{new QRCode(d.querySelector('#vc-pix-direto-qr'),{text:payload,width:230,height:230,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+ if(window.QRCode)qr();else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=qr;document.head.appendChild(sc)}
+ d.querySelector('#vc-pix-fechar').onclick=function(){d.remove()};
+ d.querySelector('#vc-pix-copiar').onclick=function(){var t=d.querySelector('textarea');t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent='✅ Código copiado'};
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-vc-pagar-pix]');if(!b||b.disabled)return;
+ var v=valorBotao(b);if(!v)return;
+ /* Admin/profissional em conferencia: gera Pix direto (print gerente).
+    Cliente segue fluxo normal pedido->confirmacao->endereco/horario. */
+ try{if(typeof isAdmin==='function'&&(isAdmin()||window.myPro)){e.preventDefault();e.stopImmediatePropagation();abrePix(v);}}catch(err){}
+},true);
+window.__vcAbrePixDireto=abrePix;
+})();
+</script>
 </body>
 </html>
