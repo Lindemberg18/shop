@@ -1824,9 +1824,15 @@ var SERVICE_PHASES=[{"cat": "fase-inicio", "catLabel": "1 · Início — prepara
 (function(){
   var byId={};
   SERVICES.forEach(function(sec){sec.items.forEach(function(it){byId[it.id]=it;});});
+  var usados={};
   SERVICES=SERVICE_PHASES.map(function(ph){
-    return {cat:ph.cat,catLabel:ph.catLabel,desc:ph.desc,items:ph.ids.map(function(id){return byId[id];}).filter(Boolean)};
+    return {cat:ph.cat,catLabel:ph.catLabel,desc:ph.desc,items:ph.ids.map(function(id){usados[id]=1;return byId[id];}).filter(Boolean)};
   });
+  /* Auditoria 2026-12-20: servico fora da lista de fases NAO pode sumir da
+     calculadora (os 13 tipos de porta/janela sumiam: 182 -> 169). O que nao
+     estiver numa fase entra no fim da fase de acabamento. */
+  var restantes=Object.keys(byId).filter(function(id){return !usados[id];}).map(function(id){return byId[id];});
+  if(restantes.length){var alvo=SERVICES.filter(function(x){return x.cat==='fase-acabamento';})[0]||SERVICES[SERVICES.length-1];alvo.items=alvo.items.concat(restantes);}
 })();
 
 var COMPANY={name:'VIANA CONSTRUÇÃO — Inteligência em Obras',owner:'Lindemberg Antonio Viana',cnpj:'40.232.119/0001-04',addr:'Real Copagri, Teresina/PI — CEP 64006-090',phone:'(86) 99496-9565',site:'www.vianaconstrucao.com.br',wa:'5586994969565',waGroup:'https://chat.whatsapp.com/Fr9C4cywg0K7xBA4m2EfvL?s=cl&p=a&iam=2'};
@@ -3296,6 +3302,7 @@ function filialPorUid(uid){return FILIAIS.filter(function(f){return f.uid===uid}
 function vcEhTestePro(p){if(!p)return false;if(p.teste===true||p.test===true)return true;var t=String((p.nome||'')+' '+(p.descricaoServicos||'')+' '+(p.servicos||''));return /\b(teste|test|gps|prova)\b/i.test(t)||/^(profissional|cliente)(\s+(teste|mapa|rota|gps|prova))?$/i.test(String(p.nome||'').trim())||/^[A-Za-z]\s*\d+$/.test(String(p.nome||'').trim())}
 function vcEquipePadrao(){return FILIAIS.slice().sort(function(a,b){return (b.administrador?1:0)-(a.administrador?1:0)}).map(function(f){return Object.assign({},f,{aprovado:true,presenca:true,statusManual:'disponivel',ultimoVisto:Date.now(),cidade:'Teresina'})})}
 function vcMesclarEquipeAdmin(dbPros){var equipe=vcEquipePadrao().map(function(f){return{id:f.uid,ped:f}});(dbPros||[]).forEach(function(v){var p=v.ped||{};if(vcEhTestePro(p))return;var alvo=null;if(v.id===ADMIN_UID||p.administrador||p.universal)alvo=equipe.filter(function(x){return x.ped.administrador})[0];else alvo=equipe.filter(function(x){return x.id===v.id||(p.filial&&x.ped.nome===p.nome)})[0];if(alvo){alvo.ped=Object.assign({},p,alvo.ped,{foto:vcFotoDe(p)||vcFotoDe(alvo.ped),presenca:true,statusManual:'disponivel',ultimoVisto:Date.now(),aprovado:true});return}equipe.push(v)});return equipe}
+if(typeof firebase==='undefined'||!firebase.initializeApp){var _b=document.getElementById('vc-body');if(_b)_b.innerHTML='<h3>Chat temporariamente indisponível</h3><p style="font-size:18px;line-height:1.5">Não consegui carregar a conexão do chat agora. Confira sua internet e toque em tentar de novo. A calculadora e o WhatsApp (86) 99496-9565 continuam funcionando.</p><button type="button" onclick="location.reload()" style="width:100%;padding:16px;border:0;border-radius:14px;background:#ffc107;color:#0a2540;font-size:18px;font-weight:900">Tentar de novo</button>';return;}
 var app=firebase.initializeApp(CFG,'vianaChat'),auth=app.auth(),db=app.database();
 var me=null,myProfile=null,myPro=null,clientPos=null,clientPosExato=false,clientPosPrecisao=null,currentPedido=null,msgRef=null,heartbeat=null,authReady=false,vcSaindo=false,vcEntrando=false,vcAuthSeq=0;
 var vcPersistencia=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
