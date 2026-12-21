@@ -11991,15 +11991,32 @@ sec.appendChild(rodape);
    Nunca fala documento, registro, endereco completo, GPS, telefone ou
    dado interno. Trocar de profissional para o audio anterior e comeca o
    novo; tocar de novo no mesmo, fechar o cartao/mapa ou sair da tela
-   para o audio. Botao discreto no cartao tambem para.
+   para o audio. Botao no cartao mostra o estado do audio em portugues.
    Voz: o dado e dinamico (cada profissional, cada rota), entao nao ha
    audio gravado da Raquel para isso; usa a voz do aparelho em pt-BR,
-   lenta e natural, preferindo voz feminina quando houver. */
+   lenta e natural, preferindo voz feminina quando houver.
+
+   Correcao 2026-12-21 (gerente provou: rota gerou, audio nao saiu):
+   a versao anterior chamava speechSynthesis.cancel() duas vezes e
+   speak() no mesmo instante, com uma frase unica longa e sem guardar
+   referencia da frase. No Chrome Android isso derruba a fala nova em
+   silencio (cancel+speak no mesmo tick, frase coletada antes de falar,
+   texto longo demais para o TTS) e o botao sumia sem explicacao.
+   Agora: fala comeca ANTES da selecao/rota, ainda dentro do toque;
+   sem nada falando, nao ha cancel nenhum; se havia fala anterior, o
+   cancel vem antes e a fala nova entra logo depois (dentro do mesmo
+   toque); texto vai em frases curtas enfileiradas, todas com
+   referencia guardada ate terminarem; se a voz nao comecar, tenta de
+   novo sem voz escolhida (voz padrao do aparelho) e, se mesmo assim
+   nao sair, o cartao mostra o motivo e um toque para ouvir — nunca
+   silencio sem explicacao. */
 (function(){
  'use strict';
  if(window.__vcAudioMapaPro)return;window.__vcAudioMapaPro=true;
- var atual=null; /* {chave, token, el, f, rotaFalada, parado} */
+ var atual=null; /* {chave,token,el,f,rotaFalada,parado,estado,textos,textoRota,tentouSemVoz,comecou,restam} */
  var seq=0;
+ var frasesVivas=[]; /* referencia guardada: frase sem referencia pode ser coletada pelo Chrome antes de falar */
+ var vozCache=null,vozBuscada=false;
  function limpo(v,max){
   var t=String(v==null?'':v).replace(/\s+/g,' ').trim();
   t=t.replace(/https?:\/\/\S+/gi,'').replace(/\S+@\S+\.\S+/g,'');
@@ -12011,43 +12028,67 @@ sec.appendChild(rodape);
   return t;
  }
  function chaveDe(f){return String((f&&(f.uid||f.nome))||'')}
- function vozPtBr(){
+ function buscaVoz(){
+  vozBuscada=true;
   try{
    var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
    var pt=vs.filter(function(v){return /^pt[-_]?BR/i.test(v.lang||'')});
    if(!pt.length)pt=vs.filter(function(v){return /^pt/i.test(v.lang||'')});
-   if(!pt.length)return null;
+   if(!pt.length){vozCache=null;return null}
    var fem=/(luciana|maria|francisca|camila|fernanda|vitoria|vitória|helena|joana|ines|inês|female|feminina)/i;
-   return pt.filter(function(v){return fem.test(v.name||'')})[0]||pt[0];
-  }catch(e){return null}
+   vozCache=pt.filter(function(v){return fem.test(v.name||'')})[0]||pt[0];
+   return vozCache;
+  }catch(e){vozCache=null;return null}
  }
- if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){try{speechSynthesis.getVoices()}catch(e){}}}catch(e){}}
- function falar(texto,token,aoFim){
-  if(!texto||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return false;
+ if(window.speechSynthesis){
   try{
-   var u=new SpeechSynthesisUtterance(texto);
-   u.lang='pt-BR';u.rate=0.92;u.pitch=1.05;u.volume=1;
-   var v=vozPtBr();if(v)u.voice=v;
-   u.onend=u.onerror=function(){if(atual&&atual.token===token)atualizaBotao();if(aoFim)aoFim()};
-   speechSynthesis.speak(u);
-   return true;
-  }catch(e){return false}
+   buscaVoz();
+   speechSynthesis.onvoiceschanged=function(){buscaVoz()};
+  }catch(e){}
+  /* Primeiro toque em qualquer lugar da pagina ja carrega as vozes do
+     aparelho, para a voz pt-BR existir na hora de tocar no profissional. */
+  document.addEventListener('pointerdown',function(){if(!vozCache)buscaVoz()},true);
  }
- function parar(motivo){
-  if(atual)atual.parado=true;
-  atual=null;
-  if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
-  atualizaBotao();
+ function sinteseOk(){return !!(window.speechSynthesis&&typeof SpeechSynthesisUtterance!=='undefined')}
+ function falandoAgora(){
+  return sinteseOk()&&(speechSynthesis.speaking||speechSynthesis.pending);
  }
- window.vcPararAudioMapaPro=parar;
- function botao(){
-  return document.getElementById('vc-audio-mapa-parar');
+ /* Frases curtas: texto longo numa frase so trava/falha no TTS Android. */
+ function emFrases(texto){
+  var partes=String(texto||'').replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
+  var frases=[];
+  partes.forEach(function(p){
+   p=p.trim();if(!p)return;
+   while(p.length>170){
+    var corte=p.lastIndexOf(', ',170);
+    if(corte<60)corte=p.lastIndexOf(' ',170);
+    if(corte<60)corte=170;
+    frases.push(p.slice(0,corte+1).trim());
+    p=p.slice(corte+1).trim();
+   }
+   if(p)frases.push(p);
+  });
+  return frases;
  }
+ function guardaFrase(u){frasesVivas.push(u)}
+ function soltaFrase(u){
+  var i=frasesVivas.indexOf(u);
+  if(i>=0)frasesVivas.splice(i,1);
+ }
+ function botao(){return document.getElementById('vc-audio-mapa-parar')}
  function atualizaBotao(){
   var b=botao();if(!b)return;
-  var falando=!!(atual&&!atual.parado&&window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
-  b.style.display=falando?'':'none';
-  b.textContent='🔊 Ouvindo o profissional… toque para parar o áudio';
+  if(!atual){b.style.display='none';return}
+  b.style.display='';
+  if(atual.estado==='bloqueado'){
+   b.textContent='🔇 O aparelho não liberou a voz. Toque aqui para ouvir o profissional';
+  }else if(atual.estado==='terminou'||atual.estado==='parado'){
+   b.textContent='🔊 Ouvir o profissional de novo';
+  }else if(atual.estado==='falando'){
+   b.textContent='🔊 Ouvindo o profissional… toque para parar o áudio';
+  }else{
+   b.textContent='🔊 Preparando o áudio do profissional… toque para parar';
+  }
  }
  function poeBotao(el){
   if(!el)return;
@@ -12056,12 +12097,136 @@ sec.appendChild(rodape);
   if(!b){
    b=document.createElement('button');
    b.id='vc-audio-mapa-parar';b.type='button';
-   b.setAttribute('aria-label','Parar o áudio do profissional');
+   b.setAttribute('aria-label','Áudio do profissional');
    b.style.cssText='display:block;width:100%;min-height:48px;margin:0 0 10px;border:2px solid #0b2343;border-radius:14px;background:#fff8db;color:#0b2343;font-weight:900;font-size:15px;cursor:pointer';
-   b.onclick=function(ev){if(ev)ev.stopPropagation();parar('botao')};
+   b.onclick=function(ev){
+    if(ev)ev.stopPropagation();
+    if(!atual)return;
+    if(atual.estado==='falando'||atual.estado==='preparando')paraAudio();
+    else repeteAudio();
+   };
   }
   if(b.parentNode!==card)card.insertBefore(b,card.firstChild);
   atualizaBotao();
+ }
+ /* Para a fala mas mantem o cartao com "Ouvir de novo": quem parou foi a
+    pessoa, e ela pode ouvir outra vez com um toque. */
+ function paraAudio(){
+  if(!atual)return;
+  atual.parado=true;atual.estado='parado';atual.restam=0;
+  if(sinteseOk()){try{speechSynthesis.cancel()}catch(e){}}
+  frasesVivas.length=0;
+  atualizaBotao();
+ }
+ /* Saiu do cartao/mapa/tela: para e some com o botao. */
+ function parar(motivo){
+  if(atual){atual.parado=true;atual.estado='parado'}
+  atual=null;
+  if(sinteseOk()){try{speechSynthesis.cancel()}catch(e){}}
+  frasesVivas.length=0;
+  atualizaBotao();
+ }
+ window.vcPararAudioMapaPro=parar;
+ function bloqueou(token){
+  if(!atual||atual.token!==token||atual.parado)return;
+  atual.estado='bloqueado';atual.restam=0;
+  atualizaBotao();
+ }
+ /* Enfileira as frases de um texto. semVoz=true usa a voz padrao do
+    aparelho (reserva quando a voz pt-BR escolhida nao fala). */
+ function enfileira(texto,token,semVoz,aoTerminarTudo){
+  var frases=emFrases(texto);
+  if(!frases.length){if(aoTerminarTudo)aoTerminarTudo();return false}
+  if(!sinteseOk()){bloqueou(token);return false}
+  try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+  var voz=semVoz?null:(vozCache||buscaVoz());
+  atual.restam=(atual.restam||0)+frases.length;
+  frases.forEach(function(frase,idx){
+   var u=new SpeechSynthesisUtterance(frase);
+   u.lang='pt-BR';u.rate=0.95;u.pitch=1;u.volume=1;
+   if(voz){try{u.voice=voz}catch(e){}}
+   u.onstart=function(){
+    if(atual&&atual.token===token&&!atual.parado){
+     atual.comecou=true;atual.estado='falando';atualizaBotao();
+    }
+   };
+   u.onend=function(){
+    soltaFrase(u);
+    if(!atual||atual.token!==token||atual.parado)return;
+    atual.restam=Math.max(0,(atual.restam||1)-1);
+    if(atual.restam===0&&atual.rotaFalada){
+     atual.estado='terminou';atualizaBotao();
+     if(aoTerminarTudo)aoTerminarTudo();
+    }else atualizaBotao();
+   };
+   u.onerror=function(ev){
+    soltaFrase(u);
+    if(!atual||atual.token!==token||atual.parado)return;
+    var erro=ev&&ev.error?String(ev.error):'';
+    if(erro==='interrupted'||erro==='canceled')return; /* parada/troca nossa */
+    if(!atual.comecou&&!semVoz&&!atual.tentouSemVoz){
+     /* Voz escolhida nao falou: tenta uma vez com a voz padrao. */
+     atual.tentouSemVoz=true;atual.restam=0;
+     try{speechSynthesis.cancel()}catch(e){}
+     setTimeout(function(){
+      if(atual&&atual.token===token&&!atual.parado)
+       enfileira(atual.textos.concat(atual.textoRota?[atual.textoRota]:[]).join(' '),token,true,aoTerminarTudo);
+     },120);
+     return;
+    }
+    bloqueou(token);
+   };
+   guardaFrase(u);
+   speechSynthesis.speak(u);
+  });
+  return true;
+ }
+ /* Vigia: se nenhuma frase comecar em 1,6s, a voz nao saiu. Tenta sem
+    voz escolhida; se tambem nao sair, mostra o motivo no cartao. */
+ function vigiaComeco(token){
+  setTimeout(function(){
+   if(!atual||atual.token!==token||atual.parado||atual.comecou)return;
+   if(sinteseOk()&&speechSynthesis.paused){try{speechSynthesis.resume()}catch(e){}}
+   if(falandoAgora()){
+    /* Esta na fila falando/pendente: espera mais um pouco. */
+    setTimeout(function(){
+     if(!atual||atual.token!==token||atual.parado||atual.comecou)return;
+     if(!atual.tentouSemVoz)repeteSemVoz(token);else bloqueou(token);
+    },1600);
+    return;
+   }
+   if(!atual.tentouSemVoz)repeteSemVoz(token);else bloqueou(token);
+  },1600);
+ }
+ function repeteSemVoz(token){
+  if(!atual||atual.token!==token||atual.parado)return;
+  atual.tentouSemVoz=true;atual.restam=0;atual.estado='preparando';atual.aguardando=true;atualizaBotao();
+  if(sinteseOk()){try{speechSynthesis.cancel()}catch(e){}}
+  frasesVivas.length=0;
+  setTimeout(function(){
+   if(!atual||atual.token!==token||atual.parado)return;
+   atual.aguardando=false;
+   enfileira(atual.textos.concat(atual.textoRota?[atual.textoRota]:[]).join(' '),token,true);
+   vigiaComeco(token);
+  },120);
+ }
+ function repeteAudio(){
+  if(!atual)return;
+  var token=atual.token;
+  atual.parado=false;atual.comecou=false;atual.restam=0;
+  atual.estado='preparando';atualizaBotao();
+  if(atual.textoRota)atual.rotaFalada=true;
+  var haviaFala=falandoAgora();
+  if(haviaFala){try{speechSynthesis.cancel()}catch(e){}frasesVivas.length=0;atual.aguardando=true}
+  var comeca=function(){
+   if(!atual||atual.token!==token||atual.parado)return;
+   atual.aguardando=false;
+   enfileira(atual.textos.concat(atual.textoRota?[atual.textoRota]:[]).join(' '),token,atual.tentouSemVoz);
+   vigiaComeco(token);
+  };
+  /* Cancel+speak no mesmo instante derruba a fala no Chrome Android:
+     havendo fala anterior, a nova entra logo depois, ainda no toque. */
+  if(haviaFala)setTimeout(comeca,120);else comeca();
  }
  function textoProfissional(f){
   var partes=[];
@@ -12136,6 +12301,29 @@ sec.appendChild(rodape);
   t+='Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.';
   return t;
  }
+ function falaRota(texto,token){
+  if(!atual||atual.token!==token||atual.parado)return;
+  atual.textoRota=texto;atual.rotaFalada=true;
+  if(atual.aguardando){
+   /* Fala do profissional entra logo depois do cancel: a rota vai
+      junto, na ordem certa, sem speak no mesmo instante do cancel. */
+   atualizaBotao();return;
+  }
+  if(atual.estado==='bloqueado'){
+   /* Voz bloqueada: a rota entra no texto do toque para ouvir. */
+   atualizaBotao();return;
+  }
+  if(atual.estado==='terminou'||atual.estado==='parado'){
+   /* Profissional ja falado: a rota fala agora; se o aparelho nao
+      liberar, o vigia mostra o botao com o motivo. */
+   atual.estado='preparando';atual.comecou=false;atualizaBotao();
+   enfileira(texto,token,atual.tentouSemVoz);
+   vigiaComeco(token);
+   return;
+  }
+  /* Falando/preparando: a rota entra na fila, depois do profissional. */
+  enfileira(texto,token,atual.tentouSemVoz);
+ }
  function vigiaRota(el,f,token){
   var tentativas=0;
   (function tenta(){
@@ -12144,52 +12332,77 @@ sec.appendChild(rodape);
    var rota=el&&el._rotaPrevia;
    var mesmaRota=rota&&((rota.uid&&f.uid&&rota.uid===f.uid)||(!rota.uid&&rota.nome===f.nome)||(rota.nome&&f.nome&&rota.nome===f.nome));
    if(mesmaRota&&rota.km!=null){
-    atual.rotaFalada=true;
-    falar(textoRota(el,f,rota),token);
-    atualizaBotao();
+    falaRota(textoRota(el,f,rota),token);
     return;
    }
    var painel=el&&el.querySelector('#vc-mf-rota-visita');
-   var txt=painel?String(painel.textContent||''):'';
+   var txt=painel?String(painel.textContent||''):'' ;
    if(/Ative sua localiza/i.test(txt)){
-    atual.rotaFalada=true;
-    falar('Para a rota, a distância e o valor da visita aparecerem, ative a sua localização ou informe o seu bairro no pedido. A visita técnica é 3 reais por quilômetro da rota. Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.',token);
+    falaRota('Para a rota, a distância e o valor da visita aparecerem, ative a sua localização ou informe o seu bairro no pedido. A visita técnica é 3 reais por quilômetro da rota. Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.',token);
     return;
    }
    if(/calculam no pedido/i.test(txt)){
-    atual.rotaFalada=true;
-    falar('A rota e o valor da visita calculam no pedido, pelo seu bairro e endereço. A visita técnica é 3 reais por quilômetro da rota. Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.',token);
+    falaRota('A rota e o valor da visita calculam no pedido, pelo seu bairro e endereço. A visita técnica é 3 reais por quilômetro da rota. Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.',token);
     return;
    }
    if(tentativas<40)setTimeout(tenta,250); /* ate 10s: OSRM tem prazo de 7s */
   })();
  }
- function comeca(el,f){
-  if(!el||!f)return;
+ /* Antes da selecao, ainda dentro do toque: comeca a falar na hora.
+    Retorna o token novo, ou 0 quando o toque foi para parar/repetir. */
+ function comecaAntes(el,f){
+  if(!el||!f)return 0;
   var chave=chaveDe(f);
-  /* Tocar de novo no mesmo profissional, com o audio falando, para. */
-  if(atual&&atual.chave===chave&&!atual.parado&&window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)){
-   parar('toque-de-novo');
-   atual={chave:chave,token:++seq,el:el,f:f,rotaFalada:true,parado:true};
-   return;
+  if(atual&&atual.chave===chave){
+   if(atual.estado==='falando'||atual.estado==='preparando'){
+    paraAudio(); /* tocar de novo no mesmo profissional para */
+    return 0;
+   }
+   if(atual.estado==='bloqueado'||atual.estado==='terminou'||atual.estado==='parado'){
+    atual.el=el;atual.f=f;
+    repeteAudio(); /* tocar de novo ouve outra vez */
+    return 0;
+   }
   }
-  if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
-  if(typeof stopServiceSpeech==='function'){try{stopServiceSpeech()}catch(e){}}
+  var haviaFala=falandoAgora();
+  if(haviaFala){try{speechSynthesis.cancel()}catch(e){}frasesVivas.length=0}
+  /* Audio de descricao de servico tocando: pausa o arquivo, sem cancelar
+     a voz do aparelho (cancel aqui derrubava a fala nova). */
+  try{
+   if(window.vcAudio&&!window.vcAudio.paused)window.vcAudio.pause();
+   if(typeof vcSpeakingId!=='undefined')vcSpeakingId=null;
+  }catch(e){}
   var token=++seq;
-  atual={chave:chave,token:token,el:el,f:f,rotaFalada:false,parado:false};
-  poeBotao(el);
-  falar(textoProfissional(f),token);
-  atualizaBotao();
-  vigiaRota(el,f,token);
+  atual={chave:chave,token:token,el:el,f:f,rotaFalada:false,parado:false,
+   estado:'preparando',textos:[textoProfissional(f)],textoRota:'',
+   tentouSemVoz:false,comecou:false,restam:0};
+  var comeca=function(){
+   if(!atual||atual.token!==token||atual.parado)return;
+   atual.aguardando=false;
+   enfileira(atual.textos.concat(atual.textoRota?[atual.textoRota]:[]).join(' '),token,false);
+   vigiaComeco(token);
+  };
+  if(haviaFala){atual.aguardando=true;setTimeout(comeca,120)}else comeca();
+  return token;
  }
- /* O clique no profissional e o gesto: comeca a falar na hora, junto da
-    rota que a selecao ja gera. Vale pino, nome, cartao, lista e reserva,
-    porque todos passam por vcSelecionarProfissionalMapa. */
+ function comecaDepois(el,f,token){
+  if(!atual||!el)return;
+  atual.el=el;
+  poeBotao(el);
+  atualizaBotao();
+  if(token&&!atual.parado&&!atual.rotaFalada)vigiaRota(el,f,token);
+ }
+ /* O clique no profissional e o gesto: fala comeca antes da selecao
+    montar cartao/rota, no mesmo toque. Vale pino, nome, cartao, lista
+    e reserva, porque todos passam por vcSelecionarProfissionalMapa. */
  if(typeof window.vcSelecionarProfissionalMapa==='function'){
   var selecionarOriginal=window.vcSelecionarProfissionalMapa;
   window.vcSelecionarProfissionalMapa=function(el,f,cat,cidade,bairro){
-   var r=selecionarOriginal.apply(this,arguments);
-   try{comeca(el,f)}catch(e){}
+   var token=0;
+   try{token=comecaAntes(el,f)}catch(e){}
+   var r;
+   try{r=selecionarOriginal.apply(this,arguments)}
+   finally{try{comecaDepois(el,f,token)}catch(e){}}
    return r;
   };
  }
@@ -12212,7 +12425,6 @@ sec.appendChild(rodape);
   atualizaBotao();
  },700);
 })();
-
 </script>
 </body>
 </html>
