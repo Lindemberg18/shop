@@ -1851,6 +1851,25 @@ function vcLinkServico(id){return 'https://www.vianaconstrucao.com.br/?servico='
 function vcTextoCompartilharServico(id){var it=itemById(id);if(!it)return vcLinkServico(id);var preco=it.quoteRoute?'serviço (não é venda); orçamento no chat/mapa e visita a R$ 3,00/km da rota, sem base fixa':it.routePrice?'R$ 3,00/km da rota, sem base fixa':fmt(Number(it.price)||0)+' por '+it.unit+' (mão de obra; material separado)';return 'Viana Construção — '+it.name+'\nValor: '+preco+'\nVeja a descrição, escolha a quantidade e coloque no Seu Pedido: '+vcLinkServico(id)+'\nObra ou serviço em até 18 vezes.';}
 function vcWhatsAppServicoHref(id){return 'https://wa.me/?text='+encodeURIComponent(vcTextoCompartilharServico(id));}
 function vcDescricaoDiretaHtml(id){var d=detailFor(id);if(!d)return '';return '<div class="svc-direct-desc" data-direct-desc="'+esc(id)+'"><strong>Você abriu este serviço pelo link</strong><p>'+esc(d.description)+'</p><p><b>Equipe:</b> '+esc(d.professional)+'</p><button class="svc-direct-audio vc-speak-btn" type="button" data-speak="'+esc(id)+'" aria-label="Ouvir orientação da Raquel sobre este serviço"><span class="calc-audio-icon">▶</span><span class="calc-audio-text"><strong>Ouvir orientação da Raquel</strong><small>Toque para ouvir tudo</small></span></button></div>';}
+
+/* Detalhes completos (gerente, 20/12/2026 21:02): descricao, equipe, audio
+   da Raquel tocando no toque e passo a passo em texto legivel, no cartao
+   aberto e no botao Detalhes. Antes o Detalhes abria so o video e a
+   descricao/passo a passo nao apareciam para ler. */
+function vcDescricaoCompletaHtml(id){
+  var d=detailFor(id);if(!d)return '';
+  var etapas=(d.stages||[]).map(function(st,i){
+    var passos=(st.steps||[]).map(function(p){return '<li>'+esc(p)+'</li>';}).join('');
+    return '<div class="vc-etapa"><h5>'+esc(st.title||('Etapa '+(i+1)))+(st.days?' <small>'+esc(st.days)+'</small>':'')+'</h5><ol>'+passos+'</ol></div>';
+  }).join('');
+  var comp=(d.links||[]).length?'<div class="vc-comp"><strong>Serviços que combinam:</strong> '+d.links.map(function(l){return '<button type="button" class="vc-comp-btn" data-goto="'+esc(l.id)+'">'+esc(l.name)+' — '+fmt(Number(l.price)||0)+'/'+esc(l.unit)+'</button>';}).join(' ')+'</div>':'';
+  return '<div class="vc-desc-completa" data-desc-completa="'+esc(id)+'">'
+    +'<p class="vc-desc-texto">'+esc(d.description)+'</p>'
+    +'<p class="vc-desc-equipe"><b>Equipe:</b> '+esc(d.professional)+'</p>'
+    +'<button class="svc-direct-audio vc-speak-btn vc-audio-grande" type="button" data-speak="'+esc(id)+'" aria-label="Ouvir a descrição deste serviço na voz da Raquel"><span class="calc-audio-icon">▶</span><span class="calc-audio-text"><strong>Ouvir descrição e passo a passo</strong><small>Toque para ouvir tudo</small></span></button>'
+    +'<p class="vc-audio-erro" data-audio-erro="'+esc(id)+'" style="display:none"></p>'
+    +'<h4 class="vc-passo-titulo">Passo a passo do serviço</h4>'+etapas+comp+'</div>';
+}
 function vcAbrirServicoDaUrl(){var id=vcServicoDaUrl();if(!id||!itemById(id))return false;vcServicoDiretoId=id;goToServiceTop(id);return true;}
 
 /* ---------- Render da calculadora: 10 serviços por página ---------- */
@@ -1900,7 +1919,7 @@ function serviceCard(x){
     +'<div class="svc-card-meta"><span class="svc-category">'+esc(x.catLabel)+'</span>'+basis+'</div>'
     +'<div class="svc-top"><h4>'+esc(it.name)+'</h4><div class="svc-price">'+precoHtml+'</div></div>'
     +'<button type="button" class="vc-expand-btn" data-expand="'+id+'" aria-expanded="'+(vcAberto?'true':'false')+'">'+(vcAberto?'▴ Fechar opções':'▾ Preço, área e link deste serviço')+'</button>'
-    +(vcServicoDiretoId===id?vcDescricaoDiretaHtml(id):'')
+    +(vcAberto?vcDescricaoCompletaHtml(id):'')
     +'<div class="svc-controls">'
     +(rota?'<p class="faixa">'+(it.quoteRoute?'<strong>Serviço, não é venda do aparelho.</strong> Abra sua conta, veja o profissional no mapa na base fixa do Real Copagri, converse no chat e informe modelo, defeito, foto/vídeo e bairro. A visita sai pela distância da rota, <strong>R$ 3,00 por km</strong>, sem base fixa; o orçamento do conserto fecha depois da conferência.':'Visita: <strong>R$ 3,00/km</strong> pela rota. Normal outro dia sem acréscimo. Urgente hoje +30%. Emergência agora +50% sobre a taxa. Material nenhum. Levar foto, medidas e bairro.')+'</p><button class="add-btn" type="button" data-visita-chat="'+esc(it.mapCategory||'Pedreiro')+'" style="width:100%;min-height:58px;font-size:17px">🗺️ '+(it.quoteRoute?'Abrir conta, ver no mapa e pedir orçamento':'Escolher profissional no mapa e calcular a visita')+'</button></div>'
       :'<div class="field vc-field-preco"><label for="price-'+id+'">Preço (R$ / '+esc(it.unit)+')</label><input type="text" class="vc-preco-leitura" id="price-'+id+'" value="'+esc(it.price)+'" readonly aria-readonly="true" tabindex="-1" title="Preço da tabela da Viana Construção"></div>'
@@ -2036,9 +2055,10 @@ function speakServiceDetails(id,btn){
   stopServiceSpeech();
   var src=serviceAudioUrl(id);
   vcAudio=new Audio(src);vcSpeakingId=id;vcSetBtn(btn,true);
+  function vcAudioFalhou(){vcSpeakingId=null;vcSetBtn(btn,false);var er=document.querySelector('[data-audio-erro="'+id+'"]');if(er){er.style.display='block';er.textContent='Não consegui tocar o áudio agora. Confira o som do aparelho e toque de novo no botão.';}}
   vcAudio.onended=function(){vcSpeakingId=null;vcSetBtn(btn,false);};
-  vcAudio.onerror=function(){vcSpeakingId=null;vcSetBtn(btn,false);};
-  var p=vcAudio.play();if(p&&p.catch)p.catch(function(){vcSpeakingId=null;vcSetBtn(btn,false);});
+  vcAudio.onerror=vcAudioFalhou;
+  var p=vcAudio.play();if(p&&p.catch)p.catch(vcAudioFalhou);
 }
 
 /* Vídeo de orientação: cenas montadas da descrição/equipe/etapas de cada serviço.
@@ -2136,10 +2156,14 @@ function vcVideoHtml(d,id){
 function openServiceDetails(id){
   var d=detailFor(id);if(!d)return;modalServiceId=id;ensureDetailModal();stopServiceSpeech();
   var modal=document.getElementById('serviceDetailModal');
-  document.getElementById('vcDetailBody').innerHTML=vcVideoHtml(d,id);
+  var dlg=modal.querySelector('.vc-detail-dialog');if(dlg)dlg.classList.add('vc-detail-texto-dialog');
+  document.getElementById('vcDetailBody').innerHTML='<div class="vc-detail-texto"><h3>'+esc(d.name)+'</h3>'
+    +'<p class="vc-detail-preco"><strong>'+fmt(Number(d.price)||0)+'</strong> por '+esc(d.unit)+' · mão de obra (material/peça separados)</p>'
+    +vcDescricaoCompletaHtml(id)
+    +'<button type="button" class="vc-detail-fechar" data-close-detail>Fechar e voltar aos serviços</button></div>';
   modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
-  vcVideoToggle(id);
-  var close=modal.querySelector('[data-close-detail]');if(close)close.focus();
+  var body=document.getElementById('vcDetailBody');if(body)body.scrollTop=0;
+  var close=modal.querySelector('.vc-detail-close');if(close)close.focus();
 }
 function closeServiceDetails(){stopServiceSpeech();var m=document.getElementById('serviceDetailModal');if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');}}
 function saveServiceSchedule(id){
@@ -11669,6 +11693,33 @@ sec.appendChild(rodape);
 /* 3) Visita: texto curto uma vez so no cartao (sem badge/etiqueta/resumo repetindo) */
 #calcCards #svc-visita-tecnica .vc-visita-badges,#calcCards #svc-visita-tecnica .svc-source-tag,#calcCards #resumo-visita-tecnica{display:none!important}
 #calcCards #svc-visita-tecnica .faixa{display:block!important}
+</style>
+
+<style id="vc-detalhes-texto-20261220">
+/* Detalhes legiveis (gerente 20/12 21:02): descricao + passo a passo + audio */
+.vc-desc-completa{background:#f7fafc;border:1px solid #dbe5f0;border-radius:14px;padding:14px;margin:8px 0;text-align:left}
+.vc-desc-texto{font-size:16px;line-height:1.55;color:#10233d;margin:0 0 8px}
+.vc-desc-equipe{font-size:15px;color:#10233d;margin:0 0 10px}
+.vc-audio-grande{display:flex!important;align-items:center;gap:12px;width:100%;min-height:60px;background:#0a2540!important;color:#fff!important;border:0;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:800;cursor:pointer;text-align:left}
+.vc-audio-grande .calc-audio-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:none;background:#ffc107;color:#0a2540;border-radius:50%;font-size:19px}
+.vc-audio-grande .calc-audio-text{display:flex;flex-direction:column;line-height:1.25}
+.vc-audio-grande .calc-audio-text small{font-weight:600;opacity:.85}
+.vc-audio-erro{color:#b3261e;font-weight:700;margin:8px 0 0}
+.vc-passo-titulo{font-size:17px;color:#0a2540;margin:14px 0 6px}
+.vc-etapa{background:#fff;border:1px solid #e2eaf3;border-radius:12px;padding:10px 14px;margin:8px 0}
+.vc-etapa h5{font-size:15.5px;color:#0a2540;margin:0 0 6px}
+.vc-etapa h5 small{color:#5a6b80;font-weight:700}
+.vc-etapa ol{margin:0;padding-left:22px}
+.vc-etapa li{font-size:15px;line-height:1.5;color:#10233d;margin:4px 0}
+.vc-comp{margin-top:10px;font-size:14.5px;color:#10233d}
+.vc-comp-btn{background:#eef3fa;border:1px solid #c9d8ea;border-radius:999px;padding:7px 12px;margin:4px 2px;font-weight:700;color:#0a2540;cursor:pointer}
+.vc-detail-overlay.open{display:flex!important}
+.vc-detail-texto-dialog{width:min(640px,100vw)!important;max-width:640px!important;height:100dvh!important;max-height:100dvh!important;background:#fff!important;border-radius:0!important;overflow:hidden!important}
+.vc-detail-texto-dialog .vc-detail-body{height:100%;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:18px 16px 90px!important;background:#fff}
+.vc-detail-texto h3{font-size:21px;line-height:1.3;color:#0a2540;margin:6px 44px 6px 0}
+.vc-detail-preco{font-size:16px;color:#10233d;margin:0 0 10px}
+.vc-detail-preco strong{font-size:20px;color:#0a2540}
+.vc-detail-fechar{width:100%;min-height:54px;margin-top:14px;background:#ffc107;color:#0a2540;border:0;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer}
 </style>
 </body>
 </html>
