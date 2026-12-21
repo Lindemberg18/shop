@@ -3414,6 +3414,7 @@ body.vc-travado{overflow:hidden!important;position:fixed;width:100%}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 (function(){
 var CFG={"apiKey": "AIzaSyARIL-QlipK_k7y_RzRmpgOc-i6b97AF_A", "authDomain": "curso-d5596.firebaseapp.com", "databaseURL": "https://curso-d5596.firebaseio.com", "projectId": "curso-d5596", "storageBucket": "curso-d5596.firebasestorage.app", "messagingSenderId": "7003265608", "appId": "1:7003265608:web:87c46693ffe82493f0d67d"};
@@ -3488,7 +3489,55 @@ function vcGoogleErroReserva(e,prov){var cod=(e&&e.code)||'';vcEntrando=false;vc
   var rb=$('vc-google-redirect');if(rb)rb.onclick=function(){if(vcEntrando)return;vcEntrando=true;vcSaindo=false;rb.disabled=true;rb.textContent='Abrindo o Google…';vcGoogleRedirect(prov)};return}
  var g=$('vc-google')||$('vc-cp-google');if(g)g.textContent='Entrar com Google — tentar de novo';
  el.textContent=errPt(e)+' Se continuar, entre com e-mail e senha.'}
+/* Login Google DIRETO na pagina (gerente 2026-12-21: retorno do handler nao
+   voltava ao site no celular, mesmo com popup e authDomain no www).
+   Usa o Google Identity Services: a pessoa escolhe a conta num cartao do
+   proprio Google aberto SOBRE a pagina e a credencial volta direto para ca,
+   sem popup, sem redirect e sem a tela /__/auth/handler (nada de
+   "missing initial state"). A credencial entra no Firebase com
+   signInWithCredential, mesma conta de sempre.
+   Requer a origem https://www.vianaconstrucao.com.br autorizada no cliente
+   Web do Google Cloud; se o cartao nao abrir, cai no botao de reserva. */
+var VC_GOOGLE_CLIENT_ID='7003265608-ee1a5fkq3lnt7kh7fijjmu7n9ghfpc5f.apps.googleusercontent.com';
+var vcGisIniciado=false;
+function vcGoogleDiretoFalhou(prov){vcGoogleErroReserva({code:'auth/popup-blocked'},prov)}
+function vcGoogleDiretoAbrir(prov){
+ try{
+  if(!vcGisIniciado){
+   google.accounts.id.initialize({client_id:VC_GOOGLE_CLIENT_ID,auto_select:false,cancel_on_tap_outside:true,callback:function(resp){
+    if(!resp||!resp.credential){vcGoogleDiretoFalhou(prov);return}
+    var cred=firebase.auth.GoogleAuthProvider.credential(resp.credential);
+    vcPersistencia.then(function(){return auth.signInWithCredential(cred)}).then(function(r){vcEntrando=false;busy(false);vcAposLogin(r&&r.user)}).catch(function(e){vcGoogleErroReserva(e,prov)});
+   }});
+   vcGisIniciado=true;
+  }
+  google.accounts.id.prompt(function(n){
+   try{
+    if(n&&(n.isNotDisplayed&&n.isNotDisplayed()||n.isSkippedMoment&&n.isSkippedMoment())){
+     if(vcEntrando&&!me)vcGoogleDiretoFalhou(prov);
+    }else if(n&&n.isDismissedMoment&&n.isDismissedMoment()&&n.getDismissedReason&&n.getDismissedReason()!=='credential_returned'){
+     vcEntrando=false;busy(false);var g=$('vc-google')||$('vc-cp-google');if(g)g.textContent='Entrar com Google — tentar de novo';
+     var el=$('vc-err');if(el)el.textContent='Você fechou o cartão do Google antes de escolher a conta. Toque de novo para entrar, ou entre com e-mail e senha.';
+    }
+   }catch(e){}
+  });
+  return true;
+ }catch(e){return false}
+}
+function vcGoogleDireto(prov){
+ if(!/(^|\.)vianaconstrucao\.com\.br$/i.test(location.hostname))return false;
+ if(window.google&&google.accounts&&google.accounts.id)return vcGoogleDiretoAbrir(prov);
+ var sc=document.createElement('script');
+ sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+ sc.onload=function(){if(vcEntrando&&!me&&!vcGoogleDiretoAbrir(prov))vcGoogleDiretoFalhou(prov)};
+ sc.onerror=function(){if(vcEntrando&&!me)vcGoogleDiretoFalhou(prov)};
+ document.head.appendChild(sc);
+ return true;
+}
 function vcGoogleEntrar(prov){if(!vcGoogleCanonico())return;guardarIntencao();
+ busy(true);var g0=$('vc-google')||$('vc-cp-google');if(g0)g0.textContent='Abrindo o Google… aguarde';
+ var el0=$('vc-err');if(el0)el0.textContent='Escolha sua conta do Google no cartão que vai abrir. Não feche esta tela.';
+ if(vcGoogleDireto(prov))return;
  var promessa;try{promessa=auth.signInWithPopup(prov)}catch(e){promessa=Promise.reject(e)}
  busy(true);var g=$('vc-google')||$('vc-cp-google');if(g)g.textContent='Abrindo o Google… aguarde';
  var el=$('vc-err');if(el)el.textContent='Escolha sua conta do Google. Não feche esta tela.';

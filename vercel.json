@@ -6,6 +6,10 @@
       "destination": "https://curso-d5596.firebaseapp.com/__/auth/:path*"
     },
     {
+      "source": "/__/firebase/:path*",
+      "destination": "https://curso-d5596.firebaseapp.com/__/firebase/:path*"
+    },
+    {
       "source": "/cadastro_de_profissionais",
       "destination": "/index.html"
     },
