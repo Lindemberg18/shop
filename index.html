@@ -6116,7 +6116,7 @@ function vcMapaCarregaExtras(el,forcar){
     qualificacoes:pr.qualificacoes||'',especialidade:pr.especialidade||'',crea:pr.crea||'',areaAtendimento:pr.areaAtendimento||'',
     bairro:pr.bairro||'',cidade:pr.cidade||'Teresina',lat:pos[0],lng:pos[1],aproximado:true,ultimaLat:ult?Number(ult.lat):(pr.lat!=null?Number(pr.lat):pos[0]),ultimaLng:ult?Number(ult.lng):(pr.lng!=null?Number(pr.lng):pos[1]),ultimaEm:ult?(ult.atualizadoEm||pr.gpsAtualizadoEm||null):(pr.gpsAtualizadoEm||null),ultimaFonte:ult?'ultima':(pr.gpsBase?'base':'bairro'),gpsBase:!!pr.gpsBase,gpsAtualizadoEm:pr.gpsAtualizadoEm||null,
     foto:vcFotoDe(pr),presenca:!!pr.presenca,statusManual:pr.statusManual||'disponivel',ultimoVisto:pr.ultimoVisto,
-    galeria:pr.galeria,videos:pr.videos,avaliacao:(typeof pr.avaliacao==='number'?pr.avaliacao:(typeof pr.nota==='number'?pr.nota:null))});
+    galeria:pr.galeria,videos:pr.videos,disponibilidade:pr.disponibilidade||'',avaliacao:(typeof pr.avaliacao==='number'?pr.avaliacao:(typeof pr.nota==='number'?pr.nota:null)),avaliacoes:pr.avaliacoes||null,servicosFeitos:pr.servicosFeitos||pr.servicosConcluidos||pr.totalServicos||null});
   });
   el._extras=arr;el._extrasErro=false;
   vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();
@@ -11979,6 +11979,240 @@ sec.appendChild(rodape);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',banner);else banner();
 })();
+</script>
+<script id="vc-audio-mapa-pro-20261221">
+/* ===== Audio automatico do profissional no mapa (gerente 2026-12-21) =====
+   Tocar no profissional (pino, nome, cartao ou lista) ja comeca a falar,
+   sem segundo toque: o proprio toque libera o audio no celular. Fala so
+   dado publico que existir no cadastro (nome, profissao, servicos,
+   bairro/cidade, presenca, disponibilidade, avaliacao, especialidade,
+   qualificacoes, area de atendimento) e, quando a rota fica pronta,
+   distancia, tempo e valor da visita na urgencia selecionada.
+   Nunca fala documento, registro, endereco completo, GPS, telefone ou
+   dado interno. Trocar de profissional para o audio anterior e comeca o
+   novo; tocar de novo no mesmo, fechar o cartao/mapa ou sair da tela
+   para o audio. Botao discreto no cartao tambem para.
+   Voz: o dado e dinamico (cada profissional, cada rota), entao nao ha
+   audio gravado da Raquel para isso; usa a voz do aparelho em pt-BR,
+   lenta e natural, preferindo voz feminina quando houver. */
+(function(){
+ 'use strict';
+ if(window.__vcAudioMapaPro)return;window.__vcAudioMapaPro=true;
+ var atual=null; /* {chave, token, el, f, rotaFalada, parado} */
+ var seq=0;
+ function limpo(v,max){
+  var t=String(v==null?'':v).replace(/\s+/g,' ').trim();
+  t=t.replace(/https?:\/\/\S+/gi,'').replace(/\S+@\S+\.\S+/g,'');
+  t=t.replace(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/g,''); /* telefone */
+  t=t.replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g,''); /* CPF */
+  t=t.replace(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g,''); /* CNPJ */
+  t=t.replace(/\s+/g,' ').trim();
+  if(max&&t.length>max)t=t.slice(0,max).replace(/\s+\S*$/,'');
+  return t;
+ }
+ function chaveDe(f){return String((f&&(f.uid||f.nome))||'')}
+ function vozPtBr(){
+  try{
+   var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+   var pt=vs.filter(function(v){return /^pt[-_]?BR/i.test(v.lang||'')});
+   if(!pt.length)pt=vs.filter(function(v){return /^pt/i.test(v.lang||'')});
+   if(!pt.length)return null;
+   var fem=/(luciana|maria|francisca|camila|fernanda|vitoria|vitória|helena|joana|ines|inês|female|feminina)/i;
+   return pt.filter(function(v){return fem.test(v.name||'')})[0]||pt[0];
+  }catch(e){return null}
+ }
+ if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){try{speechSynthesis.getVoices()}catch(e){}}}catch(e){}}
+ function falar(texto,token,aoFim){
+  if(!texto||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return false;
+  try{
+   var u=new SpeechSynthesisUtterance(texto);
+   u.lang='pt-BR';u.rate=0.92;u.pitch=1.05;u.volume=1;
+   var v=vozPtBr();if(v)u.voice=v;
+   u.onend=u.onerror=function(){if(atual&&atual.token===token)atualizaBotao();if(aoFim)aoFim()};
+   speechSynthesis.speak(u);
+   return true;
+  }catch(e){return false}
+ }
+ function parar(motivo){
+  if(atual)atual.parado=true;
+  atual=null;
+  if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
+  atualizaBotao();
+ }
+ window.vcPararAudioMapaPro=parar;
+ function botao(){
+  return document.getElementById('vc-audio-mapa-parar');
+ }
+ function atualizaBotao(){
+  var b=botao();if(!b)return;
+  var falando=!!(atual&&!atual.parado&&window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
+  b.style.display=falando?'':'none';
+  b.textContent='🔊 Ouvindo o profissional… toque para parar o áudio';
+ }
+ function poeBotao(el){
+  if(!el)return;
+  var card=el.querySelector('#vc-mf-card');if(!card)return;
+  var b=botao();
+  if(!b){
+   b=document.createElement('button');
+   b.id='vc-audio-mapa-parar';b.type='button';
+   b.setAttribute('aria-label','Parar o áudio do profissional');
+   b.style.cssText='display:block;width:100%;min-height:48px;margin:0 0 10px;border:2px solid #0b2343;border-radius:14px;background:#fff8db;color:#0b2343;font-weight:900;font-size:15px;cursor:pointer';
+   b.onclick=function(ev){if(ev)ev.stopPropagation();parar('botao')};
+  }
+  if(b.parentNode!==card)card.insertBefore(b,card.firstChild);
+  atualizaBotao();
+ }
+ function textoProfissional(f){
+  var partes=[];
+  var nome=limpo(typeof vcNomeLimpo==='function'?vcNomeLimpo(f.nome,'profissional'):f.nome,80);
+  var cat=limpo(f.categoria,80);
+  partes.push('Você escolheu '+(nome||'este profissional')+(cat?', '+cat:'')+'.');
+  var serv=limpo(f.descricaoServicos||f.servicos,320);
+  if(serv)partes.push('Ele faz: '+serv.replace(/\.+$/,'')+'.');
+  var cats=(f.categorias||[]).map(function(c){return limpo(c,60)}).filter(Boolean)
+   .filter(function(c){return c.toLowerCase()!==cat.toLowerCase()});
+  if(cats.length)partes.push('Também atende como '+cats.join(', ')+'.');
+  var esp=limpo(f.especialidade,160);
+  if(esp)partes.push('Especialidade: '+esp.replace(/\.+$/,'')+'.');
+  var qual=limpo(f.qualificacoes,220);
+  if(qual)partes.push('Qualificações: '+qual.replace(/\.+$/,'')+'.');
+  var bairro=limpo(f.bairro,60),cidade=limpo(f.cidade,60);
+  if(bairro||cidade)partes.push('Ele fica no bairro '+(bairro||cidade)+(bairro&&cidade?', em '+cidade:'')+'.');
+  var area=limpo(f.areaAtendimento,160);
+  if(area)partes.push('Área de atendimento: '+area.replace(/\.+$/,'')+'.');
+  try{
+   var st=(typeof statusOf==='function')?statusOf(f):null;
+   if(st&&st[0]==='online')partes.push('Ele está online e disponível agora.');
+   else if(st&&st[0]==='ocupado')partes.push('Ele está ocupado no momento, mas você pode conversar pelo chat.');
+  }catch(e){}
+  var disp=limpo(f.disponibilidade,80);
+  if(disp)partes.push('Disponibilidade: '+disp.replace(/\.+$/,'')+'.');
+  var av=(typeof f.avaliacao==='number'&&f.avaliacao>0&&f.avaliacao<=5)?f.avaliacao:null;
+  if(av!=null){
+   var n=parseInt(f.avaliacoes,10);
+   partes.push('Avaliação de '+av.toFixed(1).replace('.',',')+' de 5'+(n>0?(', em '+n+(n===1?' avaliação':' avaliações')):'')+'.');
+  }
+  var feitos=parseInt(f.servicosFeitos||f.servicosConcluidos||f.totalServicos,10);
+  if(feitos>0)partes.push('Já fez '+feitos+(feitos===1?' serviço':' serviços')+' pela Viana Construção.');
+  return partes.join(' ');
+ }
+ function urgenciaSelecionada(rota){
+  var sel=document.getElementById('vc-ped-urg')||document.getElementById('vc-v-urg');
+  if(sel&&sel.value)return sel.value;
+  if(rota&&rota.urgencia)return rota.urgencia;
+  return 'Normal';
+ }
+ function kmFalado(km){
+  km=Number(km)||0;
+  if(km<1)return Math.round(km*1000)+' metros';
+  return km.toFixed(1).replace('.',',').replace(',0','')+' quilômetros';
+ }
+ function tempoFalado(min){
+  min=Math.max(1,Math.round(Number(min)||0));
+  if(min<60)return min+(min===1?' minuto':' minutos');
+  var h=Math.floor(min/60),m=min%60;
+  return h+(h===1?' hora':' horas')+(m?(' e '+m+(m===1?' minuto':' minutos')):'');
+ }
+ function valorFalado(v){
+  v=Math.round((Number(v)||0)*100)/100;
+  var reais=Math.floor(v),cent=Math.round((v-reais)*100);
+  var t=reais+(reais===1?' real':' reais');
+  if(cent)t+=' e '+cent+(cent===1?' centavo':' centavos');
+  return t;
+ }
+ function textoRota(el,f,rota){
+  var info=(typeof vcUrgenciaInfo==='function')?vcUrgenciaInfo(urgenciaSelecionada(rota)):{nome:'Normal',prazo:'outro dia',pct:0};
+  var km=Number(rota.km)||0;
+  var valor=(typeof vcValorVisitaUrgencia==='function')?vcValorVisitaUrgencia(km,info.nome):(Number(rota.valorVisita)||0);
+  var t='A rota até a sua casa tem '+kmFalado(km)+' e leva cerca de '+tempoFalado(rota.tempoMin)
+   +(rota.estimado?', tempo estimado':'')+'. ';
+  t+='A visita técnica '+info.nome+', '+info.prazo+', fica '+valorFalado(valor)
+   +' — são 3 reais por quilômetro'+(info.pct?(', mais '+info.pct+' por cento da urgência'):', sem acréscimo')+'. ';
+  if(info.nome==='Normal'&&typeof vcValorVisitaUrgencia==='function'){
+   t+='Se for urgente, para hoje, fica '+valorFalado(vcValorVisitaUrgencia(km,'Urgente'))
+    +'. Emergência, para agora, '+valorFalado(vcValorVisitaUrgencia(km,'Emergência'))+'. ';
+  }
+  t+='Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.';
+  return t;
+ }
+ function vigiaRota(el,f,token){
+  var tentativas=0;
+  (function tenta(){
+   if(!atual||atual.token!==token||atual.parado||atual.rotaFalada)return;
+   tentativas++;
+   var rota=el&&el._rotaPrevia;
+   var mesmaRota=rota&&((rota.uid&&f.uid&&rota.uid===f.uid)||(!rota.uid&&rota.nome===f.nome)||(rota.nome&&f.nome&&rota.nome===f.nome));
+   if(mesmaRota&&rota.km!=null){
+    atual.rotaFalada=true;
+    falar(textoRota(el,f,rota),token);
+    atualizaBotao();
+    return;
+   }
+   var painel=el&&el.querySelector('#vc-mf-rota-visita');
+   var txt=painel?String(painel.textContent||''):'';
+   if(/Ative sua localiza/i.test(txt)){
+    atual.rotaFalada=true;
+    falar('Para a rota, a distância e o valor da visita aparecerem, ative a sua localização ou informe o seu bairro no pedido. A visita técnica é 3 reais por quilômetro da rota. Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.',token);
+    return;
+   }
+   if(/calculam no pedido/i.test(txt)){
+    atual.rotaFalada=true;
+    falar('A rota e o valor da visita calculam no pedido, pelo seu bairro e endereço. A visita técnica é 3 reais por quilômetro da rota. Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.',token);
+    return;
+   }
+   if(tentativas<40)setTimeout(tenta,250); /* ate 10s: OSRM tem prazo de 7s */
+  })();
+ }
+ function comeca(el,f){
+  if(!el||!f)return;
+  var chave=chaveDe(f);
+  /* Tocar de novo no mesmo profissional, com o audio falando, para. */
+  if(atual&&atual.chave===chave&&!atual.parado&&window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)){
+   parar('toque-de-novo');
+   atual={chave:chave,token:++seq,el:el,f:f,rotaFalada:true,parado:true};
+   return;
+  }
+  if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
+  if(typeof stopServiceSpeech==='function'){try{stopServiceSpeech()}catch(e){}}
+  var token=++seq;
+  atual={chave:chave,token:token,el:el,f:f,rotaFalada:false,parado:false};
+  poeBotao(el);
+  falar(textoProfissional(f),token);
+  atualizaBotao();
+  vigiaRota(el,f,token);
+ }
+ /* O clique no profissional e o gesto: comeca a falar na hora, junto da
+    rota que a selecao ja gera. Vale pino, nome, cartao, lista e reserva,
+    porque todos passam por vcSelecionarProfissionalMapa. */
+ if(typeof window.vcSelecionarProfissionalMapa==='function'){
+  var selecionarOriginal=window.vcSelecionarProfissionalMapa;
+  window.vcSelecionarProfissionalMapa=function(el,f,cat,cidade,bairro){
+   var r=selecionarOriginal.apply(this,arguments);
+   try{comeca(el,f)}catch(e){}
+   return r;
+  };
+ }
+ /* Parar ao fechar o cartao, ver outros, fechar o mapa ou sair da tela. */
+ document.addEventListener('click',function(ev){
+  var t=ev.target;
+  if(!t||!t.closest)return;
+  if(t.closest('#vc-pd-fechar-pro,#vc-mf-outros,#vc-mu-fechar,#vc-mf-pedir,#vc-mf-confirmar-whats,[data-vc-pagar-pix]'))parar('saiu-do-cartao');
+ },true);
+ window.addEventListener('hashchange',function(){parar('mudou-de-tela')});
+ window.addEventListener('popstate',function(){parar('mudou-de-tela')});
+ document.addEventListener('visibilitychange',function(){if(document.hidden)parar('aba-oculta')});
+ /* Se a tela do mapa sair de vista (outra tela por cima), o audio para. */
+ setInterval(function(){
+  if(!atual||atual.parado)return;
+  var el=atual.el;
+  if(!el||!document.body.contains(el)){parar('mapa-fechou');return}
+  var estilo=window.getComputedStyle?getComputedStyle(el):null;
+  if(estilo&&(estilo.display==='none'||estilo.visibility==='hidden'))parar('mapa-fechou');
+  atualizaBotao();
+ },700);
+})();
+
 </script>
 </body>
 </html>
