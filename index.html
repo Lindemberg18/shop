@@ -1861,16 +1861,17 @@ function vcDescricaoCompletaHtml(id){
   var d=detailFor(id);if(!d)return '';
   var etapas=(d.stages||[]).map(function(st,i){
     var passos=(st.steps||[]).map(function(p){return '<li>'+esc(p)+'</li>';}).join('');
-    return '<div class="vc-etapa"><h5>'+esc(st.title||('Etapa '+(i+1)))+(st.days?' <small>'+esc(st.days)+'</small>':'')+'</h5><ol>'+passos+'</ol></div>';
+    return '<div class="vc-etapa"><span class="vc-etapa-num">'+(i+1)+'</span><div class="vc-etapa-corpo"><h5>'+esc(st.title||('Etapa '+(i+1)))+(st.days?' <small>'+esc(st.days)+'</small>':'')+'</h5><ol>'+passos+'</ol></div></div>';
   }).join('');
-  var comp=(d.links||[]).length?'<div class="vc-comp"><strong>Serviços que combinam:</strong> '+d.links.map(function(l){return '<button type="button" class="vc-comp-btn" data-goto="'+esc(l.id)+'">'+esc(l.name)+' — '+(l.id==='manutencao-climatizador'?'orçamento no chat · visita R$ 3,00/km':fmt(Number(l.price)||0)+'/'+esc(l.id==='visita-tecnica'?'km':l.unit))+'</button>';}).join(' ')+'</div>':'';
+  var comp=(d.links||[]).length?'<div class="vc-comp"><h4 class="vc-sec-titulo"><span class="vc-sec-icone">✚</span>Serviços que combinam</h4><div class="vc-comp-grade">'+d.links.map(function(l){return '<button type="button" class="vc-comp-btn" data-goto="'+esc(l.id)+'"><span class="vc-comp-nome">'+esc(l.name)+'</span><span class="vc-comp-preco">'+(l.id==='manutencao-climatizador'?'Orçamento no chat · visita R$ 3,00/km':fmt(Number(l.price)||0)+' / '+esc(l.id==='visita-tecnica'?'km':l.unit))+'</span><span class="vc-comp-seta">›</span></button>';}).join('')+'</div></div>':'';
   return '<div class="vc-desc-completa" data-desc-completa="'+esc(id)+'">'
+    +'<h4 class="vc-sec-titulo"><span class="vc-sec-icone">📄</span>Descrição</h4>'
     +'<p class="vc-desc-texto">'+esc(d.description)+'</p>'
     +'<p class="vc-desc-equipe"><b>Equipe:</b> '+esc(d.professional)+'</p>'
-    +(function(){try{var qd=Number(String((typeof qtyDraft!=='undefined'&&qtyDraft[id])||'').replace(',','.'))||1;var cr=(typeof vcCronogramaPiso==='function')?vcCronogramaPiso({id:id,name:d.name,unit:d.unit,qty:qd}):null;if(!cr)return '';var mats=(cr.materiais||[]).map(function(m){return '<li><b>'+esc(m[0])+':</b> '+esc(m[1])+'</li>';}).join('');return '<div class="vc-desc-material"><h4>Material, traço e tempo <small>(para '+esc(String(qd).replace('.',','))+' '+esc(d.unit)+'; material por conta do cliente)</small></h4><ul>'+mats+'</ul><p><b>Traço/execução:</b> '+esc(cr.traco)+'</p><p><b>Tempo estimado:</b> '+esc(cr.tempo)+'</p></div>';}catch(e){return '';}})()
+    +(function(){try{var qd=Number(String((typeof qtyDraft!=='undefined'&&qtyDraft[id])||'').replace(',','.'))||1;var cr=(typeof vcCronogramaPiso==='function')?vcCronogramaPiso({id:id,name:d.name,unit:d.unit,qty:qd}):null;if(!cr)return '';var mats=(cr.materiais||[]).map(function(m){return '<li><b>'+esc(m[0])+':</b> '+esc(m[1])+'</li>';}).join('');return '<div class="vc-desc-material"><h4 class="vc-sec-titulo"><span class="vc-sec-icone">🧰</span>Material, traço e tempo</h4><p class="vc-mat-nota">Para '+esc(String(qd).replace('.',','))+' '+esc(d.unit)+' · material por conta do cliente</p><ul class="vc-mat-lista">'+mats+'</ul><p class="vc-mat-traco"><b>Traço/execução:</b> '+esc(cr.traco)+'</p><div class="vc-tempo-pilula"><span class="vc-tempo-icone">◷</span><span><strong>'+esc(cr.tempo)+'</strong><small>tempo estimado do serviço</small></span></div></div>';}catch(e){return '';}})()
     +'<button class="svc-direct-audio vc-speak-btn vc-audio-grande" type="button" data-speak="'+esc(id)+'" aria-label="Ouvir a descrição deste serviço na voz da Raquel"><span class="calc-audio-icon">▶</span><span class="calc-audio-text"><strong>Ouvir descrição e passo a passo</strong><small>Toque para ouvir tudo</small></span></button>'
     +'<p class="vc-audio-erro" data-audio-erro="'+esc(id)+'" style="display:none"></p>'
-    +'<h4 class="vc-passo-titulo">Passo a passo do serviço</h4>'+etapas+comp+'</div>';
+     +'<h4 class="vc-sec-titulo vc-passo-titulo"><span class="vc-sec-icone">☰</span>Passo a passo</h4><div class="vc-etapas">'+etapas+'</div>'+comp+'</div>';
 }
 function vcAbrirServicoDaUrl(){var id=vcServicoDaUrl();if(!id||!itemById(id))return false;vcServicoDiretoId=id;goToServiceTop(id);return true;}
 
@@ -2211,10 +2212,10 @@ function openServiceDetails(id){
   var d=detailFor(id);if(!d)return;modalServiceId=id;ensureDetailModal();stopServiceSpeech();
   var modal=document.getElementById('serviceDetailModal');
   var dlg=modal.querySelector('.vc-detail-dialog');if(dlg)dlg.classList.add('vc-detail-texto-dialog');
-  document.getElementById('vcDetailBody').innerHTML='<div class="vc-detail-texto"><h3>'+esc(d.name)+'</h3>'
-    +'<p class="vc-detail-preco">'+(id==='manutencao-climatizador'?'<strong>Orçamento no chat/mapa</strong> · visita R$ 3,00/km · serviço, não é venda do aparelho':('<strong>'+fmt(Number(d.price)||0)+'</strong> por '+esc(id==='visita-tecnica'?'km':d.unit)+' · mão de obra (material/peça separados)'))+'</p>'
+  document.getElementById('vcDetailBody').innerHTML='<div class="vc-detail-texto"><div class="vc-detail-head"><span class="vc-detail-head-icone">'+((id.indexOf('ar-condicionado')>=0||id.indexOf('climatizador')>=0)?'❄️':'🔨')+'</span><h3>'+esc(d.name)+'</h3></div><div class="vc-detail-folha">'
+    +'<p class="vc-detail-preco">'+(id==='manutencao-climatizador'?'<strong>Orçamento no chat/mapa</strong><span class="vc-preco-un">visita R$ 3,00/km · serviço, não é venda do aparelho</span>':('<strong>'+fmt(Number(d.price)||0)+'</strong><span class="vc-preco-un">/ '+esc(id==='visita-tecnica'?'km':d.unit)+'</span><span class="vc-selo-mao">🔧 Mão de obra</span><span class="vc-preco-nota">material/peça separados</span>'))+'</p>'
     +vcDescricaoCompletaHtml(id)
-    +'<button type="button" class="vc-detail-fechar" data-close-detail>Fechar e voltar aos serviços</button></div>';
+     +'<button type="button" class="vc-detail-fechar" data-close-detail><span class="vc-fechar-seta">←</span> Fechar e voltar aos serviços</button></div></div>';
   modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
   var body=document.getElementById('vcDetailBody');if(body)body.scrollTop=0;
   var close=modal.querySelector('.vc-detail-close');if(close)close.focus();
@@ -11799,6 +11800,54 @@ sec.appendChild(rodape);
 #calcCards .svc .vc-expand-btn{position:static!important;text-align:left;min-height:44px}
 #calcCards .vc-preco-leitura{background:#eef3fa!important;color:#0a2540!important;opacity:1!important;-webkit-text-fill-color:#0a2540;cursor:default;-webkit-user-select:none;user-select:none}
 #calcCards .stepper input{-webkit-user-select:text;user-select:text}
+</style>
+
+<style id="vc-detalhes-design-imagem-20261220">
+/* Design da imagem (gerente 20/12 22:56): cabecalho marinho, folha branca,
+   preco grande + selo amarelo, secoes com icone, audio amarelo, passo a
+   passo numerado, combinam em 2 colunas com preco real do catalogo. */
+.vc-detail-texto-dialog .vc-detail-body{padding:0 0 28px!important;background:#eef3fa!important}
+.vc-detail-head{background:#0a2540;color:#fff;display:flex;gap:12px;align-items:flex-start;padding:20px 58px 26px 18px}
+.vc-detail-head-icone{font-size:30px;line-height:1.15;flex:none}
+.vc-detail-texto .vc-detail-head h3{color:#fff!important;font-size:21px;line-height:1.3;margin:0!important}
+.vc-detail-folha{background:#fff;border-radius:22px 22px 0 0;margin-top:-14px;padding:18px 18px 22px;position:relative}
+.vc-detail-preco{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid #e3ebf4;padding-bottom:14px;margin:0 0 16px!important}
+.vc-detail-preco strong{font-size:32px!important;color:#0a2540;letter-spacing:-.5px}
+.vc-preco-un{font-size:16px;color:#33475e;font-weight:700}
+.vc-selo-mao{background:#ffc107;color:#0a2540;font-weight:900;font-size:14px;border-radius:999px;padding:7px 14px}
+.vc-preco-nota{flex-basis:100%;font-size:13.5px;color:#5a6b80;font-weight:600}
+.vc-desc-completa{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+.vc-sec-titulo{display:flex;align-items:center;gap:10px;font-size:19px;color:#0a2540;margin:20px 0 10px}
+.vc-sec-icone{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;background:#e8eff8;border-radius:50%;font-size:17px;color:#0a2540}
+.vc-desc-texto{margin-left:48px}
+.vc-desc-equipe{margin-left:48px;color:#33475e}
+.vc-mat-nota{margin:0 0 8px 48px;color:#5a6b80;font-size:14px;font-weight:600}
+.vc-mat-lista{list-style:none;margin:0 0 10px 48px!important;padding:0!important}
+.vc-mat-lista li{position:relative;padding-left:26px;margin:7px 0;font-size:15.5px;line-height:1.45;color:#10233d}
+.vc-mat-lista li::before{content:"✓";position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;background:#dbeafe;color:#0a4d8f;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.vc-mat-traco{margin-left:48px}
+.vc-tempo-pilula{display:flex;align-items:center;gap:14px;background:#e3edf9;border-radius:14px;padding:14px 16px;margin:14px 0 4px}
+.vc-tempo-icone{width:44px;height:44px;flex:none;border-radius:50%;background:#1565c0;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center}
+.vc-tempo-pilula strong{display:block;color:#0a2540;font-size:16.5px;line-height:1.35}
+.vc-tempo-pilula small{color:#33475e;font-weight:600}
+.vc-audio-grande{background:#ffc107!important;color:#0a2540!important;border-radius:14px;min-height:64px;margin-top:18px;box-shadow:0 4px 14px rgba(255,193,7,.35)}
+.vc-audio-grande .calc-audio-icon{background:#0a2540!important;color:#fff!important;width:46px;height:46px;font-size:20px}
+.vc-audio-grande .calc-audio-text strong{font-size:17px}
+.vc-audio-grande .calc-audio-text small{opacity:.75}
+.vc-etapas{position:relative;margin-left:6px}
+.vc-etapa{display:flex;gap:12px;background:transparent!important;border:0!important;padding:8px 0!important;margin:0!important;position:relative}
+.vc-etapa-num{width:30px;height:30px;flex:none;border-radius:50%;background:#1565c0;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:1}
+.vc-etapa:not(:last-child)::before{content:"";position:absolute;left:14px;top:42px;bottom:-4px;border-left:2px dashed #b9cbe0}
+.vc-etapa-corpo{flex:1;min-width:0}
+.vc-etapa h5{font-size:16.5px!important;margin:4px 0 4px!important}
+.vc-comp-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vc-comp-btn{position:relative;text-align:left;background:#f4f8fc!important;border:1px solid #e0eaf4!important;border-radius:14px!important;padding:12px 26px 12px 12px!important;margin:0!important;display:flex;flex-direction:column;gap:5px;min-height:76px}
+.vc-comp-nome{font-size:14.5px;line-height:1.35;color:#10233d;font-weight:700}
+.vc-comp-preco{font-size:15px;color:#0a2540;font-weight:900}
+.vc-comp-seta{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:20px;color:#7a8ca3}
+.vc-detail-fechar{display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px!important;border-radius:14px!important;font-size:17px!important;margin-top:20px!important}
+.vc-fechar-seta{width:34px;height:34px;border:2px solid #0a2540;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+@media(max-width:380px){.vc-desc-texto,.vc-desc-equipe,.vc-mat-nota,.vc-mat-lista,.vc-mat-traco{margin-left:0}.vc-comp-grade{grid-template-columns:1fr 1fr}}
 </style>
 </body>
 </html>
