@@ -1479,6 +1479,22 @@ body.screen-caderno main>.sec-head{display:none!important}
 .vc-mp-pin.vc-pin-selecionado .vc-mp-pin-label{outline:3px solid #ffc400;box-shadow:0 8px 20px rgba(11,35,67,.45)}
 .vc-mp-pin.vc-pin-selecionado .vc-mp-pin-cap{filter:drop-shadow(0 0 7px rgba(255,196,0,.95))}
 </style>
+<style id="vc-correcao-mapa-botoes-folha-20261222">
+/* Correcao video gerente 22/12: botoes 50% acima da busca; folha sem titulo vertical nem vazio. */
+#vc-mapa-filiais-tela.design-mapa .vc-mp-acoes-topo{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-acoes-topo button{width:100%;min-width:0;min-height:46px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-busca{margin-top:10px}
+#vc-mapa-filiais-tela.design-mapa #vc-mu-card{display:block!important;width:100%!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important}
+#vc-mapa-filiais-tela.design-mapa #vc-mf-aviso,#vc-mapa-filiais-tela.design-mapa #vc-mf-card,#vc-mapa-filiais-tela.design-mapa .vc-mp-folha{display:block;width:100%;min-width:0;box-sizing:border-box}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-folha-topo{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px;width:100%}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-folha-topo h2{flex:1 1 auto!important;min-width:0!important;width:auto!important;word-break:normal!important;overflow-wrap:normal!important;writing-mode:horizontal-tb!important}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-ver-todos{flex:0 0 auto!important;width:auto!important;white-space:nowrap}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-linhas{display:block;width:100%}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-transportes{padding-left:12px;scroll-padding-left:12px}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-tr-chip{scroll-snap-align:start}
+#vc-mapa-filiais-tela.design-mapa #vc-mf-status{max-width:58%!important}
+@media(max-width:380px){#vc-mapa-filiais-tela.design-mapa .vc-mp-folha-topo h2{font-size:20px}#vc-mapa-filiais-tela.design-mapa .vc-mp-ver-todos{font-size:14px}}
+</style>
 <style id="vc-pix-design-20261222">
 /* Design da tela de gerar Pix (modelo do gerente 22/12): limpa, valor grande,
    QR central, codigo em caixa cinza, copiar em pilula. Cores Viana. */
@@ -6576,9 +6592,9 @@ function vcPdMontaEstrutura(el,todos,cat,cidade,bairro){
   +'<div class="vc-mp-topo-btns"><button id="vc-mp-sino" class="vc-mp-sino" type="button" aria-label="Notificações e conversas">&#128276;<i></i></button>'
   +'<button id="vc-mp-foto-topo" class="vc-mp-foto-topo" type="button" aria-label="Meu perfil">'+(_fotoTopo?'<img src="'+esc(_fotoTopo)+'" alt="Sua foto">':(_nomeTopo?vcIniciais(_nomeTopo):'&#128100;'))+'</button></div>'
   +'</div>'
-  +'<div class="vc-mp-busca"><span aria-hidden="true">&#128269;</span><input id="vc-pd-busca-input" type="search" placeholder="O que você precisa? Pedreiro, Eletricista..." aria-label="O que você precisa" value="'+esc(el._busca||'')+'"><button id="vc-pd-filtro-btn" type="button" aria-label="Mostrar só profissionais online" title="Mostrar só profissionais online">&#9881;</button></div>'
   +'<div class="vc-mp-acoes-topo"><button id="vc-voz-mapa" type="button">&#128266; Ouvir orientação</button>'
   +'<button id="vc-mf-fechar" type="button">&larr; Voltar</button></div>'
+  +'<div class="vc-mp-busca"><span aria-hidden="true">&#128269;</span><input id="vc-pd-busca-input" type="search" placeholder="O que você precisa? Pedreiro, Eletricista..." aria-label="O que você precisa" value="'+esc(el._busca||'')+'"><button id="vc-pd-filtro-btn" type="button" aria-label="Mostrar só profissionais online" title="Mostrar só profissionais online">&#9881;</button></div>'
   +'</div>'
   +'<div class="vc-mp-mapa-wrap"><div id="vc-mf-map"></div>'
   +'<div class="vc-mp-transportes" role="group" aria-label="Filtrar pelo transporte do profissional">'
