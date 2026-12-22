@@ -4906,7 +4906,7 @@ function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-p
   db.ref('usuarios/'+me.uid).set(prof).then(function(){myProfile=prof;vcPerfilEstado='ok';
    if(tipo==='profissional'){var bairro=$('vc-bairro').value.trim(),pos=BAIRROS[bairro]||null;
     myPro={nome:nome,foto:me.photoURL||'',categoria:$('vc-cat').value,cidade:$('vc-cidade').value.trim()||'Teresina',bairro:bairro,lat:proPos?proPos.lat:(pos?pos[0]:null),lng:proPos?proPos.lng:(pos?pos[1]:null),gpsBase:!!proPos,localAproximado:!proPos,precisao:proPos?proPos.precisao:null,aprovado:false,statusManual:'disponivel',presenca:false,ultimoVisto:Date.now()};
-    return db.ref('profissionais/'+me.uid).set(myPro)}
+    return db.ref('profissionais/'+me.uid).set(myPro).then(function(){try{if(typeof vcNotificarPush==='function')vcNotificarPush(ADMIN_UID,'cadastro-profissional','cadastro-'+me.uid,'/#chat')}catch(e){}})}
   }).then(render).catch(function(e){alert('Não consegui salvar seu cadastro agora. Confira a internet e toque em Salvar de novo.')})}}
 async function confirmarSair(){if(await vcConfirm('Sair da conta? Você volta para a tela de entrar e pode entrar com outra conta. Suas conversas ficam guardadas.'))sairLimpo()}
 function header(t){return '<div class="vc-row" style="justify-content:space-between"><h3>'+t+'</h3><button class="vc-sec" id="vc-out" type="button">Sair da conta</button></div>'}
@@ -8440,7 +8440,7 @@ function vcFinalizarConvitePro(){var c=vcConviteDaUrl();if(!c||!me)return Promis
   var pos=BAIRROS[d.bairro]||null;
   var prof={nome:d.nome,email:me.email,tipo:'profissional',foto:me.photoURL||'',telefone:d.telefone||'',criadoEm:Date.now(),conviteId:c.id};
   myPro={nome:d.nome,foto:me.photoURL||'',categoria:d.categoria,categorias:[d.categoria],cidade:d.cidade,bairro:d.bairro,lat:pos?pos[0]:null,lng:pos?pos[1]:null,gpsBase:false,localAproximado:true,precisao:null,aprovado:false,statusManual:'disponivel',disponibilidade:d.disponibilidade,presenca:false,ultimoVisto:Date.now(),telefone:d.telefone||'',conviteId:c.id,conviteVerificado:!!verificado,criadoEm:Date.now()};
-  return db.ref('usuarios/'+me.uid).set(prof).then(function(){myProfile=prof;vcPerfilEstado='ok';return db.ref('profissionais/'+me.uid).set(myPro)}).then(function(){return true});
+  return db.ref('usuarios/'+me.uid).set(prof).then(function(){myProfile=prof;vcPerfilEstado='ok';return db.ref('profissionais/'+me.uid).set(myPro)}).then(function(){try{if(typeof vcNotificarPush==='function')vcNotificarPush(ADMIN_UID,'cadastro-profissional','cadastro-'+me.uid,'/#chat')}catch(e){}return true});
  });
 }
 function renderConviteProCarteira(){var c=vcConviteDaUrl();body.innerHTML='<h3 style="font-size:28px">💰 Proteja seu dinheiro</h3>'+vcConviteAudioHtml()+'<p style="font-size:21px">Agora crie o <b>PIN de 4 números</b> e tire sua <b>selfie</b>. É com isso que você abre sua carteira e saca seu dinheiro.</p>'+vcTravaHtml('profissional')+'<p class="vc-err" id="vc-err"></p>';
@@ -12948,10 +12948,13 @@ if(typeof window.vcEnviarMensagem==='function'&&!window.__vcNotifMsgLigado){
    }).then(function(s){
     var ped=s.val();if(!ped||!window.me)return;
     var texto=String((m&&(m.texto||m.mensagem))||'').toLowerCase();
+    if(chaveFixa==='sistema-inicial'||chaveFixa==='foto-inicial')return;
     var tipo='mensagem';
-    if(m&&m.tipo==='orcamento')tipo='pedido-novo';
+    if(chaveFixa==='pedido-inicial')tipo='conversa-nova';
+    else if(m&&m.tipo==='orcamento')tipo='pedido-novo';
     else if(/já paguei|ja paguei|pix|pagamento/.test(texto))tipo='pix';
     else if(/visita confirmada|confirmou a visita|confirmado/.test(texto))tipo='visita-confirmada';
+    else if(/visita/.test(texto))tipo='visita-nova';
     var tag=tipo+'-'+id+'-'+(chaveFixa||Math.floor(Date.now()/60000));
     var alvos={};
     if(ped.clienteUid&&ped.clienteUid!==me.uid)alvos[ped.clienteUid]=1;
@@ -13331,7 +13334,7 @@ function redesenhaCardNotif(){
   +'<span style="background:#FFF3C4;border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#FFC700">'+icoSino(34)+'</span>'
   +'<button type="button" id="vc-notif-chave" aria-label="Ligar ou desligar notificações" style="width:64px;height:36px;border:0;border-radius:20px;background:#CBD5E1;position:relative"><span id="vc-notif-bola" style="position:absolute;left:4px;top:4px;width:28px;height:28px;background:#fff;border-radius:50%;transition:.2s"></span></button></div>'
   +'<h3 style="font-size:29px;margin:14px 0 8px">Ativar notificações</h3>'
-  +'<p style="color:#5A6B84;font-size:17px;line-height:1.45">Receba avisos quando um cliente clicar em você no mapa, quando o profissional entrar no chat, e quando uma solicitação for cancelada. <b>Sem spam.</b></p>'
+  +'<p style="color:#5A6B84;font-size:17px;line-height:1.45">'+((typeof isAdmin==='function'&&isAdmin())?'Administrador: toque em <b>Permitir notificações</b> e aceite no aparelho. Você recebe aviso de <b>todo pedido online</b>: calculadora, mapa, conversa nova, visita, Pix, cadastro de profissional e cancelamento.':'Receba avisos quando um cliente clicar em você no mapa, quando o profissional entrar no chat, e quando uma solicitação for cancelada. <b>Sem spam.</b>')+'</p>'
   +'<div id="vc-notif-painel"></div>'
   +btnAma('vc-notif-btn',icoSino(24)+' Permitir notificações')
   +'<p style="text-align:center;color:#5A6B84">Você pode desativar quando quiser em Perfil - Notificações.</p>'

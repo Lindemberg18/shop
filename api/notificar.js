@@ -102,7 +102,28 @@ const TEXTOS = {
   'profissional-entrou': { titulo: 'Profissional no chat', corpo: 'O profissional entrou no chat para atender você. Abra o aplicativo da Viana Construção.' },
   'cliente-cancelou': { titulo: 'Cliente cancelou a solicitação', corpo: 'O cliente cancelou aquela solicitação do mapa. A conversa e o seu cadastro continuam no aplicativo.' },
   'profissional-indisponivel': { titulo: 'Profissional indisponível', corpo: 'O profissional que você viu no mapa ficou indisponível agora. Abra o mapa e escolha outro profissional para atender você.' },
+  'conversa-nova': { titulo: 'Nova conversa', corpo: 'Uma conversa nova começou no aplicativo da Viana Construção.' },
+  'cadastro-profissional': { titulo: 'Novo profissional cadastrado', corpo: 'Um profissional novo se cadastrou e aguarda aprovação.' },
+  'visita-nova': { titulo: 'Nova visita', corpo: 'Uma visita foi solicitada no aplicativo da Viana Construção.' },
+  'solicitacao-cancelada': { titulo: 'Solicitação cancelada', corpo: 'Uma solicitação foi cancelada no aplicativo da Viana Construção.' },
   'teste': { titulo: 'Notificações ativadas', corpo: 'Pronto: o aplicativo da Viana Construção vai avisar você aqui.' }
+};
+
+/* Administrador recebe cópia de TODO pedido online, mesmo quando o
+   profissional/cliente também recebe. Sem dado privado do cliente. */
+const TEXTOS_ADMIN = {
+  'interesse-mapa': { titulo: '🔔 Cliente clicou no mapa', corpo: 'Um cliente clicou num profissional no mapa. Toque para abrir o painel.' },
+  'pedido-novo': { titulo: '🔔 Novo pedido online', corpo: 'Chegou um pedido novo da calculadora. Toque para abrir o painel.' },
+  'conversa-nova': { titulo: '🔔 Nova conversa', corpo: 'Uma conversa nova começou no aplicativo. Toque para abrir o painel.' },
+  'mensagem': { titulo: '🔔 Nova mensagem no chat', corpo: 'Chegou mensagem nova numa conversa. Toque para abrir o painel.' },
+  'visita-nova': { titulo: '🔔 Nova visita solicitada', corpo: 'Uma visita foi solicitada. Toque para abrir o painel.' },
+  'visita-confirmada': { titulo: '🔔 Visita confirmada', corpo: 'Uma visita foi confirmada. Toque para abrir o painel.' },
+  'pix': { titulo: '🔔 Pix / Já paguei', corpo: 'Houve aviso de pagamento Pix. Toque para conferir no painel.' },
+  'cadastro-profissional': { titulo: '🔔 Novo profissional cadastrado', corpo: 'Um profissional novo se cadastrou e aguarda sua aprovação.' },
+  'cliente-cancelou': { titulo: '🔔 Solicitação cancelada', corpo: 'Um cliente cancelou uma solicitação. Toque para abrir o painel.' },
+  'solicitacao-cancelada': { titulo: '🔔 Solicitação cancelada', corpo: 'Uma solicitação foi cancelada. Toque para abrir o painel.' },
+  'profissional-indisponivel': { titulo: '🔔 Profissional ficou indisponível', corpo: 'Um profissional cancelou e ficou indisponível no mapa.' },
+  'profissional-entrou': { titulo: '🔔 Profissional entrou no chat', corpo: 'O profissional entrou para atender o cliente. Toque para abrir o painel.' }
 };
 
 module.exports = async (req, res) => {
@@ -169,28 +190,42 @@ module.exports = async (req, res) => {
       payload.imagem = 'https://www.vianaconstrucao.com.br/api/mapa-notificacao?' + qs.toString();
     }
     const tok = await tokenRobo();
-    /* Registro no painel do destinatário, mesmo sem push ativado.
-       Id determinístico pela tag: clique repetido não duplica. */
-    const regId = crypto.createHash('sha256').update(tag + '|' + paraUid).digest('hex').slice(0, 32);
-    await jfetch(DB + '/notificacoesPainel/' + paraUid + '/' + regId + '.json?auth=' + tok, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tipo, titulo: texto.titulo, corpo: texto.corpo, url, tag, clienteUid: remetente || '', criadoEm: Date.now(), lida: false })
-    }).catch(() => {});
-
-    const r = await jfetch(DB + '/notificacoesPush/' + paraUid + '.json?auth=' + tok);
-    const subs = (r.json && typeof r.json === 'object' && !r.json.error) ? Object.entries(r.json) : [];
-    let enviados = 0;
-    for (const [id, sub] of subs) {
-      if (!sub || !sub.endpoint || !sub.p256dh || !sub.auth) continue;
-      try {
-        const st = await enviarPush(sub, payload);
-        if (st >= 200 && st < 300) enviados++;
-        if (st === 404 || st === 410) {
-          await jfetch(DB + '/notificacoesPush/' + paraUid + '/' + id + '.json?auth=' + tok, { method: 'DELETE' }).catch(() => {});
-        }
-      } catch (e) {}
+    /* Entrega com registro no painel e sem duplicar: o id é determinístico
+       pela tag+destinatário; se já existe, não dispara de novo. */
+    async function entregar(uid, pl, tx) {
+      const regId = crypto.createHash('sha256').update(tag + '|' + uid).digest('hex').slice(0, 32);
+      const ja = await jfetch(DB + '/notificacoesPainel/' + uid + '/' + regId + '.json?auth=' + tok).catch(() => null);
+      if (ja && ja.json && !ja.json.error) return { enviados: 0, aparelhos: 0, duplicado: true };
+      await jfetch(DB + '/notificacoesPainel/' + uid + '/' + regId + '.json?auth=' + tok, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo, titulo: tx.titulo, corpo: tx.corpo, url, tag, clienteUid: remetente || '', criadoEm: Date.now(), lida: false })
+      }).catch(() => {});
+      const r = await jfetch(DB + '/notificacoesPush/' + uid + '.json?auth=' + tok);
+      const subs = (r.json && typeof r.json === 'object' && !r.json.error) ? Object.entries(r.json) : [];
+      let env = 0;
+      for (const [id, sub] of subs) {
+        if (!sub || !sub.endpoint || !sub.p256dh || !sub.auth) continue;
+        try {
+          const st = await enviarPush(sub, pl);
+          if (st >= 200 && st < 300) env++;
+          if (st === 404 || st === 410) {
+            await jfetch(DB + '/notificacoesPush/' + uid + '/' + id + '.json?auth=' + tok, { method: 'DELETE' }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+      return { enviados: env, aparelhos: subs.length };
     }
-    res.status(200).json({ ok: true, enviados, aparelhos: subs.length });
+    const principal = await entregar(paraUid, payload, texto);
+    let admin = { enviados: 0, aparelhos: 0 };
+    if (tipo !== 'teste' && paraUid !== ADMIN_UID && remetente !== ADMIN_UID && TEXTOS_ADMIN[tipo]) {
+      const ta = TEXTOS_ADMIN[tipo];
+      const pa = { titulo: ta.titulo, corpo: ta.corpo, url: '/#chat', tag: 'admin-' + tag };
+      if (payload.imagem) pa.imagem = payload.imagem;
+      else pa.imagem = 'https://www.vianaconstrucao.com.br/api/mapa-notificacao?tipo=chat&nome=Profissional&categoria=&bairro=Centro';
+      admin = await entregar(ADMIN_UID, pa, ta);
+    }
+    const enviados = principal.enviados, subs = { length: principal.aparelhos };
+    res.status(200).json({ ok: true, enviados, aparelhos: subs.length, adminEnviados: admin.enviados, adminAparelhos: admin.aparelhos });
   } catch (e) {
     res.status(500).json({ ok: false });
   }
