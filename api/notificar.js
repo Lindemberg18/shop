@@ -133,7 +133,7 @@ module.exports = async (req, res) => {
     }).catch(() => {});
 
     const r = await jfetch(DB + '/notificacoesPush/' + paraUid + '.json?auth=' + tok);
-    const subs = (r.json && typeof r.json === 'object') ? Object.entries(r.json) : [];
+    const subs = (r.json && typeof r.json === 'object' && !r.json.error) ? Object.entries(r.json) : [];
     let enviados = 0;
     for (const [id, sub] of subs) {
       if (!sub || !sub.endpoint || !sub.p256dh || !sub.auth) continue;
