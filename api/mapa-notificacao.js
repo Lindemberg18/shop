@@ -201,23 +201,23 @@ function imagemChat(q) {
   const categoria = limpo(q.categoria, 36), bairro = limpo(q.bairro, 36);
   const px = Buffer.alloc(W * H * 3);
   retangulo(px, 0, 0, W, H, [240, 244, 248]);
-  retangulo(px, 0, 0, W, 92, [10, 37, 64]);
-  circulo(px, 58, 46, 34, [255, 193, 7]);
+  retangulo(px, 0, 0, W, 92, [10, 42, 94]);
+  circulo(px, 58, 46, 34, [255, 199, 0]);
   const iniciais = nome.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('');
-  texto(px, iniciais, 58 - larguraTexto(iniciais, 3) / 2 + 3, 46 - 10, 3, [10, 37, 64]);
+  texto(px, iniciais, 58 - larguraTexto(iniciais, 3) / 2 + 3, 46 - 10, 3, [10, 42, 94]);
   texto(px, nome, 112, 22, 3, [255, 255, 255]);
-  texto(px, (categoria || 'Profissional') + (bairro ? ' - ' + bairro : ''), 112, 52, 2, [255, 193, 7]);
+  texto(px, (categoria || 'Profissional') + (bairro ? ' - ' + bairro : ''), 112, 52, 2, [255, 199, 0]);
   circulo(px, W - 120, 46, 9, [37, 211, 102]);
   texto(px, 'ONLINE', W - 102, 39, 2, [255, 255, 255]);
   /* Balões da conversa */
   retangulo(px, 36, 122, 470, 178, [255, 255, 255]);
-  texto(px, 'OLA! JA ESTOU NO CHAT', 56, 136, 2, [10, 37, 64]);
-  texto(px, 'PARA ATENDER VOCE.', 56, 156, 2, [10, 37, 64]);
+  texto(px, 'OLA! JA ESTOU NO CHAT', 56, 136, 2, [10, 42, 94]);
+  texto(px, 'PARA ATENDER VOCE.', 56, 156, 2, [10, 42, 94]);
   retangulo(px, 250, 196, W - 36, 252, [217, 242, 226]);
-  texto(px, 'TOQUE EM CONVERSAR', 276, 210, 2, [10, 37, 64]);
-  texto(px, 'PARA FALAR COMIGO.', 276, 230, 2, [10, 37, 64]);
-  retangulo(px, 0, H - RODAPE, W, H, [10, 37, 64]);
-  texto(px, 'VIANA CONSTRUCAO - PROFISSIONAL PRESENTE NO CHAT', 16, H - RODAPE + 8, 2, [255, 193, 7]);
+  texto(px, 'TOQUE EM CONVERSAR', 276, 210, 2, [10, 42, 94]);
+  texto(px, 'PARA FALAR COMIGO.', 276, 230, 2, [10, 42, 94]);
+  retangulo(px, 0, H - RODAPE, W, H, [10, 42, 94]);
+  texto(px, 'VIANA CONSTRUCAO - PROFISSIONAL PRESENTE NO CHAT', 16, H - RODAPE + 8, 2, [255, 199, 0]);
   texto(px, 'WWW.VIANACONSTRUCAO.COM.BR', 16, H - RODAPE + 26, 1, [255, 255, 255]);
   return gravarPng(px, W, H);
 }
@@ -286,17 +286,17 @@ module.exports = async (req, res) => {
     if (temCli) {
       const [cliX, cliY] = paraTela(cla, clo);
       linha(px, proX, proY, cliX, cliY, [255, 255, 255], 5, true);
-      linha(px, proX, proY, cliX, cliY, [10, 37, 64], 3, true);
-      pino(px, cliX, cliY, [209, 47, 47]);
+      linha(px, proX, proY, cliX, cliY, [10, 42, 94], 3, true);
+      pino(px, cliX, cliY, [255, 199, 0]);
       rotulo(px, 'CLIENTE - BAIRRO APROXIMADO', cliX, cliY + 8, [209, 47, 47]);
     } else if (bairro) {
       rotulo(px, 'CLIENTE - BAIRRO APROXIMADO', W / 2, 14, [209, 47, 47]);
     }
-    pino(px, proX, proY, [10, 37, 64]);
-    rotulo(px, 'VOCE' + (proBairro ? ' - ' + proBairro : ''), proX, proY - 62, [10, 37, 64]);
+    pino(px, proX, proY, [10, 42, 94]);
+    rotulo(px, 'VOCE' + (proBairro ? ' - ' + proBairro : ''), proX, proY - 62, [10, 42, 94]);
 
-    retangulo(px, 0, H - RODAPE, W, H, [10, 37, 64]);
-    texto(px, 'VIANA CONSTRUCAO - CLIENTE NO MAPA, BAIRRO APROXIMADO', 16, H - RODAPE + 8, 2, [255, 193, 7]);
+    retangulo(px, 0, H - RODAPE, W, H, [10, 42, 94]);
+    texto(px, 'VIANA CONSTRUCAO - CLIENTE NO MAPA, BAIRRO APROXIMADO', 16, H - RODAPE + 8, 2, [255, 199, 0]);
     texto(px, algum ? 'MAPA (C) OPENSTREETMAP' : 'MAPA ESQUEMATICO DA REGIAO', 16, H - RODAPE + 26, 1, [255, 255, 255]);
 
     res.setHeader('Content-Type', 'image/png');
