@@ -1,0 +1,152 @@
+/* Viana Construção — envio de notificações push do aplicativo.
+   Segredos só em variáveis de ambiente da Vercel, nunca na página. */
+const crypto = require('crypto');
+
+const DB = 'https://curso-d5596.firebaseio.com';
+const ADMIN_UID = 'BYVAnmMkwNbp9gM8vXpiVDY3ZBv1';
+
+function b64u(buf) { return Buffer.from(buf).toString('base64url'); }
+function fromB64u(s) { return Buffer.from(String(s || ''), 'base64url'); }
+
+async function jfetch(url, opts) {
+  const r = await fetch(url, opts);
+  const t = await r.text();
+  let j = null; try { j = JSON.parse(t); } catch (e) {}
+  return { status: r.status, json: j, text: t };
+}
+
+async function verificarRemetente(idToken) {
+  if (!idToken) return null;
+  const key = process.env.VC_FIREBASE_API_KEY;
+  const r = await jfetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + key, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken })
+  });
+  const u = r.json && r.json.users && r.json.users[0];
+  return u ? u.localId : null;
+}
+
+let roboToken = null, roboExpira = 0;
+async function tokenRobo() {
+  if (roboToken && Date.now() < roboExpira - 60000) return roboToken;
+  const key = process.env.VC_FIREBASE_API_KEY;
+  const r = await jfetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + key, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: process.env.VC_PUSH_ROBOT_EMAIL, password: process.env.VC_PUSH_ROBOT_PASSWORD, returnSecureToken: true })
+  });
+  if (!r.json || !r.json.idToken) throw new Error('robo-login');
+  roboToken = r.json.idToken;
+  roboExpira = Date.now() + (parseInt(r.json.expiresIn || '3600', 10) * 1000);
+  return roboToken;
+}
+
+function vapidJwt(audience) {
+  const pub = fromB64u(process.env.VC_VAPID_PUBLIC);
+  const priv = crypto.createPrivateKey({
+    key: { kty: 'EC', crv: 'P-256', x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33, 65)), d: process.env.VC_VAPID_PRIVATE },
+    format: 'jwk'
+  });
+  const header = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
+  const payload = b64u(JSON.stringify({
+    aud: audience, exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: 'mailto:consertteresina@gmail.com'
+  }));
+  const dados = header + '.' + payload;
+  const sig = crypto.sign('sha256', Buffer.from(dados), { key: priv, dsaEncoding: 'ieee-p1363' });
+  return dados + '.' + b64u(sig);
+}
+
+/* Criptografia Web Push aes128gcm (RFC 8291), sem biblioteca externa. */
+function criptografar(sub, texto) {
+  const uaPublic = fromB64u(sub.p256dh);
+  const authSecret = fromB64u(sub.auth);
+  const ecdh = crypto.createECDH('prime256v1');
+  ecdh.generateKeys();
+  const asPublic = ecdh.getPublicKey();
+  const segredo = ecdh.computeSecret(uaPublic);
+  const salt = crypto.randomBytes(16);
+  const info = Buffer.concat([Buffer.from('WebPush: info\0'), uaPublic, asPublic]);
+  const ikm = Buffer.from(crypto.hkdfSync('sha256', segredo, authSecret, info, 32));
+  const cek = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0'), 16));
+  const nonce = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\0'), 12));
+  const claro = Buffer.concat([Buffer.from(texto, 'utf8'), Buffer.from([2])]);
+  const cipher = crypto.createCipheriv('aes-128-gcm', cek, nonce);
+  const cifrado = Buffer.concat([cipher.update(claro), cipher.final(), cipher.getAuthTag()]);
+  const cab = Buffer.alloc(16 + 4 + 1 + asPublic.length);
+  salt.copy(cab, 0); cab.writeUInt32BE(4096, 16); cab[20] = asPublic.length; asPublic.copy(cab, 21);
+  return Buffer.concat([cab, cifrado]);
+}
+
+async function enviarPush(sub, payload) {
+  const url = new URL(sub.endpoint);
+  const corpo = criptografar(sub, JSON.stringify(payload));
+  const r = await fetch(sub.endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/octet-stream',
+      'Content-Encoding': 'aes128gcm',
+      'TTL': '86400', 'Urgency': 'high',
+      'Authorization': 'vapid t=' + vapidJwt(url.origin) + ', k=' + process.env.VC_VAPID_PUBLIC
+    },
+    body: corpo
+  });
+  return r.status;
+}
+
+const TEXTOS = {
+  'interesse-mapa': { titulo: 'Cliente interessado no mapa', corpo: 'Tem cliente no mapa interessado no seu serviço. Abra o aplicativo da Viana Construção.' },
+  'pedido-novo': { titulo: 'Novo pedido', corpo: 'Chegou um pedido novo no aplicativo da Viana Construção.' },
+  'mensagem': { titulo: 'Nova mensagem', corpo: 'Você recebeu uma mensagem no chat da Viana Construção.' },
+  'visita-confirmada': { titulo: 'Visita confirmada', corpo: 'Sua visita foi confirmada. Abra o aplicativo para ver os detalhes.' },
+  'pix': { titulo: 'Pagamento informado', corpo: 'Houve uma atualização de pagamento da visita. Abra o aplicativo para conferir.' },
+  'profissional-entrou': { titulo: 'Profissional no chat', corpo: 'O profissional entrou no chat para atender você. Abra o aplicativo da Viana Construção.' },
+  'teste': { titulo: 'Notificações ativadas', corpo: 'Pronto: o aplicativo da Viana Construção vai avisar você aqui.' }
+};
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
+  try {
+    const b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const tipo = TEXTOS[b.tipo] ? b.tipo : 'mensagem';
+    let paraUid = String(b.paraUid || '');
+    if (paraUid.indexOf('filial-') === 0) paraUid = ADMIN_UID;
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(paraUid)) { res.status(400).json({ ok: false }); return; }
+    const remetente = await verificarRemetente(b.idToken);
+    /* Interesse no mapa pode vir de cliente deslogado, com texto fixo do
+       servidor. Os demais avisos exigem conta logada e nunca para si mesmo. */
+    if (tipo !== 'interesse-mapa' && !remetente) { res.status(401).json({ ok: false }); return; }
+    if (remetente && remetente === paraUid && tipo !== 'teste') { res.status(200).json({ ok: true, pulado: true }); return; }
+
+    const tag = String(b.tag || (tipo + '-' + paraUid)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
+    const url = /^\/[A-Za-z0-9_#?=&/-]*$/.test(String(b.url || '')) ? String(b.url) : '/#chat';
+    const texto = TEXTOS[tipo];
+    const payload = { titulo: texto.titulo, corpo: texto.corpo, url, tag };
+
+    const tok = await tokenRobo();
+    /* Registro no painel do destinatário, mesmo sem push ativado.
+       Id determinístico pela tag: clique repetido não duplica. */
+    const regId = crypto.createHash('sha256').update(tag + '|' + paraUid).digest('hex').slice(0, 32);
+    await jfetch(DB + '/notificacoesPainel/' + paraUid + '/' + regId + '.json?auth=' + tok, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo, titulo: texto.titulo, corpo: texto.corpo, url, tag, clienteUid: remetente || '', criadoEm: Date.now(), lida: false })
+    }).catch(() => {});
+
+    const r = await jfetch(DB + '/notificacoesPush/' + paraUid + '.json?auth=' + tok);
+    const subs = (r.json && typeof r.json === 'object') ? Object.entries(r.json) : [];
+    let enviados = 0;
+    for (const [id, sub] of subs) {
+      if (!sub || !sub.endpoint || !sub.p256dh || !sub.auth) continue;
+      try {
+        const st = await enviarPush(sub, payload);
+        if (st >= 200 && st < 300) enviados++;
+        if (st === 404 || st === 410) {
+          await jfetch(DB + '/notificacoesPush/' + paraUid + '/' + id + '.json?auth=' + tok, { method: 'DELETE' }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+    res.status(200).json({ ok: true, enviados, aparelhos: subs.length });
+  } catch (e) {
+    res.status(500).json({ ok: false });
+  }
+};

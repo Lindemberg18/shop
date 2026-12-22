@@ -12758,5 +12758,222 @@ sec.appendChild(rodape);
 @media(min-width:680px){.nb-sticky{left:50%;right:auto;width:min(640px,calc(100% - 20px))}}
 body.vc-com-caderno #vc-magalu{bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}
 </style>
+
+<script id="vc-notificacoes-js">
+(function(){
+var VC_VAPID_PUBLIC='BFWG0TgK3aMhPv40kS8GPsmZ2wX3m28uc9kT0wB7XTbM2vnNB3hNghFOGyu-hFCgNe3NMXBKLvOdPLCTgLgdfJ0';
+function vcB64uParaBytes(s){var p='='.repeat((4-s.length%4)%4);var b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function vcHashTxt(t){var h=0;for(var i=0;i<t.length;i++){h=((h<<5)-h+t.charCodeAt(i))|0}return 'ap'+Math.abs(h).toString(36)}
+window.vcNotificarPush=function(paraUid,tipo,tag,url){
+ try{
+  if(!paraUid)return;
+  var manda=function(tok){
+   fetch('/api/notificar',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+    body:JSON.stringify({paraUid:paraUid,tipo:tipo,tag:tag||'',url:url||'/#chat',idToken:tok||''})}).catch(function(){});
+  };
+  if(window.me&&me.getIdToken){me.getIdToken().then(manda).catch(function(){manda('')})}
+  else manda('');
+ }catch(e){}
+};
+async function vcAtivarNotificacoes(btn){
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+   alert('Este aparelho/navegador não libera notificação do aplicativo. Instale o aplicativo pelo Chrome e tente de novo.');return;
+  }
+  if(!window.me){alert('Entre na sua conta primeiro e depois ative as notificações no Perfil.');return}
+  btn.disabled=true;btn.textContent='Ativando…';
+  var perm=await Notification.requestPermission();
+  if(perm!=='granted'){btn.disabled=false;vcPintaBotaoNotif(btn);alert('A notificação ficou bloqueada neste aparelho. Libere nas configurações do aplicativo/navegador e tente de novo.');return}
+  var reg=await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vcB64uParaBytes(VC_VAPID_PUBLIC)});
+  var j=sub.toJSON();
+  await db.ref('notificacoesPush/'+me.uid+'/'+vcHashTxt(j.endpoint)).set({
+   endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,criadoEm:Date.now(),atualizadoEm:Date.now()});
+  vcPintaBotaoNotif(btn);
+  vcNotificarPush(me.uid,'teste','teste-'+me.uid+'-'+Date.now(),'/#chat');
+  alert('Notificações ativadas neste aparelho. Mandamos um aviso de teste.');
+ }catch(e){
+  btn.disabled=false;vcPintaBotaoNotif(btn);
+  alert('Não consegui ativar agora. Confira a internet, feche e reabra o aplicativo e tente de novo.');
+ }
+}
+function vcPintaBotaoNotif(btn){
+ var ativo=('Notification' in window&&Notification.permission==='granted');
+ btn.textContent=ativo?'🔔 Notificações ativadas neste aparelho':'🔔 Ativar notificações';
+ btn.disabled=false;
+}
+function vcInsereBotaoNotif(){
+ try{
+  var corpo=document.getElementById('vc-body');
+  var tela=document.getElementById('vc-chat');
+  if(!corpo||!tela||tela.style.display==='none'||!window.me)return;
+  if(document.getElementById('vc-notif-card'))return;
+  var card=document.createElement('section');
+  card.id='vc-notif-card';
+  card.style.cssText='background:#0A2540;color:#fff;border-radius:16px;padding:14px;margin:0 0 12px';
+  card.innerHTML='<b style="font-size:17px">Avisos no aparelho</b>'
+   +'<p style="margin:6px 0 10px;font-size:14px">Pedido novo, mensagem no chat, visita e pagamento avisam aqui, mesmo com o aplicativo fechado.</p>'
+   +'<div id="vc-notif-painel"></div>'
+   +'<button type="button" id="vc-notif-btn" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#FFC107;color:#0A2540;border:0;border-radius:12px"></button>';
+  corpo.insertBefore(card,corpo.firstChild);
+  var btn=document.getElementById('vc-notif-btn');
+  vcPintaBotaoNotif(btn);
+  btn.onclick=function(){vcAtivarNotificacoes(btn)};
+  vcMostraAvisosPainel();
+ }catch(e){}
+}
+function vcMostraAvisosPainel(){
+ try{
+  if(!window.me||!(window.myPro||(typeof isAdmin==='function'&&isAdmin())))return;
+  db.ref('notificacoesPainel/'+me.uid).orderByChild('criadoEm').limitToLast(5).once('value').then(function(s){
+   var el=document.getElementById('vc-notif-painel');if(!el)return;
+   var v=s.val()||{};var itens=Object.keys(v).map(function(k){return v[k]}).sort(function(a,b){return b.criadoEm-a.criadoEm});
+   if(!itens.length)return;
+   el.innerHTML=itens.map(function(n){
+    return '<p style="margin:0 0 8px;font-size:14px;background:rgba(255,255,255,.12);border-radius:10px;padding:8px">🔔 <b>'+String(n.titulo||'Aviso')+'</b><br>'+String(n.corpo||'')+'</p>';
+   }).join('');
+  }).catch(function(){});
+ }catch(e){}
+}
+var vcNotifObs=null;
+function vcLigaObsNotif(){
+ var corpo=document.getElementById('vc-body');if(!corpo||vcNotifObs)return;
+ vcNotifObs=new MutationObserver(function(){
+  if(document.getElementById('vc-notif-card'))return;
+  vcNotifObs.disconnect();
+  vcInsereBotaoNotif();
+  vcNotifObs.observe(corpo,{childList:true});
+ });
+ vcNotifObs.observe(corpo,{childList:true});
+ vcInsereBotaoNotif();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vcLigaObsNotif);
+else vcLigaObsNotif();
+
+/* Mensagem/pedido/visita/Pix: avisa o outro lado e o administrador. */
+if(typeof window.vcEnviarMensagem==='function'&&!window.__vcNotifMsgLigado){
+ window.__vcNotifMsgLigado=true;
+ var vcEnviarMensagemOriginal=window.vcEnviarMensagem;
+ window.vcEnviarMensagem=function(id,m,chaveFixa){
+  var ref=vcEnviarMensagemOriginal(id,m,chaveFixa);
+  try{
+   Promise.resolve(ref).then(function(){
+    return db.ref('pedidos/'+id).once('value');
+   }).then(function(s){
+    var ped=s.val();if(!ped||!window.me)return;
+    var texto=String((m&&(m.texto||m.mensagem))||'').toLowerCase();
+    var tipo='mensagem';
+    if(m&&m.tipo==='orcamento')tipo='pedido-novo';
+    else if(/já paguei|ja paguei|pix|pagamento/.test(texto))tipo='pix';
+    else if(/visita confirmada|confirmou a visita|confirmado/.test(texto))tipo='visita-confirmada';
+    var tag=tipo+'-'+id+'-'+(chaveFixa||Math.floor(Date.now()/60000));
+    var alvos={};
+    if(ped.clienteUid&&ped.clienteUid!==me.uid)alvos[ped.clienteUid]=1;
+    if(ped.profissionalUid&&ped.profissionalUid!==me.uid)alvos[ped.profissionalUid]=1;
+    if(typeof ADMIN_UID!=='undefined'&&ADMIN_UID!==me.uid)alvos[ADMIN_UID]=1;
+    Object.keys(alvos).forEach(function(uid){vcNotificarPush(uid,tipo,tag,'/#chat')});
+   }).catch(function(){});
+  }catch(e){}
+  return ref;
+ };
+}
+
+/* Cliente clicou no profissional do mapa: avisa esse profissional,
+   sem nome/telefone/endereço do cliente e sem repetir em 10 minutos. */
+if(typeof window.vcSelecionarProfissionalMapa==='function'&&!window.__vcNotifMapaLigado){
+ window.__vcNotifMapaLigado=true;
+ var vcSelecionarOriginal=window.vcSelecionarProfissionalMapa;
+ window.vcSelecionarProfissionalMapa=function(el,f,cat,cidade,bairro){
+  var r=vcSelecionarOriginal(el,f,cat,cidade,bairro);
+  try{
+   if(f&&f.uid&&!window.myPro&&!(typeof isAdmin==='function'&&isAdmin())){
+    var chave='vc-interesse-mapa-'+f.uid;
+    var ultimo=0;try{ultimo=+localStorage.getItem(chave)||0}catch(e){}
+    if(Date.now()-ultimo>10*60*1000){
+     try{localStorage.setItem(chave,String(Date.now()))}catch(e){}
+     var quem=(window.me&&me.uid)||'visitante';
+     var _tagInt='interesse-'+f.uid+'-'+quem+'-'+Math.floor(Date.now()/600000);try{localStorage.setItem('vc-interesse-aguardando',_tagInt)}catch(e){}vcNotificarPush(f.uid,'interesse-mapa',_tagInt,'/?interesse='+_tagInt+'#chat');
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+}
+
+/* Profissional chegou pela notificação do mapa: abre o chat dele e
+   avisa o cliente que ele entrou, sem duplicar em 10 minutos. */
+function vcChegouPeloInteresse(){
+ try{
+  var tag=new URLSearchParams(location.search).get('interesse');
+  if(!tag||!window.me)return;
+  var chave='vc-retorno-interesse-'+tag;
+  var ultimo=0;try{ultimo=+localStorage.getItem(chave)||0}catch(e){}
+  db.ref('notificacoesPainel/'+me.uid).orderByChild('tag').equalTo(tag).once('value').then(function(s){
+   var v=s.val()||{};var reg=Object.keys(v).map(function(k){return v[k]})[0];
+   if(!reg)return;
+   document.body.classList.add('vc-travado');
+   var tela=document.getElementById('vc-chat');if(tela)tela.style.display='flex';
+   if(typeof render==='function')render();
+   setTimeout(function(){
+    var corpo=document.getElementById('vc-body');if(!corpo||document.getElementById('vc-interesse-card'))return;
+    var card=document.createElement('section');card.id='vc-interesse-card';
+    card.style.cssText='background:#FFC107;color:#0A2540;border-radius:16px;padding:14px;margin:0 0 12px';
+    card.innerHTML='<b style="font-size:17px">Cliente interessado no mapa</b>'
+     +'<p style="margin:6px 0 10px;font-size:14px">Um cliente clicou no seu perfil no mapa. Toque para abrir a conversa com ele no chat.</p>'
+     +'<button type="button" id="vc-interesse-conversar" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#0A2540;color:#fff;border:0;border-radius:12px">💬 Conversar com o cliente</button>';
+    corpo.insertBefore(card,corpo.firstChild);
+    document.getElementById('vc-interesse-conversar').onclick=function(){
+     if(!reg.clienteUid){alert('Este cliente ainda não entrou na conta. Assim que ele pedir pelo mapa, a conversa abre aqui.');return}
+     var agora=Date.now();var id=db.ref('pedidos').push().key;
+     var ped={clienteUid:reg.clienteUid,clienteNome:'Cliente do mapa',profissionalUid:me.uid,
+      profissionalNome:(window.myPro&&myPro.nome)||me.displayName||'Profissional',
+      categoria:(window.myPro&&myPro.categoria)||'Pedreiro',cidade:'Teresina',bairro:'',
+      descricao:'Cliente interessado pelo mapa',status:'aguardando-confirmacao',
+      visitaStatus:'aguardando-confirmacao',criadoEm:agora,ultimaMensagemEm:agora,
+      ultimaAtividadeEm:agora,origem:'interesse-mapa'};
+     db.ref('pedidos/'+id).set(ped).then(function(){
+      return vcEnviarMensagem(id,{autorUid:me.uid,autorNome:ped.profissionalNome,tipo:'texto',
+       texto:'Olá! Vi seu interesse no mapa e já estou no chat para atender. Me passe o serviço, foto ou vídeo, medidas e bairro, por favor.',criadoEm:agora},'interesse-mapa-inicial');
+     }).then(function(){if(typeof abrirConversa==='function')abrirConversa(id,ped)})
+      .catch(function(){alert('Não consegui abrir a conversa agora. Confira a internet e tente de novo.')});
+    };
+   },600);
+   if(reg.clienteUid&&Date.now()-ultimo>10*60*1000){
+    try{localStorage.setItem(chave,String(Date.now()))}catch(e){}
+    vcNotificarPush(reg.clienteUid,'profissional-entrou','retorno-'+tag,'/#chat');
+   }
+  }).catch(function(){});
+ }catch(e){}
+}
+var vcInteresseTentativas=0;
+var vcInteresseTimer=setInterval(function(){
+ vcInteresseTentativas++;
+ if(window.me){clearInterval(vcInteresseTimer);vcChegouPeloInteresse()}
+ else if(vcInteresseTentativas>40)clearInterval(vcInteresseTimer);
+},500);
+/* Cliente sem push: aviso na tela quando o profissional entrar. */
+try{
+ var vcTagAguardando=localStorage.getItem('vc-interesse-aguardando');
+ if(vcTagAguardando&&!new URLSearchParams(location.search).get('interesse')){
+  var vcAvisoTimer=setInterval(function(){
+   if(!window.me)return;
+   db.ref('notificacoesPainel/'+me.uid).orderByChild('tag').equalTo('retorno-'+vcTagAguardando).once('value').then(function(s){
+    if(!s.exists())return;
+    clearInterval(vcAvisoTimer);
+    try{localStorage.removeItem('vc-interesse-aguardando')}catch(e){}
+    var aviso=document.createElement('div');
+    aviso.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:99999;background:#0A2540;color:#fff;border-radius:14px;padding:14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    aviso.innerHTML='<b>🔔 O profissional entrou no chat</b><br>Ele está no aplicativo para atender você. Toque para abrir o chat.';
+    aviso.onclick=function(){aviso.remove();if(typeof vcAbrirPerfil==='function')vcAbrirPerfil()};
+    document.body.appendChild(aviso);
+    setTimeout(function(){aviso.remove()},30000);
+   }).catch(function(){});
+  },8000);
+  setTimeout(function(){clearInterval(vcAvisoTimer)},10*60*1000);
+ }
+}catch(e){}
+})();
+</script>
 </body>
 </html>
