@@ -100,6 +100,8 @@ const TEXTOS = {
   'visita-confirmada': { titulo: 'Visita confirmada', corpo: 'Sua visita foi confirmada. Abra o aplicativo para ver os detalhes.' },
   'pix': { titulo: 'Pagamento informado', corpo: 'Houve uma atualização de pagamento da visita. Abra o aplicativo para conferir.' },
   'profissional-entrou': { titulo: 'Profissional no chat', corpo: 'O profissional entrou no chat para atender você. Abra o aplicativo da Viana Construção.' },
+  'cliente-cancelou': { titulo: 'Cliente cancelou a solicitação', corpo: 'O cliente cancelou aquela solicitação do mapa. A conversa e o seu cadastro continuam no aplicativo.' },
+  'profissional-indisponivel': { titulo: 'Profissional indisponível', corpo: 'O profissional que você viu no mapa ficou indisponível agora. Abra o mapa e escolha outro profissional para atender você.' },
   'teste': { titulo: 'Notificações ativadas', corpo: 'Pronto: o aplicativo da Viana Construção vai avisar você aqui.' }
 };
 
@@ -120,9 +122,53 @@ module.exports = async (req, res) => {
 
     const tag = String(b.tag || (tipo + '-' + paraUid)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
     const url = /^\/[A-Za-z0-9_#?=&/-]*$/.test(String(b.url || '')) ? String(b.url) : '/#chat';
-    const texto = TEXTOS[tipo];
+    const texto = Object.assign({}, TEXTOS[tipo]);
     const payload = { titulo: texto.titulo, corpo: texto.corpo, url, tag };
+    if (tipo === 'interesse-mapa') {
+      /* Texto e imagem do mapa só com bairro/região aproximados:
+         nunca nome, telefone, endereço ou localização exata do cliente. */
+      const ctx = (b.contexto && typeof b.contexto === 'object') ? b.contexto : {};
+      const limpo = (v, max) => String(v || '').replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, max);
+      const bairro = limpo(ctx.bairro, 40), cidade = limpo(ctx.cidade, 40) || 'Teresina';
+      const categoria = limpo(ctx.categoria, 40), proBairro = limpo(ctx.proBairro, 40);
+      const aprox = v => Math.round(Number(v) * 100) / 100;
+      const pla = aprox(ctx.proLat), plo = aprox(ctx.proLng);
+      const temCli = ctx.cliLat !== undefined && ctx.cliLng !== undefined && isFinite(Number(ctx.cliLat)) && isFinite(Number(ctx.cliLng));
+      const cla = temCli ? aprox(ctx.cliLat) : null, clo = temCli ? aprox(ctx.cliLng) : null;
+      const valido = (la, lo) => isFinite(la) && isFinite(lo) && la > -35 && la < 6 && lo > -75 && lo < -33;
+      texto.titulo = 'Cliente no mapa interessado em você';
+      texto.corpo = 'Um cliente' + (bairro ? ' no bairro ' + bairro : '') + ', ' + cidade + '/PI'
+        + (categoria ? ', está procurando ' + categoria : ' está interessado no seu serviço')
+        + ' e clicou no seu perfil no mapa. Toque em Conversar para atender no chat do aplicativo, ou em Cancelar para ficar indisponível no mapa.';
+      payload.titulo = texto.titulo; payload.corpo = texto.corpo;
+      payload.acoes = true;
+      payload.cancelarUrl = '/?cancelar-interesse=' + tag + '#chat';
+      if (valido(pla, plo) && (!temCli || valido(cla, clo))) {
+        const qs = new URLSearchParams({ pla: String(pla), plo: String(plo) });
+        if (temCli) { qs.set('cla', String(cla)); qs.set('clo', String(clo)); }
+        if (bairro) qs.set('bairro', bairro);
+        if (proBairro) qs.set('proBairro', proBairro);
+        payload.imagem = 'https://www.vianaconstrucao.com.br/api/mapa-notificacao?' + qs.toString();
+      }
+    }
 
+    if (tipo === 'profissional-entrou') {
+      /* Retorno ao cliente: texto, imagem do chat com o profissional
+         presente (só dado público) e ações Conversar/Cancelar. */
+      const ctx = (b.contexto && typeof b.contexto === 'object') ? b.contexto : {};
+      const limpo = (v, max) => String(v || '').replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, max);
+      const nome = limpo(ctx.proNome, 50) || 'O profissional';
+      const categoria = limpo(ctx.proCategoria, 40), proBairro = limpo(ctx.proBairro, 40);
+      texto.titulo = 'Profissional presente no chat';
+      texto.corpo = nome + (categoria ? ' (' + categoria + (proBairro ? ', bairro ' + proBairro : '') + ')' : '')
+        + ' entrou no chat do aplicativo para atender você. Toque em Conversar para falar com ele, ou em Cancelar para encerrar esta solicitação.';
+      payload.titulo = texto.titulo; payload.corpo = texto.corpo;
+      payload.acoes = true;
+      payload.acaoCancelarTitulo = '✕ Cancelar solicitação';
+      payload.cancelarUrl = '/?cancelar-cliente=' + tag + '#chat';
+      const qs = new URLSearchParams({ tipo: 'chat', nome, categoria, bairro: proBairro });
+      payload.imagem = 'https://www.vianaconstrucao.com.br/api/mapa-notificacao?' + qs.toString();
+    }
     const tok = await tokenRobo();
     /* Registro no painel do destinatário, mesmo sem push ativado.
        Id determinístico pela tag: clique repetido não duplica. */

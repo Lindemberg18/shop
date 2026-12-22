@@ -6274,7 +6274,7 @@ function vcDadosPublicosPro(p){
   cidade:String(p.cidade||'Teresina').slice(0,60),
   foto:(function(){var f=String(vcFotoDe(p)||'');return f.length<=200000?f:''})(),
   presenca:!!p.presenca,
-  statusManual:(p.statusManual==='ocupado'?'ocupado':'disponivel'),
+  statusManual:(p.statusManual==='ocupado'||p.statusManual==='indisponivel'?p.statusManual:'disponivel'),
   disponibilidade:String(p.disponibilidade||'').slice(0,200),
   ultimoVisto:(isFinite(Number(p.ultimoVisto))&&Number(p.ultimoVisto)>0?Number(p.ultimoVisto):Date.now()),
   aprovado:true,atualizadoEm:Date.now()};
@@ -8039,7 +8039,7 @@ function vcPerfilProHtml(){
   +'<span class="vc-pro-stat">📷 '+gal.length+' foto'+(gal.length===1?'':'s')+' de serviços</span>'
   +'<span class="vc-pro-stat">🎥 '+vids.length+' vídeo'+(vids.length===1?'':'s')+'</span></div>'
   +'<p class="vc-pro-aviso" style="margin-top:12px">👥 <b>Mantenha-se no grupo Profissionais Disponíveis</b> para não perder a sua conta aqui no site. É lá que os trabalhos são divulgados.</p>'
-  +'<button type="button" id="vc-pro-toggle-disponivel" style="width:100%;min-height:56px;font-size:16px;margin-top:10px;background:'+(myPro.statusManual==='ocupado'?'#e65100':'#1a9e4b')+';color:#fff;border:0;border-radius:12px;font-weight:900">'+(myPro.statusManual==='ocupado'?'🟠 Estou OCUPADO — tocar para ficar DISPONÍVEL':'🟢 Estou DISPONÍVEL — tocar para ficar OCUPADO')+'</button>'
+  +'<button type="button" id="vc-pro-toggle-disponivel" style="width:100%;min-height:56px;font-size:16px;margin-top:10px;background:'+(myPro.statusManual==='ocupado'?'#e65100':myPro.statusManual==='indisponivel'?'#777':'#1a9e4b')+';color:#fff;border:0;border-radius:12px;font-weight:900">'+(myPro.statusManual==='indisponivel'?'⚪ Estou INDISPONÍVEL no mapa — tocar para ficar DISPONÍVEL':myPro.statusManual==='ocupado'?'🟠 Estou OCUPADO — tocar para ficar DISPONÍVEL':'🟢 Estou DISPONÍVEL — tocar para ficar OCUPADO')+'</button>'
   +'<button type="button" id="vc-pro-compartilhar" style="width:100%;min-height:56px;font-size:16px;margin-top:10px">📣 Compartilhar meu perfil nas redes sociais</button>'
   +'<p id="vc-pro-perfil-msg" class="vc-pro-msg" style="color:#b7f0c2"></p></div>'
   
@@ -8076,7 +8076,7 @@ function vcPerfilProHtml(){
 function vcLigaPerfilPro(){
  vcLigaEscritorio('profissional');vcLigaAudioPainelPro();vcLigaCarteiraPro();
  var comp=$('vc-pro-compartilhar');if(comp)comp.onclick=vcCompartilharPerfilPro;
- var tog=$('vc-pro-toggle-disponivel');if(tog)tog.onclick=function(){var novo=myPro.statusManual==='ocupado'?'disponivel':'ocupado';tog.disabled=true;tog.textContent='Atualizando…';db.ref('profissionais/'+me.uid).update({statusManual:novo,presenca:true,ultimoVisto:Date.now()}).then(function(){myPro.statusManual=novo;myPro.presenca=true;myPro.ultimoVisto=Date.now();vcEspelharMeuPublico();renderPro()}).catch(function(){tog.disabled=false;alert('Não consegui atualizar. Confira a internet e toque de novo.')})};
+ var tog=$('vc-pro-toggle-disponivel');if(tog)tog.onclick=function(){var novo=myPro.statusManual==='disponivel'?'ocupado':'disponivel';tog.disabled=true;tog.textContent='Atualizando…';db.ref('profissionais/'+me.uid).update({statusManual:novo,presenca:true,ultimoVisto:Date.now()}).then(function(){myPro.statusManual=novo;myPro.presenca=true;myPro.ultimoVisto=Date.now();vcEspelharMeuPublico();renderPro()}).catch(function(){tog.disabled=false;alert('Não consegui atualizar. Confira a internet e toque de novo.')})};
  var ff=$('vc-pro-foto-file');
  if(ff)ff.onchange=function(){var f=this.files[0],m=$('vc-pro-foto-msg');if(!f)return;if(m)m.textContent='Preparando sua foto 3x4…';
   vcComprimeFoto(f,360,480,0.72,function(data,erro){if(erro){if(m){m.style.color='#c62828';m.textContent=erro}return}
@@ -12764,12 +12764,12 @@ body.vc-com-caderno #vc-magalu{bottom:calc(168px + env(safe-area-inset-bottom,0p
 var VC_VAPID_PUBLIC='BFWG0TgK3aMhPv40kS8GPsmZ2wX3m28uc9kT0wB7XTbM2vnNB3hNghFOGyu-hFCgNe3NMXBKLvOdPLCTgLgdfJ0';
 function vcB64uParaBytes(s){var p='='.repeat((4-s.length%4)%4);var b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function vcHashTxt(t){var h=0;for(var i=0;i<t.length;i++){h=((h<<5)-h+t.charCodeAt(i))|0}return 'ap'+Math.abs(h).toString(36)}
-window.vcNotificarPush=function(paraUid,tipo,tag,url){
+window.vcNotificarPush=function(paraUid,tipo,tag,url,contexto){
  try{
   if(!paraUid)return;
   var manda=function(tok){
    fetch('/api/notificar',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
-    body:JSON.stringify({paraUid:paraUid,tipo:tipo,tag:tag||'',url:url||'/#chat',idToken:tok||''})}).catch(function(){});
+    body:JSON.stringify({paraUid:paraUid,tipo:tipo,tag:tag||'',url:url||'/#chat',idToken:tok||'',contexto:contexto||null})}).catch(function(){});
   };
   if(window.me&&me.getIdToken){me.getIdToken().then(manda).catch(function(){manda('')})}
   else manda('');
@@ -12893,7 +12893,18 @@ if(typeof window.vcSelecionarProfissionalMapa==='function'&&!window.__vcNotifMap
     if(Date.now()-ultimo>10*60*1000){
      try{localStorage.setItem(chave,String(Date.now()))}catch(e){}
      var quem=(window.me&&me.uid)||'visitante';
-     var _tagInt='interesse-'+f.uid+'-'+quem+'-'+Math.floor(Date.now()/600000);try{localStorage.setItem('vc-interesse-aguardando',_tagInt)}catch(e){}vcNotificarPush(f.uid,'interesse-mapa',_tagInt,'/?interesse='+_tagInt+'#chat');
+     var _tagInt='interesse-'+f.uid+'-'+quem+'-'+Math.floor(Date.now()/600000);try{localStorage.setItem('vc-interesse-aguardando',_tagInt)}catch(e){}
+     /* Só bairro/região aproximados na notificação e na imagem do mapa:
+        nunca nome, telefone, endereço ou localização exata do cliente. */
+     var _bairroCli=bairro||(el&&el._bairroClienteMapa)||'';
+     try{var _int=JSON.parse(localStorage.getItem('vc-intencao-mapa-pro')||'null');if(!_bairroCli&&_int&&_int.bairroCliente)_bairroCli=_int.bairroCliente}catch(e){}
+     var _ctx={bairro:_bairroCli,cidade:cidade||f.cidade||'Teresina',
+      categoria:(cat&&cat!=='Todas'&&cat!=='Todos')?cat:(f.categoria||''),
+      proBairro:f.bairro||'',proLat:(f.lat!=null?Math.round(Number(f.lat)*100)/100:null),
+      proLng:(f.lng!=null?Math.round(Number(f.lng)*100)/100:null)};
+     if(_bairroCli&&typeof BAIRROS!=='undefined'&&BAIRROS[_bairroCli]){_ctx.cliLat=BAIRROS[_bairroCli][0];_ctx.cliLng=BAIRROS[_bairroCli][1]}
+     else if(typeof clientPos!=='undefined'&&clientPos){_ctx.cliLat=Math.round(clientPos[0]*100)/100;_ctx.cliLng=Math.round(clientPos[1]*100)/100}
+     vcNotificarPush(f.uid,'interesse-mapa',_tagInt,'/?interesse='+_tagInt+'#chat',_ctx);
     }
    }
   }catch(e){}
@@ -12921,7 +12932,10 @@ function vcChegouPeloInteresse(){
     card.style.cssText='background:#FFC107;color:#0A2540;border-radius:16px;padding:14px;margin:0 0 12px';
     card.innerHTML='<b style="font-size:17px">Cliente interessado no mapa</b>'
      +'<p style="margin:6px 0 10px;font-size:14px">Um cliente clicou no seu perfil no mapa. Toque para abrir a conversa com ele no chat.</p>'
-     +'<button type="button" id="vc-interesse-conversar" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#0A2540;color:#fff;border:0;border-radius:12px">💬 Conversar com o cliente</button>';
+     +'<button type="button" id="vc-interesse-conversar" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#0A2540;color:#fff;border:0;border-radius:12px">💬 Conversar com o cliente</button>'
+     +'<button type="button" id="vc-interesse-cancelar" style="width:100%;min-height:52px;margin-top:10px;font-size:16px;font-weight:800;background:#fff;color:#b00020;border:2px solid #b00020;border-radius:12px">✕ Cancelar e ficar indisponível</button>';
+    var _btnCanc=document.getElementById('vc-interesse-cancelar');
+    if(_btnCanc)_btnCanc.onclick=function(){vcCancelarInteressePro(tag,reg)};
     corpo.insertBefore(card,corpo.firstChild);
     document.getElementById('vc-interesse-conversar').onclick=function(){
      if(!reg.clienteUid){alert('Este cliente ainda não entrou na conta. Assim que ele pedir pelo mapa, a conversa abre aqui.');return}
@@ -12941,15 +12955,92 @@ function vcChegouPeloInteresse(){
    },600);
    if(reg.clienteUid&&Date.now()-ultimo>10*60*1000){
     try{localStorage.setItem(chave,String(Date.now()))}catch(e){}
-    vcNotificarPush(reg.clienteUid,'profissional-entrou','retorno-'+tag,'/#chat');
+    vcNotificarPush(reg.clienteUid,'profissional-entrou','retorno-'+tag,'/#chat',{proNome:(window.myPro&&myPro.nome)||me.displayName||'Profissional',proCategoria:(window.myPro&&myPro.categoria)||'',proBairro:(window.myPro&&myPro.bairro)||''});
    }
   }).catch(function(){});
  }catch(e){}
 }
+/* Cancelar na notificação: profissional fica indisponível no mapa na
+   hora, sem apagar cadastro, e volta pelo Perfil quando quiser. */
+window.vcCancelarInteressePro=function(tag,reg){
+ try{
+  var mostrar=function(txt){
+   var corpo=document.getElementById('vc-body');if(!corpo)return;
+   var velho=document.getElementById('vc-interesse-card');if(velho)velho.remove();
+   var card=document.createElement('section');card.id='vc-interesse-card';
+   card.style.cssText='background:#0A2540;color:#fff;border-radius:16px;padding:14px;margin:0 0 12px';
+   card.innerHTML='<b style="font-size:17px">Você ficou indisponível no mapa</b>'
+    +'<p style="margin:6px 0 10px;font-size:14px">'+txt+'</p>'
+    +'<button type="button" id="vc-voltar-disponivel" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#FFC107;color:#0A2540;border:0;border-radius:12px">🟢 Voltar a ficar disponível</button>';
+   corpo.insertBefore(card,corpo.firstChild);
+   document.getElementById('vc-voltar-disponivel').onclick=function(){
+    if(!window.me||!window.myPro)return;
+    db.ref('profissionais/'+me.uid).update({statusManual:'disponivel',presenca:true,ultimoVisto:Date.now()}).then(function(){
+     myPro.statusManual='disponivel';myPro.presenca=true;myPro.ultimoVisto=Date.now();
+     if(typeof vcEspelharMeuPublico==='function')vcEspelharMeuPublico();
+     card.innerHTML='<b style="font-size:17px">🟢 Você está disponível no mapa de novo</b>';
+    }).catch(function(){alert('Não consegui atualizar. Confira a internet e toque de novo.')});
+   };
+  };
+  var avisarCliente=function(clienteUid){
+   if(clienteUid)vcNotificarPush(clienteUid,'profissional-indisponivel','indisponivel-'+tag,'/#chat');
+  };
+  if(typeof isAdmin==='function'&&isAdmin()){
+   mostrar('Este aviso era da equipe fixa e caiu no administrador. Nenhum cadastro foi marcado como indisponível.');
+   if(reg)avisarCliente(reg.clienteUid);
+   return;
+  }
+  if(!window.me||!window.myPro){mostrar('Entre na sua conta de profissional para confirmar que ficou indisponível no mapa.');return}
+  db.ref('profissionais/'+me.uid).update({statusManual:'indisponivel',presenca:false,ultimoVisto:Date.now()}).then(function(){
+   myPro.statusManual='indisponivel';myPro.presenca=false;myPro.ultimoVisto=Date.now();
+   if(typeof vcEspelharMeuPublico==='function')vcEspelharMeuPublico();
+   mostrar('Você saiu dos disponíveis do mapa agora. Seu cadastro continua guardado e você volta a ficar disponível aqui ou no Perfil, quando quiser. O cliente foi avisado para escolher outro profissional.');
+   if(reg)avisarCliente(reg.clienteUid);
+   else if(tag)db.ref('notificacoesPainel/'+me.uid).orderByChild('tag').equalTo(tag).once('value').then(function(s){
+    var v=s.val()||{};var r=Object.keys(v).map(function(k){return v[k]})[0];
+    if(r)avisarCliente(r.clienteUid);
+   }).catch(function(){});
+  }).catch(function(){alert('Não consegui marcar como indisponível. Confira a internet e tente de novo.')});
+ }catch(e){}
+};
+function vcChegouPeloCancelar(){
+ try{
+  var params=new URLSearchParams(location.search);
+  var tagPro=params.get('cancelar-interesse');
+  var tagCli=params.get('cancelar-cliente');
+  if(!tagPro&&!tagCli)return true;
+  if(!window.me)return false;
+  document.body.classList.add('vc-travado');
+  var tela=document.getElementById('vc-chat');if(tela)tela.style.display='flex';
+  if(typeof render==='function')render();
+  setTimeout(function(){
+   if(tagPro){vcCancelarInteressePro(tagPro,null);return}
+   /* Cliente cancelou na notificação de retorno: encerra a solicitação,
+      avisa o profissional e não apaga conversa nem cadastro. */
+   try{localStorage.removeItem('vc-interesse-aguardando')}catch(e){}
+   db.ref('notificacoesPainel/'+me.uid).orderByChild('tag').equalTo(tagCli).once('value').then(function(s){
+    var v=s.val()||{};var reg=Object.keys(v).map(function(k){return v[k]})[0];
+    if(reg&&reg.clienteUid)vcNotificarPush(reg.clienteUid,'cliente-cancelou','cancelou-'+tagCli,'/#chat');
+   }).catch(function(){});
+   var corpo=document.getElementById('vc-body');if(!corpo)return;
+   var card=document.createElement('section');card.id='vc-interesse-card';
+   card.style.cssText='background:#0A2540;color:#fff;border-radius:16px;padding:14px;margin:0 0 12px';
+   card.innerHTML='<b style="font-size:17px">Solicitação cancelada</b>'
+    +'<p style="margin:6px 0 10px;font-size:14px">Você cancelou aquela solicitação do mapa e o profissional foi avisado. Nenhuma conversa foi apagada. Quando quiser, escolha outro profissional no mapa.</p>'
+    +'<button type="button" id="vc-abrir-mapa-cancelou" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#FFC107;color:#0A2540;border:0;border-radius:12px">📍 Ver profissionais no mapa</button>';
+   corpo.insertBefore(card,corpo.firstChild);
+   document.getElementById('vc-abrir-mapa-cancelou').onclick=function(){
+    if(typeof vcAbrirMapaSemLogin==='function')vcAbrirMapaSemLogin();
+    else location.href='/profissionais_disponiveis';
+   };
+  },600);
+  return true;
+ }catch(e){return true}
+}
 var vcInteresseTentativas=0;
 var vcInteresseTimer=setInterval(function(){
  vcInteresseTentativas++;
- if(window.me){clearInterval(vcInteresseTimer);vcChegouPeloInteresse()}
+ if(window.me){clearInterval(vcInteresseTimer);var _p=new URLSearchParams(location.search);if(_p.get('cancelar-interesse')||_p.get('cancelar-cliente'))vcChegouPeloCancelar();else vcChegouPeloInteresse()}
  else if(vcInteresseTentativas>40)clearInterval(vcInteresseTimer);
 },500);
 /* Cliente sem push: aviso na tela quando o profissional entrar. */

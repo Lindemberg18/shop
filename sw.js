@@ -3,7 +3,7 @@
    O cache só serve de reserva offline e para os ícones/manifest.
    Login Google: nunca interceptar /__/auth/* nem guardar a tela de retorno
    do Google como se fosse a página inicial (erro "missing initial state"). */
-const CACHE='vc-pwa-v12-notificacoes-20261222';
+const CACHE='vc-pwa-v13-notificacao-mapa-imagem-cancelar-20261222';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -28,14 +28,22 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('push',e=>{
   let d={titulo:'Viana Construção',corpo:'Você tem uma novidade no aplicativo.',url:'/#chat',tag:'viana'};
   try{if(e.data)d=Object.assign(d,e.data.json())}catch(err){}
-  e.waitUntil(self.registration.showNotification(d.titulo,{
+  const opcoes={
     body:d.corpo,icon:'/icon-192.png',badge:'/icon-192.png',
-    tag:d.tag||'viana',renotify:true,data:{url:d.url||'/#chat'}
-  }));
+    tag:d.tag||'viana',renotify:true,
+    data:{url:d.url||'/#chat',cancelarUrl:d.cancelarUrl||''}
+  };
+  if(d.imagem)opcoes.image=d.imagem;
+  if(d.acoes)opcoes.actions=[
+    {action:'conversar',title:'💬 Conversar'},
+    {action:'cancelar',title:d.acaoCancelarTitulo||'✕ Cancelar e ficar indisponível'}
+  ];
+  e.waitUntil(self.registration.showNotification(d.titulo,opcoes));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
-  const url=(e.notification.data&&e.notification.data.url)||'/#chat';
+  const dados=e.notification.data||{};
+  const url=(e.action==='cancelar'&&dados.cancelarUrl)?dados.cancelarUrl:(dados.url||'/#chat');
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
     for(const c of cs){if('focus' in c){try{c.navigate(url)}catch(err){}return c.focus()}}
     return clients.openWindow(url);
