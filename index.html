@@ -3898,7 +3898,9 @@ function vcUrgenciaNome(urg){return vcUrgenciaInfo(urg).nome}
    Escolha guardada no aparelho e vale em pedido, chat, Pix e notificacao. */
 var VC_TRANSPORTES=[{id:'a-pe',nome:'A pé',icone:'🚶',pct:-10,valorKm:2.70,minKm:5,selo:'Menor valor'},{id:'bicicleta',nome:'Bicicleta',icone:'🚲',pct:0,valorKm:3.00,minKm:3,selo:'Base'},{id:'moto',nome:'Moto',icone:'🏍️',pct:10,valorKm:3.30,minKm:2,selo:'+10%'},{id:'carro',nome:'Carro',icone:'🚗',pct:20,valorKm:3.60,minKm:1.8,selo:'+20% Mais rápido'}];
 function vcTransporteInfo(id){var t=null;try{t=id||localStorage.getItem('vc-visita-transporte')}catch(e){t=id}for(var i=0;i<VC_TRANSPORTES.length;i++)if(VC_TRANSPORTES[i].id===t)return VC_TRANSPORTES[i];return VC_TRANSPORTES[1]}
-function vcTransporteAtual(){return vcTransporteInfo(null)}
+function vcPodeEscolherTransporte(){try{return !!((typeof isAdmin==='function'&&isAdmin())||(typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&myPro.aprovado))}catch(e){return false}}
+function vcTransporteDoProfissional(f){if(f&&f.transporteVisita)return vcTransporteInfo(f.transporteVisita);if(f&&typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&f.uid&&f.uid===me.uid&&myPro.transporteVisita)return vcTransporteInfo(myPro.transporteVisita);return VC_TRANSPORTES[1]}
+function vcTransporteAtual(){if(vcPodeEscolherTransporte())return vcTransporteInfo((typeof myPro!=='undefined'&&myPro&&myPro.transporteVisita)||null);var r=window.__vcRotaPreviaEscolha;if(r&&r.transporte)return vcTransporteInfo(r.transporte);return VC_TRANSPORTES[1]}
 function vcTransporteDefine(id){var t=vcTransporteInfo(id);try{localStorage.setItem('vc-visita-transporte',t.id)}catch(e){}return t}
 function vcTransporteTempoMin(km,id){return Math.max(1,Math.round((Number(km)||0)*vcTransporteInfo(id).minKm))}
 function vcValorBaseVisita(km,transporte){return Math.round((Number(km)||0)*vcTransporteInfo(transporte).valorKm*100)/100}
@@ -3935,11 +3937,13 @@ function vcLigaSeletorPro(el,f,cat,cidade,bairro){
  };
 }
 function vcUrgSel(el){return (el&&el._urgVisitaSel)||'Normal'}
-function vcTransporteResumoHtml(el,km){
- var tr=vcTransporteAtual();
+function vcTransporteResumoHtml(el,km,f){
+ var tr=vcPodeEscolherTransporte()?vcTransporteAtual():vcTransporteDoProfissional(f);
+ if(!vcPodeEscolherTransporte())return '<div class="vc-transporte-resumo" style="cursor:default"><span>'+tr.icone+' <b>Visita pela rota</b><small>Transporte do profissional: '+esc(tr.nome)+' \u2022 R$ '+tr.valorKm.toFixed(2).replace('.',',')+'/km \u2022 cerca de '+vcRotaFmtTempo(vcTransporteTempoMin(km,tr.id))+'</small></span></div>';
  return '<button id="vc-mf-transporte" type="button" class="vc-transporte-resumo"><span>'+tr.icone+' <b>Como você vai chegar no cliente?</b><small>'+esc(tr.nome)+' • R$ '+tr.valorKm.toFixed(2).replace('.',',')+'/km'+(tr.pct?' ('+(tr.pct>0?'+':'')+tr.pct+'% sobre a base R$ 3,00/km)':' (base)')+' • cerca de '+vcRotaFmtTempo(vcTransporteTempoMin(km,tr.id))+'</small></span><b>Trocar ›</b></button>';
 }
 function vcAbreTelaTransporte(el,f,bairro){
+ if(!vcPodeEscolherTransporte())return;
  var r=el&&el._rotaPrevia;if(!r||!(r.km>0))return;
  var km=r.km,sel=vcTransporteAtual().id;
  var old=document.getElementById('vc-tela-transporte');if(old)old.remove();
@@ -3971,6 +3975,7 @@ function vcAbreTelaTransporte(el,f,bairro){
   ov.querySelector('#vc-tr-voltar').onclick=function(){ov.remove()};
   ov.querySelector('#vc-tr-confirmar').onclick=function(){
    var t=vcTransporteDefine(sel);ov.remove();
+   try{if(me&&myPro&&myPro.aprovado){myPro.transporteVisita=t.id;db.ref('profissionais/'+me.uid).update({transporteVisita:t.id,ultimoVisto:Date.now()}).catch(function(){})}}catch(e){}
    var urg=vcUrgSel(el);
    r.transporte=t.id;r.transporteNome=t.nome;r.valorKmTransporte=t.valorKm;
    r.valorBaseVisita=vcValorBaseVisita(r.km,t.id);r.valorVisita=vcValorVisitaUrgencia(r.km,urg,t.id);r.urgencia=urg;
@@ -3982,19 +3987,19 @@ function vcAbreTelaTransporte(el,f,bairro){
  }
  pinta();document.body.appendChild(ov);ov.scrollTop=0;
 }
-function vcVisitaOpcoesHtml(el,km){
- var sel=vcUrgSel(el);
+function vcVisitaOpcoesHtml(el,km,f){
+ var sel=vcUrgSel(el),trId=vcPodeEscolherTransporte()?vcTransporteAtual().id:vcTransporteDoProfissional(f).id;
  var ops=[['Normal','outro dia','sem acréscimo'],['Urgente','hoje','+30%'],['Emergência','agora','+50%']];
  return '<div class="vc-visita-opcoes" role="group" aria-label="Tipo de visita">'
-  +ops.map(function(o){return '<button type="button" data-vc-urg="'+o[0]+'" class="'+(sel===o[0]?'ativa':'')+'" aria-pressed="'+(sel===o[0])+'">'+o[0]+'<small>'+o[1]+' • '+o[2]+'</small><b>'+vcMoeda(vcValorVisitaUrgencia(km,o[0]))+'</b></button>'}).join('')
-  +'</div><small>'+vcContaVisitaTexto(km,sel)+'.</small>';
+  +ops.map(function(o){return '<button type="button" data-vc-urg="'+o[0]+'" class="'+(sel===o[0]?'ativa':'')+'" aria-pressed="'+(sel===o[0])+'">'+o[0]+'<small>'+o[1]+' • '+o[2]+'</small><b>'+vcMoeda(vcValorVisitaUrgencia(km,o[0],trId))+'</b></button>'}).join('')
+  +'</div><small>'+vcContaVisitaTexto(km,sel,trId)+'.</small>';
 }
 function vcRotaProntoHtml(el,f,km,tempoMin,estimado,casa){
- var urg=vcUrgSel(el),valor=vcValorVisitaUrgencia(km,urg);
+ var urg=vcUrgSel(el),trId=vcPodeEscolherTransporte()?vcTransporteAtual().id:vcTransporteDoProfissional(f).id,valor=vcValorVisitaUrgencia(km,urg,trId);
  var noCaderno=(typeof cart!=='undefined'&&cart['visita-tecnica']&&cart['visita-tecnica'].profissionalNome===f.nome);
   return '<b class="vc-rota-linha">🗺️ Rota até sua casa: '+vcRotaFmtKm(km)+' • '+vcRotaFmtTempo(tempoMin)+(estimado?' (estimado)':'')+'</b>'
-  +vcTransporteResumoHtml(el,km)
-  +vcVisitaOpcoesHtml(el,km)
+  +vcTransporteResumoHtml(el,km,f)
+  +vcVisitaOpcoesHtml(el,km,f)
   +(casa&&casa.aproximado?'<small>Destino aproximado pelo bairro.</small>':'')
   +'<button id="vc-mf-add-caderno" type="button" class="'+(noCaderno?'no-caderno':'')+'">'+(noCaderno?'✓ Visita '+esc(urg)+' no Seu Pedido — tocar para ver':'＋ Acrescentar visita '+esc(urg)+' ('+vcMoeda(valor)+') ao Seu Pedido')+'</button>'
   +vcBotaoPixMapaHtml(el,f,'vc-mf-pagar-pix-rota')
@@ -4034,7 +4039,7 @@ function vcRotaPainelLiga(el,f,bairro){
   b.onclick=function(){
    el._urgVisitaSel=b.getAttribute('data-vc-urg');
    var r=el._rotaPrevia;
-   if(r){r.urgencia=el._urgVisitaSel;r.transporte=vcTransporteAtual().id;r.valorBaseVisita=vcValorBaseVisita(r.km,r.transporte);r.valorVisita=vcValorVisitaUrgencia(r.km,el._urgVisitaSel,r.transporte);r.acrescimoPct=(el._urgVisitaSel==='Urgente'?30:(el._urgVisitaSel==='Emergência'?50:0));window.__vcRotaPreviaEscolha=r;
+   if(r){r.urgencia=el._urgVisitaSel;r.transporte=r.transporte||vcTransporteDoProfissional(f).id;r.valorBaseVisita=vcValorBaseVisita(r.km,r.transporte);r.valorVisita=vcValorVisitaUrgencia(r.km,el._urgVisitaSel,r.transporte);r.acrescimoPct=(el._urgVisitaSel==='Urgente'?30:(el._urgVisitaSel==='Emergência'?50:0));window.__vcRotaPreviaEscolha=r;
     vcRotaPainelMostra(el,f,bairro,vcRotaProntoHtml(el,f,r.km,r.tempoMin,r.estimado,{aproximado:r.destinoAproximado}));
     if(typeof cart!=='undefined'&&cart['visita-tecnica'])vcAcrescentaVisitaCaderno(el,f);
    }
@@ -4113,7 +4118,7 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
    destinoAproximado:!!casa.aproximado,bairroDestino:casa.bairro||bairro||'',quando:Date.now()};
   el._rotaPrevia=dados;el._rotaCalculando=false;window.__vcRotaPreviaEscolha=dados;
   if(pts)vcDesenhaRotaPrevia(el,f,casa,pts);
-  dados.urgencia=vcUrgSel(el);dados.transporte=vcTransporteAtual().id;dados.transporteNome=vcTransporteAtual().nome;dados.valorKmTransporte=vcTransporteAtual().valorKm;dados.valorBaseVisita=vcValorBaseVisita(km,dados.transporte);dados.valorVisita=vcValorVisitaUrgencia(km,dados.urgencia,dados.transporte);dados.acrescimoPct=(dados.urgencia==='Urgente'?30:(dados.urgencia==='Emergência'?50:0));el._rotaPrevia=dados;window.__vcRotaPreviaEscolha=dados;
+  dados.urgencia=vcUrgSel(el);var _trRota=vcPodeEscolherTransporte()?vcTransporteAtual():vcTransporteDoProfissional(f);dados.transporte=_trRota.id;dados.transporteNome=_trRota.nome;dados.valorKmTransporte=_trRota.valorKm;dados.valorBaseVisita=vcValorBaseVisita(km,dados.transporte);dados.valorVisita=vcValorVisitaUrgencia(km,dados.urgencia,dados.transporte);dados.acrescimoPct=(dados.urgencia==='Urgente'?30:(dados.urgencia==='Emergência'?50:0));el._rotaPrevia=dados;window.__vcRotaPreviaEscolha=dados;
   vcRotaPainelMostra(el,f,bairro,vcRotaProntoHtml(el,f,km,tempoMin,estimado,casa));
   vcPdStatus(el,'');
  }
@@ -8123,6 +8128,7 @@ function vcPerfilProHtml(){
   +'<span class="vc-pro-stat">🎥 '+vids.length+' vídeo'+(vids.length===1?'':'s')+'</span></div>'
   +'<p class="vc-pro-aviso" style="margin-top:12px">👥 <b>Mantenha-se no grupo Profissionais Disponíveis</b> para não perder a sua conta aqui no site. É lá que os trabalhos são divulgados.</p>'
   +'<button type="button" id="vc-pro-toggle-disponivel" style="width:100%;min-height:56px;font-size:16px;margin-top:10px;background:'+(myPro.statusManual==='ocupado'?'#e65100':myPro.statusManual==='indisponivel'?'#777':'#1a9e4b')+';color:#fff;border:0;border-radius:12px;font-weight:900">'+(myPro.statusManual==='indisponivel'?'⚪ Estou INDISPONÍVEL no mapa — tocar para ficar DISPONÍVEL':myPro.statusManual==='ocupado'?'🟠 Estou OCUPADO — tocar para ficar DISPONÍVEL':'🟢 Estou DISPONÍVEL — tocar para ficar OCUPADO')+'</button>'
+  +(myPro.aprovado?'<label style="display:block;margin-top:12px;font-weight:900">Como voc\u00ea vai chegar no cliente?<small style="display:block;font-weight:700;opacity:.85">Seu transporte define o valor da visita que o cliente v\u00ea: a p\u00e9 R$ 2,70/km, bicicleta R$ 3,00/km, moto R$ 3,30/km, carro R$ 3,60/km.</small></label><select id="vc-pro-transporte" style="width:100%;min-height:52px;font-size:16px;margin-top:6px;border-radius:12px;font-weight:900"><option value="a-pe">A p\u00e9 \u2014 R$ 2,70/km</option><option value="bicicleta">Bicicleta \u2014 R$ 3,00/km (base)</option><option value="moto">Moto \u2014 R$ 3,30/km</option><option value="carro">Carro \u2014 R$ 3,60/km</option></select><p id="vc-pro-transporte-msg" class="vc-pro-msg"></p>':'')
   +'<button type="button" id="vc-pro-compartilhar" style="width:100%;min-height:56px;font-size:16px;margin-top:10px">📣 Compartilhar meu perfil nas redes sociais</button>'
   +'<p id="vc-pro-perfil-msg" class="vc-pro-msg" style="color:#b7f0c2"></p></div>'
   
@@ -8159,6 +8165,7 @@ function vcPerfilProHtml(){
 function vcLigaPerfilPro(){
  vcLigaEscritorio('profissional');vcLigaAudioPainelPro();vcLigaCarteiraPro();
  var comp=$('vc-pro-compartilhar');if(comp)comp.onclick=vcCompartilharPerfilPro;
+ var trs=$('vc-pro-transporte');if(trs){trs.value=myPro.transporteVisita||'bicicleta';trs.onchange=function(){var v=trs.value,m=$('vc-pro-transporte-msg');db.ref('profissionais/'+me.uid).update({transporteVisita:v,ultimoVisto:Date.now()}).then(function(){myPro.transporteVisita=v;try{localStorage.setItem('vc-visita-transporte',v)}catch(e){}if(m)m.textContent='Transporte salvo. O cliente v\u00ea o valor da visita por esse transporte.'}).catch(function(){if(m)m.textContent='N\u00e3o consegui salvar. Confira a internet e tente de novo.'})}}
  var tog=$('vc-pro-toggle-disponivel');if(tog)tog.onclick=function(){var novo=myPro.statusManual==='disponivel'?'ocupado':'disponivel';tog.disabled=true;tog.textContent='Atualizando…';db.ref('profissionais/'+me.uid).update({statusManual:novo,presenca:true,ultimoVisto:Date.now()}).then(function(){myPro.statusManual=novo;myPro.presenca=true;myPro.ultimoVisto=Date.now();vcEspelharMeuPublico();renderPro()}).catch(function(){tog.disabled=false;alert('Não consegui atualizar. Confira a internet e toque de novo.')})};
  var ff=$('vc-pro-foto-file');
  if(ff)ff.onchange=function(){var f=this.files[0],m=$('vc-pro-foto-msg');if(!f)return;if(m)m.textContent='Preparando sua foto 3x4…';
