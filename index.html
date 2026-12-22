@@ -12960,7 +12960,7 @@ if(typeof window.vcEnviarMensagem==='function'&&!window.__vcNotifMsgLigado){
     if(ped.clienteUid&&ped.clienteUid!==me.uid)alvos[ped.clienteUid]=1;
     if(ped.profissionalUid&&ped.profissionalUid!==me.uid)alvos[ped.profissionalUid]=1;
     if(typeof ADMIN_UID!=='undefined'&&ADMIN_UID!==me.uid)alvos[ADMIN_UID]=1;
-    Object.keys(alvos).forEach(function(uid){vcNotificarPush(uid,tipo,tag,'/#chat')});
+    Object.keys(alvos).forEach(function(uid){vcNotificarPush(uid,tipo,tag,'/#chat',{pedidoId:id})});
    }).catch(function(){});
   }catch(e){}
   return ref;
@@ -13424,5 +13424,68 @@ var timer=setInterval(function(){
 .vc-transporte-resumo{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff6d6;border:2px solid #FFC700;border-radius:16px;padding:13px 15px;margin:10px 0;color:#0A2A5E;font-family:inherit;cursor:pointer}
 .vc-transporte-resumo small{display:block;color:#33465f;font-weight:700;margin-top:3px}
 </style>
+
+<script id="vc-atendimento-admin-js">
+/* Atendimento da administracao no chat (ordem do gerente 22/12/2026):
+   a Secretaria faz parte da administracao e responde cliente e
+   profissional que chamarem, como Antonio. Aviso imediato ao
+   administrador a cada mensagem/pedido (push ja publicado) e, com o
+   aplicativo do administrador aberto, conferencia a cada 30 segundos:
+   conversa esperando recebe a resposta aprovada uma unica vez por
+   mensagem, sem fechar negocio, sem prometer prazo e sem preco fora
+   da tabela. Assunto fora do padrao fica para o gerente decidir. */
+(function(){
+var TEXTO='Olá! Aqui é o Antônio, da Viana Construção. Recebi sua mensagem e já estou atendendo você por aqui. '
+ +'Para eu te orientar direitinho, me conta qual serviço você precisa e, se puder, manda foto ou vídeo do local, as medidas aproximadas e o bairro aqui em Teresina. '
+ +'A mão de obra a gente orça pela calculadora em www.vianaconstrucao.com.br, com o material separado, e a obra ou o serviço pode ser parcelado em até 18 vezes. '
+ +'Se for visita, o valor é calculado pela rota, conforme o transporte e a urgência que você escolher no mapa. '
+ +'O gerente já foi avisado da sua mensagem e confirma qualquer fechamento com você.';
+function ehAdmin(){try{return typeof isAdmin==='function'&&isAdmin()}catch(e){return false}}
+function esperando(ped){
+ if(!ped||!ped.ultimaMensagemEm)return false;
+ var autor=String(ped.ultimaMensagemAutor||'');
+ if(/Antônio|Antonio|Viana Construção|Viana Construcao/.test(autor))return false;
+ if(ped.atendimentoAdminEm&&ped.atendimentoAdminEm>=ped.ultimaMensagemEm)return false;
+ return true;
+}
+var rodando=false;
+function confere(){
+ if(rodando||!window.me||!ehAdmin()||typeof db==='undefined')return;
+ rodando=true;
+ db.ref('pedidos').orderByChild('ultimaMensagemEm').limitToLast(30).once('value').then(function(snap){
+  var fila=[];
+  snap.forEach(function(c){var ped=c.val()||{};if(esperando(ped))fila.push({id:c.key,ped:ped})});
+  window.__vcFilaAtendimento=fila.length;
+  pintaFila(fila.length);
+  return fila.reduce(function(pr,item){
+   return pr.then(function(){
+    var chave='atendimento-admin-'+item.ped.ultimaMensagemEm;
+    return vcEnviarMensagem(item.id,{autorUid:me.uid,autorNome:'Antônio — Viana Construção',tipo:'texto',texto:TEXTO,atendimentoAdmin:true,criadoEm:Date.now()},chave)
+     .then(function(){return db.ref('pedidos/'+item.id).update({atendimentoAdminEm:item.ped.ultimaMensagemEm}).catch(function(){})})
+     .catch(function(){});
+   });
+  },Promise.resolve());
+ }).catch(function(){}).then(function(){rodando=false});
+}
+function pintaFila(n){
+ try{
+  var corpo=document.getElementById('vc-body');if(!corpo)return;
+  var card=document.getElementById('vc-atendimento-card');
+  if(!n){if(card)card.remove();return}
+  if(!card){
+   card=document.createElement('section');card.id='vc-atendimento-card';
+   card.style.cssText='background:#0A2A5E;color:#fff;border-radius:16px;padding:14px;margin:0 0 12px';
+   corpo.insertBefore(card,corpo.firstChild);
+  }
+  card.innerHTML='<b style="font-size:17px">💬 Atendimento da administração</b>'
+   +'<p style="margin:6px 0 0;font-size:14px">'+n+' conversa(s) esperando resposta. A resposta aprovada do Antônio já foi enviada e o gerente foi avisado. Fechamento, preço fora da tabela e reclamação ficam para o gerente decidir.</p>';
+ }catch(e){}
+}
+setInterval(confere,30000);
+setTimeout(confere,4000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)confere()});
+window.vcConfereAtendimentoAdmin=confere;
+})();
+</script>
 </body>
 </html>

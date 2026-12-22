@@ -126,6 +126,48 @@ const TEXTOS_ADMIN = {
   'profissional-entrou': { titulo: '🔔 Profissional entrou no chat', corpo: 'O profissional entrou para atender o cliente. Toque para abrir o painel.' }
 };
 
+
+/* Atendimento da administracao no chat (ordem do gerente 22/12/2026):
+   mensagem nova de cliente/profissional recebe, na hora, a resposta
+   aprovada do Antonio e o administrador e avisado. Texto aprovado,
+   sem fechar negocio, sem prometer prazo e sem preco fora da tabela.
+   Uma resposta por mensagem (chave deterministica); se a regra do
+   banco nao deixar a conta de atendimento escrever, o aviso ao
+   administrador continua e a conferencia no aplicativo responde. */
+const TEXTO_ATENDIMENTO = 'Olá! Aqui é o Antônio, da Viana Construção. Recebi sua mensagem e já estou atendendo você por aqui. '
+  + 'Para eu te orientar direitinho, me conta qual serviço você precisa e, se puder, manda foto ou vídeo do local, as medidas aproximadas e o bairro aqui em Teresina. '
+  + 'A mão de obra a gente orça pela calculadora em www.vianaconstrucao.com.br, com o material separado, e a obra ou o serviço pode ser parcelado em até 18 vezes. '
+  + 'Se for visita, o valor é calculado pela rota, conforme o transporte e a urgência que você escolher no mapa. '
+  + 'O gerente já foi avisado da sua mensagem e confirma qualquer fechamento com você.';
+async function atenderNoChat(b, tipo, remetente, tok) {
+  try {
+    if (!['mensagem', 'conversa-nova', 'pedido-novo'].includes(tipo)) return false;
+    if (!remetente || remetente === ADMIN_UID) return false;
+    const pedidoId = String((b.contexto && b.contexto.pedidoId) || '');
+    if (!/^[A-Za-z0-9_-]{5,80}$/.test(pedidoId)) return false;
+    const rp = await jfetch(DB + '/pedidos/' + pedidoId + '.json?auth=' + tok);
+    const ped = rp.json;
+    if (!ped || ped.error) return false;
+    if (ped.clienteUid !== remetente && ped.profissionalUid !== remetente) return false;
+    const ultima = Number(ped.ultimaMensagemEm || 0);
+    if (!ultima || Number(ped.atendimentoAdminEm || 0) >= ultima) return false;
+    if (/Antônio|Antonio|Viana/.test(String(ped.ultimaMensagemAutor || ''))) return false;
+    const chave = 'atendimento-admin-' + ultima;
+    const msg = { autorUid: ADMIN_UID, autorNome: 'Antônio — Viana Construção', tipo: 'texto',
+      texto: TEXTO_ATENDIMENTO, atendimentoAdmin: true, criadoEm: Date.now(), timestamp: Date.now() };
+    const rw = await jfetch(DB + '/conversas/' + pedidoId + '/mensagens/' + chave + '.json?auth=' + tok, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg)
+    });
+    if (rw.status < 200 || rw.status >= 300) return false;
+    await jfetch(DB + '/pedidos/' + pedidoId + '.json?auth=' + tok, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ atendimentoAdminEm: ultima, ultimaMensagemEm: msg.criadoEm,
+        ultimaMensagemTexto: TEXTO_ATENDIMENTO.slice(0, 120), ultimaMensagemAutor: msg.autorNome, ultimaAtividadeEm: msg.criadoEm })
+    }).catch(() => {});
+    return true;
+  } catch (e) { return false; }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
@@ -215,6 +257,7 @@ module.exports = async (req, res) => {
       }
       return { enviados: env, aparelhos: subs.length };
     }
+    const atendimento = await atenderNoChat(b, tipo, remetente, tok);
     const principal = await entregar(paraUid, payload, texto);
     let admin = { enviados: 0, aparelhos: 0 };
     if (tipo !== 'teste' && paraUid !== ADMIN_UID && remetente !== ADMIN_UID && TEXTOS_ADMIN[tipo]) {
@@ -225,7 +268,7 @@ module.exports = async (req, res) => {
       admin = await entregar(ADMIN_UID, pa, ta);
     }
     const enviados = principal.enviados, subs = { length: principal.aparelhos };
-    res.status(200).json({ ok: true, enviados, aparelhos: subs.length, adminEnviados: admin.enviados, adminAparelhos: admin.aparelhos });
+    res.status(200).json({ ok: true, enviados, aparelhos: subs.length, adminEnviados: admin.enviados, adminAparelhos: admin.aparelhos, atendimento });
   } catch (e) {
     res.status(500).json({ ok: false });
   }
