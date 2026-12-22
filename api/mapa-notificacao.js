@@ -288,9 +288,9 @@ module.exports = async (req, res) => {
       linha(px, proX, proY, cliX, cliY, [255, 255, 255], 5, true);
       linha(px, proX, proY, cliX, cliY, [10, 37, 64], 3, true);
       pino(px, cliX, cliY, [209, 47, 47]);
-      rotulo(px, 'CLIENTE' + (bairro ? ' - ' + bairro : '') + ' (APROX.)', cliX, cliY + 8, [209, 47, 47]);
+      rotulo(px, 'CLIENTE - BAIRRO APROXIMADO', cliX, cliY + 8, [209, 47, 47]);
     } else if (bairro) {
-      rotulo(px, 'CLIENTE NO BAIRRO ' + bairro + ' (APROX.)', W / 2, 14, [209, 47, 47]);
+      rotulo(px, 'CLIENTE - BAIRRO APROXIMADO', W / 2, 14, [209, 47, 47]);
     }
     pino(px, proX, proY, [10, 37, 64]);
     rotulo(px, 'VOCE' + (proBairro ? ' - ' + proBairro : ''), proX, proY - 62, [10, 37, 64]);
