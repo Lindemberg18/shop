@@ -44,6 +44,14 @@
     {
       "source": "/agendamento/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/financiamento_casa_expansivel",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/financiamento_casa_expansivel/",
+      "destination": "/index.html"
     }
   ]
 }

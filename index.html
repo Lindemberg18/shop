@@ -3031,7 +3031,8 @@ function budgetDocHTML(standalone){
   +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> Materiais não incluídos. Recomenda-se pagamento por etapa entregue.</div>'
   +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
   if(standalone){
-    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>\n\n</body></html>';
+    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>\n\n
+</body></html>';
   }
   return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
 }
@@ -14637,5 +14638,98 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-chat .vc-admin-menu button:active{background:#fff6dd;color:#0a2540}
 @media(max-width:430px){.vc-admin-logo-txt b{font-size:25px}.vc-admin-monograma{width:46px;height:46px;flex-basis:46px}#vc-chat .vc-admin-sino{width:46px;height:46px;min-height:46px;flex-basis:46px}.vc-admin-stat-ico{width:54px;height:54px;flex-basis:54px;font-size:26px}.vc-admin-stat-rotulo{font-size:14px}#vc-chat .vc-admin-stat{min-height:138px;padding:16px 6px 13px}}
 </style>
+<!-- ===== Financiamento casa expansível (gerente 2026-12-23, publicado 2026-12-23) ===== -->
+<style id="vc-fin-css">
+#vc-fin{position:fixed;inset:0;z-index:2147483001;background:#eef2f8;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Arial,Helvetica,sans-serif;color:#12233f}
+#vc-fin .vc-fin-caixa{max-width:680px;margin:0 auto;padding:14px 14px 36px}
+#vc-fin .vc-fin-topo{background:#0A2A5E;border-radius:26px;padding:22px 20px;color:#fff;position:relative;overflow:hidden}
+#vc-fin .vc-fin-topo small{color:#FFC700;font-weight:900;letter-spacing:1px}
+#vc-fin h1{margin:8px 0;font-size:34px;line-height:1.1}
+#vc-fin .vc-fin-topo p{margin:6px 0;color:#dbe7f7}
+#vc-fin .vc-fin-voltar{background:transparent;border:0;color:#fff;font-size:17px;font-weight:800;cursor:pointer;padding:6px 0}
+#vc-fin .vc-fin-card{background:#fff;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 4px 16px rgba(10,42,94,.08)}
+#vc-fin h2{margin:0 0 8px;color:#0A2A5E;font-size:20px}
+#vc-fin .vc-fin-num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#0A2A5E;color:#fff;align-items:center;justify-content:center;font-weight:900;margin-right:8px;vertical-align:middle}
+#vc-fin p,#vc-fin li{font-size:16px;line-height:1.55}
+#vc-fin .vc-fin-opcoes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+#vc-fin .vc-fin-opcoes button{min-height:52px;border:2px solid #d7e0ee;background:#fff;border-radius:99px;font-weight:800;color:#0A2A5E;cursor:pointer}
+#vc-fin .vc-fin-opcoes button.sel{background:#FFC700;border-color:#FFC700}
+#vc-fin .vc-fin-progresso{background:#fff;border-radius:14px;padding:14px;margin-top:14px;font-weight:800;color:#0A2A5E}
+#vc-fin .vc-fin-barra{height:12px;background:#e5ecf5;border-radius:99px;overflow:hidden;margin-top:8px}
+#vc-fin .vc-fin-barra i{display:block;height:100%;width:0;background:#FFC700;transition:width .25s}
+#vc-fin .vc-fin-bancos{background:#FFC700;border-radius:18px;padding:18px;margin-top:14px;color:#0A2A5E}
+#vc-fin .vc-fin-bancos span{display:inline-block;background:#fff;border-radius:10px;padding:8px 12px;margin:4px;font-weight:900}
+#vc-fin input{width:100%;box-sizing:border-box;border:1.5px solid #d7e0ee;border-radius:12px;padding:14px;font-size:16px;margin-top:10px}
+#vc-fin .vc-fin-btn{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:14px;padding:17px;font-size:17px;font-weight:900;cursor:pointer;text-decoration:none;margin-top:14px}
+#vc-fin .amarelo{background:#FFC700;color:#0A2A5E}#vc-fin .verde-btn{background:#1faa55;color:#fff}
+#vc-fin .vc-fin-modelo{background:#FFC700;border-radius:18px;padding:22px 16px;text-align:center;margin-top:16px;color:#0A2A5E}
+#vc-fin .vc-fin-modelo b{font-size:27px;display:block;margin:6px 0}
+#vc-fin .vc-fin-rodape{text-align:center;color:#0A2A5E;margin-top:20px;line-height:1.6}
+#vc-fin .vc-fin-rodape a{color:#0A2A5E;font-weight:800}
+@media(max-width:480px){#vc-fin h1{font-size:27px}#vc-fin .vc-fin-opcoes{grid-template-columns:1fr}}
+</style>
+<script id="vc-fin-js">
+(function(){
+var ITENS=[
+['terreno','1 · Terreno do cliente','Você já tem terreno no seu nome, com matrícula limpa?'],
+['projeto','2 · Projeto completo','Tem projeto aprovado na Prefeitura de Teresina, ART/RRT, orçamento SINAPI e cronograma — PCI?'],
+['credito','3 · Análise do banco','Sua renda e crédito estão prontos para o banco avaliar cliente, terreno, projeto e sistema construtivo?'],
+['medicoes','4 · Liberação por medições','Você entende que, se aprovar, o banco libera por medições conforme a obra anda — não tudo de uma vez? Caixa: até 80% da construção, até 35 anos, parcela até 30% da renda, conforme análise.'],
+['sistema','Risco maior · Sistema construtivo','O sistema da casa já foi aceito pelo banco? EPS/painel pode ser recusado sem DATec ou laudo NBR 15575.'],
+['alvara','Alvará e regularização','Você sabe que casa fixa exige alvará, habite-se e averbação, e nunca começar antes do contrato assinado?']
+];
+var resp={};
+function ehRota(){try{var p=String(location.pathname||'').replace(/\/+$/,'');return p==='/financiamento_casa_expansivel'||location.hash==='#financiamento_casa_expansivel'||/[?&]financiamento=1(?:&|$)/.test(location.search||'')}catch(e){return false}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function atualiza(){
+ var feitos=Object.keys(resp).length, tenho=ITENS.filter(function(i){return resp[i[0]]==='Tenho'}).length;
+ var el=document.getElementById('vc-fin-status');if(el)el.textContent=feitos+' de '+ITENS.length+' respondidos · '+tenho+' você já tem';
+ var bar=document.getElementById('vc-fin-barra-i');if(bar)bar.style.width=(feitos/ITENS.length*100)+'%';
+ var r=document.getElementById('vc-fin-resultado');
+ if(r){r.innerHTML=feitos<ITENS.length?'Responda todos os itens para ver o resultado.':(tenho===ITENS.length?'✅ <b>Você tem os dados principais.</b> Próximo passo: levar terreno, projeto e renda ao banco para análise do sistema construtivo.':'⚠️ <b>Ainda faltam itens.</b> Veja acima o que está “Não tenho” ou “Vou providenciar” e fale com a Viana antes de comprar a casa.')}
+}
+function abrir(){
+ if(document.getElementById('vc-fin'))return;
+ var el=document.createElement('div');el.id='vc-fin';
+ var cards=ITENS.map(function(i){
+  return '<section class="vc-fin-card'+(i[0]==='medicoes'?' verde':(i[0]==='sistema'?' vermelho':''))+'"><h2>'+esc(i[1])+'</h2><p>'+esc(i[2])+'</p><div class="vc-fin-opcoes" data-item="'+i[0]+'">'+['Tenho','Não tenho','Vou providenciar'].map(function(o){return '<button type="button" data-op="'+o+'">'+o+'</button>'}).join('')+'</div></section>';
+ }).join('');
+ el.innerHTML='<div class="vc-fin-caixa">'
+ +'<header class="vc-fin-topo"><button type="button" id="vc-fin-voltar" class="vc-fin-voltar">← Voltar</button><br><small>🏠 VIANA CONSTRUÇÃO</small><h1>FINANCIAMENTO DA CONSTRUÇÃO</h1><p>Terreno próprio · Teresina/PI</p><p>Veja se você já tem os dados para financiar a casa expansível.</p></header>'
+ +'<div class="vc-fin-progresso"><span id="vc-fin-status">0 de '+ITENS.length+' respondidos</span><div class="vc-fin-barra"><i id="vc-fin-barra-i"></i></div></div>'
+ +cards
+ +'<section class="vc-fin-bancos"><h2>Bancos para procurar:</h2><span>CAIXA principal</span><span>Banco do Brasil</span><span>Bradesco</span><span>Santander</span><span>Itaú</span><span>BNB</span><p>Caixa: Construção em Terreno Próprio e Aquisição de Terreno + Construção. Demais bancos com regra própria; BNB modular não é garantido. Financiamento depende de análise e aprovação do banco. A Viana não promete aprovação.</p></section>'
+ +'<section class="vc-fin-card"><h2>Seu resultado</h2><p id="vc-fin-resultado">Responda todos os itens para ver o resultado.</p><input id="vc-fin-nome" placeholder="Seu nome (opcional)"><input id="vc-fin-bairro" placeholder="Bairro do terreno (opcional)"><button type="button" id="vc-fin-wa" class="vc-fin-btn verde-btn">Ver meu resultado e enviar no WhatsApp →</button></section>'
+ +'<div class="vc-fin-modelo">MODELO RECOMENDADO<b>Cliente paga 100%.</b>Viana Construção é só intermediadora / instaladora.</div>'
+ +'<footer class="vc-fin-rodape"><b>WhatsApp (86) 99496-9565</b><br><a href="/">www.vianaconstrucao.com.br</a></footer></div>';
+ document.body.appendChild(el);document.body.style.overflow='hidden';el.scrollTop=0;
+ document.getElementById('vc-fin-voltar').onclick=function(){if(String(location.pathname||'').replace(/\/+$/,'')==='/financiamento_casa_expansivel'){location.href='/';return}el.remove();document.body.style.overflow='';if(location.hash==='#financiamento_casa_expansivel')history.replaceState(null,'',location.pathname+location.search)};
+ el.querySelectorAll('.vc-fin-opcoes').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.onclick=function(){resp[g.getAttribute('data-item')]=b.getAttribute('data-op');g.querySelectorAll('button').forEach(function(x){x.classList.toggle('sel',x===b)});atualiza()}})});
+ document.getElementById('vc-fin-wa').onclick=function(){
+  var nome=document.getElementById('vc-fin-nome').value.trim(),bairro=document.getElementById('vc-fin-bairro').value.trim();
+  var linhas=['Olá, Viana Construção! Fiz o checklist de financiamento da casa expansível no site.'];
+  if(nome)linhas.push('Nome: '+nome);if(bairro)linhas.push('Bairro do terreno: '+bairro);
+  ITENS.forEach(function(i){linhas.push(i[1]+': '+(resp[i[0]]||'não respondi'))});
+  linhas.push('Quero saber o próximo passo. Entendi: cliente paga 100%, Viana é intermediadora/instaladora.');
+  window.open('https://wa.me/5586994969565?text='+encodeURIComponent(linhas.join('\n')),'_blank');
+ };
+ atualiza();
+}
+function botaoHome(){
+ if(document.getElementById('vc-fin-home'))return;
+ var ag=document.getElementById('vc-ag-home')||document.querySelector('[id*="agendar"]');
+ var mapa=document.getElementById('vc-hero-mapa');
+ var ref=ag||mapa;if(!ref||!ref.parentNode)return;
+ var b=document.createElement('button');b.id='vc-fin-home';b.type='button';b.className=ref.className;
+ b.innerHTML='<span class="vc-home-chat-ico" aria-hidden="true">🏠</span><span>FINANCIAMENTO CASA EXPANSÍVEL</span>';
+ b.onclick=function(){history.replaceState(null,'','#financiamento_casa_expansivel');abrir()};
+ ref.parentNode.insertBefore(b,ref.nextSibling);
+}
+function init(){botaoHome();if(ehRota())abrir()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+setTimeout(botaoHome,800);setTimeout(botaoHome,2000);
+window.addEventListener('hashchange',function(){if(ehRota())abrir()});
+})();
+</script>
 </body>
 </html>
