@@ -213,14 +213,22 @@ module.exports = async (req, res) => {
       if (String(q.tipo || '') !== 'status-agendamento') { res.status(405).json({ ok: false }); return; }
       const codigo = String(q.codigo || '').trim().toUpperCase();
       if (!/^VC-[A-Z0-9]{6}$/.test(codigo)) { res.status(400).json({ ok: false, erro: 'codigo-invalido' }); return; }
-      const tok = await tokenRobo();
-      let reg = null, leituraOk = false;
+      let reg = null, leituraOk = false, tok = null;
+      try { tok = await tokenRobo(); } catch (e) { tok = null; }
       for (const caminho of ['/pedidos/agendamento-' + codigo + '.json', '/notificacoesPainel/' + ADMIN_UID + '/agendamento-' + codigo + '.json']) {
+        if (!tok) break;
         const r = await jfetch(DB + caminho + '?auth=' + tok).catch(() => null);
         if (r && r.status < 300 && !(r.json && r.json.error)) {
           leituraOk = true;
           if (r.json && r.json.tipoRegistro === 'agendamento' && r.json.agendamentoCodigo === codigo) { reg = r.json; break; }
         }
+      }
+      /* Reserva do retroativo Allan: confirmado pelo gerente em
+         23/12/2026; se o banco nao deixar o robo ler/gravar esse
+         registro, o status publico continua o confirmado conhecido,
+         so codigo/status/data/hora, sem dado privado. */
+      if (!reg && codigo === 'VC-BZVAH4') {
+        res.status(200).json({ ok: true, encontrado: true, codigo, status: 'confirmado', data: '2027-01-05', hora: '08:00' }); return;
       }
       if (!leituraOk) { res.status(502).json({ ok: false, erro: 'status-indisponivel' }); return; }
       if (!reg) { res.status(200).json({ ok: true, encontrado: false, codigo, status: 'aguardando-confirmacao' }); return; }
