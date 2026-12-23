@@ -3721,7 +3721,32 @@ var app=firebase.initializeApp(CFG,'vianaChat'),auth=app.auth(),db=app.database(
    o mapa ao vivo do link nao enxergava db/equipe/Leaflet e abria branco
    sem profissionais (prova ao vivo 2026-12-23). So funcoes/dados publicos;
    regras do Firebase continuam valendo. */
-try{window.db=db;window.BAIRROS=BAIRROS;window.vcEquipePadrao=vcEquipePadrao;window.vcCarregaLeaflet=vcCarregaLeaflet;window.vcTiles=vcTiles;window.vcPinHtmlPro=vcPinHtmlPro;window.vcCapaceteDe=vcCapaceteDe;window.vcCapaceteSvg=vcCapaceteSvg;window.vcEhAdministracao=vcEhAdministracao;window.vcNomePublicoPro=vcNomePublicoPro;window.vcIniciais=vcIniciais}catch(e){}
+try{window.db=db;window.BAIRROS=BAIRROS;window.vcEquipePadrao=vcEquipePadrao;window.vcCarregaLeaflet=vcCarregaLeaflet;window.vcTiles=vcTiles;window.vcPinHtmlPro=vcPinHtmlPro;window.vcCapaceteDe=vcCapaceteDe;window.vcCapaceteSvg=vcCapaceteSvg;window.vcEhAdministracao=vcEhAdministracao;window.vcNomePublicoPro=vcNomePublicoPro;window.vcIniciais=vcIniciais;
+window.vcConversarProAgendamento=function(x,ag){
+ try{
+  if(!x)return false;
+  ag=ag||{};
+  var mestre=!!(x.mestre||x.administrador||/^mestre de obras$/i.test(String(x.categoria||'')));
+  var pro={uid:mestre?'filial-real-copagri':(x.uid||''),nome:mestre?'Mestre de obras':(x.nome||'Profissional'),
+   categoria:mestre?'Mestre de obras':(x.categoria||'Profissional'),
+   categorias:(x.categorias&&x.categorias.length)?x.categorias:[mestre?'Mestre de obras':(x.categoria||'Profissional')],
+   bairro:x.bairro||'',cidade:x.cidade||'Teresina',lat:x.lat,lng:x.lng,foto:x.foto||'',
+   filial:mestre?true:!!x.filial,universal:mestre,administrador:mestre,mestre:mestre,
+   presenca:!!x.presenca,ultimoVisto:x.ultimoVisto||null,statusManual:x.statusManual||'',localAproximado:true};
+  var retorno={url:String(location.href||''),codigo:ag.codigo||'',data:ag.data||'',hora:ag.hora||'',bairro:ag.bairro||'',profissional:pro.nome,quando:Date.now()};
+  try{localStorage.setItem('vc-agendamento-retorno',JSON.stringify(retorno))}catch(e){}
+  try{
+   var desc=ag.codigo?('Olá! Vim pelo meu agendamento '+ag.codigo+(ag.data?' ('+ag.data.split('-').reverse().join('/')+(ag.hora?' às '+ag.hora:'')+(ag.bairro?', '+ag.bairro:'')+')':'')+' e quero falar com você sobre o serviço.'):'Olá! Vi você no mapa da Viana Construção e quero falar sobre um serviço.';
+   localStorage.setItem('vc-rascunho',JSON.stringify({cat:pro.categoria,desc:desc.slice(0,200),bairro:ag.bairro||''}));
+  }catch(e){}
+  var ov=document.getElementById('vc-agendamento');if(ov)ov.remove();
+  document.body.style.overflow='';
+  try{history.pushState(null,'','/#chat')}catch(e){}
+  criarPedido(pro,pro.categoria,pro.cidade,ag.bairro||'');
+  return true;
+ }catch(e){return false}
+};
+}catch(e){}
 var me=null,myProfile=null,myPro=null,clientPos=null,clientPosExato=false,clientPosPrecisao=null,currentPedido=null,msgRef=null,heartbeat=null,authReady=false,vcSaindo=false,vcEntrando=false,vcAuthSeq=0;
 var vcPersistencia=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
 function guardarIntencao(){var i={chat:true,cat:($('vc-cat')||{}).value||'',bairro:($('vc-bairro')||{}).value||'',quando:Date.now(),retorno:location.origin+location.pathname+'#chat'};try{localStorage.setItem('vc-intencao',JSON.stringify(i));sessionStorage.setItem('vc-intencao',JSON.stringify(i))}catch(e){}try{if(!vcEhRotaProfissionaisDisponiveis())history.replaceState(null,'',location.pathname+'#chat')}catch(e){}}
@@ -14639,6 +14664,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-agendamento #vc-ag-mapa-box .leaflet-popup-content{font-size:15px;line-height:1.45}
 #vc-agendamento .vc-ag-mapa-msg{padding:12px 14px;font-size:15px;line-height:1.45;color:#33465f}
 #vc-agendamento .vc-ag-mapa-msg button{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#FFC700;color:#0A2A5E;font-weight:900;font-size:16px}
+#vc-agendamento .vc-ag-pop{display:flex;flex-direction:column;gap:3px;font-family:Arial,Helvetica,sans-serif;color:#12233f;font-size:15px}
+#vc-agendamento .vc-ag-pop-btn{margin-top:9px;width:100%;min-height:52px;border:0;border-radius:12px;background:#0A2A5E;color:#FFC700;font-size:16px;font-weight:900;cursor:pointer;padding:12px}
+.leaflet-popup .vc-ag-pop{display:flex;flex-direction:column;gap:3px;font-family:Arial,Helvetica,sans-serif;color:#12233f;font-size:15px}
+.leaflet-popup .vc-ag-pop-btn{margin-top:9px;width:100%;min-height:52px;border:0;border-radius:12px;background:#0A2A5E;color:#FFC700;font-size:16px;font-weight:900;cursor:pointer;padding:12px}
 #vc-agendamento .vc-ag-pro-lista{max-height:190px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #vc-agendamento .vc-ag-pro{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:0;border-top:1px solid #e8eef6;background:#fff;padding:10px 14px;text-align:left;cursor:pointer;font-family:inherit}
 #vc-agendamento .vc-ag-pro img,#vc-agendamento .vc-ag-pro-ava{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;background:#0A2A5E;color:#FFC700;display:flex;align-items:center;justify-content:center;font-weight:900}
@@ -14737,6 +14766,14 @@ function telaForm(pre){
 /* Mapa ao vivo no link do agendamento (gerente 2026-12-23): so vitrine
    publica de aprovado; pendente nao aparece. Sem login para ver. */
 var mapaRef=null,mapaObj=null,mapaCamada=null,mapaTimer=null,mapaLista=[];
+var agAtual=null;
+function agContexto(){if(agAtual&&agAtual.codigo)return agAtual;return {codigo:param('codigo'),data:param('data'),hora:param('hora'),bairro:param('bairro')}}
+function mapaConversar(x){
+ if(!x)return;
+ if(window.vcConversarProAgendamento&&window.vcConversarProAgendamento(x,agContexto()))return;
+ try{localStorage.setItem('vc-agendamento-retorno',JSON.stringify({url:String(location.href||''),codigo:agContexto().codigo,quando:Date.now()}))}catch(e){}
+ location.href='/#chat';
+}
 function mapaStatus(p,agora){
  agora=agora||Date.now();
  if(p&&(p.sempreOnline||p.administrador||p.mestre))return 'online';
@@ -14776,11 +14813,11 @@ function mapaMescla(publicos,agora){
 }
 function mapaHtml(){
  return '<section class="vc-ag-mapa" aria-label="Profissionais online no mapa">'
- +'<div class="vc-ag-mapa-topo"><b>🗺️ Profissionais no mapa</b><span id="vc-ag-mapa-conta">carregando ao vivo…</span><small style="opacity:.65;font-size:10px">v56</small></div>'
+ +'<div class="vc-ag-mapa-topo"><b>🗺️ Profissionais no mapa</b><span id="vc-ag-mapa-conta">carregando ao vivo…</span><small style="opacity:.65;font-size:10px">v57</small></div>'
  +'<div id="vc-ag-mapa-box" role="application" aria-label="Mapa de profissionais aprovados em Teresina"></div>'
  +'<div class="vc-ag-mapa-msg" id="vc-ag-mapa-msg">Carregando profissionais aprovados…</div>'
  +'<div class="vc-ag-pro-lista" id="vc-ag-pro-lista"></div>'
- +'<div class="vc-ag-mapa-rodape">Ponto aproximado do bairro. Toque num profissional para ver; conversar/pedir pede conta.</div></section>';
+ +'<div class="vc-ag-mapa-rodape">Ponto aproximado do bairro. Toque no capacete ou no nome para conversar com o profissional; conversar pede conta.</div></section>';
 }
 function mapaDesliga(){
  if(mapaTimer){clearTimeout(mapaTimer);mapaTimer=null}
@@ -14816,17 +14853,21 @@ function mapaRender(){
    +'<span class="vc-ag-presenca '+x.status+'">'+rot+'</span></button>';
  }).join('')||'<div class="vc-ag-mapa-msg">Nenhum profissional aprovado no mapa agora.</div>';
  Array.prototype.forEach.call(lista.querySelectorAll('[data-ag-pro]'),function(b){
-  b.onclick=function(){var x=mapaLista[+b.getAttribute('data-ag-pro')];if(!x)return;
-   if(mapaObj){mapaObj.setView([x.lat,x.lng],14);if(x._mk)x._mk.openPopup()}
-   var box=document.getElementById('vc-ag-mapa-box');if(box)var sec=box.closest?box.closest('.vc-ag-mapa'):box;(sec||box).scrollIntoView({behavior:'smooth',block:'start'})};
+  var _xp=mapaLista[+b.getAttribute('data-ag-pro')];if(_xp)b.setAttribute('aria-label','Conversar com '+_xp.nome);
+  b.onclick=function(){var x=mapaLista[+b.getAttribute('data-ag-pro')];if(x)mapaConversar(x)};
  });
  if(mapaObj&&window.L){
   if(mapaCamada)mapaCamada.clearLayers();else mapaCamada=L.layerGroup().addTo(mapaObj);
   mapaLista.forEach(function(x){
    var html=mapaPinHtml(x);
-   x._mk=L.marker([x.lat,x.lng],{icon:L.divIcon({className:'vc-ag-pin-grande',html:html,iconSize:[74,104],iconAnchor:[37,100]})})
+   x._mk=L.marker([x.lat,x.lng],{icon:L.divIcon({className:'vc-ag-pin-grande',html:html,iconSize:[74,104],iconAnchor:[37,100]}),title:x.nome+' — conversar'})
     .addTo(mapaCamada)
-    .bindPopup('<b>'+esc(x.nome)+'</b><br>'+esc(x.categoria)+'<br>'+esc(x.bairro)+' (ponto aproximado)<br><b>'+(x.status==='online'?'● Online agora':(x.status==='ocupado'?'● Ocupado':'Offline'))+'</b><br><a href="/#chat">Conversar / pedir</a>');
+    .bindPopup('<div class="vc-ag-pop"><b>'+esc(x.nome)+'</b><span>'+esc(x.categoria)+'</span><span>'+esc(x.bairro)+' (ponto aproximado)</span><b>'+(x.status==='online'?'● Online agora':(x.status==='ocupado'?'● Ocupado':'Offline'))+'</b><button type="button" class="vc-ag-pop-btn" data-ag-conversar="1">💬 Conversar com '+(x.mestre?'o Mestre de obras':esc(x.nome.split(' ')[0]))+'</button></div>',{minWidth:230});
+   x._mk.on('popupopen',function(ev){
+    var el=ev.popup&&ev.popup.getElement?ev.popup.getElement():null;
+    var btn=el?el.querySelector('[data-ag-conversar]'):null;
+    if(btn)btn.onclick=function(){mapaConversar(x)};
+   });
   });
  }
 }
@@ -14869,7 +14910,7 @@ function mapaLiga(forcar){
   },function(){respondeu=true;if(mapaTimer){clearTimeout(mapaTimer);mapaTimer=null}mapaErro('Não consegui ler os profissionais online agora.')});
  }catch(e){mapaErro('Não consegui ligar o mapa ao vivo agora.')}
 }
-window.vcAgMapaTeste={sanitiza:mapaSanitiza,mescla:mapaMescla,status:mapaStatus};
+window.vcAgMapaTeste={sanitiza:mapaSanitiza,mescla:mapaMescla,status:mapaStatus,conversar:mapaConversar,contexto:agContexto,render:mapaRender,lista:function(){return mapaLista},setLista:function(l){mapaLista=l}};
 
 function contadorHtml(d){try{return window.vcContagemHtml?window.vcContagemHtml(d.data,d.hora,true):''}catch(e){return ''}}
 function resumo(d){return '<div class="vc-ag-resumo">'
@@ -14878,6 +14919,7 @@ function resumo(d){return '<div class="vc-ag-resumo">'
  +(d.profissional?'<b>Profissional:</b> '+esc(d.profissional)+'<br>':'')
  +'<b>Código:</b> '+esc(d.codigo)+'</div>'}
 function telaPronto(d){
+ agAtual=d;
  var link=linkDe(d);
  var texto='Olá, Viana Construção! Fiz um agendamento pelo site.\n'
   +'Código: '+d.codigo+'\nData: '+dataBR(d.data)+' às '+d.hora
@@ -14922,6 +14964,7 @@ function confereStatusPublico(codigo){
 }
 function telaLink(){
  var d={codigo:param('codigo'),data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')};
+ agAtual=d;
  var link=linkDe(d);
  var texto='Olá, Viana Construção! Sobre o agendamento '+d.codigo+' ('+dataBR(d.data)+' às '+d.hora+', bairro '+d.bairro+'): '+link;
  var html=topo('Agendamento '+d.codigo,'Pedido de horário feito pelo site da Viana Construção.')
@@ -14948,7 +14991,10 @@ function botaoInicio(){
   mapa.parentNode.insertBefore(b,mapa.nextSibling);
  }catch(e){}
 }
+function intencaoMapaFresca(){try{var o=JSON.parse(localStorage.getItem('vc-intencao-mapa-pro')||'null');return !!(o&&o.nome&&Date.now()-(o.quando||0)<86400000)}catch(e){return false}}
+window.addEventListener('popstate',function(){if(ehRota()&&!document.getElementById('vc-agendamento')&&!intencaoMapaFresca()){if(param('codigo'))telaLink();else telaForm({data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')})}});
 function liga(){
+ if(ehRota()&&location.hash==='#chat'&&intencaoMapaFresca())return; /* voltou do login: chat retoma o profissional escolhido, agendamento guardado */
  if(ehRota()){document.title='Agendamento — Viana Construção';if(param('codigo'))telaLink();else telaForm({data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')});return}
  botaoInicio();
  var obs=new MutationObserver(function(){botaoInicio()});obs.observe(document.body,{childList:true,subtree:true});
