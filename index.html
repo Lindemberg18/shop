@@ -3032,7 +3032,7 @@ function budgetDocHTML(standalone){
   +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> valor fechado após medição e vistoria no local. Materiais não incluídos. Parcelamento em até 18 vezes, conforme condições combinadas. Recomenda-se pagamento por etapa entregue.</div>'
   +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
   if(standalone){
-    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p></body></html>';
+    return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>\n\n</body></html>';
   }
   return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
 }
@@ -4262,20 +4262,21 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
  var seq=(el._rotaPreviaSeq||0)+1;el._rotaPreviaSeq=seq;
  var casa=vcCasaClienteNoMapa(el,bairro);
  if(!casa){
-  el._rotaPrevia=null;el._rotaCalculando=false;window.__vcRotaPreviaEscolha=null;
-  vcRotaPainelMostra(el,f,bairro,
-   '<b>🏠 Rota até sua casa</b>'
-   +'<span>Ative sua localização para a rota, a distância e o valor da visita técnica aparecerem na hora. Se preferir, informe o bairro no pedido e continue para o Pix.</span>'
-   +vcBotaoPixMapaHtml(el,f,'vc-mf-pagar-pix-rota')
-   +'<button id="vc-mf-rota-localizacao" type="button">📍 Usar minha localização</button>');
-  return;
+  /* Sem GPS: rota mesmo assim pelo bairro aproximado (Centro de Teresina
+     se o bairro ainda nao foi informado), com aviso claro no painel. */
+  var _bAp=bairro||el._bairroClienteMapa||'Centro';
+  var _pAp=(typeof BAIRROS!=='undefined'&&BAIRROS[_bAp])?BAIRROS[_bAp]:[-5.0892,-42.8016];
+  casa={lat:_pAp[0],lng:_pAp[1],nome:'🏠 Sua casa — bairro aproximado '+_bAp,aproximado:true,bairro:_bAp,semGps:true};
  }
  el._rotaCalculando=true;
  var reta=(typeof distKm==='function')?distKm([f.lat,f.lng],[casa.lat,casa.lng]):null;
  vcDesenhaRotaPrevia(el,f,casa,[[f.lat,f.lng],[casa.lat,casa.lng]]);
+ var _trIm=vcPodeEscolherTransporte()?vcTransporteAtual():vcTransporteDoProfissional(f);
+ var _kmIm=(reta!=null?reta*1.25:0);
  vcRotaPainelMostra(el,f,bairro,
-  '<b>🗺️ Calculando a rota de '+esc(vcNomeLimpo(f.nome,'profissional'))+' até sua casa…</b>'
-  +'<span>'+(reta!=null?vcRotaFmtKm(reta)+' em linha reta • ':'')+'visita técnica pela rota, base R$ 3,00/km conforme o transporte.</span>');
+  '<b class="vc-rota-linha">🗺️ Rota até sua casa: '+vcRotaFmtKm(_kmIm)+' • '+vcTransporteTempoMin(_kmIm,_trIm.id)+' min de '+esc(_trIm.nome.toLowerCase())+' (estimado)</b>'
+  +'<span class="vc-rota-visita-valor">Visita técnica: <b>'+vcMoedaUrg(vcValorVisitaUrgencia(_kmIm,vcUrgSel(el),_trIm.id))+'</b> — '+esc(vcContaVisitaTexto(_kmIm,vcUrgSel(el),_trIm.id))+'</span>'
+  +(casa.semGps?'<span>⚠️ Sem GPS: destino aproximado pelo bairro '+esc(casa.bairro||'Centro')+'. Ative a localização ou informe seu bairro para o valor certinho.</span><button id="vc-mf-rota-localizacao" type="button">📍 Usar minha localização</button>':'<span>Conferindo a rota pela rua… o valor final aparece aqui em seguida.</span>'));
  var chave=[f.lat,f.lng,casa.lat,casa.lng].map(function(x){return (+x).toFixed(4)}).join(',');
  el._rotaPreviaCache=el._rotaPreviaCache||{};
  function pronto(km,tempoMin,estimado,pts){
@@ -4288,7 +4289,8 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
   el._rotaPrevia=dados;el._rotaCalculando=false;window.__vcRotaPreviaEscolha=dados;
   if(pts)vcDesenhaRotaPrevia(el,f,casa,pts);
   dados.urgencia=vcUrgSel(el);var _trRota=vcPodeEscolherTransporte()?vcTransporteAtual():vcTransporteDoProfissional(f);dados.transporte=_trRota.id;dados.transporteNome=_trRota.nome;dados.valorKmTransporte=_trRota.valorKm;dados.valorBaseVisita=vcValorBaseVisita(km,dados.transporte);dados.valorVisita=vcValorVisitaUrgencia(km,dados.urgencia,dados.transporte);dados.acrescimoPct=(dados.urgencia==='Urgente'?30:(dados.urgencia==='Emergência'?50:0));el._rotaPrevia=dados;window.__vcRotaPreviaEscolha=dados;
-  vcRotaPainelMostra(el,f,bairro,vcRotaProntoHtml(el,f,km,tempoMin,estimado,casa));
+  dados.tempoMin=vcTransporteTempoMin(km,dados.transporte);el._rotaPrevia=dados;window.__vcRotaPreviaEscolha=dados;
+  vcRotaPainelMostra(el,f,bairro,vcRotaProntoHtml(el,f,km,dados.tempoMin,estimado,casa));
   vcPdStatus(el,'');
  }
  if(!forcar&&el._rotaPreviaCache[chave]){
@@ -4558,13 +4560,26 @@ function vcMostraCartaoSimplesMapa(el,f,cat,cidade,bairro){
 function vcSelecionarProfissionalMapa(el,f,cat,cidade,bairro){
  if(!el||!f)return;
  el._alvo=f;el._catEscolha=cat||el._filtro||'Todas';el._cidadeEscolha=cidade||f.cidade||'Teresina';
- el._bairroEscolha=bairro||'';
+ el._bairroEscolha=bairro||el._bairroEscolha||'';
  el.classList.add('profissional-selecionado');
  var card=el.querySelector('#vc-mu-card');
- if(card){card.classList.remove('recolhida');card.classList.add('expandido');card.scrollTop=0}
- if(el._mostraCartao){el._mostraCartao(f)}
- else{vcMostraCartaoSimplesMapa(el,f,el._catEscolha,el._cidadeEscolha,bairro)}
+ if(card){card.classList.remove('recolhida');card.classList.add('expandido');card.style.height='';card.style.maxHeight='';card.scrollTop=0}
+ try{
+  if(el._mostraCartao){el._mostraCartao(f)}
+  else{vcMostraCartaoSimplesMapa(el,f,el._catEscolha,el._cidadeEscolha,bairro)}
+ }catch(e){
+  try{vcMostraCartaoSimplesMapa(el,f,el._catEscolha,el._cidadeEscolha,bairro)}catch(e2){}
+ }
  vcMapaAvisoAtualiza(el);
+ /* Rota visivel na hora: folha aberta, cartao no topo, sem ficar abaixo da lista. */
+ if(card){card.classList.remove('recolhida');card.classList.add('expandido');card.scrollTop=0}
+ var mf=el.querySelector('#vc-mf-card');if(mf)mf.scrollTop=0;
+ setTimeout(function(){
+  var c2=el.querySelector('#vc-mu-card');if(c2){c2.classList.remove('recolhida');c2.scrollTop=0}
+  var r=el.querySelector('#vc-mf-rota-visita');
+  if(r&&r.scrollIntoView){try{r.scrollIntoView({block:'nearest'})}catch(e){}}
+  if(el._map&&el._map.invalidateSize){try{el._map.invalidateSize()}catch(e){}}
+ },60);
 }
 function vcLigaBotoesRotaTroca(el,id,ped){
  /* Re-liga a cada abertura da rota: overlay reaproveitado nao pode ficar
@@ -6429,13 +6444,30 @@ function vcMpLinhaProHtml(el,f){
   +'<span class="vc-mp-linha-seta">&rsaquo;</span></button>';
 }
 function vcMpLigaLinhas(el,ordenada){
+ var tela=(el&&el.closest)?el.closest('#vc-mapa-filiais-tela'):el;
+ if(tela)tela._listaOrdenada=ordenada;
  Array.prototype.forEach.call(el.querySelectorAll('[data-mp-linha]'),function(b){
-  b.onclick=function(){
+  b.onclick=function(ev){
+   if(ev){ev.preventDefault();ev.stopPropagation()}
    var chave=b.getAttribute('data-mp-linha');
    var f=ordenada.filter(function(x){return String(x.uid||x.nome)===chave})[0];if(!f)return;
-   vcSelecionarProfissionalMapa(el,f,el._filtro||'Todas',f.cidade||'Teresina','');
+   vcSelecionarProfissionalMapa(tela||el,f,(tela&&tela._filtro)||'Todas',f.cidade||'Teresina','');
   };
  });
+ if(tela&&!tela._toqueLinhaDelegado){
+  tela._toqueLinhaDelegado=true;
+  tela.addEventListener('click',function(ev){
+   var b=ev.target&&ev.target.closest?ev.target.closest('[data-mp-linha]'):null;
+   if(!b)return;
+   var chave=b.getAttribute('data-mp-linha');
+   var lista=tela._listaOrdenada||vcMpOrdena(vcMapaListaAtual(tela));
+   var f=lista.filter(function(x){return String(x.uid||x.nome)===chave})[0];
+   if(!f)f=vcMapaListaAtual(tela).filter(function(x){return String(x.uid||x.nome)===chave})[0];
+   if(!f)return;
+   ev.preventDefault();ev.stopPropagation();
+   vcSelecionarProfissionalMapa(tela,f,tela._filtro||'Todas',f.cidade||'Teresina','');
+  },true);
+ }
 }
 function vcMapaAvisoAtualiza(el){
  if(!el)return;
@@ -14024,5 +14056,15 @@ function liga(){poeAviso();injetaHistorico();obs.observe(document.body,{childLis
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
 })();
 </script>
+<style id="vc-rota-toque-mapa-20261222">
+/* Toque no profissional abre a rota na hora (gerente 2026-12-22 22:23):
+   lista sai da frente, folha abre maior e o cartao da rota fica visivel. */
+#vc-mapa-filiais-tela.profissional-selecionado #vc-mf-aviso{display:none!important}
+#vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card{height:min(68dvh,640px)!important;max-height:min(68dvh,640px)!important;overflow:hidden!important}
+#vc-mapa-filiais-tela.profissional-selecionado #vc-mf-card{display:block!important;flex:1 1 auto;overflow-y:auto!important;min-height:0}
+#vc-mapa-filiais-tela .vc-mp-linha-pro{min-height:76px!important;pointer-events:auto!important;position:relative;z-index:2;touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,196,0,.35)}
+#vc-mapa-filiais-tela .vc-mp-linha-pro:active{background:#fff3bf!important}
+#vc-mf-rota-visita{scroll-margin-top:8px}
+</style>
 </body>
 </html>
