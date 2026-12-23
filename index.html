@@ -8370,6 +8370,8 @@ function vcEscritorioHtml(titulo,fotoObra){
 function vcLigaEscritorio(modo){
  Array.prototype.forEach.call(document.querySelectorAll('[data-escritorio]'),function(b){b.onclick=function(){
   var acao=b.getAttribute('data-escritorio');
+  if(acao==='inicio'){var chat2=document.getElementById('vc-chat');if(chat2)chat2.style.display='none';document.body.classList.remove('vc-travado');if(window.__vianaShow)window.__vianaShow('inicio');window.scrollTo({top:0,behavior:'smooth'});return}
+  if(acao==='perfil'){var hero=document.querySelector('.vc-admin-hero')||document.getElementById('vc-list');if(hero)hero.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(acao==='projetos'){var chat=document.getElementById('vc-chat');if(chat)chat.style.display='none';document.body.classList.remove('vc-travado');if(window.__vianaShow)window.__vianaShow('projetos');setTimeout(function(){var el=document.getElementById('projetos-engenharia');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},80);return}
   if(modo==='admin'&&(acao==='clientes'||acao==='agenda')){vcAdminAba='atividades';try{localStorage.setItem('vc-admin-aba','atividades')}catch(e){}renderAdmin();return}
   var alvo=document.getElementById(acao==='agenda'?'vc-pro-situacao':'vc-list')||document.getElementById('vc-list');
@@ -9118,13 +9120,24 @@ function vcAdminAvisoHtml(){
 }
 function vcAdminAvisar(titulo,texto,tipo){try{sessionStorage.setItem('vc-admin-aviso',JSON.stringify({titulo:titulo,texto:texto||'',tipo:tipo||'ok'}))}catch(e){}}
 function vcAdminHeroHtml(){
+ function linha(ico,cor,rotulo,valor,href){
+  var dentro='<span class="vc-admin-info-ico '+cor+'">'+ico+'</span><span class="vc-admin-info-txt"><small>'+rotulo+'</small><b>'+valor+'</b></span>';
+  return href?'<a class="vc-admin-info-linha" href="'+href+'" target="_blank" rel="noopener">'+dentro+'</a>':'<div class="vc-admin-info-linha">'+dentro+'</div>';
+ }
  return '<section class="vc-admin-hero" aria-label="Painel do Mestre de obras">'
- +'<div class="vc-admin-hero-topo"><div class="vc-admin-logo"><span class="vc-admin-logo-casa">⌂</span><b>VIANA</b><small>CONSTRUÇÃO</small><em>Teresina - Piauí</em></div>'
- +'<div class="vc-admin-quem"><span class="vc-admin-monograma">LV</span><div><b>Lindemberg Antonio Viana</b><span class="vc-admin-selo">🛡️ Mestre de obras</span></div>'
- +'<button type="button" class="vc-admin-sino" data-aba="atividades" aria-label="Ver últimas atividades">🔔</button></div></div>'
- +'<div class="vc-admin-hero-info"><span>🏢 CNPJ 40.232.119/0001-04</span><a href="https://wa.me/5586994969565" target="_blank" rel="noopener">💬 (86) 99496-9565</a>'
- +'<span>📍 Real Copagri</span><a href="https://www.vianaconstrucao.com.br" target="_blank" rel="noopener">🌐 www.vianaconstrucao.com.br</a></div>'
- +'<button class="vc-admin-sair" id="vc-out" type="button">Sair da conta</button></section>';
+ +'<div class="vc-admin-hero-topo"><div class="vc-admin-logo"><span class="vc-admin-logo-marca">⌂<i>V</i></span><span class="vc-admin-logo-txt"><b>VIANA</b><small>CONSTRUÇÃO</small></span></div>'
+ +'<div class="vc-admin-hero-acoes"><span class="vc-admin-monograma" aria-hidden="true">LV</span>'
+ +'<button type="button" class="vc-admin-sino" data-aba="atividades" aria-label="Ver últimas atividades">🔔<i></i></button></div></div>'
+ +'<p class="vc-admin-local">📍 Teresina - Piauí</p>'
+ +'<h3 class="vc-admin-nome">Lindemberg Antonio Viana</h3>'
+ +'<span class="vc-admin-selo">🛡️ Mestre de obras ✓</span></section>'
+ +'<div class="vc-admin-info" aria-label="Dados da empresa">'
+ +linha('🏢','marinho','CNPJ','40.232.***-04')
+ +linha('💬','verde','WhatsApp','(86) 9949*-****','https://wa.me/5586994969565')
+ +linha('📍','vermelho','Endereço','Real Copagri')
+ +linha('🌐','azul','Website','www.vianaconstrucao.com.br','https://www.vianaconstrucao.com.br')
+ +'</div>'
+ +'<button class="vc-admin-sair" id="vc-out" type="button">↪ Sair da conta</button>';
 }
 function vcAdminStatsHtml(){
  function card(aba,cor,ico,rotulo,idNum,idSub,sub){
@@ -9135,11 +9148,12 @@ function vcAdminStatsHtml(){
  return '<div class="vc-admin-stats" role="tablist" aria-label="Escolher lista do Mestre de obras">'
  +card('profissionais','azul','👥','Profissionais','vc-admin-num-pro','vc-aba-pro-conta','carregando…')
  +card('atividades','laranja','📋','Últimas atividades','vc-admin-num-ativ','vc-aba-ativ-conta','carregando…')
- +card('creditos','roxo','👛','Carteira','vc-admin-num-cred','vc-aba-cred-conta','carregando…')
+ +card('creditos','roxo','🔒','Carteira','vc-admin-num-cred','vc-aba-cred-conta','🛡️ protegida')
  +'</div>';
 }
-function renderAdmin(){try{vcSincronizarVitrinePublica()}catch(e){}var _seq=++vcAdminRenderSeq;body.innerHTML='<div class="vc-admin-tela">'+vcAdminHeroHtml()+vcAdminStatsHtml()+vcAdminAvisoHtml()+(typeof vcOrcamentoSeguindoHtml==='function'?vcOrcamentoSeguindoHtml():'')+'<div id="vc-list">Carregando…</div><div id="vc-conv"></div>'+'<section class="vc-admin-ferramentas"><h4>Ferramentas do escritório</h4>'+vcEscritorioHtml('Bem-vindo, Engenheiro','')+vcVisitaAdminHtml()+vcConviteProAdminHtml()+'<button type="button" id="vc-voz-painel-admin" style="width:100%;min-height:64px;font-size:18px;font-weight:800;background:#ffd400;color:#0b2343;border-radius:14px;margin:4px 0 12px">🔊 Ouvir explicação do painel administrativo — controle, atividades, agendamentos e carteira</button><audio id="vc-voz-painel-admin-audio" preload="none" src="'+VC_AUDIO_PAINEL_ADMIN+'"></audio></section></div>';bindOut();var _af=$('vc-admin-aviso-fechar');if(_af)_af.onclick=function(){try{sessionStorage.removeItem('vc-admin-aviso')}catch(e){}var _av=_af.closest('.vc-admin-aviso');if(_av)_av.remove()};if(typeof vcLigaOrcamentoSeguindo==='function')vcLigaOrcamentoSeguindo();vcLigaEscritorio('admin');vcLigaVisitaAdmin();vcLigaConviteProAdmin();var _ba=$('vc-voz-painel-admin'),_aa=$('vc-voz-painel-admin-audio');if(_ba&&_aa)_ba.onclick=function(){if(_aa.paused){_aa.play();_ba.textContent='⏸ Pausar explicação'}else{_aa.pause();_ba.textContent='🔊 Ouvir explicação do painel administrativo — controle, atividades, agendamentos e carteira'}};if(_aa)_aa.onended=function(){if(_ba)_ba.textContent='🔊 Ouvir explicação do painel administrativo — controle, atividades, agendamentos e carteira'};
- Array.prototype.forEach.call(document.querySelectorAll('[data-aba]'),function(b){b.onclick=function(){vcAdminAba=b.getAttribute('data-aba');try{localStorage.setItem('vc-admin-aba',vcAdminAba)}catch(e){}renderAdmin()}});
+function renderAdmin(){try{vcSincronizarVitrinePublica()}catch(e){}var _seq=++vcAdminRenderSeq;body.innerHTML='<div class="vc-admin-tela">'+vcAdminHeroHtml()+vcAdminStatsHtml()+vcAdminAvisoHtml()+(typeof vcOrcamentoSeguindoHtml==='function'?vcOrcamentoSeguindoHtml():'')+'<div id="vc-list">Carregando…</div><div id="vc-conv"></div>'+'<section class="vc-admin-ferramentas"><h4>Ferramentas do escritório</h4>'+vcEscritorioHtml('Bem-vindo, Engenheiro','')+vcVisitaAdminHtml()+vcConviteProAdminHtml()+'<button type="button" id="vc-voz-painel-admin" style="width:100%;min-height:64px;font-size:18px;font-weight:800;background:#ffd400;color:#0b2343;border-radius:14px;margin:4px 0 12px">🔊 Ouvir explicação do painel administrativo — controle, atividades, agendamentos e carteira</button><audio id="vc-voz-painel-admin-audio" preload="none" src="'+VC_AUDIO_PAINEL_ADMIN+'"></audio>'
+ +'<nav class="vc-admin-menu" aria-label="Menu do painel"><button type="button" data-escritorio="inicio"><span>🏠</span>Início</button><button type="button" data-escritorio="projetos"><span>📐</span>Projetos</button><button type="button" data-escritorio="agenda"><span>🗓️</span>Agenda</button><button type="button" data-escritorio="perfil"><span>👤</span>Perfil</button></nav></section></div>';bindOut();var _af=$('vc-admin-aviso-fechar');if(_af)_af.onclick=function(){try{sessionStorage.removeItem('vc-admin-aviso')}catch(e){}var _av=_af.closest('.vc-admin-aviso');if(_av)_av.remove()};if(typeof vcLigaOrcamentoSeguindo==='function')vcLigaOrcamentoSeguindo();vcLigaEscritorio('admin');vcLigaVisitaAdmin();vcLigaConviteProAdmin();var _ba=$('vc-voz-painel-admin'),_aa=$('vc-voz-painel-admin-audio');if(_ba&&_aa)_ba.onclick=function(){if(_aa.paused){_aa.play();_ba.textContent='⏸ Pausar explicação'}else{_aa.pause();_ba.textContent='🔊 Ouvir explicação do painel administrativo — controle, atividades, agendamentos e carteira'}};if(_aa)_aa.onended=function(){if(_ba)_ba.textContent='🔊 Ouvir explicação do painel administrativo — controle, atividades, agendamentos e carteira'};
+ Array.prototype.forEach.call(document.querySelectorAll('[data-aba]'),function(b){b.onclick=function(){window.__vcAdminVerTodas=false;vcAdminAba=b.getAttribute('data-aba');try{localStorage.setItem('vc-admin-aba',vcAdminAba)}catch(e){}renderAdmin()}});
   var _adminTravaOk=vcTravaAberta('admin');
  /* Cada fonte lê sozinha, com retry nas financeiras: se profissionais/pedidos
     falharem ou demorarem, a carteira ainda aparece (antes o Promise.all caía
@@ -9172,7 +9186,7 @@ function renderAdmin(){try{vcSincronizarVitrinePublica()}catch(e){}var _seq=++vc
    var on=pros.filter(function(v){return statusOf(v.ped)[0]==='online'}).length;
    var cp=$('vc-aba-pro-conta');if(cp)cp.innerHTML='<i></i>'+on+' online';var np=$('vc-admin-num-pro');if(np)np.textContent=pros.length;
    var ca=$('vc-aba-ativ-conta');if(ca)ca.textContent='pedidos e agendamentos';var na=$('vc-admin-num-ativ');if(na)na.textContent=itens.length;
-   var _pend=creditosPendentes.length+saquesAdmin.length;var cc=$('vc-aba-cred-conta');if(cc)cc.textContent=vcTravaAberta('admin')?('pendente'+(_pend===1?'':'s')):'🔒 protegida';var nc=$('vc-admin-num-cred');if(nc)nc.textContent=vcTravaAberta('admin')?_pend:'🔒';
+   var _pend=creditosPendentes.length+saquesAdmin.length;var cc=$('vc-aba-cred-conta');if(cc)cc.textContent=vcTravaAberta('admin')?(_pend+' pendente'+(_pend===1?'':'s')):'🛡️ protegida';var nc=$('vc-admin-num-cred');if(nc)nc.textContent=vcTravaAberta('admin')?_pend:'';
    var h='';
    if(vcAdminAba==='creditos'&&!vcTravaAberta('admin')){h=vcTravaHtml('admin')}
    else if(vcAdminAba==='creditos'){
@@ -9220,9 +9234,9 @@ function renderAdmin(){try{vcSincronizarVitrinePublica()}catch(e){}var _seq=++vc
     saquesAdmin.forEach(function(x){h+='<div class="vc-card"><b>👷 '+esc(x.profissionalNome||'Profissional')+'</b> — transferir líquido de <b>'+vcMoeda(x.valor)+'</b>'+((Number(x.taxaManutencao)||0)?'<br><small>Bruto '+vcMoeda(x.valorBruto)+' − taxa de manutenção '+vcMoeda(x.taxaManutencao)+' (empresa) = líquido '+vcMoeda(x.valor)+'</small>':'')+'<br><small>🕐 '+vcDataHora(x.criadoEm)+'</small><button type="button" data-saque-pago="'+esc(x.id)+'" style="width:100%;min-height:52px;margin-top:8px">✓ Marcar saque líquido como pago</button></div>'});
     h+='</div></div>';
    }
-   else if(vcAdminAba==='atividades'){h='<h4 class="vc-admin-titulo">Últimas atividades <span>'+itens.length+' pedidos e agendamentos • do mais recente para o mais antigo</span></h4>';if(!itens.length)h+='<p>Nenhuma atividade ainda.</p>';itens.forEach(function(v){h+=vcCartaoPedidoAdmin(v)})}
+   else if(vcAdminAba==='atividades'){var _verTodas=!!window.__vcAdminVerTodas;var _mostrar=_verTodas?itens:itens.slice(0,10);h='<div class="vc-admin-ativ-topo"><div><h4 class="vc-admin-titulo">Últimas atividades</h4><p>'+itens.length+' pedidos e agendamentos - do mais recente para o mais antigo</p></div>'+(itens.length>10?'<button type="button" class="vc-admin-ver-todas" data-ver-todas="1">'+(_verTodas?'Ver menos ‹':'Ver todas ›')+'</button>':'')+'</div>';if(!itens.length)h+='<p>Nenhuma atividade ainda.</p>';_mostrar.forEach(function(v){h+=vcCartaoPedidoAdmin(v)})}
    else{h='<h4 class="vc-admin-titulo">Profissionais <span>'+pros.length+' cadastros • '+on+' online</span></h4>';if(!pros.length)h+='<p>Nenhum profissional cadastrado ainda.</p>';pros.forEach(function(v){h+=vcCartaoProAdmin(v)})}
-   var list=$('vc-list');if(!list)return;list.innerHTML=h;
+   var list=$('vc-list');if(!list)return;list.innerHTML=h;Array.prototype.forEach.call(list.querySelectorAll('[data-ver-todas]'),function(b){b.onclick=function(){window.__vcAdminVerTodas=!window.__vcAdminVerTodas;renderAdmin()}});
    if(vcAdminAba==='creditos'&&!vcTravaAberta('admin'))vcLigaTrava('admin',renderAdmin);
    vcLigaBotaoBloquear('admin',renderAdmin);vcLigaAccordions();
     Array.prototype.forEach.call(document.querySelectorAll('[data-recarregar-carteira]'),function(b){b.onclick=function(){b.disabled=true;b.textContent='Atualizando…';renderAdmin()}});
@@ -14575,5 +14589,53 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <!-- ===== Fim página de agendamento ===== -->
 
+<style id="vc-painel-admin-imagem-20261223">
+/* Painel administrativo/mestre + escritorio do engenheiro - imagens do gerente 23/12/2026. Dados reais. */
+.vc-admin-hero{border-bottom:0;border-radius:0 0 30px 30px;padding:calc(18px + env(safe-area-inset-top)) 20px 26px;background:radial-gradient(460px 240px at 105% -10%,rgba(255,193,7,.30),rgba(255,193,7,0) 62%),linear-gradient(150deg,#0e2f5c,#0a2540 58%,#061a33)}
+.vc-admin-logo{flex-direction:row;align-items:center;gap:10px}
+.vc-admin-logo-marca{position:relative;font-size:46px;line-height:.8;color:#f3c969}
+.vc-admin-logo-marca i{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-style:normal;font-size:22px;font-weight:900;color:#f3c969}
+.vc-admin-logo-txt{display:flex;flex-direction:column;line-height:1}
+.vc-admin-logo-txt b{font-size:30px;letter-spacing:.12em;color:#fff}
+.vc-admin-logo-txt small{font-size:11px;letter-spacing:.42em;margin-top:4px;color:#f3c969}
+.vc-admin-hero-acoes{display:flex;align-items:center;gap:12px}
+.vc-admin-monograma{width:54px;height:54px;flex-basis:54px;font-family:Georgia,serif;font-size:20px}
+#vc-chat .vc-admin-sino{position:relative;width:50px;height:50px;min-height:50px;flex-basis:50px;background:rgba(255,255,255,.08)}
+.vc-admin-sino i{position:absolute;top:7px;right:8px;width:11px;height:11px;border-radius:50%;background:#e53935;border:2px solid #0a2540}
+.vc-admin-local{margin:18px 0 0;color:#dbe7f7;font-size:15px;font-weight:600}
+.vc-admin-nome{margin:14px 0 12px;color:#fff;font-size:clamp(25px,6.4vw,34px);line-height:1.15}
+.vc-admin-selo{font-size:15px;border-radius:10px;padding:7px 14px;background:#16a34a}
+.vc-admin-info{background:#fff;border:1px solid #e2eaf4;border-radius:22px;box-shadow:0 10px 26px rgba(10,37,64,.09);padding:6px 18px;margin:0 0 14px}
+.vc-admin-info-linha{display:flex;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid #e8eef6;color:#0a2540;text-decoration:none}
+.vc-admin-info-linha:last-child{border-bottom:0}
+.vc-admin-info-ico{width:52px;height:52px;flex:0 0 52px;border-radius:14px;display:grid;place-items:center;font-size:25px;color:#fff}
+.vc-admin-info-ico.marinho{background:#0a2540}.vc-admin-info-ico.verde{background:#25d366}.vc-admin-info-ico.vermelho{background:#e53935}.vc-admin-info-ico.azul{background:#1565c0}
+.vc-admin-info-txt small{display:block;color:#5b6b82;font-size:14px}
+.vc-admin-info-txt b{display:block;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+#vc-chat .vc-admin-sair{display:block;width:100%;margin:0 0 16px;min-height:58px;background:#fff;border:1px solid #e2eaf4;border-radius:18px;box-shadow:0 8px 22px rgba(10,37,64,.07);color:#d32f2f;font-size:18px;font-weight:900;padding:12px 16px}
+.vc-admin-stats{gap:12px}
+#vc-chat .vc-admin-stat{align-items:center;text-align:center;padding:20px 10px 16px;border-radius:22px;min-height:150px}
+.vc-admin-stat-topo{flex-direction:column;gap:10px}
+.vc-admin-stat-ico{width:64px;height:64px;flex-basis:64px;font-size:30px}
+.vc-admin-stat-ico.azul{background:#e3edff}.vc-admin-stat-ico.laranja{background:#fff0d6}.vc-admin-stat-ico.roxo{background:#ede7f6}
+.vc-admin-stat-rotulo{font-size:16px;text-align:center}
+.vc-admin-stat-num{font-size:36px;text-align:center}
+.vc-admin-stat-num:empty{display:none}
+.vc-admin-stat-sub{justify-content:center;font-size:13.5px;text-align:center}
+.vc-admin-ativ-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:8px 0 14px}
+.vc-admin-ativ-topo .vc-admin-titulo{margin:0;font-size:26px;color:#0a2540}
+.vc-admin-ativ-topo p{margin:6px 0 0;color:#5b6b82;font-size:15px;line-height:1.45}
+#vc-chat .vc-admin-ver-todas{flex:0 0 auto;min-height:48px;background:transparent;border:0;color:#1565c0;font-size:17px;font-weight:800;padding:8px 2px}
+.vc-admin-pedido-cod{background:#111}
+#vc-chat .vc-admin-tela #vc-list .vc-admin-pedido{border:1px solid #e2eaf4}
+.vc-admin-ferramentas>h4{font-size:22px}
+#vc-visita-admin,#vc-convite-admin{background:#fff!important;border:1px solid #e2eaf4!important;border-radius:20px!important;box-shadow:0 8px 22px rgba(10,37,64,.07);padding:16px!important}
+#vc-visita-admin summary,#vc-convite-admin summary{color:#0a2540}
+.vc-admin-menu{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border:1px solid #e2eaf4;border-radius:20px;box-shadow:0 -6px 24px rgba(10,37,64,.12);padding:10px 8px calc(10px + env(safe-area-inset-bottom));margin-top:16px;z-index:5}
+#vc-chat .vc-admin-menu button{min-height:58px;background:transparent;border:0;border-radius:14px;color:#43566b;font-size:14px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px}
+.vc-admin-menu button span{font-size:24px;line-height:1}
+#vc-chat .vc-admin-menu button:active{background:#fff6dd;color:#0a2540}
+@media(max-width:430px){.vc-admin-logo-txt b{font-size:25px}.vc-admin-monograma{width:46px;height:46px;flex-basis:46px}#vc-chat .vc-admin-sino{width:46px;height:46px;min-height:46px;flex-basis:46px}.vc-admin-stat-ico{width:54px;height:54px;flex-basis:54px;font-size:26px}.vc-admin-stat-rotulo{font-size:14px}#vc-chat .vc-admin-stat{min-height:138px;padding:16px 6px 13px}}
+</style>
 </body>
 </html>
