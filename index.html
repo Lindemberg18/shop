@@ -3017,8 +3017,7 @@ var body=''
 +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> Materiais não incluídos. Recomenda-se pagamento por etapa entregue.</div>'
 +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
 if(standalone){
-return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>\n\n
-</body></html>';
+return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>\n\n</body></html>';
 }
 return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
 }
@@ -8619,10 +8618,10 @@ var h='<div class="vc-pp"><header class="vc-pp-topo"><div class="vc-pp-logo"><i>
 +'<span class="vc-pp-aprovado">'+(myPro.aprovado?'✓ Aprovado - você aparece para os clientes.':'⏳ Aguardando aprovação da Viana Construção.')+'</span>'
 +'</div></section>'
 +'<div class="vc-pp-metricas">'
-+'<div class="vc-pp-metrica"><span>👁️</span><b class="vc-pro-stat">'+views+'</b><small>visualizações do perfil</small></div>'
-+'<div class="vc-pp-metrica"><span>🗺️</span><b>'+(Number(myPro.visualizacoesMapa)||0)+'</b><small>no mapa</small></div>'
-+'<div class="vc-pp-metrica"><span>📷</span><b>'+gal.length+'</b><small>fotos</small></div>'
-+'<div class="vc-pp-metrica"><span>▶️</span><b>'+vids.length+'</b><small>vídeos</small></div></div>'
++'<button type="button" class="vc-pp-metrica" data-metrica-pro="perfil"><span>👁️</span><b class="vc-pro-stat">'+views+'</b><small>visualizações do perfil</small></button>'
++'<button type="button" class="vc-pp-metrica" data-metrica-pro="mapa"><span>🗺️</span><b>'+(Number(myPro.visualizacoesMapa)||0)+'</b><small>no mapa</small></button>'
++'<button type="button" class="vc-pp-metrica" data-metrica-pro="fotos"><span>📷</span><b>'+gal.length+'</b><small>fotos</small></button>'
++'<button type="button" class="vc-pp-metrica" data-metrica-pro="videos"><span>▶️</span><b>'+vids.length+'</b><small>vídeos</small></button></div>'
 +'<p class="vc-pro-aviso">👥 <b>Mantenha-se no grupo Profissionais Disponíveis</b> para não perder a sua conta aqui no site.</p>'
 +'<button type="button" id="vc-pro-toggle-disponivel" class="'+(_ocup?'ocupado':_disp?'':'off')+'" aria-pressed="'+_disp+'"><span>'+(_disp?'Estou DISPONÍVEL<small style="display:block;font-size:15px">- tocar para ficar OCUPADO</small>':_ocup?'Estou OCUPADO<small style="display:block;font-size:15px">- tocar para ficar DISPONÍVEL</small>':'Estou INDISPONÍVEL<small style="display:block;font-size:15px">- tocar para ficar DISPONÍVEL</small>')+'</span><i class="vc-pp-switch" aria-hidden="true"></i></button>'
 +'<div class="vc-pp-acoes"><button type="button" data-escritorio="projetos"><span>📁</span>Meus Projetos</button>'
@@ -8634,7 +8633,7 @@ var h='<div class="vc-pp"><header class="vc-pp-topo"><div class="vc-pp-logo"><i>
 +'<p class="vc-pp-nota">ⓘ Valores por km: a pé R$ 2,70 • bicicleta R$ 3,00 • moto R$ 3,30 • carro R$ 3,60</p><p id="vc-pro-transporte-msg" class="vc-pro-msg"></p></section>':'')
 +'<button type="button" id="vc-pro-compartilhar" style="width:100%;min-height:56px;font-size:16px">📣 Compartilhar meu perfil nas redes sociais</button>'
 +'<p id="vc-pro-perfil-msg" class="vc-pro-msg"></p>'
-+vcCarteiraProHtml()+'<section class="vc-pp-secao"><div class="vc-pp-foto-linha"><h4>📷 Minha foto de rosto</h4><div class="vc-pp-foto-previa">'+(foto?'<img src="'+esc(foto)+'" alt="Minha foto de rosto">':'📷<br>Toque para adicionar')+'</div></div>'
++vcCarteiraProHtml()+'<section class="vc-pp-secao"><div class="vc-pp-foto-linha"><h4>📷 Minha foto de rosto</h4><button type="button" class="vc-pp-foto-previa" id="vc-pro-foto-previa" aria-label="Escolher minha foto de rosto">'+(foto?'<img src="'+esc(foto)+'" alt="Minha foto de rosto">':'📷<br>Toque para adicionar')+'</button></div>'
 +'<p>É a foto que o cliente vê no mapa, na conversa e no seu cartão. Ela é <b>comprimida aqui</b> antes de salvar (sem custo de armazenamento). Envie foto de até 12 MB.</p>'
 +'<button type="button" class="vc-pp-escolher" id="vc-pro-foto-escolher">🖼️ Escolher foto</button><input type="file" id="vc-pro-foto-file" accept="image/*">'
 +'<p id="vc-pro-foto-msg" class="vc-pro-msg"></p></div>'
@@ -8648,14 +8647,14 @@ var h='<div class="vc-pp"><header class="vc-pp-topo"><div class="vc-pp-logo"><i>
 +'<textarea id="vc-pro-qualificacoes" rows="3" maxlength="400" placeholder="Ex.: 10 anos de obra, curso de eletricista, ferramenta própria, equipe de 2 ajudantes.">'+esc(myPro.qualificacoes||'')+'</textarea>'
 +'<button type="button" id="vc-pro-salvar-perfil">✓ Salvar</button>'
 +'<p id="vc-pro-desc-msg" class="vc-pro-msg"></p></div>'
-+'<div class="vc-pro-secao"><h4>🖼️ Minhas fotos de serviços</h4>'
++'<div class="vc-pro-secao" id="vc-pro-fotos-secao"><h4>🖼️ Minhas fotos de serviços</h4>'
 +'<p>Seu banco de fotos de trabalhos. Quando o cliente perguntar <b>“tem foto de algum serviço?”</b>, no chat é só tocar em <b>📷 Minhas fotos</b> e enviar com <b>um toque</b> — só dentro da conversa com o cliente.</p>'
 +'<p>Limite: até <b>12 fotos</b>, cada uma comprimida aqui (foto original até 12 MB). Sem custo de armazenamento.</p>'
 +'<label>Legenda da foto (opcional)</label><input id="vc-pro-galeria-legenda" maxlength="120" placeholder="Ex.: Piso porcelanato assentado no Dirceu">'
 +'<label>Adicionar foto de serviço</label><input type="file" id="vc-pro-galeria-file" accept="image/*">'
 +'<p id="vc-pro-galeria-msg" class="vc-pro-msg"></p>'
 +'<div class="vc-galeria" id="vc-pro-galeria">'+(gal.length?gal.map(function(g){return '<figure><img src="'+esc(g.imagem)+'" alt="'+esc(g.legenda||'Foto de serviço')+'"><figcaption>'+esc(g.legenda||'Foto de serviço')+'</figcaption><button type="button" class="vc-sec" data-del-foto="'+esc(g.id)+'">🗑 Remover</button></figure>'}).join(''):'<p>Nenhuma foto ainda. Adicione a primeira foto de um serviço seu.</p>')+'</div></div>'
-+'<div class="vc-pro-secao"><h4>🎥 Meus vídeos de serviços</h4>'
++'<div class="vc-pro-secao" id="vc-pro-videos-secao"><h4>🎥 Meus vídeos de serviços</h4>'
 +'<p>Vídeo de arquivo é grande e <b>não cabe</b> aqui sem custo. Cole o <b>link do YouTube</b> do seu vídeo: ele fica guardado e você envia ao cliente pelo chat com um toque em <b>📷 Minhas fotos</b>.</p>'
 +'<label>Título do vídeo (opcional)</label><input id="vc-pro-video-titulo" maxlength="120" placeholder="Ex.: Retelhamento em casa no Mocambinho">'
 +'<label>Link do YouTube</label><input id="vc-pro-video-url" placeholder="https://www.youtube.com/watch?v=...">'
@@ -8667,8 +8666,9 @@ return h;
 }
 function vcLigaPerfilPro(){
 vcLigaEscritorio('profissional');
+Array.prototype.forEach.call(document.querySelectorAll('[data-metrica-pro]'),function(b){b.onclick=function(){var a=b.getAttribute('data-metrica-pro');if(a==='mapa'){if(window.vcAbrirMapaSemLogin)vcAbrirMapaSemLogin('Todas','');return}var alvo=document.getElementById(a==='fotos'?'vc-pro-fotos-secao':a==='videos'?'vc-pro-videos-secao':'vc-pro-compartilhar');if(alvo)alvo.scrollIntoView({behavior:'smooth',block:'start'})}});
 Array.prototype.forEach.call(document.querySelectorAll('[data-transporte-pro]'),function(b){b.onclick=function(){var sel=$('vc-pro-transporte');if(sel){sel.value=b.getAttribute('data-transporte-pro');if(sel.onchange)sel.onchange()}Array.prototype.forEach.call(document.querySelectorAll('[data-transporte-pro]'),function(x){var a=x===b;x.classList.toggle('ativo',a);x.setAttribute('aria-pressed',String(a))})}});
-var _escFoto=$('vc-pro-foto-escolher');if(_escFoto)_escFoto.onclick=function(){var f=$('vc-pro-foto-file');if(f)f.click()};
+var _escFoto=$('vc-pro-foto-escolher'),_prevFoto=$('vc-pro-foto-previa');function _abreFoto(){var f=$('vc-pro-foto-file');if(f)f.click()}if(_escFoto)_escFoto.onclick=_abreFoto;if(_prevFoto)_prevFoto.onclick=_abreFoto;
 var _desc=$('vc-pro-descricao'),_cont=$('vc-pro-desc-contador');
 function _pintaCont(){if(_desc&&_cont)_cont.textContent=(_desc.value||'').length+'/600'}
 if(_desc){_desc.addEventListener('input',_pintaCont);_pintaCont()}vcLigaAudioPainelPro();vcLigaCarteiraPro();
