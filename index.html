@@ -7,14 +7,9 @@
 <meta name="description" content="Viana Construção — construção e reformas em Teresina/PI. Monte seu orçamento de mão de obra no Seu Pedido e receba o valor por escrito.">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viana Construção">
 <title>Viana Construção — Reforma e Construção | Inteligência em Obras — Teresina/PI</title>
-<script>/* Rotas /cadastro_de_profissionais e /profissionais_disponiveis: marca
-   antes de desenhar a pagina para nao piscar home/calculadora nem oscilar
-   ate a sessao responder. */
+<script>
 (function(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/cadastro_de_profissionais'||location.hash==='#cadastro_de_profissionais'||/[?&]cadastro_de_profissionais=1(?:&|$)/.test(location.search||'')){document.documentElement.classList.add('vc-rota-cp');document.title='Cadastro de profissionais — Viana Construção'}else if(p==='/profissionais_disponiveis'||location.hash==='#profissionais_disponiveis'||/[?&]profissionais_disponiveis=1(?:&|$)/.test(location.search||'')||/[?&]transporte=(a-pe|ape|bicicleta|moto|carro)(?:&|$)/.test(location.search||'')){document.documentElement.classList.add('vc-rota-pd');document.title='Profissionais disponíveis — Viana Construção'}}catch(e){}})();</script>
-<style>/* Rota direta = UMA tela so: a home sai do layout (display:none), nao
-   fica invisivel atras do overlay. visibility:hidden mantinha a pagina
-   gigante com backdrop-filter pintando atras da tela fixa e o Android
-   duplicava os textos ao rolar (video do gerente 2026-12-18). */
+<style>
 html.vc-rota-cp,html.vc-rota-pd{background:#0a2242;scroll-behavior:auto}
 html.vc-rota-cp body,html.vc-rota-pd body{overflow:hidden;height:100dvh;position:static!important;width:100%}
 html.vc-rota-cp body>*,html.vc-rota-pd body>*{display:none!important}
@@ -24,7 +19,7 @@ html.vc-rota-cp #vc-chat .vc-box{padding:0;overflow-y:auto;overflow-x:hidden;-we
 html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!important}
 #vc-mapa-filiais-tela #vc-mf-filtro{min-height:44px;border-radius:999px;border:2px solid #ffd400;background:#fff;color:#0b2343;font-weight:800;padding:6px 10px;max-width:46vw}
 #vc-mapa-filiais-tela #vc-mf-aviso{margin:0 0 10px}#vc-mapa-filiais-tela #vc-mf-aviso .vc-pd-aviso{background:#fff8e1;border:2px solid #b58900;border-radius:14px;padding:12px;font-size:16px;line-height:1.4}#vc-mapa-filiais-tela #vc-mf-aviso .vc-pd-info{background:#eef4fb;border:1px solid #c9d9ec;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.4}#vc-mapa-filiais-tela #vc-mf-aviso button{min-height:50px;width:100%;margin-top:8px;font-size:16px}
-/* ===== Meus dados: design da imagem do gerente 2026-12-18 ===== */
+
 #vc-chat .vc-box:has(#vc-dados-tela)>.vc-row,#vc-chat .vc-box:has(#vc-dados-tela)>#vc-sub{display:none!important}
 #vc-dados-tela{margin:-16px -16px -90px;min-height:100dvh;background:#f6f8fc;color:#0b2343}
 .vc-md-hero{background:radial-gradient(420px 240px at 95% 0,rgba(245,185,13,.30),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 64px;position:relative;overflow:hidden}
@@ -59,7 +54,7 @@ html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!im
 #vc-chat #vc-d-back{display:block;margin:4px auto;background:none;border:0;color:#0b2343;font-weight:800;font-size:16px;min-height:48px;box-shadow:inset 0 -3px 0 #f5b90d}
 .vc-md-rodape{text-align:center;color:#5b6b82;font-size:12.5px;letter-spacing:2px;margin-top:16px}
 @media(max-width:420px){.vc-md-dupla{grid-template-columns:1fr}.vc-md-foto{width:108px;height:150px}.vc-md-ola h3{font-size:29px}}
-/* ===== Login: design da imagem do gerente 2026-12-18 ===== */
+
 #vc-chat .vc-box:has(#vc-login-tela)>.vc-row,#vc-chat .vc-box:has(#vc-login-tela)>#vc-sub{display:none!important}
 #vc-login-tela{margin:-16px -16px -90px;min-height:100dvh;background:#fff;color:#0b2343}
 .vc-lg-hero{background:radial-gradient(420px 240px at 95% 0,rgba(245,185,13,.30),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 30px;border-radius:0 0 44% 56%/0 0 34px 34px;position:relative;overflow:hidden}
@@ -95,8 +90,7 @@ html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!im
 .vc-lg-rodape{text-align:center;color:#43536b;font-size:13.5px;margin:6px 0 0}
 .vc-lg-rodape b{color:#b58900}
 @media(max-width:400px){.vc-lg-grid h3{font-size:30px}.vc-lg-foto{max-width:150px}.vc-lg-logo{font-size:23px}}
-/* ===== Fluxo de login: design da imagem do gerente 2026-12-18 =====
-   01 login com foto da casa, 02 transicao splash, 03 dashboard cliente. */
+
 .vc-lg-hero-foto{position:relative;line-height:0}
 .vc-lg-hero-foto img{width:100%;height:250px;object-fit:cover;object-position:center 38%;display:block}
 .vc-lg-hero-foto:after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff)}
@@ -148,7 +142,7 @@ html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!im
 #vc-chat .vc-dash-atalho{background:none;border:0;color:#0b2343;font-size:12.5px;font-weight:700;min-height:76px;margin:0;padding:4px 2px;line-height:1.25}
 .vc-dash-atalho i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 7px;border-radius:50%;font-style:normal;font-size:23px;background:#fff3d6}
 .vc-dash-atalho:nth-child(2) i{background:#e3edfb}.vc-dash-atalho:nth-child(3) i{background:#dff5e6}.vc-dash-atalho:nth-child(4) i{background:#efe4fb}
-/* ===== Solicitar servico: design da imagem do gerente 2026-12-18 ===== */
+
 #vc-chat .vc-box:has(#vc-ped-tela)>.vc-row,#vc-chat .vc-box:has(#vc-ped-tela)>#vc-sub{display:none!important}
 #vc-ped-tela{margin:-16px -16px -90px;min-height:100dvh;background:#f7f9fc;color:#0b2343}
 .vc-ped-hero{background:radial-gradient(420px 240px at 95% 0,rgba(245,185,13,.30),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 64px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
@@ -198,7 +192,7 @@ html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!im
 #vc-chat .vc-ped-nav button span{display:block;font-size:20px}
 #vc-chat .vc-ped-nav .vc-ped-nav-mais{background:#ffc400;color:#0b2343;width:54px;height:54px;border-radius:50%;font-size:28px;font-weight:900;box-shadow:0 8px 18px rgba(245,185,13,.45)}
 @media(max-width:400px){.vc-ped-hero h3{font-size:27px}.vc-ped-pro h4{font-size:19px}.vc-ped-ava{width:62px;height:62px}#vc-chat .vc-ped-urg-btn{font-size:14px}}
-/* ===== Painel do cliente: design da imagem do gerente 2026-12-18 ===== */
+
 #vc-chat .vc-box:has(#vc-cli-tela)>.vc-row,#vc-chat .vc-box:has(#vc-cli-tela)>#vc-sub{display:none!important}
 #vc-cli-tela{margin:-16px -16px -90px;min-height:100dvh;background:#f4f7fb;color:#0b2343}
 .vc-cli2-hero{background:radial-gradient(420px 240px at 95% 0,rgba(245,185,13,.30),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 74px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
@@ -291,7 +285,7 @@ html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!im
 #vc-chat .vc-cli2-nav button.ativa{color:#0b2343;box-shadow:inset 0 -3px 0 #f5b90d}
 #vc-chat .vc-cli2-nav .vc-cli2-nav-centro{background:#ffc400;color:#0b2343;width:58px;height:58px;min-height:58px;border-radius:50%;font-size:24px;box-shadow:0 8px 18px rgba(245,185,13,.45);margin-top:-22px}
 @media(max-width:400px){.vc-cli2-hero h3{font-size:28px}.vc-cli2-saldo{font-size:34px}.vc-cli2-logo{font-size:21px}#vc-chat .vc-cli2-local{position:static;margin-top:14px}.vc-cli2-grade{grid-template-columns:1fr 1fr}.vc-cli2-pro-meio b{font-size:17px}}
-/* ===== Cadastro de profissional: design da imagem do gerente ===== */
+
 .vc-cp-tela{background:#f7f9fc;min-height:100%}
 .vc-cp-hero{background:radial-gradient(420px 220px at 92% 0,rgba(245,185,13,.28),rgba(245,185,13,0) 60%),linear-gradient(155deg,#0e2f5c,#0a2242 58%,#071a36);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 34px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
 .vc-cp-hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-26px;height:44px;background:#f5b90d;border-radius:50%;opacity:.95}
@@ -342,7 +336,7 @@ html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!im
 #vc-chat .vc-cp-voltar-linha{display:block;width:100%;background:none;border:0;color:#43536b;font-size:15px;min-height:48px;margin:0}
 .vc-cp-simples{padding:22px 20px 40px}
 @media(max-width:400px){.vc-cp-hero h3{font-size:29px}.vc-cp-foto-circulo{width:104px;height:104px;font-size:52px}.vc-cp-dupla{gap:9px}#vc-chat .vc-cp-campo input,#vc-chat .vc-cp-campo select{font-size:15.5px}}
-/* Antônio administração capacete branco (gerente 2026-12-22) */
+
 #vc-mapa-filiais-tela.design-mapa .vc-mp-pin-cap-branco{background:#fff;border:3px solid #0b2343;border-radius:50%;display:flex;align-items:center;justify-content:center}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-capacete-branco{width:52px;height:36px}
 #vc-mapa-filiais-tela.design-mapa .vc-pin-administracao .vc-mp-pin-label{border:2px solid #0b2343}
@@ -368,7 +362,7 @@ h1,h2,h3,.brand{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-ser
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 .page{padding-bottom:calc(104px + var(--safe-bottom))}
-/* ---------- HERO ---------- */
+
 .hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
 .hero-bg{position:absolute;inset:0;background:radial-gradient(620px 300px at 85% -60px,rgba(245,185,13,.20),rgba(245,185,13,0) 60%),radial-gradient(700px 380px at -10% 110%,rgba(32,102,179,.38),rgba(32,102,179,0) 62%),linear-gradient(160deg,#0e2f5c 0%,#0a2242 55%,#071a36 100%)}
 .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,52,.72) 0%,rgba(6,24,52,.55) 55%,rgba(6,24,52,.92) 100%)}
@@ -393,20 +387,20 @@ button{font-family:inherit}
 .hero-facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.22);font-size:13px;color:#cfdef2;font-weight:600}
 .hero-facts span{display:inline-flex;align-items:center;gap:7px}
 .hero-facts svg{color:var(--gold);flex:0 0 auto}
-/* ---------- LAYOUT ---------- */
+
 main{width:min(100%,1020px);margin:0 auto;padding:26px 20px 0}
 .sec-head{margin:34px 0 14px}
 .sec-head:first-child{margin-top:0}
 .sec-kicker{font-size:11.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin:0 0 5px}
 .sec-head h2{font-size:clamp(21px,4.6vw,27px);font-weight:800;letter-spacing:-.3px;margin:0;color:var(--navy)}
 .sec-head p{font-size:14.5px;line-height:1.55;color:var(--ink-2);margin:6px 0 0;max-width:640px}
-/* ---------- COMO FUNCIONA ---------- */
+
 .steps{display:grid;grid-template-columns:1fr;gap:10px}
 .step{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .step-n{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:800;font-size:16px}
 .step h3{font-size:15.5px;margin:1px 0 4px;color:var(--navy)}
 .step p{font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:0}
-/* ---------- MÓDULOS ---------- */
+
 .modules{display:grid;grid-template-columns:1fr;gap:10px}
 .module{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 16px}
 .module-icon{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:var(--navy-soft);color:var(--navy);display:grid;place-items:center}
@@ -415,7 +409,7 @@ main{width:min(100%,1020px);margin:0 auto;padding:26px 20px 0}
 .module p{font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:0 0 10px}
 .module .go{font-size:13.5px;font-weight:800;color:var(--green-dark);display:inline-flex;align-items:center;gap:5px;min-height:32px}
 .module .go:hover{text-decoration:underline}
-/* ---------- CALCULADORA ---------- */
+
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 16px;scroll-margin-top:14px}
 .calc-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .calc-fact{border:1px solid var(--line-soft);background:#f8fafd;border-radius:10px;padding:10px 12px}
@@ -469,7 +463,7 @@ main{width:min(100%,1020px);margin:0 auto;padding:26px 20px 0}
 .btn-sm{border:0;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer;min-height:46px;font-size:13.5px;background:var(--green);color:#fff;white-space:nowrap}
 .calc-foot-actions{display:flex;justify-content:flex-end;margin-top:16px}
 .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink-2);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;min-height:46px;font-size:13.5px}
-/* ---------- CADERNO DE OBRAS ---------- */
+
 .notebook{background:var(--navy);color:#fff;border-radius:14px;padding:22px 16px;scroll-margin-top:14px}
 .notebook .sec-kicker{color:var(--gold)}
 .notebook h2{font-size:clamp(21px,4.6vw,26px);margin:0 0 6px;font-weight:800}
@@ -505,20 +499,20 @@ main{width:min(100%,1020px);margin:0 auto;padding:26px 20px 0}
 .nb-fineprint{font-size:12px;color:#a9c0dd;margin:14px 0 0;line-height:1.6}
 #budgetText{width:100%;min-height:130px;margin-top:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);padding:11px;font:inherit;font-size:12.5px;line-height:1.5;background:rgba(255,255,255,.07);color:#fff;display:none}
 #budgetText.show{display:block}
-/* ---------- INFO ---------- */
+
 .info-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px}
 .info-card h3{font-size:16.5px;margin:0 0 8px;color:var(--navy)}
 .info-card ul{margin:6px 0 0 18px;padding:0}
 .info-card li{margin:7px 0;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 .info-card li strong{color:var(--ink)}
-/* ---------- CONTATO / RODAPÉ ---------- */
+
 .contact{margin-top:34px;background:var(--navy-soft);border:1px solid var(--line);border-radius:14px;padding:24px 18px;text-align:center}
 .contact h2{font-size:20px;margin:0 0 6px;color:var(--navy)}
 .contact p{font-size:14px;color:var(--ink-2);margin:0 0 16px;line-height:1.55}
 .contact .btn{min-width:min(320px,100%)}
 .company-line{margin-top:16px;font-size:12px;color:var(--ink-3);line-height:1.7}
 footer{text-align:center;padding:22px 10px 6px;color:var(--ink-3);font-size:12px;line-height:1.7}
-/* ---------- BARRA DO CADERNO / NAV INFERIOR ---------- */
+
 .nb-sticky{position:fixed;z-index:19;left:12px;right:12px;bottom:calc(72px + var(--safe-bottom));background:var(--navy);color:#fff;border-radius:12px;padding:11px 14px;display:none;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 12px 28px rgba(10,34,66,.35);border:1px solid rgba(255,255,255,.15)}
 .nb-sticky.show{display:flex}
 body.screen-caderno .nb-sticky{display:none!important}
@@ -531,7 +525,7 @@ body.screen-caderno .nb-sticky{display:none!important}
 .bottom a.active{color:var(--navy)}
 .bottom a.active svg{color:var(--gold-dark)}
 .hidden{display:none!important}
-/* ---------- DOCUMENTO DO ORÇAMENTO (impressão) ---------- */
+
 #printSheet{display:none}
 @media print{
   body{background:#fff}
@@ -575,10 +569,7 @@ body:not(.screen-inicio) .hero-copy{display:none}body:not(.screen-inicio) .hero-
 .proj-fact{background:var(--navy-soft);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.55}
 .proj-fact b{color:var(--navy)}
 .back-btn{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;min-height:44px}
-/* ============================================================
-   VIANA CONSTRUÇÃO — REFINAMENTO VISUAL PROFISSIONAL
-   Camada visual complementar: preserva conteúdo e funcionalidades.
-   ============================================================ */
+
 :root{
   --navy:#0b2343;--navy-2:#12365f;--navy-soft:#edf2f8;
   --gold:#f4b817;--gold-dark:#9a7000;
@@ -719,7 +710,7 @@ footer{padding:26px 10px 8px}
   main{padding-left:13px;padding-right:13px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-/* ---------- Atualização exclusiva da calculadora: catálogo paginado e detalhes ---------- */
+
 .calc-source-note{font-size:11.5px;line-height:1.5;color:var(--ink-3);margin:7px 0 0}
 #calcCards .svc{min-width:0;display:flex;flex-direction:column;gap:8px}
 .svc-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -785,7 +776,7 @@ body.modal-open{overflow:hidden}
 .calc-audio-btn.playing .calc-audio-bars i:nth-child(4){animation-delay:.36s}.calc-audio-btn.playing .calc-audio-bars i:nth-child(5){animation-delay:.48s}
 @keyframes vcBar{from{height:6px}to{height:26px}}
 .vc-speak-btn{margin:0 0 14px}
-/* Vídeo de orientação do serviço (gerente, 16/12/2026): narração da Raquel + animação das etapas, sem arquivo pesado */
+
 .vc-video{border-radius:18px;overflow:hidden;background:#071a33;color:#fff;margin:0 0 16px;box-shadow:0 14px 34px rgba(7,26,51,.25)}
 .vc-video-screen{position:relative;min-height:330px;padding:20px 18px 18px;background:radial-gradient(circle at 85% 12%,rgba(245,183,49,.28),transparent 34%),linear-gradient(145deg,#0b2343,#071a33 62%,#0d2c52)}
 .vc-video-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:34px 34px;pointer-events:none}
@@ -810,7 +801,7 @@ body.modal-open{overflow:hidden}
 .vc-video-roteiro summary{cursor:pointer;font-weight:900;color:var(--navy)}
 .vc-video-roteiro li{margin:8px 0;line-height:1.55;color:var(--ink-2);font-size:13.5px}
 @media(max-width:560px){.vc-video-screen{min-height:360px;padding:17px 14px}.vc-video-scene{grid-template-columns:64px 1fr;gap:12px}.vc-video-avatar{width:64px;height:64px;font-size:34px}.vc-video-controls{gap:7px;padding:11px}.vc-video-play{width:52px;height:52px}.vc-video-nav{width:40px;height:40px}.vc-video-time{display:none}}
-/* Mapa profissionais compacto 2026-12-16 */
+
 #vc-mapa-filiais-tela #vc-mu-top{padding:10px 12px;gap:8px}
 #vc-mapa-filiais-tela #vc-mu-top>div{flex:1;min-width:0}
 #vc-mapa-filiais-tela #vc-mu-top b{font-size:17px;display:block;line-height:1.15}
@@ -826,7 +817,7 @@ body.modal-open{overflow:hidden}
 #vc-mapa-filiais-tela .vc-capacete{width:30px!important;height:20px!important}
 #vc-mapa-filiais-tela.sem-nomes .vc-filial-label{display:none}
 #vc-mapa-filiais-tela .vc-filial-label{font-size:11px;padding:2px 7px}
-/* ===== Design novo mapa profissionais (imagem gerente 2026-12-18) ===== */
+
 #vc-mapa-filiais-tela.design-novo{background:#071a33;font-family:inherit;color:#0b2343}
 #vc-mapa-filiais-tela.design-novo .vc-pd-topo{background:linear-gradient(135deg,#071a33,#0b2a4a 70%,#0d3260);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;position:relative;overflow:hidden}
 #vc-mapa-filiais-tela.design-novo .vc-pd-topo:after{content:'';position:absolute;right:-70px;top:-90px;width:220px;height:220px;border:2px solid rgba(255,196,0,.35);border-radius:50%;pointer-events:none}
@@ -905,9 +896,7 @@ body.modal-open{overflow:hidden}
 #vc-mapa-filiais-tela.design-novo .vc-pd-nav button svg{width:24px;height:24px}
 #vc-mapa-filiais-tela.design-novo .vc-pd-nav button.ativo{color:#ffc400}
 @media(max-height:700px){#vc-mapa-filiais-tela.design-novo #vc-mu-card{max-height:34vh}#vc-mapa-filiais-tela.design-novo .vc-pd-cartao h2{font-size:22px}}
-/* ===== Mapa profissionais design imagem gerente 2026-12-18 =====
-   Topo azul-marinho, Centralizar amarelo, capacetes coloridos no mapa,
-   folha de baixo com capacetezinhos + distancia (ultima localizacao). */
+
 #vc-mapa-filiais-tela.design-mapa{background:#071a33;color:#0b2343;font-family:inherit}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-topo{background:linear-gradient(135deg,#071a33,#0b2a4a 72%,#0d3260);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 14px;position:relative;overflow:hidden;flex:0 0 auto}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-topo:after{content:'';position:absolute;right:-80px;top:-110px;width:240px;height:240px;border:2px solid rgba(255,196,0,.35);border-radius:50%;pointer-events:none}
@@ -1020,7 +1009,7 @@ body.modal-open{overflow:hidden}
 .vc-mu-pin-cli{background:#ffd400;color:#0b2343;border-color:#0b2343}
 .vc-filial-label{background:#0b2343;color:#fff;border:2px solid #ffd400;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .vc-filial-label:before{display:none}
-/* Ícones do mapa (gerente 2026-12-16): profissional = foto/avatar, cliente = obra/casa */
+
 .vc-pin-wrap{position:relative;width:58px;height:70px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.38))}
 .vc-pin-face{position:absolute;left:3px;top:0;width:52px;height:52px;border-radius:50%;background:#0b2343;color:#ffd400;border:3px solid #ffd400;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;overflow:hidden;box-sizing:border-box}
 .vc-pin-face img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1049,7 +1038,7 @@ body.modal-open{overflow:hidden}
 #vc-mu-ver-caderno{width:100%;min-height:54px;margin-top:10px;border-radius:16px;border:2px solid #0b2343;background:#fff;color:#0b2343;font-weight:900;font-size:16px;padding:12px}
 </style>
 <style id="vc-design-rota-20261217">
-/* Rota estilo Uber (gerente 2026-12-17): mapa limpo tela cheia, cartão compacto */
+
 #vc-mapa-uber{position:fixed;inset:0;z-index:99999;background:#dbe7f3;overflow:hidden}
 #vc-mapa-uber #vc-mu-map{position:absolute;inset:0;height:auto;min-height:0}
 #vc-mapa-uber #vc-mu-top{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:1002;border-radius:20px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(11,35,67,.32);background:rgba(11,35,67,.96);backdrop-filter:blur(8px)}
@@ -1083,7 +1072,7 @@ body.modal-open{overflow:hidden}
 #vc-mapa-uber .leaflet-control-attribution{font-size:9px;opacity:.75}
 #vc-mapa-uber .vc-pin-face{box-shadow:0 0 0 6px rgba(255,212,0,.28),0 8px 18px rgba(11,35,67,.35)}
 #vc-mapa-uber .vc-pin-cli-face{box-shadow:0 0 0 6px rgba(11,61,145,.20),0 8px 18px rgba(11,35,67,.32)}
-/* Rota dentro do site (gerente 2026-12-18): acompanhar sem sair para o Google Maps */
+
 #vc-mapa-uber #vc-mu-abrir{background:linear-gradient(135deg,#0b3d91,#071a33);color:#fff;border:2px solid #ffd400;box-shadow:0 10px 24px rgba(11,35,67,.28)}
 #vc-mu-rota-guia{display:none;margin-top:12px;border-radius:22px;padding:14px;color:#fff;background:linear-gradient(145deg,#0b2343 0%,#0b3d91 62%,#0f5b35 130%);box-shadow:0 14px 30px rgba(11,35,67,.30);overflow:hidden;position:relative}
 #vc-mu-rota-guia:before{content:"";position:absolute;inset:auto -42px -70px auto;width:170px;height:170px;border:26px solid rgba(255,212,0,.16);border-radius:50%}
@@ -1113,7 +1102,7 @@ body.modal-open{overflow:hidden}
  #vc-mu-rota-instrucao{font-size:19px}
  #vc-mapa-uber.rota-interna #vc-mu-acoes{grid-template-columns:1fr}
 }
-/* Admin: mesma rota tela cheia, somente leitura */
+
 .vc-admin-rota-tela{position:fixed;inset:0;z-index:100000;background:#dbe7f3;overflow:hidden;font-family:inherit}
 .vc-admin-rota-tela #vc-admin-rota-map{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;border-radius:0!important;z-index:0;background:#dbe7f3}
 .vc-admin-rota-tela #vc-admin-rota-map .leaflet-container{width:100%!important;height:100%!important}
@@ -1145,7 +1134,7 @@ body.modal-open{overflow:hidden}
 }
 </style>
 <style id="vc-design-calculadora-20261216">
-/* Design calculadora gerente 16/12: organizado, profissional, celular */
+
 #calculadora{background:linear-gradient(180deg,#eef3f9,#f7f9fc);padding-bottom:190px}
 #calculadora .calc-toolbar{top:8px;z-index:20;background:rgba(255,255,255,.97);border:1px solid #dbe5f0;border-radius:18px;padding:14px;box-shadow:0 10px 28px rgba(11,35,67,.10);backdrop-filter:blur(8px)}
 #calculadora .calc-search input{min-height:54px;border-radius:14px;border:1.5px solid #cbd9ea;background-color:#f4f8fc;font-size:16px}
@@ -1192,7 +1181,7 @@ body:has(.nb-sticky.show) #vc-chat-btn,body.vc-com-caderno #vc-chat-btn{bottom:c
 @media(max-width:430px){#calcCards .svc{padding:16px 15px 16px 18px}#calcCards .svc-top{grid-template-columns:minmax(0,1fr) auto}#calcCards .svc-price{min-width:96px;padding:8px 9px}#calcCards .svc-price strong{font-size:18px}#calcCards .svc h4{font-size:17px}#calcCards .svc-controls{grid-template-columns:1fr 1.2fr;gap:10px}#vc-chat-btn{font-size:15px;padding:11px 13px}}
 </style>
 <style id="vc-link-servicos-20261217">
-/* Link próprio de cada serviço (gerente 17/12/2026): compartilhar só no WhatsApp. */
+
 #calcCards .svc-share-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;min-width:0}
 #calcCards .svc-copy-link,#calcCards .svc-whatsapp-link{min-height:52px;border-radius:14px;padding:12px 10px;font-size:14.5px;font-weight:900;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;cursor:pointer}
 #calcCards .svc-copy-link{background:#fff;border:1.5px solid #0b3d91;color:#0b3d91}
@@ -1208,24 +1197,24 @@ body:has(.nb-sticky.show) #vc-chat-btn,body.vc-com-caderno #vc-chat-btn{bottom:c
 @media(max-width:420px){#calcCards .svc-share-actions{grid-template-columns:1fr}}
 </style>
 <style id="vc-correcoes-engenheiro-20261217">
-/* Capa: logo separado do texto, uma frase só, status afastado */
+
 .brand-lockup{gap:18px!important}.brand-copy{border-left:1px solid rgba(255,255,255,.28);padding-left:18px;min-width:0}
 .brand-sub{letter-spacing:.4px!important;text-transform:none!important;font-size:13px!important;line-height:1.35;white-space:normal}
 .top-right{margin-left:28px!important}.topline{gap:28px!important}
 @media(max-width:560px){.brand-lockup{gap:12px!important}.brand-copy{padding-left:12px}.brand-sub{font-size:11px!important}.top-right{margin-left:14px!important}.topline{gap:14px!important}}
-/* Serviços: cartões/botões do mesmo tamanho, ícone + nome */
+
 .modules{grid-auto-rows:1fr!important;align-items:stretch!important}
 .module{height:100%!important;box-sizing:border-box!important;min-height:196px}
 .module-body{display:flex!important;flex-direction:column!important;height:100%}
 .module-body .go{margin-top:auto!important;padding-top:12px}
 @media(max-width:560px){.module{min-height:176px}}
-/* Calculadora: caixa amarela curta, duas linhas */
+
 .vc-calc-aviso{background:#fff3bf;border:2px solid #ffd400;border-radius:16px;padding:14px 16px;margin:0 0 14px;color:#0b2343;font-size:17px;line-height:1.45}
 .vc-calc-aviso b{display:block}
-/* Projetos: botão grande enviar planta */
+
 #vcproj-abrir-planta{width:100%;min-height:68px;font-size:20px;letter-spacing:.4px;background:#ffd400!important;color:#0b2343!important;border-radius:16px;margin:14px 0 4px;box-shadow:0 8px 20px rgba(244,184,23,.25)}
 #vcproj-enviar{width:100%;min-height:64px;font-size:18px}
-/* Escritório do profissional/administrador */
+
 .vc-escritorio{border-radius:22px;overflow:hidden;background:#fff;border:1px solid #dfe8f5;box-shadow:0 12px 30px rgba(11,35,67,.14);margin:0 0 16px}
 .vc-escritorio-foto{height:170px;background:linear-gradient(135deg,#12365f,#0b2343 58%,#8a6500);position:relative;overflow:hidden}
 .vc-escritorio-foto img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1241,7 +1230,7 @@ body:has(.nb-sticky.show) #vc-chat-btn,body.vc-com-caderno #vc-chat-btn{bottom:c
 @media(max-width:560px){.vc-escritorio-botoes{grid-template-columns:1fr}.vc-escritorio-botoes button{min-height:60px}.vc-escritorio-foto{height:145px}}
 </style>
 <style id="vc-entrada-engenheiro-20261217">
-/* Entrada: logo maior, escritório limpo, mensagem curta e 2 botões grandes */
+
 .brand-mark{width:76px!important;height:76px!important;border-radius:18px!important}
 .brand{font-size:clamp(26px,4.6vw,38px)!important}
 .brand-sub{font-size:15px!important;font-weight:800;color:#ffd400!important}
@@ -1263,7 +1252,7 @@ body:has(.nb-sticky.show) #vc-chat-btn,body.vc-com-caderno #vc-chat-btn{bottom:c
 }
 </style>
 <style id="vc-orcamento-design-20261218">
-/* Seu orçamento — desenho da imagem do gerente (2026-12-18) */
+
 body.screen-caderno main>.sec-head{display:none!important}
 #caderno{background:#f7f9fc!important;color:#0b2343;padding:0 0 20px!important;border-radius:22px;overflow:hidden;box-shadow:0 14px 36px rgba(11,35,67,.16)}
 .vc-orc-hero{background:linear-gradient(140deg,#0b2343 55%,#123a6d);color:#fff;padding:18px 18px 26px;border-bottom-right-radius:64px;position:relative;overflow:hidden}
@@ -1339,7 +1328,7 @@ body.screen-caderno main>.sec-head{display:none!important}
 @media(max-width:560px){.vc-orc-hero h2{font-size:30px}#caderno .nb-total strong{font-size:31px}#caderno .nb-total:after{width:58px;height:58px;font-size:26px}}
 </style>
 <style id="vc-teste01-20261218">
-/* Teste 01 contrapiso (engenheiro/gerente 2026-12-18): sem botao flutuante sobre botoes */
+
 #vc-chat-btn{display:none!important}
 #caderno .nb-actions{grid-template-columns:1fr 1fr!important;box-sizing:border-box}
 #caderno .nb-actions .btn,#caderno .nb-actions a.btn{box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;text-align:center;display:flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.25}
@@ -1353,8 +1342,7 @@ body.screen-caderno main>.sec-head{display:none!important}
 @media(max-width:380px){#caderno .nb-actions{grid-template-columns:1fr 1fr!important}#caderno .vc-piso-resumo{grid-template-columns:1fr 1fr}}
 </style>
 <style id="vc-mapa-vertical-pix-rota-admin-20261220">
-/* Folha do mapa (gerente 2026-12-22): aberta ate o meio da tela;
-   recolhida fica no pezinho com alcinha visivel, nunca some. */
+
 #vc-mapa-filiais-tela .vc-pd-mapa-wrap,#vc-mapa-filiais-tela .vc-mp-mapa-wrap{flex:1 1 auto!important;min-height:0!important}
 #vc-mapa-filiais-tela #vc-mu-card{height:52dvh!important;max-height:52dvh!important;min-height:96px;flex:0 0 auto;transform:none!important;transition:height .3s ease;overscroll-behavior:contain}
 #vc-mapa-filiais-tela #vc-mu-card.expandido{height:52dvh!important;max-height:52dvh!important}
@@ -1368,8 +1356,7 @@ body.screen-caderno main>.sec-head{display:none!important}
 .vc-admin-rota-tela #vc-admin-rota-banner{padding:10px 14px!important}
 </style>
 <style id="vc-design-mapa-transporte-20261222">
-/* Design do mapa (imagem gerente 2026-12-22): busca, chips de transporte,
-   pinos amarelos e folha Profissionais perto de voce. Menu atual preservado. */
+
 #vc-mapa-filiais-tela.design-mapa .vc-mp-topo{padding:calc(10px + env(safe-area-inset-top)) 16px 16px;border-radius:0 0 26px 26px}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-logo b{font-size:26px}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-logo small{font-size:14px;color:#fff;font-style:normal;font-weight:700}
@@ -1432,8 +1419,7 @@ body.screen-caderno main>.sec-head{display:none!important}
 @keyframes vcAberturaSome{to{opacity:0;visibility:hidden}}
 </style>
 <link rel="dns-prefetch" href="https://curso-d5596.web.app"><style id="vc-seletor-mapa-20261221">
-/* Seletor de profissional sincronizado com os icones do mapa (gerente 2026-12-21):
-   sem a frase grande amarela; cartao curto com perfil, rota, 3 valores e caderno. */
+
 #vc-mapa-filiais-tela #vc-mf-status{max-width:72%!important;font-size:12.5px!important;padding:7px 10px!important}
 .vc-seletor-pro{display:block;margin:10px 0 2px}
 .vc-seletor-pro span{display:block;font-size:12px;font-weight:800;color:#5b6b82;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
@@ -1451,7 +1437,7 @@ body.screen-caderno main>.sec-head{display:none!important}
 .vc-mp-pin.vc-pin-selecionado .vc-mp-pin-cap{filter:drop-shadow(0 0 7px rgba(255,196,0,.95))}
 </style>
 <style id="vc-correcao-mapa-botoes-folha-20261222">
-/* Correcao video gerente 22/12: botoes 50% acima da busca; folha sem titulo vertical nem vazio. */
+
 #vc-mapa-filiais-tela.design-mapa .vc-mp-acoes-topo{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-acoes-topo button{width:100%;min-width:0;min-height:46px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-busca{margin-top:10px}
@@ -1467,8 +1453,7 @@ body.screen-caderno main>.sec-head{display:none!important}
 @media(max-width:380px){#vc-mapa-filiais-tela.design-mapa .vc-mp-folha-topo h2{font-size:20px}#vc-mapa-filiais-tela.design-mapa .vc-mp-ver-todos{font-size:14px}}
 </style>
 <style id="vc-pix-design-20261222">
-/* Design da tela de gerar Pix (modelo do gerente 22/12): limpa, valor grande,
-   QR central, codigo em caixa cinza, copiar em pilula. Cores Viana. */
+
 .vc-pix-tela{background:#fff;border:1px solid #e3e8ef;border-radius:20px;padding:20px 18px;margin-top:12px;text-align:left;color:#0A2A5E;box-shadow:0 8px 24px rgba(10,42,94,.10)}
 .vc-pix-topo{text-align:center;font-size:14px;font-weight:800;color:#5b6b7f;margin:0 0 6px}
 .vc-pix-valor{font-size:42px;line-height:1.05;font-weight:900;color:#0A2A5E;margin:0}
@@ -1488,14 +1473,38 @@ body.screen-caderno main>.sec-head{display:none!important}
 #vc-visita-copia{width:100%;box-sizing:border-box;background:#f1f2f4;border:0;border-radius:10px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;color:#0A2A5E;resize:none}
 #vc-visita-copiar-pix{border:0;border-radius:999px;background:#FFC700;color:#0A2A5E;margin-top:16px;cursor:pointer}
 #vc-visita-ja-paguei{border:0;border-radius:999px;background:#0A2A5E!important}
+</style><style id="vc-cp-logado-v60">
+#vc-chat .vc-cpl-tela{background:linear-gradient(#eef4fb,#f8fbff);min-height:100%;color:#0b2343;font-family:inherit}
+#vc-chat .vc-cpl-topo{background:radial-gradient(420px 240px at 92% 0,rgba(245,185,13,.25),transparent 60%),linear-gradient(155deg,#0e2f5c,#071a36);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 76px;border-radius:0 0 34px 34px;position:relative}
+#vc-chat .vc-cpl-voltar{background:none;border:0;color:#fff;font-size:19px;font-weight:700;min-height:48px;margin:0;padding:6px 0;display:flex;gap:8px;align-items:center}
+#vc-chat .vc-cpl-logo{text-align:center;margin-top:8px}#vc-chat .vc-cpl-logo b{font-size:34px;letter-spacing:3px;font-weight:900}#vc-chat .vc-cpl-logo b i{color:#f5b90d;font-style:normal}
+#vc-chat .vc-cpl-logo small{display:block;color:#f5b90d;letter-spacing:7px;font-weight:800;margin-top:2px}
+#vc-chat .vc-cpl-logo span{display:block;margin-top:10px;font-size:16px;color:#e3edfb}
+#vc-chat .vc-cpl-corpo{padding:0 18px calc(30px + env(safe-area-inset-bottom,0px));margin-top:-52px;position:relative;z-index:2}
+#vc-chat .vc-cpl-card{background:#fff;border-radius:30px;padding:34px 24px 28px;text-align:center;box-shadow:0 18px 45px rgba(11,35,67,.14)}
+#vc-chat .vc-cpl-check{width:104px;height:104px;border-radius:50%;background:#12b76a;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 22px;box-shadow:0 0 0 14px #e6f8ee}
+#vc-chat .vc-cpl-pill{display:inline-flex;gap:9px;align-items:center;background:#fff3c4;border:1.5px solid #f5d76e;color:#0b2343;border-radius:999px;padding:10px 18px;font-weight:900;font-size:17px}
+#vc-chat .vc-cpl-card h3{font-size:36px;line-height:1.18;margin:24px 0 22px;color:#0b2343;font-weight:900}
+#vc-chat .vc-cpl-selo{display:inline-flex;gap:10px;align-items:center;background:#12b76a;color:#fff;border-radius:999px;padding:14px 24px;font-size:20px;font-weight:900}
+#vc-chat .vc-cpl-selo.aguardando{background:#b58900}
+#vc-chat .vc-cpl-email{display:flex;align-items:center;gap:12px;background:#f4f8fc;border:1.5px solid #dbe7f3;border-radius:18px;padding:14px;margin:26px 0 18px;text-align:left}
+#vc-chat .vc-cpl-email-ico{flex:none;width:46px;height:46px;border-radius:50%;background:#e3edfb;display:flex;align-items:center;justify-content:center;color:#0b2343}
+#vc-chat .vc-cpl-email-txt{flex:1;min-width:0;font-size:19px;font-weight:800;overflow-wrap:anywhere}
+#vc-chat .vc-cpl-ver{flex:none;background:#fff;border:1.5px solid #dbe7f3;border-radius:14px;min-height:48px;padding:8px 14px;font-weight:800;color:#0b2343;display:flex;gap:7px;align-items:center}
+#vc-chat .vc-cpl-ok{font-size:17px;line-height:1.45;color:#26394f;margin:0 8px}#vc-chat .vc-cpl-ok b{color:#12b76a}
+#vc-chat .vc-cpl-principal{width:100%;min-height:76px;border:0;border-radius:20px;background:#0b2343;color:#fff;font-size:20px;font-weight:900;margin:24px 0 18px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+#vc-chat .vc-cpl-principal i{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px}
+#vc-chat .vc-cpl-dupla{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#vc-chat .vc-cpl-sec{background:#fff;border:1.5px solid #dbe7f3;border-radius:20px;min-height:132px;padding:18px 10px;color:#0b2343;font-size:17px;font-weight:800;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#vc-chat .vc-cpl-rodape{display:flex;gap:12px;align-items:flex-start;color:#43536b;font-size:15.5px;line-height:1.45;margin:26px 6px 0}
+#vc-chat .vc-cpl-rodape i{flex:none;width:26px;height:26px;border:2px solid #7b8da3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900}
+@media(max-width:380px){#vc-chat .vc-cpl-card h3{font-size:31px}#vc-chat .vc-cpl-email-txt{font-size:16px}#vc-chat .vc-cpl-principal{font-size:18px}}
 </style></head>
 <body>
 <div id="vc-abertura" role="status" aria-label="Viana Construção"><img alt="Viana Construção" src="data:image/png;base64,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"><div class="vc-splash-nome">VIANA CONSTRUÇÃO</div><div class="vc-splash-sub">TERESINA • PIAUÍ</div><div class="vc-splash-linha"></div><p class="vc-splash-entrando">Construindo um futuro melhor</p><div class="vc-splash-barra"><i></i></div><p class="vc-splash-exp">www.vianaconstrucao.com.br</p></div>
 <script>(function(){var d=document.getElementById('vc-abertura');if(!d)return;function sai(){if(!d.parentNode)return;d.classList.add('vc-splash-saindo');setTimeout(function(){if(d.parentNode)d.remove();},500);}setTimeout(sai,3000);d.addEventListener('click',sai);})();</script>
 <script id="vc-baloes-profissionais-20261219">
-/* Baloes de confirmacao/aviso no design oficial da Viana Construcao.
-   Substitui os baloes nativos do navegador (www... diz / Cancelar / OK)
-   em todo o site: confirmar, avisar e perguntar texto. */
+
 (function(){
 'use strict';
 var fila=[],aberto=false;
@@ -1640,7 +1649,7 @@ function enfileira(tipo,msg,valorPadrao){
 window.vcConfirm=function(msg){return enfileira('confirmar',msg)};
 window.vcAlert=function(msg){return enfileira('aviso',msg)};
 window.vcPrompt=function(msg,valorPadrao){return enfileira('pergunta',msg,valorPadrao)};
-/* Todo aviso do site passa pelo balao profissional, sem o "www... diz". */
+
 window.alert=function(msg){window.vcAlert(msg)};
 })();
 </script>
@@ -4170,6 +4179,39 @@ function vcIrCalculadoraSemPerderRota(el,f,bairro){
  aviso.style.cssText='position:fixed;left:12px;right:12px;bottom:18px;z-index:99999;background:#0b2343;color:#fff;border:2px solid #ffc400;border-radius:16px;padding:14px;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.35)';
  document.body.appendChild(aviso);setTimeout(function(){aviso.remove()},7000);
 }
+
+function vcRotaFixaAtualiza(el,f){
+ if(!el||!f)return;
+ var r=el._rotaPrevia||el._rotaEstimada||null;
+ var txt=r&&r.km!=null?('📍 '+vcRotaFmtKm(r.km)+' • visita '+vcMoeda(r.valorVisita)+(r.estimado?' (estimado pelo bairro)':'')):'📍 Calculando distância e valor da visita…';
+ ['vc-rota-fixo-dist','vc-rota-fim-dist'].forEach(function(id){var n=el.querySelector('#'+id);if(n)n.textContent=txt});
+ try{vcAtualizaBotaoPixMapa(el,f)}catch(e){}
+}
+function vcRotaFixaGarante(el,f,bairro){
+ if(!el||!el._fluxoRotaAgendamento||!f)return;
+ el.classList.add('vc-fluxo-rota-v59');
+ var nome=vcNomePublicoPro(f),cat=vcEhAdministracao(f)?'Mestre de obras':(f.categoria||'Profissional');
+ var topo=el.querySelector('#vc-rota-fixo-topo');
+ if(!topo){topo=document.createElement('div');topo.id='vc-rota-fixo-topo';var wrap=el.querySelector('.vc-mp-mapa-wrap');if(wrap&&wrap.parentNode)wrap.parentNode.insertBefore(topo,wrap);else el.appendChild(topo)}
+ topo.style.cssText='flex:none;background:#ffc400;color:#0b2343;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:3px solid #0b2343;z-index:1003';
+ topo.innerHTML='<div style="min-width:0"><b style="display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⛑️ '+esc(nome)+'</b><span style="display:block;font-size:14px;font-weight:700">'+esc(cat)+' • '+esc(f.bairro||'Teresina')+' • <i id="vc-rota-fixo-dist" style="font-style:normal">calculando…</i></span></div><small style="font-weight:900">v60</small>';
+ var fim=el.querySelector('#vc-rota-fim-fixo');
+ if(!fim){fim=document.createElement('div');fim.id='vc-rota-fim-fixo';el.appendChild(fim)}
+ fim.style.cssText='flex:none;background:#fff;color:#0b2343;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:3px solid #ffc400;box-shadow:0 -8px 24px rgba(11,35,67,.25);z-index:1003';
+ fim.innerHTML='<b id="vc-rota-fim-dist" style="display:block;font-size:16px;margin-bottom:8px">📍 Calculando distância e valor da visita…</b>'
+  +'<button id="vc-rota-fim-localizacao" type="button" style="display:block;width:100%;min-height:52px;margin-bottom:8px;border:0;border-radius:14px;background:#0b2343;color:#ffc400;font-weight:900;font-size:16px">📍 Ativar minha localização</button>'
+  +vcBotaoPixMapaHtml(el,f,'vc-rota-fim-pix')
+  +'<p style="margin:9px 2px 7px;font-size:14.5px;line-height:1.35">Você pode também solicitar <b>gratuitamente pela calculadora</b>, sem pagar a visita agora.</p>'
+  +'<button id="vc-rota-fim-calculadora" type="button" style="display:block;width:100%;min-height:52px;border:2px solid #0b2343;border-radius:14px;background:#ffc400;color:#0b2343;font-weight:900;font-size:16px">🧮 Ir para a calculadora (grátis)</button>';
+ var bl=fim.querySelector('#vc-rota-fim-localizacao');
+ if(bl)bl.onclick=function(){try{vcMpPedeLocalizacao(el,true)}catch(e){vcPdStatus(el,'Não consegui ativar a localização agora — a rota continua pelo bairro.')}};
+ var bp=fim.querySelector('[data-vc-pagar-pix]');
+ if(bp)bp.onclick=function(){vcPagarPixVisitaMapa(el,f,el._catEscolha||f.categoria,el._cidadeEscolha||f.cidade||'Teresina',bairro||el._bairroEscolha||el._bairroClienteMapa||'')};
+ var bg=fim.querySelector('#vc-rota-fim-calculadora');
+ if(bg)bg.onclick=function(){vcIrCalculadoraSemPerderRota(el,f,bairro||el._bairroEscolha||el._bairroClienteMapa||'')};
+ var card=el.querySelector('#vc-mu-card');if(card){card.style.maxHeight='30dvh';card.style.overflowY='auto'}
+ vcRotaFixaAtualiza(el,f);
+}
 function vcRotaPainelHtml(){
  return '<div id="vc-mf-rota-visita" class="vc-rota-visita" aria-live="polite">'
   +'<b>🗺️ Gerando a rota até sua casa…</b>'
@@ -4225,7 +4267,7 @@ function vcRotaPainelLiga(el,f,bairro){
 }
 function vcRotaPainelMostra(el,f,bairro,html){
  var box=el?el.querySelector('#vc-mf-rota-visita'):null;if(!box)return;
- box.innerHTML=html;vcRotaPainelLiga(el,f,bairro);
+ box.innerHTML=html;vcRotaPainelLiga(el,f,bairro);try{vcRotaFixaGarante(el,f,bairro)}catch(e){}
 }
 function vcDesenhaRotaPrevia(el,f,casa,pts){
  if(!el||!f||!casa||!pts||pts.length<2)return;
@@ -4265,6 +4307,7 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
  vcDesenhaRotaPrevia(el,f,casa,[[f.lat,f.lng],[casa.lat,casa.lng]]);
  var _trIm=vcPodeEscolherTransporte()?vcTransporteAtual():vcTransporteDoProfissional(f);
  var _kmIm=(!casa.semGps&&typeof vcMpDistancia==='function'&&vcMpDistancia(f)!=null)?vcMpDistancia(f):(reta!=null?Math.round(reta*1.25*10)/10:0);
+ el._rotaEstimada={nome:f.nome||'',uid:f.uid||'',categoria:f.categoria||'',km:_kmIm,tempoMin:vcTransporteTempoMin(_kmIm,_trIm.id),valorVisita:vcValorVisitaUrgencia(_kmIm,vcUrgSel(el),_trIm.id),estimado:true,destinoAproximado:!!casa.aproximado,bairroDestino:casa.bairro||bairro||''};if(!el._rotaPrevia)el._rotaPrevia=el._rotaEstimada;
  vcRotaPainelMostra(el,f,bairro,
   '<b class="vc-rota-linha">🗺️ Rota até sua casa: '+vcRotaFmtKm(_kmIm)+' • '+vcTransporteTempoMin(_kmIm,_trIm.id)+' min de '+esc(_trIm.nome.toLowerCase())+' (estimado)</b>'
   +'<span class="vc-rota-visita-valor">Visita técnica: <b>'+vcMoedaUrg(vcValorVisitaUrgencia(_kmIm,vcUrgSel(el),_trIm.id))+'</b> — '+esc(vcContaVisitaTexto(_kmIm,vcUrgSel(el),_trIm.id))+'</span>'
@@ -4562,8 +4605,9 @@ function vcSelecionarProfissionalMapa(el,f,cat,cidade,bairro){
  }catch(e){
   try{vcMostraCartaoSimplesMapa(el,f,el._catEscolha,el._cidadeEscolha,bairro)}catch(e2){}
  }
+ try{vcRotaFixaGarante(el,f,bairro||el._bairroClienteMapa||'')}catch(e){}
  vcMapaAvisoAtualiza(el);
- if(el._fluxoRotaAgendamento&&me&&(isAdmin()||myPro)){
+ if(false&&el._fluxoRotaAgendamento&&me&&(isAdmin()||myPro)){
   var av=el.querySelector('#vc-mf-aviso');
   if(av){av.innerHTML='<div class="vc-pd-aviso"><b>Conferência:</b> você está logado como '+(isAdmin()?'Mestre de obras':'profissional')+'. A rota e a visita são do cliente; para testar como cliente, saia e entre com a conta de cliente — o profissional escolhido fica guardado.<br><button type="button" id="vc-mf-trocar-cliente-rota" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente</button></div>';
    var bt=av.querySelector('#vc-mf-trocar-cliente-rota');
@@ -6528,26 +6572,43 @@ function vcMpOrdena(lista){
  });
 }
 function vcMpPedeLocalizacao(el,centrar){
- if(clientPosExato&&clientPos){
-  if(centrar&&el&&el._map)el._map.setView(clientPos,14);
-  if(centrar)vcPdStatus(el,'Centralizado na sua localização (GPS, precisão ±'+(clientPosPrecisao||0)+' m)');
-  return;
- }
- if(!navigator.geolocation){vcPdStatus(el,'GPS não disponível neste aparelho — distância indisponível.');return}
- if(el&&el._gpsPedindo)return;
- if(el)el._gpsPedindo=true;
- vcPdStatus(el,'Ative sua localização para ver a distância dos profissionais…');
- navigator.geolocation.getCurrentPosition(function(p){
-  if(el)el._gpsPedindo=false;
-  clientPos=[p.coords.latitude,p.coords.longitude];clientPosExato=true;clientPosPrecisao=Math.round(p.coords.accuracy||0);
-  if(el&&el._map)el._map.setView(clientPos,14);
-  vcPdStatus(el,'Sua localização ativada (precisão ±'+clientPosPrecisao+' m) — distância pela última localização de cada profissional.');
-  if(el){vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();if(el._alvo)vcSelecionarProfissionalMapa(el,el._alvo,el._catEscolha||el._filtro||'Todas',el._cidadeEscolha||'Teresina',el._bairroEscolha||'')}
- },function(e){
-  if(el)el._gpsPedindo=false;
-  vcPdStatus(el,(e&&e.code===1)?'Localização não permitida — sem problema: a rota continua aproximada pelo seu bairro. Informe o bairro no cartão ou permita a localização para o valor certinho.':'Não consegui pegar sua localização agora — a rota continua aproximada pelo bairro. Tente de novo ou informe o bairro no cartão.');
-  if(el){vcMapaAvisoAtualiza(el);if(el._alvo)vcSelecionarProfissionalMapa(el,el._alvo,el._catEscolha||el._filtro||'Todas',el._cidadeEscolha||'Teresina',el._bairroEscolha||el._bairroClienteMapa||'')}
- },{enableHighAccuracy:true,maximumAge:60000,timeout:15000});
+ try{
+  if(clientPosExato&&clientPos){
+   if(centrar&&el&&el._map){try{el._map.panTo(clientPos)}catch(e){}}
+   vcPdStatus(el,'Sua localização já está ativada (precisão ±'+(clientPosPrecisao||0)+' m).');
+   if(el&&el._fluxoRotaAgendamento&&el._alvo)vcGerarRotaPrevia(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'',true);
+   return;
+  }
+  if(!navigator.geolocation){vcPdStatus(el,'GPS não disponível neste aparelho — a rota continua aproximada pelo bairro.');return}
+  if(el&&el._gpsPedindo)return;
+  if(el)el._gpsPedindo=true;
+  vcPdStatus(el,'Pedindo permissão de localização…');
+  var botoes=el?el.querySelectorAll('#vc-rota-fim-localizacao,#vc-mf-rota-localizacao'):[];
+  Array.prototype.forEach.call(botoes,function(b){b.disabled=true;b.textContent='📍 Ativando localização…'});
+  function libera(){if(el)el._gpsPedindo=false;Array.prototype.forEach.call(botoes,function(b){b.disabled=false;b.textContent='📍 Ativar minha localização'})}
+  navigator.geolocation.getCurrentPosition(function(p){
+   libera();
+   try{
+    var la=p&&p.coords&&Number(p.coords.latitude),lo=p&&p.coords&&Number(p.coords.longitude);
+    if(!isFinite(la)||!isFinite(lo))throw new Error('gps-invalido');
+    clientPos=[la,lo];clientPosExato=true;clientPosPrecisao=Math.round(p.coords.accuracy||0);
+    vcPdStatus(el,'Sua localização ativada (precisão ±'+clientPosPrecisao+' m). Endereço exato privado.');
+    if(el&&el._fluxoRotaAgendamento&&el._alvo){
+     vcRotaFixaGarante(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'');
+     vcGerarRotaPrevia(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'',true);
+     if(el._pintaPins)try{el._pintaPins()}catch(e){}
+    }else if(el){
+     if(centrar&&el._map)try{el._map.panTo(clientPos)}catch(e){}
+     vcMapaAvisoAtualiza(el);if(el._pintaPins)try{el._pintaPins()}catch(e){}
+     if(el._alvo)vcSelecionarProfissionalMapa(el,el._alvo,el._catEscolha||el._filtro||'Todas',el._cidadeEscolha||'Teresina',el._bairroEscolha||'');
+    }
+   }catch(e){vcPdStatus(el,'Não consegui usar a localização agora — a rota continua aproximada pelo bairro.')}
+  },function(e){
+   libera();
+   vcPdStatus(el,(e&&e.code===1)?'Localização não permitida — sem problema: a rota continua aproximada pelo seu bairro.':'Não consegui pegar sua localização agora — a rota continua aproximada pelo bairro. Tente de novo.');
+   try{if(el&&el._fluxoRotaAgendamento&&el._alvo){vcRotaFixaGarante(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'');vcGerarRotaPrevia(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'',true)}}catch(err){}
+  },{enableHighAccuracy:false,maximumAge:120000,timeout:8000});
+ }catch(e){if(el)el._gpsPedindo=false;vcPdStatus(el,'Não consegui ativar a localização agora — a rota continua aproximada pelo bairro.')}
 }
 function vcPdNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function vcMapaListaAtual(el){
@@ -6613,6 +6674,18 @@ function vcMpLigaLinhas(el,ordenada){
 function vcMapaAvisoAtualiza(el){
  if(!el)return;
  var box=el.querySelector('#vc-mf-aviso');if(!box)return;
+ if(el._fluxoRotaAgendamento&&el._alvo){
+  var _f=el._alvo;
+  if(me&&(isAdmin()||myPro)){
+   box.innerHTML='<div class="vc-pd-aviso"><b>Conferência:</b> logado como '+(isAdmin()?'Mestre de obras':'profissional')+'. Rota de <b>'+esc(vcNomePublicoPro(_f))+'</b> fixada no topo; Pix e calculadora grátis no fim da tela. Para testar como cliente, troque de conta — o profissional fica guardado.<br><button type="button" id="vc-mf-trocar-cliente-rota" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente</button></div>';
+   var _bt=box.querySelector('#vc-mf-trocar-cliente-rota');
+   if(_bt)_bt.onclick=async function(){if(await vcConfirm('Sair desta conta e entrar como cliente? O profissional e a rota ficam guardados.')){try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify(Object.assign({},_f,{categoria:el._catEscolha||_f.categoria,cidade:el._cidadeEscolha||_f.cidade||'Teresina',bairroCliente:el._bairroEscolha||el._bairroClienteMapa||'',rotaVisita:true,quando:Date.now()})))}catch(e){}el.style.display='none';sairLimpo()}};
+  }else if(!me){
+   box.innerHTML='<div class="vc-pd-info">Rota de <b>'+esc(vcNomePublicoPro(_f))+'</b> até você. Para conversar ou pagar a visita, entre ou crie sua conta de cliente — o profissional fica guardado.</div>';
+  }else box.innerHTML='';
+  try{vcRotaFixaGarante(el,_f,el._bairroEscolha||el._bairroClienteMapa||'')}catch(e){}
+  return;
+ }
  var lista=vcMapaListaAtual(el);
  var ordenada=vcMpOrdena(lista);
  var ativos=lista.filter(function(f){return statusOf(f)[0]==='online'}).length;
@@ -6937,6 +7010,13 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
    _fil.onchange=function(){el._filtro=_fil.value;el._alvo=null;vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();else if(el._desenha)el._desenha()}}
   _fil.value=el._filtro||'Todas'}
  el.style.display='flex';
+ if(el._fluxoRotaAgendamento&&alvoInfo){
+  el._filtro='Todas';el._busca='';el._soOnline=false;el._filtroTransporte='todos';
+  var _base=(FILIAIS||[]).concat(el._extras||[]).filter(function(x){return x&&((alvoInfo.uid&&x.uid===alvoInfo.uid)||x.nome===alvoInfo.nome)})[0];
+  alvoInfo=Object.assign({},_base||{},alvoInfo);
+  if(alvoInfo.lat==null&&BAIRROS[alvoInfo.bairro]){alvoInfo.lat=BAIRROS[alvoInfo.bairro][0];alvoInfo.lng=BAIRROS[alvoInfo.bairro][1];alvoInfo.aproximado=true}
+  el._alvo=Object.assign({},alvoInfo);
+ }
  if(alvoInfo&&alvoInfo.lat!=null){el._alvo=Object.assign({},alvoInfo);el._seguindo=true;var bc0=document.getElementById('vc-mf-centrar');if(bc0){bc0.classList.add('ativo');bc0.setAttribute('aria-pressed','true')}var st0=document.getElementById('vc-mf-status');if(st0)st0.textContent='Centralizado em '+alvoInfo.nome+' — '+(alvoInfo.aproximado?'localização aproximada do bairro':'base GPS consentida')}
  function desenha(){
   if(!window.L)return;
@@ -7017,6 +7097,7 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
  var _pintaPinsAntes=el._pintaPins;
  el._pintaPins=function(){if(el._map&&window.L&&_pintaPinsAntes)_pintaPinsAntes();else reservaAtual()};
  reservaAtual();
+ if(el._fluxoRotaAgendamento&&el._alvo){try{vcSelecionarProfissionalMapa(el,el._alvo,cat,cidade,bairro)}catch(e){}}
  vcMapaAvisoAtualiza(el);vcMapaCarregaExtras(el);
  if(!clientPosExato&&!el._semGpsAuto)setTimeout(function(){if(el.style.display!=='none')vcMpPedeLocalizacao(el,false)},450);
  if(el._alvo){vcMostraCartaoSimplesMapa(el,el._alvo,cat,cidade,bairro)}
@@ -8640,9 +8721,38 @@ function vcRenderCadastroProfissionaisSeNecessario(){
  if(vcCadastroProEnviando){body.innerHTML='<div class="vc-cp-simples"><h3>👷 Cadastro de profissional</h3><p style="font-size:20px">Enviando seu cadastro… aguarde, não feche esta tela.</p>';return true}
  if(me&&myPro){
   if(vcCpConcluido){renderPro();return true}
-  body.innerHTML='<div class="vc-cp-simples"><h3>👷 Cadastro de profissional</h3><p style="font-size:20px;line-height:1.45">Você já entrou com uma conta de <b>profissional</b> ('+esc(me.email||'')+')'+(myPro.aprovado?'. Seu cadastro já está aprovado.':'. Seu cadastro está <b>aguardando aprovação</b> da equipe.')+'</p><div class="vc-row"><button id="vc-cp-painel" type="button">Ir para meu painel de profissional</button></div><div class="vc-row"><button class="vc-sec" id="vc-cp-sair" type="button">Sair e cadastrar outro profissional</button><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button></div><p class="vc-err" id="vc-err"></p>';
+  var _email=String(me.email||''),_partes=_email.split('@'),_local=_partes[0]||'',_mascara=(_local.length>7?_local.slice(0,7):_local.slice(0,Math.min(2,_local.length)))+'****'+(_partes[1]?'@'+_partes.slice(1).join('@'):'');
+  var _svgCapacete='<svg width="26" height="22" viewBox="0 0 48 40" aria-hidden="true"><path d="M10 32v-6c0-9 5-16 12-18v24H10zM26 8c7 2 12 9 12 18v6H26V8zM6 32h36v5H6z" fill="#0b2343"/></svg>';
+  var _svgEscudo='<svg width="24" height="26" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1l9 3v8c0 7-4 12-9 15C7 24 3 19 3 12V4l9-3z" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M7.5 13l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  var _svgCarta='<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><rect x="1.5" y="2" width="21" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  var _svgOlho='<svg width="22" height="18" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 10s4-7 11-7 11 7 11 7-4 7-11 7S1 10 1 10z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3.2" fill="currentColor"/></svg>';
+  var _svgSair='<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M14 5H8a3 3 0 00-3 3v20a3 3 0 003 3h6M22 11l7 7-7 7M29 18H13" fill="none" stroke="#0b2343" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var _svgGlobo='<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="#0b2343" stroke-width="2.4"/><path d="M4 18h28M18 4c4 4 6 8.5 6 14s-2 10-6 14c-4-4-6-8.5-6-14s2-10 6-14z" fill="none" stroke="#0b2343" stroke-width="2.2"/></svg>';
+  body.innerHTML='<div class="vc-cpl-tela"><header class="vc-cpl-topo"><button class="vc-cpl-voltar" id="vc-cp-voltar-topo" type="button"><span aria-hidden="true">‹</span> Voltar</button>'
+   +'<div class="vc-cpl-logo"><b><i>V</i> VIANA</b><small>CONSTRUÇÃO</small><span>⌖ Teresina/PI</span></div></header>'
+   +'<main class="vc-cpl-corpo"><section class="vc-cpl-card"><div class="vc-cpl-check"><svg width="54" height="42" viewBox="0 0 54 42" aria-hidden="true"><path d="M6 22l14 14L48 6" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+   +'<span class="vc-cpl-pill">'+_svgCapacete+'Cadastro de profissional</span>'
+   +'<h3>Você já está logado<br>como profissional</h3>'
+   +'<span class="vc-cpl-selo'+(myPro.aprovado?'':' aguardando')+'">'+_svgEscudo+(myPro.aprovado?'Cadastro aprovado':'Aguardando aprovação')+'</span>'
+   +'<div class="vc-cpl-email"><span class="vc-cpl-email-ico">'+_svgCarta+'</span><span class="vc-cpl-email-txt" id="vc-cp-email-txt">'+esc(_mascara)+'</span><button class="vc-cpl-ver" id="vc-cp-email-ver" type="button" aria-pressed="false">'+_svgOlho+'Ver</button></div>'
+   +'<p class="vc-cpl-ok"><b>✓</b> '+(myPro.aprovado?'Seu cadastro já está aprovado - você pode receber pedidos.':'Seu cadastro está aguardando aprovação da equipe.')+'</p></section>'
+   +'<button class="vc-cpl-principal" id="vc-cp-painel" type="button"><span>Ir para meu painel de profissional</span><i aria-hidden="true">→</i></button>'
+   +'<div class="vc-cpl-dupla"><button class="vc-cpl-sec" id="vc-cp-sair" type="button">'+_svgSair+'<span>Sair e cadastrar<br>outro profissional</span></button>'
+   +'<button class="vc-cpl-sec" id="vc-cp-voltar" type="button">'+_svgGlobo+'<span>Voltar<br>ao site</span></button></div>'
+   +'<p class="vc-cpl-rodape"><i aria-hidden="true">i</i><span>Para trocar de conta, saia primeiro.<br>Seus dados ficam salvos.</span></p><p class="vc-err" id="vc-err"></p></main></div>';
   $('vc-cp-painel').onclick=function(){vcCpConcluido=true;renderPro()};
-  $('vc-cp-sair').onclick=confirmarSair;$('vc-cp-voltar').onclick=function(){location.href='/'};
+  var _ver=$('vc-cp-email-ver'),_mostrando=false;
+  if(_ver)_ver.onclick=function(){_mostrando=!_mostrando;var t=$('vc-cp-email-txt');if(t)t.textContent=_mostrando?_email:_mascara;_ver.setAttribute('aria-pressed',String(_mostrando));_ver.innerHTML=_svgOlho+(_mostrando?'Ocultar':'Ver')};
+  $('vc-cp-sair').onclick=function(){
+   var fundo=document.createElement('div');fundo.id='vc-cp-confirmar-sair';
+   fundo.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(7,26,51,.68);display:flex;align-items:center;justify-content:center;padding:18px';
+   fundo.innerHTML='<div role="dialog" aria-modal="true" aria-label="Confirmar sair da conta" style="background:#fff;border-radius:24px;padding:24px;max-width:420px;width:100%;color:#0b2343;text-align:center;box-shadow:0 24px 60px rgba(3,17,36,.45)"><h3 style="margin:0 0 10px;font-size:24px">Sair desta conta?</h3><p style="font-size:16.5px;line-height:1.45;margin:0">Você volta para a tela de entrar e pode cadastrar outro profissional. Seus dados ficam salvos.</p><div style="display:flex;gap:12px;margin-top:22px"><button id="vc-cp-sair-nao" type="button" style="flex:1;min-height:56px;border-radius:14px;border:2px solid #0b2343;background:#fff;color:#0b2343;font-weight:900;font-size:17px">Não</button><button id="vc-cp-sair-sim" type="button" style="flex:1;min-height:56px;border-radius:14px;border:0;background:#ffc400;color:#0b2343;font-weight:900;font-size:17px">Sim</button></div></div>';
+   document.body.appendChild(fundo);
+   var nao=fundo.querySelector('#vc-cp-sair-nao'),sim=fundo.querySelector('#vc-cp-sair-sim');
+   nao.onclick=function(){fundo.remove()};sim.onclick=function(){fundo.remove();sairLimpo()};nao.focus();
+  };
+  $('vc-cp-voltar').onclick=function(){location.href='/'};
+  var _vt=$('vc-cp-voltar-topo');if(_vt)_vt.onclick=function(){location.href='/'};
   return true}
  if(me&&myProfile&&myProfile.tipo==='cliente'&&!isAdmin()){
   body.innerHTML='<div class="vc-cp-simples"><h3>👷 Cadastro de profissional</h3><p style="font-size:20px">Você já entrou com uma conta de <b>cliente</b> ('+esc(me.email||'')+'). Para se cadastrar como profissional, saia desta conta e faça o cadastro com seu e-mail e senha de profissional.</p><div class="vc-row"><button id="vc-cp-sair" type="button">Sair e cadastrar como profissional</button></div><div class="vc-row"><button class="vc-sec" id="vc-cp-voltar" type="button">Voltar ao site</button></div><p class="vc-err" id="vc-err"></p>';
@@ -10183,7 +10293,7 @@ function restaurar(){
   if(d.filtro&&d.filtro!=='Todas'){
    var chip=document.querySelector('.calc-chip[data-filter="'+d.filtro.replace(/"/g,'')+'"]');
    if(chip&&!chip.classList.contains('active'))chip.click();
-   aplicarCampos(d,false); /* busca/quantidades depois do filtro */
+   aplicarCampos(d,false); 
   }
   if(!explicito&&d.tela&&d.tela!=='inicio'&&window.__vianaShow){
    window.__vianaShow(d.tela);
@@ -10195,7 +10305,7 @@ function restaurar(){
   var y=d.scroll||0;
   if(!explicito&&y>0)[100,500,1200].forEach(function(t){
    setTimeout(function(){if(!d.chatAberto)window.scrollTo(0,y);},t);});
-  /* Campos do chat/formulario que nascem depois: so preencher vazios. */
+  
   [800,2000,4000].forEach(function(t){
    setTimeout(function(){restaurando=true;aplicarCampos(d,true);restaurando=false;},t);});
   if(!explicito&&(d.tela!=='inicio'||d.chatAberto||Object.keys(d.campos||{}).length))aviso(d);
@@ -10269,7 +10379,7 @@ window.vcSalvarEstadoCliente=salvar;
 @media(max-width:400px){.vc-ped-hero h3{font-size:30px}.vc-ped-pro h4{font-size:20px}.vc-ped-ava{width:66px;height:66px}.vc-ped-para{font-size:15.5px}#vc-ped-tela .vc-ped-rota{padding-right:16px}.vc-ped-rota-mapa{display:none!important}#vc-ped-tela .vc-ped-rota>span:nth-of-type(3){margin-right:0}#vc-chat .vc-ped-urg-btn{font-size:14.5px}#vc-chat #vc-ped-enviar{font-size:15.5px}}
 </style>
 <style id="vc-sugestoes-servico-pedido-css">
-/* Sugestões da calculadora na primeira pergunta do pedido (gerente, 19/12/2026) */
+
 #vc-chat .vc-ped-sugestoes{margin:8px 0 4px;border:1.5px solid #d7e3f2;border-radius:16px;background:#fff;box-shadow:0 12px 28px rgba(10,34,66,.12);overflow:hidden}
 #vc-chat .vc-ped-sugestoes[hidden],#vc-chat .vc-ped-servico-escolhido[hidden]{display:none!important}
 #vc-chat .vc-ped-sug-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:#0a2242;color:#fff;font-size:14px;font-weight:900;line-height:1.3}
@@ -11391,10 +11501,7 @@ window.vcSalvarEstadoCliente=salvar;
 #vc-chat .vc-urg-valor-linha small{display:block;margin-top:3px;color:#dbe7f5;font-size:13.5px;font-weight:700}
 </style>
 <script id="vc-urgencia-valor-visivel-20261219">
-/* Urgencia com valor visivel (gerente 19/12/2026 21:01): Normal outro dia
-   sem acrescimo; Urgente hoje (mesmo dia) +30%; Emergencia agora (na hora)
-   +50% sobre a taxa da rota. O valor aparece logo abaixo dos botoes e muda
-   no toque, usando sempre o km mais novo da rota (endereco corrigido). */
+
 (function(){
  'use strict';
  function moeda(v){return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -11749,10 +11856,10 @@ window.vcSalvarEstadoCliente=salvar;
 })();
 </script>
 <style id="vc-calculadora-imagem-20261219">
-/* Calculadora no desenho da imagem de referencia do gerente (19/12/2026) */
+
 #calculadora{background:#f7f9fc;border-radius:22px;padding:14px 12px 18px}
 #calculadora .vc-calc-aviso,#calculadora .calc-count{display:none!important}
-/* Banner Casa Modelo amarelo */
+
 #vc-calc-pacote-casa70{border:0!important;border-radius:20px!important;padding:16px!important;margin:4px 0 14px!important;background:linear-gradient(120deg,#ffe066 0%,#ffc107 55%,#ffb300 100%)!important;color:#0a2540!important;box-shadow:0 12px 30px rgba(255,170,0,.30)!important;position:relative;overflow:hidden}
 #vc-calc-pacote-casa70:before{content:'🏠';position:absolute;right:8px;top:34px;font-size:104px;opacity:.13;line-height:1;pointer-events:none}
 .vc-casa70-destaque{display:inline-flex;align-items:center;gap:7px;background:#0a2540;color:#fff;font-weight:900;letter-spacing:.09em;font-size:12px;border-radius:9px;padding:6px 11px}
@@ -11775,7 +11882,7 @@ window.vcSalvarEstadoCliente=salvar;
 #vc-calc-pacote-casa70 .vc-row button[data-screen]{background:#fff!important;color:#0a2540!important;border:2px solid #0a2540!important}
 @media(max-width:430px){.vc-casa70-corpo{grid-template-columns:minmax(96px,36%) minmax(0,1fr);gap:10px}.vc-casa70-foto img{height:88px}#vc-calc-pacote-casa70 .vc-row{grid-template-columns:1fr 1fr}}
 @media(max-width:350px){#vc-calc-pacote-casa70 .vc-row{grid-template-columns:1fr}.vc-casa70-corpo{grid-template-columns:1fr}.vc-casa70-foto img{height:120px}}
-/* Audio azul */
+
 #calculadora .calc-audio{margin:0 0 14px}
 #calculadora .calc-audio-btn{background:linear-gradient(100deg,#0b5ed7,#0a84ff)!important;border-radius:16px!important;padding:16px 18px!important;box-shadow:0 10px 24px rgba(10,110,220,.28)}
 #calculadora .calc-audio-icon{background:#fff!important;color:#0b5ed7!important;width:54px;height:54px;font-size:22px}
@@ -11784,18 +11891,18 @@ window.vcSalvarEstadoCliente=salvar;
 #calculadora .calc-audio-bars{margin-left:auto;height:34px;gap:3px}
 #calculadora .calc-audio-bars i{background:rgba(255,255,255,.75)!important;width:3.5px}
 #calculadora .calc-audio-bars i:nth-child(1){height:10px}#calculadora .calc-audio-bars i:nth-child(2){height:22px}#calculadora .calc-audio-bars i:nth-child(3){height:32px}#calculadora .calc-audio-bars i:nth-child(4){height:18px}#calculadora .calc-audio-bars i:nth-child(5){height:26px}
-/* Busca com botao de filtro */
+
 #calculadora .calc-toolbar{margin:0}
 #calculadora .calc-search{position:relative}
 #calculadora .calc-search input{min-height:58px!important;border-radius:14px!important;border:1.5px solid #d5dee9!important;background-color:#fff!important;font-size:16px;padding-right:74px!important}
 .vc-calc-filtro-btn{position:absolute;right:5px;top:5px;bottom:5px;width:58px;border:0;border-radius:11px;background:#0a2540;color:#fff;font-size:21px;cursor:pointer}
-/* Chips de categoria */
+
 #calcChips{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:9px;padding:12px 1px 4px;scrollbar-width:none}
 #calcChips::-webkit-scrollbar{display:none}
 #calcChips .calc-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #d5dee9;color:#0a2540;border-radius:13px;padding:12px 16px;font-size:15px;font-weight:800;cursor:pointer;min-height:50px}
 #calcChips .calc-chip.active{background:#0a2540;border-color:#0a2540;color:#fff}
 #calcChips .vc-chip-ico{font-size:17px;line-height:1}
-/* Cartoes de servico */
+
 #calcCards{display:grid;gap:14px;margin-top:12px}
 #calcCards .calc-sec-head{margin:8px 2px 0}
 #calcCards .svc{display:grid!important;grid-template-columns:104px minmax(0,1fr);grid-template-areas:'media meta' 'media top' 'media controls' 'resumo resumo' 'foot foot';column-gap:14px;row-gap:7px;background:#fff;border:1px solid #e1e9f2!important;border-radius:20px!important;padding:16px!important;box-shadow:0 8px 24px rgba(11,35,67,.07);overflow:hidden}
@@ -11827,7 +11934,7 @@ window.vcSalvarEstadoCliente=salvar;
 #calcCards .svc-detail-btn{width:100%;min-height:48px;border-radius:13px;background:#fff;border:1.5px solid #cbd9ea;color:#0a2540;font-weight:850;font-size:15px;cursor:pointer}
 #calcCards .svc-share-actions{display:flex;gap:8px;flex-wrap:wrap}
 #calcCards .svc-share-actions>*{flex:1 1 150px;text-align:center}
-/* Cartao da visita tecnica */
+
 #calcCards .svc.vc-svc-visita{background:linear-gradient(100deg,#eef5fd 0%,#fff 46%)!important}
 #calcCards .svc.vc-svc-visita .vc-svc-media{background:#dcebfb;font-size:54px}
 #calcCards .svc.vc-svc-visita .svc-price strong{background:transparent;padding:0;font-size:clamp(22px,6.4vw,30px)!important}
@@ -11871,8 +11978,7 @@ window.vcSalvarEstadoCliente=salvar;
   var visita=!!card.querySelector('[data-visita-chat]')&&/visita/i.test(nome);
   if(visita){
    card.classList.add('vc-svc-visita');
-   /* Engenheiro 20/12 20:46: sem badges Normal/Urgente/Emergencia no cartao
-      da visita; o texto curto da faixa aparece uma vez so. */
+   
   }
   card.querySelectorAll('.stepper').forEach(function(st){
    var campo=st.closest('.field');var rotulo=campo?campo.querySelector('label'):null;
@@ -11916,7 +12022,7 @@ window.vcSalvarEstadoCliente=salvar;
 })();
 </script>
 <style id="vc-conferencia-imagem-css-20261219">
-/* Conferência final e entrega (imagem do gerente, 19/12/2026): cena final dos Detalhes */
+
 .vc-video-only-body .vc-video.vc-conf{overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f4f7fb;color:#10233d}
 .vc-conf-topo{position:relative;z-index:2;display:flex;align-items:center;gap:12px;background:#0a2540;color:#fff;padding:14px 76px 12px 16px;border-bottom:3px solid #ffc107}
 .vc-conf-logo{display:flex;align-items:center;gap:10px;min-width:0}
@@ -11995,7 +12101,7 @@ window.vcSalvarEstadoCliente=salvar;
  if(typeof htmlOriginal!=='function')return;
  window.vcVideoHtml=function(d,id){
   var base=htmlOriginal(d,id);
-  /* Mantém cenas/áudio originais; só troca a moldura pela da imagem. */
+  
   var logo=window.VC_FLUXO_LOGO?'<img alt="Viana Construção" src="'+window.VC_FLUXO_LOGO+'">':'<span class="vc-conf-logo-v">V</span>';
   var casa=window.VC_FLUXO_CASA_OBRA?'<img class="vc-conf-casa" alt="" src="'+window.VC_FLUXO_CASA_OBRA+'">':'';
   var first=(window.vcVideo&&vcVideo.scenes&&vcVideo.scenes[0])||{icon:'👷',title:d.name,sub:'',caption:''};
@@ -12065,11 +12171,10 @@ window.vcSalvarEstadoCliente=salvar;
 })();
 </script>
 <style id="vc-mapa-capacetes-casa-20261219">
-/* Titulo da imagem: "Profissionais" branco + "no mapa" amarelo */
+
 #vc-mapa-filiais-tela.design-mapa .vc-mp-titulo .vc-mp-titulo-amarelo{color:#ffc400}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-sub{color:#d7e5f5}
-/* Pino do profissional: gota azul-marinho/cor da especialidade, capacete branco
-   dentro, etiqueta branca ao lado com categoria, nome e distancia/bairro. */
+
 .vc-mp2-pin{display:flex;align-items:flex-start;gap:5px;width:132px;pointer-events:auto;filter:drop-shadow(0 5px 7px rgba(11,35,67,.45))}
 .vc-mp2-pino{position:relative;flex:0 0 auto;margin-left:43px;width:46px;height:46px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);border:3px solid #fff;display:grid;place-items:center}
 .vc-mp2-pino svg{width:30px;height:22px;transform:rotate(45deg)}
@@ -12083,22 +12188,22 @@ window.vcSalvarEstadoCliente=salvar;
 .vc-mp2-label i{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#33475e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vc-mapa-filiais-tela.design-mapa.sem-nomes .vc-mp2-label{display:none}
 #vc-mapa-filiais-tela.design-mapa.sem-nomes .vc-mp2-pin{width:132px}
-/* Agrupamento (zoom longe): mesma gota com capacete */
+
 #vc-mapa-filiais-tela.design-mapa .vc-mp-pin-cap{width:46px;height:46px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:#0b2343;border:3px solid #fff;display:grid;place-items:center}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-pin-cap svg{width:30px;height:22px;transform:rotate(45deg)}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-pin-cap svg path,#vc-mapa-filiais-tela.design-mapa .vc-mp-pin-cap svg rect{fill:#fff!important;stroke:#0b2343!important}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-pin-ponto{transform:rotate(45deg)}
-/* Cliente no mapa principal: casinha amarela com rotulo, anel azul em volta */
+
 #vc-mapa-filiais-tela.design-mapa .vc-mp-cliente{width:150px;height:auto;border-radius:0;background:none;border:0;box-shadow:none;display:flex;align-items:flex-start;gap:5px;margin-left:-24px;margin-top:-24px;filter:drop-shadow(0 5px 7px rgba(11,35,67,.45))}
 .vc-mp2-casa{position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:#ffc400;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(21,101,192,.28)}
 .vc-mp2-casa svg{width:28px;height:28px;transform:rotate(45deg)}
 .vc-mp2-casa-label{background:#fff;border-radius:999px;box-shadow:0 3px 10px rgba(11,35,67,.32);padding:6px 11px;font-size:12.5px;font-weight:900;color:#0b2343;white-space:nowrap}
 .vc-mp2-casa-label:before{content:'● ';color:#1565c0}
 #vc-mapa-filiais-tela.design-mapa.sem-nomes .vc-mp2-casa-label{display:none}
-/* Faixa amarela abaixo do mapa, como na imagem */
+
 .vc-mp2-faixa{display:flex;align-items:center;gap:8px;background:#ffc400;color:#0b2343;border-radius:14px;padding:12px 14px;margin:2px 0 12px;font-size:15px;line-height:1.3;box-shadow:0 4px 14px rgba(11,35,67,.25)}
 .vc-mp2-faixa b{font-weight:900}
-/* Cartoes da lista no desenho da imagem */
+
 #vc-mapa-filiais-tela.design-mapa .vc-mp-chips{display:flex;flex-direction:column;gap:10px;overflow:visible}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-chip.vc-mp2-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid #dbe7f3;border-radius:18px;padding:12px 14px;box-shadow:0 3px 12px rgba(11,35,67,.14);cursor:pointer}
 #vc-mapa-filiais-tela.design-mapa .vc-mp-chip.vc-mp2-card.ativo{border-color:#ffc400;box-shadow:0 0 0 2px #ffc400}
@@ -12116,7 +12221,7 @@ window.vcSalvarEstadoCliente=salvar;
 .vc-mp2-status.offline{color:#64748b}
 .vc-mp2-ver{flex:0 0 auto;border:2px solid #0b2343;color:#0b2343;border-radius:12px;padding:10px 14px;font-weight:900;font-size:14.5px;background:#fff;white-space:nowrap}
 @media (max-width:420px){.vc-mp2-ver{padding:9px 10px;font-size:13px}.vc-mp2-ava{width:50px;height:50px}.vc-mp2-ava img{width:50px;height:50px}}
-/* Pinos dos mapas de rota/conversa: capacete e casa grandes */
+
 .vc-mp2-rota-pin{position:relative;width:58px;height:74px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 5px 7px rgba(11,35,67,.45))}
 .vc-mp2-rota-gota{width:50px;height:50px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);border:3px solid #fff;display:grid;place-items:center}
 .vc-mp2-rota-gota svg{transform:rotate(45deg)}
@@ -12138,7 +12243,7 @@ function rotuloCasa(titulo){
  if(/bairro aproximado/i.test(t))return 'Sua casa (aprox.)';
  return 'Sua casa';
 }
-/* Pino principal: gota com capacete + etiqueta */
+
 if(typeof window.vcPdPinHtml==='function'){
  window.vcPdPinHtml=function(f){
   var st=statusOf(f),cap=vcCapaceteDe(f),d=vcMpDistancia(f);
@@ -12150,7 +12255,7 @@ if(typeof window.vcPdPinHtml==='function'){
    +'<b>'+esc(vcPdNomeCurto(vcNomePublicoPro(f)))+'</b><i>'+esc(sub)+'</i></span></div>';
  };
 }
-/* Mapas de rota/conversa/admin: mesmo capacete e mesma casa */
+
 if(typeof window.vcPinHtmlPro==='function'){
  window.vcPinHtmlPro=function(nome,foto,info){
   if(info&&(vcEhAdministracao(info)||/^mestre de obras$/i.test(String(info.categoria||'').trim())))nome='Mestre de obras';
@@ -12202,9 +12307,7 @@ function cartoes(el){
    +'<span class="vc-mp2-ver">Ver perfil →</span>';
  });
 }
-/* Cliente no mapa principal: troca o pontinho pela casinha com rotulo.
-   O pino e criado dentro do desenho do mapa; observa e melhora sem
-   mexer na posicao nem no popup. */
+
 function melhoraCasa(el){
  if(!el)return;
  Array.prototype.forEach.call(el.querySelectorAll('.vc-mp-cliente'),function(m){
@@ -12326,12 +12429,12 @@ if(head){head.classList.add('vc-pj-head');
  var k=head.querySelector('.sec-kicker');if(k)k.textContent='› PROJETO DA OBRA';
  var hp=head.querySelector('p:not(.sec-kicker)');if(hp)hp.textContent='Projeto arquitetônico, estrutural, planta e reforma com o engenheiro da Viana. Envie sua planta ou peça o modelo da casa.';}
 sec.classList.add('vc-pj-sec');
-/* intro antiga sai da frente: o titulo da imagem ja apresenta a tela */
+
 ['.sec-kicker','h2'].forEach(function(sel){var e=sec.querySelector(':scope > '+sel);if(e)e.style.display='none';});
 var introP=sec.querySelector(':scope > p');if(introP)introP.style.display='none';
 var abrir=$('vcproj-abrir-planta');
 if(abrir&&abrir.nextElementSibling&&abrir.nextElementSibling.tagName==='P')abrir.nextElementSibling.style.display='none';
-/* ----- Casa Modelo 70 no desenho da imagem ----- */
+
 var casa=$('vc-casa-modelo-70');
 var foto='';var fimg=$('vc-casa70-foto');if(fimg)foto=fimg.getAttribute('src')||'';
 var plantaSvg='<svg viewBox="0 0 200 140" role="img" aria-label="Planta baixa esquemática 10 por 7 metros">'
@@ -12385,7 +12488,7 @@ if(casa){
   +'<a class="vc-pj-wa" target="_blank" rel="noopener" href="'+waHref+'"><i>💬</i> Pedir pelo WhatsApp</a>'
   +'</div><p id="vc-casa-modelo-msg" role="status"></p>';
 }
-/* ----- Formulario Envie sua planta ----- */
+
 var grid=sec.querySelector('.vc-proj-grid');
 if(grid){
  var form=document.createElement('div');form.className='vc-pj-form';
@@ -12417,7 +12520,7 @@ if(grid){
  if(enviar){form.appendChild(enviar);enviar.textContent='ENVIAR MINHA PLANTA ➤';}
  var ouvir=$('vcproj-ouvir');if(ouvir)form.appendChild(ouvir);
 }
-/* ----- Andamento ----- */
+
 var h3s=sec.querySelectorAll(':scope > h3');
 var andH=null;
 Array.prototype.forEach.call(h3s,function(h){if(/Andamento/.test(h.textContent))andH=h;});
@@ -12434,7 +12537,7 @@ if(andH){
  andH.style.display='none';
  if(andP&&andP.tagName==='P')andP.style.display='none';
 }
-/* ----- Aviso e rodape ----- */
+
 var info=document.createElement('div');info.className='vc-pj-info';
 info.innerHTML='ⓘ <b>Preço e prazo</b> valem depois da análise e aprovação do gerente.';
 sec.appendChild(info);
@@ -12446,9 +12549,7 @@ sec.appendChild(rodape);
 })();
 </script>
 <style>
-/* Calculadora compacta (gerente, 20/12/2026): 10 servicos por pagina sem
-   repetir fase, preco editavel, subtotal e links em todo cartao. Um aberto
-   por vez; quantidade, Detalhes e Adicionar ficam visiveis no compacto. */
+
 .vc-fase-titulo{font-weight:900;color:#0a2540;background:#eef3fa;border:1px solid #dbe5f0;border-radius:12px;padding:10px 14px;margin:4px 0 0}
 #calcCards .svc.vc-compact{padding:12px 14px;gap:7px}
 #calcCards .svc.vc-compact .svc-card-meta,#calcCards .svc.vc-compact .svc-share-actions,#calcCards .svc.vc-compact #calcCards .svc.vc-compact .area-calc,#calcCards .svc.vc-compact .faixa{display:none!important}
@@ -12466,39 +12567,36 @@ sec.appendChild(rodape);
 #calcCards .svc.vc-direto .svc-card-meta,#calcCards .svc.vc-direto .vc-expand-btn,#calcCards .svc.vc-direto .svc-share-actions{display:none!important}
 </style>
 <style id="vc-engenheiro-20261220-1938">
-/* Engenheiro 20/12/2026 19:38 — itens 1,2,3,6 (sem publicar) */
-/* 1) caixa do link direto em largura total do cartao: texto nao espreme,
-      player dentro do card (estatico, nunca fixo por cima) */
+
+
 #calcCards .svc .svc-direct-desc{grid-column:1/-1;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:break-word}
 #calcCards .svc .svc-direct-desc p{max-width:100%;line-height:1.55}
 #calcCards .svc .svc-direct-audio{position:static;width:100%;max-width:100%;box-sizing:border-box}
 #calcCards .svc .vc-expand-btn{grid-column:1/-1;min-width:0}
-/* 2) no link direto so 1 botao de audio: o do servico (geral da calculadora some) */
+
 #calculadora:has(.svc.vc-direto)>.calc-audio{display:none!important}
-/* 3) preco so leitura, campo separado da quantidade (sem ler 0+55 junto) */
+
 #calcCards .svc-controls .field{min-width:0}
 #calcCards .svc-controls .field input{width:100%;max-width:100%;box-sizing:border-box}
 #calcCards .vc-preco-leitura{background:#eef3fa!important;color:#0a2540;cursor:default}
 #calcCards .stepper input{min-width:0}
-/* 6) quantidade 0: botao apagado/desabilitado */
+
 #calcCards .add-btn:disabled{background:#93a3b5!important;color:#fff!important;opacity:.55;cursor:not-allowed;box-shadow:none!important;transform:none!important}
 </style>
 <style id="vc-engenheiro-20261220-2046">
-/* Engenheiro 20/12/2026 20:46 — 3 ajeitadas finais (sem publicar) */
-/* 1) Player "Como usar a calculadora?" preso no card dele no topo:
-      estatico, rola junto com a pagina e some ao rolar; nunca fixo,
-      nunca flutuando por cima dos servicos. */
+
+
 #calculadora>.calc-audio{position:static!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;z-index:auto!important;transform:none!important;float:none!important}
 #calculadora>.calc-audio .calc-audio-btn{position:static!important;transform:none!important}
-/* 2) Paginacao uma vez so, com Limpar quantidades dentro dela */
+
 #calculadora .calc-pagination .vc-limpar-quantidades{flex-basis:100%;width:100%;margin-top:6px}
 #calculadora .calc-foot-actions:empty{display:none!important}
-/* 3) Visita: texto curto uma vez so no cartao (sem badge/etiqueta/resumo repetindo) */
+
 #calcCards #svc-visita-tecnica .vc-visita-badges,#calcCards #svc-visita-tecnica .svc-source-tag,#calcCards #resumo-visita-tecnica{display:none!important}
 #calcCards #svc-visita-tecnica .faixa{display:block!important}
 </style>
 <style id="vc-detalhes-texto-20261220">
-/* Detalhes legiveis (gerente 20/12 21:02): descricao + passo a passo + audio */
+
 .vc-desc-completa{background:#f7fafc;border:1px solid #dbe5f0;border-radius:14px;padding:14px;margin:8px 0;text-align:left}
 .vc-desc-texto{font-size:16px;line-height:1.55;color:#10233d;margin:0 0 8px}
 .vc-desc-equipe{font-size:15px;color:#10233d;margin:0 0 10px}
@@ -12526,9 +12624,7 @@ sec.appendChild(rodape);
 #calcCards .vc-resumo-piso,#calcCards [id^="resumo-"]{font-size:13px;line-height:1.5;color:#33475e}
 </style>
 <style id="vc-engenheiro-20261220-2139">
-/* Engenheiro 20/12/2026 21:39 — Detalhes/descricao/passo a passo em
-   largura total (nunca coluna fina), 1 botao de audio preso no card,
-   opcoes embaixo sem tapar preco/quantidade, preco so leitura. */
+
 #calcCards .svc.vc-expandido,#calcCards .svc.vc-direto{display:flex!important;flex-direction:column!important;gap:10px}
 #calcCards .svc.vc-expandido .vc-svc-media,#calcCards .svc.vc-direto .vc-svc-media{width:100%;height:76px;font-size:40px}
 #calcCards .svc>.vc-desc-completa,#calcCards .svc>.svc-direct-desc,#calcCards .svc>.vc-expand-btn,#calcCards .svc>.area-calc,#calcCards .svc>.svc-controls,#calcCards .svc>.svc-foot,#calcCards .svc>[id^="resumo-"]{grid-column:1/-1!important;width:100%;max-width:100%;min-width:0;box-sizing:border-box;position:static!important}
@@ -12549,9 +12645,7 @@ sec.appendChild(rodape);
 #calcCards .stepper input{-webkit-user-select:text;user-select:text}
 </style>
 <style id="vc-detalhes-design-imagem-20261220">
-/* Design da imagem (gerente 20/12 22:56): cabecalho marinho, folha branca,
-   preco grande + selo amarelo, secoes com icone, audio amarelo, passo a
-   passo numerado, combinam em 2 colunas com preco real do catalogo. */
+
 .vc-detail-texto-dialog .vc-detail-body{padding:0 0 28px!important;background:#eef3fa!important}
 .vc-detail-head{background:#0a2540;color:#fff;display:flex;gap:12px;align-items:flex-start;padding:20px 58px 26px 18px}
 .vc-detail-head-icone{font-size:30px;line-height:1.15;flex:none}
@@ -12646,47 +12740,20 @@ sec.appendChild(rodape);
 })();
 </script>
 <script id="vc-audio-mapa-pro-20261221">
-/* ===== Audio automatico do profissional no mapa (gerente 2026-12-21) =====
-   Tocar no profissional (pino, nome, cartao ou lista) ja comeca a falar,
-   sem segundo toque: o proprio toque libera o audio no celular. Fala so
-   dado publico que existir no cadastro (nome, profissao, servicos,
-   bairro/cidade, presenca, disponibilidade, avaliacao, especialidade,
-   qualificacoes, area de atendimento) e, quando a rota fica pronta,
-   distancia, tempo e valor da visita na urgencia selecionada.
-   Nunca fala documento, registro, endereco completo, GPS, telefone ou
-   dado interno. Trocar de profissional para o audio anterior e comeca o
-   novo; tocar de novo no mesmo, fechar o cartao/mapa ou sair da tela
-   para o audio. Botao no cartao mostra o estado do audio em portugues.
-   Voz: o dado e dinamico (cada profissional, cada rota), entao nao ha
-   audio gravado da Raquel para isso; usa a voz do aparelho em pt-BR,
-   lenta e natural, preferindo voz feminina quando houver.
-   Correcao 2026-12-21 (gerente provou: rota gerou, audio nao saiu):
-   a versao anterior chamava speechSynthesis.cancel() duas vezes e
-   speak() no mesmo instante, com uma frase unica longa e sem guardar
-   referencia da frase. No Chrome Android isso derruba a fala nova em
-   silencio (cancel+speak no mesmo tick, frase coletada antes de falar,
-   texto longo demais para o TTS) e o botao sumia sem explicacao.
-   Agora: fala comeca ANTES da selecao/rota, ainda dentro do toque;
-   sem nada falando, nao ha cancel nenhum; se havia fala anterior, o
-   cancel vem antes e a fala nova entra logo depois (dentro do mesmo
-   toque); texto vai em frases curtas enfileiradas, todas com
-   referencia guardada ate terminarem; se a voz nao comecar, tenta de
-   novo sem voz escolhida (voz padrao do aparelho) e, se mesmo assim
-   nao sair, o cartao mostra o motivo e um toque para ouvir — nunca
-   silencio sem explicacao. */
+
 (function(){
  'use strict';
  if(window.__vcAudioMapaPro)return;window.__vcAudioMapaPro=true;
- var atual=null; /* {chave,token,el,f,rotaFalada,parado,estado,textos,textoRota,tentouSemVoz,comecou,restam} */
+ var atual=null; 
  var seq=0;
- var frasesVivas=[]; /* referencia guardada: frase sem referencia pode ser coletada pelo Chrome antes de falar */
+ var frasesVivas=[]; 
  var vozCache=null,vozBuscada=false;
  function limpo(v,max){
   var t=String(v==null?'':v).replace(/\s+/g,' ').trim();
   t=t.replace(/https?:\/\/\S+/gi,'').replace(/\S+@\S+\.\S+/g,'');
-  t=t.replace(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/g,''); /* telefone */
-  t=t.replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g,''); /* CPF */
-  t=t.replace(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g,''); /* CNPJ */
+  t=t.replace(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/g,''); 
+  t=t.replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g,''); 
+  t=t.replace(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g,''); 
   t=t.replace(/\s+/g,' ').trim();
   if(max&&t.length>max)t=t.slice(0,max).replace(/\s+\S*$/,'');
   return t;
@@ -12709,15 +12776,14 @@ sec.appendChild(rodape);
    buscaVoz();
    speechSynthesis.onvoiceschanged=function(){buscaVoz()};
   }catch(e){}
-  /* Primeiro toque em qualquer lugar da pagina ja carrega as vozes do
-     aparelho, para a voz pt-BR existir na hora de tocar no profissional. */
+  
   document.addEventListener('pointerdown',function(){if(!vozCache)buscaVoz()},true);
  }
  function sinteseOk(){return !!(window.speechSynthesis&&typeof SpeechSynthesisUtterance!=='undefined')}
  function falandoAgora(){
   return sinteseOk()&&(speechSynthesis.speaking||speechSynthesis.pending);
  }
- /* Frases curtas: texto longo numa frase so trava/falha no TTS Android. */
+ 
  function emFrases(texto){
   var partes=String(texto||'').replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
   var frases=[];
@@ -12773,8 +12839,7 @@ sec.appendChild(rodape);
   if(b.parentNode!==card)card.insertBefore(b,card.firstChild);
   atualizaBotao();
  }
- /* Para a fala mas mantem o cartao com "Ouvir de novo": quem parou foi a
-    pessoa, e ela pode ouvir outra vez com um toque. */
+ 
  function paraAudio(){
   if(!atual)return;
   atual.parado=true;atual.estado='parado';atual.restam=0;
@@ -12782,7 +12847,7 @@ sec.appendChild(rodape);
   frasesVivas.length=0;
   atualizaBotao();
  }
- /* Saiu do cartao/mapa/tela: para e some com o botao. */
+ 
  function parar(motivo){
   if(atual){atual.parado=true;atual.estado='parado'}
   atual=null;
@@ -12796,8 +12861,7 @@ sec.appendChild(rodape);
   atual.estado='bloqueado';atual.restam=0;
   atualizaBotao();
  }
- /* Enfileira as frases de um texto. semVoz=true usa a voz padrao do
-    aparelho (reserva quando a voz pt-BR escolhida nao fala). */
+ 
  function enfileira(texto,token,semVoz,aoTerminarTudo){
   var frases=emFrases(texto);
   if(!frases.length){if(aoTerminarTudo)aoTerminarTudo();return false}
@@ -12827,9 +12891,9 @@ sec.appendChild(rodape);
     soltaFrase(u);
     if(!atual||atual.token!==token||atual.parado)return;
     var erro=ev&&ev.error?String(ev.error):'';
-    if(erro==='interrupted'||erro==='canceled')return; /* parada/troca nossa */
+    if(erro==='interrupted'||erro==='canceled')return; 
     if(!atual.comecou&&!semVoz&&!atual.tentouSemVoz){
-     /* Voz escolhida nao falou: tenta uma vez com a voz padrao. */
+     
      atual.tentouSemVoz=true;atual.restam=0;
      try{speechSynthesis.cancel()}catch(e){}
      setTimeout(function(){
@@ -12845,14 +12909,13 @@ sec.appendChild(rodape);
   });
   return true;
  }
- /* Vigia: se nenhuma frase comecar em 1,6s, a voz nao saiu. Tenta sem
-    voz escolhida; se tambem nao sair, mostra o motivo no cartao. */
+ 
  function vigiaComeco(token){
   setTimeout(function(){
    if(!atual||atual.token!==token||atual.parado||atual.comecou)return;
    if(sinteseOk()&&speechSynthesis.paused){try{speechSynthesis.resume()}catch(e){}}
    if(falandoAgora()){
-    /* Esta na fila falando/pendente: espera mais um pouco. */
+    
     setTimeout(function(){
      if(!atual||atual.token!==token||atual.parado||atual.comecou)return;
      if(!atual.tentouSemVoz)repeteSemVoz(token);else bloqueou(token);
@@ -12888,8 +12951,7 @@ sec.appendChild(rodape);
    enfileira(atual.textos.concat(atual.textoRota?[atual.textoRota]:[]).join(' '),token,atual.tentouSemVoz);
    vigiaComeco(token);
   };
-  /* Cancel+speak no mesmo instante derruba a fala no Chrome Android:
-     havendo fala anterior, a nova entra logo depois, ainda no toque. */
+  
   if(haviaFala)setTimeout(comeca,120);else comeca();
  }
  function textoProfissional(f){
@@ -12968,23 +13030,21 @@ sec.appendChild(rodape);
   if(!atual||atual.token!==token||atual.parado)return;
   atual.textoRota=texto;atual.rotaFalada=true;
   if(atual.aguardando){
-   /* Fala do profissional entra logo depois do cancel: a rota vai
-      junto, na ordem certa, sem speak no mesmo instante do cancel. */
+   
    atualizaBotao();return;
   }
   if(atual.estado==='bloqueado'){
-   /* Voz bloqueada: a rota entra no texto do toque para ouvir. */
+   
    atualizaBotao();return;
   }
   if(atual.estado==='terminou'||atual.estado==='parado'){
-   /* Profissional ja falado: a rota fala agora; se o aparelho nao
-      liberar, o vigia mostra o botao com o motivo. */
+   
    atual.estado='preparando';atual.comecou=false;atualizaBotao();
    enfileira(texto,token,atual.tentouSemVoz);
    vigiaComeco(token);
    return;
   }
-  /* Falando/preparando: a rota entra na fila, depois do profissional. */
+  
   enfileira(texto,token,atual.tentouSemVoz);
  }
  function vigiaRota(el,f,token){
@@ -13008,29 +13068,27 @@ sec.appendChild(rodape);
     falaRota('A rota e o valor da visita calculam no pedido, pelo seu bairro e endereço. A visita técnica é 3 reais por quilômetro da rota. Para continuar, converse com ele no chat do site ou agende a visita aqui embaixo.',token);
     return;
    }
-   if(tentativas<40)setTimeout(tenta,250); /* ate 10s: OSRM tem prazo de 7s */
+   if(tentativas<40)setTimeout(tenta,250); 
   })();
  }
- /* Antes da selecao, ainda dentro do toque: comeca a falar na hora.
-    Retorna o token novo, ou 0 quando o toque foi para parar/repetir. */
+ 
  function comecaAntes(el,f){
   if(!el||!f)return 0;
   var chave=chaveDe(f);
   if(atual&&atual.chave===chave){
    if(atual.estado==='falando'||atual.estado==='preparando'){
-    paraAudio(); /* tocar de novo no mesmo profissional para */
+    paraAudio(); 
     return 0;
    }
    if(atual.estado==='bloqueado'||atual.estado==='terminou'||atual.estado==='parado'){
     atual.el=el;atual.f=f;
-    repeteAudio(); /* tocar de novo ouve outra vez */
+    repeteAudio(); 
     return 0;
    }
   }
   var haviaFala=falandoAgora();
   if(haviaFala){try{speechSynthesis.cancel()}catch(e){}frasesVivas.length=0}
-  /* Audio de descricao de servico tocando: pausa o arquivo, sem cancelar
-     a voz do aparelho (cancel aqui derrubava a fala nova). */
+  
   try{
    if(window.vcAudio&&!window.vcAudio.paused)window.vcAudio.pause();
    if(typeof vcSpeakingId!=='undefined')vcSpeakingId=null;
@@ -13055,9 +13113,7 @@ sec.appendChild(rodape);
   atualizaBotao();
   if(token&&!atual.parado&&!atual.rotaFalada)vigiaRota(el,f,token);
  }
- /* O clique no profissional e o gesto: fala comeca antes da selecao
-    montar cartao/rota, no mesmo toque. Vale pino, nome, cartao, lista
-    e reserva, porque todos passam por vcSelecionarProfissionalMapa. */
+ 
  if(typeof window.vcSelecionarProfissionalMapa==='function'){
   var selecionarOriginal=window.vcSelecionarProfissionalMapa;
   window.vcSelecionarProfissionalMapa=function(el,f,cat,cidade,bairro){
@@ -13069,7 +13125,7 @@ sec.appendChild(rodape);
    return r;
   };
  }
- /* Parar ao fechar o cartao, ver outros, fechar o mapa ou sair da tela. */
+ 
  document.addEventListener('click',function(ev){
   var t=ev.target;
   if(!t||!t.closest)return;
@@ -13078,7 +13134,7 @@ sec.appendChild(rodape);
  window.addEventListener('hashchange',function(){parar('mudou-de-tela')});
  window.addEventListener('popstate',function(){parar('mudou-de-tela')});
  document.addEventListener('visibilitychange',function(){if(document.hidden)parar('aba-oculta')});
- /* Se a tela do mapa sair de vista (outra tela por cima), o audio para. */
+ 
  setInterval(function(){
   if(!atual||atual.parado)return;
   var el=atual.el;
@@ -13090,10 +13146,7 @@ sec.appendChild(rodape);
 })();
 </script>
 <style id="vc-design-visita-20261222">
-/* Design da visita tecnica (imagem do gerente, 22/12/2026): cartao branco
-   arredondado, icone azul, preco grande, botao marinho do mapa, caixa de
-   informacoes com icones, linha de descricao e rodape Valor pela rota +
-   Detalhes amarelo. Barra do Seu Pedido marinha com Ver pedido amarelo. */
+
 .vc-fase-titulo{position:relative;background:transparent!important;border:0!important;border-radius:0!important;padding:10px 2px 14px!important;font-size:17px;color:#0a2540}
 .vc-fase-titulo::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:99px;background:#dbe6f2}
 .vc-fase-titulo::after{content:"";position:absolute;left:0;bottom:0;width:34%;height:5px;border-radius:99px;background:#1565c0}
@@ -13140,7 +13193,7 @@ sec.appendChild(rodape);
  #calcCards .vc-visita-detalhes{min-width:138px;font-size:16.5px}
  #calcCards .vc-visita-rota strong{font-size:19px}
 }
-/* Barra do Seu Pedido igual ao modelo */
+
 .nb-sticky{left:10px;right:10px;bottom:calc(74px + var(--safe-bottom,0px));background:linear-gradient(135deg,#0a2a5e,#0a2540);border:0;border-radius:18px;padding:13px 14px;gap:11px;box-shadow:0 14px 32px rgba(10,37,64,.38)}
 .vc-sticky-icone{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:24px}
 .vc-sticky-texto{flex:1;min-width:0}
@@ -13242,7 +13295,7 @@ function vcLigaObsNotif(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vcLigaObsNotif);
 else vcLigaObsNotif();
-/* Mensagem/pedido/visita/Pix: avisa o outro lado e o administrador. */
+
 if(typeof window.vcEnviarMensagem==='function'&&!window.__vcNotifMsgLigado){
  window.__vcNotifMsgLigado=true;
  var vcEnviarMensagemOriginal=window.vcEnviarMensagem;
@@ -13272,8 +13325,7 @@ if(typeof window.vcEnviarMensagem==='function'&&!window.__vcNotifMsgLigado){
   return ref;
  };
 }
-/* Cliente clicou no profissional do mapa: avisa esse profissional,
-   sem nome/telefone/endereço do cliente e sem repetir em 10 minutos. */
+
 if(typeof window.vcSelecionarProfissionalMapa==='function'&&!window.__vcNotifMapaLigado){
  window.__vcNotifMapaLigado=true;
  var vcSelecionarOriginal=window.vcSelecionarProfissionalMapa;
@@ -13287,8 +13339,7 @@ if(typeof window.vcSelecionarProfissionalMapa==='function'&&!window.__vcNotifMap
      try{localStorage.setItem(chave,String(Date.now()))}catch(e){}
      var quem=(window.me&&me.uid)||'visitante';
      var _tagInt='interesse-'+f.uid+'-'+quem+'-'+Math.floor(Date.now()/600000);try{localStorage.setItem('vc-interesse-aguardando',_tagInt)}catch(e){}
-     /* Só bairro/região aproximados na notificação e na imagem do mapa:
-        nunca nome, telefone, endereço ou localização exata do cliente. */
+     
      var _bairroCli=bairro||(el&&el._bairroClienteMapa)||'';
      try{var _int=JSON.parse(localStorage.getItem('vc-intencao-mapa-pro')||'null');if(!_bairroCli&&_int&&_int.bairroCliente)_bairroCli=_int.bairroCliente}catch(e){}
      var _ctx={bairro:_bairroCli,cidade:cidade||f.cidade||'Teresina',
@@ -13304,8 +13355,7 @@ if(typeof window.vcSelecionarProfissionalMapa==='function'&&!window.__vcNotifMap
   return r;
  };
 }
-/* Profissional chegou pela notificação do mapa: abre o chat dele e
-   avisa o cliente que ele entrou, sem duplicar em 10 minutos. */
+
 function vcChegouPeloInteresse(){
  try{
   var tag=new URLSearchParams(location.search).get('interesse');
@@ -13352,8 +13402,7 @@ function vcChegouPeloInteresse(){
   }).catch(function(){});
  }catch(e){}
 }
-/* Cancelar na notificação: profissional fica indisponível no mapa na
-   hora, sem apagar cadastro, e volta pelo Perfil quando quiser. */
+
 window.vcCancelarInteressePro=function(tag,reg){
  try{
   var mostrar=function(txt){
@@ -13407,8 +13456,7 @@ function vcChegouPeloCancelar(){
   if(typeof render==='function')render();
   setTimeout(function(){
    if(tagPro){vcCancelarInteressePro(tagPro,null);return}
-   /* Cliente cancelou na notificação de retorno: encerra a solicitação,
-      avisa o profissional e não apaga conversa nem cadastro. */
+   
    try{localStorage.removeItem('vc-interesse-aguardando')}catch(e){}
    db.ref('notificacoesPainel/'+me.uid).orderByChild('tag').equalTo(tagCli).once('value').then(function(s){
     var v=s.val()||{};var reg=Object.keys(v).map(function(k){return v[k]})[0];
@@ -13435,7 +13483,7 @@ var vcInteresseTimer=setInterval(function(){
  if(window.me){clearInterval(vcInteresseTimer);var _p=new URLSearchParams(location.search);if(_p.get('cancelar-interesse')||_p.get('cancelar-cliente'))vcChegouPeloCancelar();else vcChegouPeloInteresse()}
  else if(vcInteresseTentativas>40)clearInterval(vcInteresseTimer);
 },500);
-/* Cliente sem push: aviso na tela quando o profissional entrar. */
+
 try{
  var vcTagAguardando=localStorage.getItem('vc-interesse-aguardando');
  if(vcTagAguardando&&!new URLSearchParams(location.search).get('interesse')){
@@ -13459,10 +13507,7 @@ try{
 })();
 </script>
 <script id="vc-telas-notificacao-js">
-/* 5 telas de notificação do engenheiro (22/12/2026): marinho #0A2A5E,
-   amarelo #FFC700 e branco. Privacidade: sem nome/telefone/endereço/
-   localização exata do cliente; só bairro aproximado, profissão e
-   região genérica. */
+
 (function(){
 var MAR='#0A2A5E',AMA='#FFC700';
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
@@ -13496,7 +13541,7 @@ function mapaGenerico(){
  +'<div style="position:absolute;left:8%;top:48%;text-align:center"><div style="background:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap">Você - Centro</div>'+icoPino('#0A2A5E','#fff',58)+'</div>'
  +'<div style="position:absolute;right:4%;top:8%;text-align:center"><div style="background:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap">Cliente - Bairro aproximado</div>'+icoPino('#FFC700','#0A2A5E',62)+'</div></div>';
 }
-/* 1. Notificação do profissional */
+
 window.vcTelaInteressePro=function(tag,reg){
  var t=abreTela(topo('','')+mapaGenerico()
   +cartao('<div>'+icoPino('#0A2A5E','#FFC700',64)+'</div><h3 style="font-size:29px;margin:8px 0">Cliente no mapa<br>interessado em você</h3>'
@@ -13523,7 +13568,7 @@ window.vcTelaInteressePro=function(tag,reg){
    .catch(function(){alert('Não consegui abrir a conversa agora. Confira a internet e tente de novo.')});
  };
 };
-/* 2. Notificação do cliente: profissional presente no chat */
+
 window.vcTelaProfissionalEntrou=function(tag,categoria){
  var t=abreTela(topo('','')
   +'<div style="background:'+MAR+';color:#fff;margin:-18px 0 0;padding:14px 18px;display:flex;align-items:center;gap:12px"><span data-fechar style="font-size:26px;cursor:pointer">‹</span>'
@@ -13545,7 +13590,7 @@ window.vcTelaProfissionalEntrou=function(tag,categoria){
   fechaTela();alert('Solicitação cancelada. O profissional foi avisado e nenhuma conversa foi apagada.');
  };
 };
-/* 3. Profissional indisponível (cliente) */
+
 window.vcTelaProfissionalIndisponivel=function(){
  var t=abreTela(topo('','')
   +'<div style="text-align:center;padding:24px 0 4px">'+icoRelogio()+'</div>'
@@ -13556,7 +13601,7 @@ window.vcTelaProfissionalIndisponivel=function(){
  t.querySelector('#vc-t3-outro').onclick=function(){fechaTela();if(typeof vcAbrirMapaSemLogin==='function')vcAbrirMapaSemLogin();else location.href='/profissionais_disponiveis'};
  t.querySelector('#vc-t3-servicos').onclick=function(){fechaTela();if(typeof vcAbrirServicos==='function')vcAbrirServicos();else location.hash='#servicos'};
 };
-/* 3b. Confirmação para o profissional que cancelou */
+
 window.vcTelaIndisponivelPro=function(){
  var t=abreTela(topo('','')
   +'<div style="text-align:center;padding:24px 0 4px">'+icoRelogio()+'</div>'
@@ -13572,7 +13617,7 @@ window.vcTelaIndisponivelPro=function(){
   }).catch(function(){alert('Não consegui atualizar. Confira a internet e toque de novo.')});
  };
 };
-/* 4. Solicitação cancelada pelo cliente (profissional) */
+
 window.vcTelaSolicitacaoCancelada=function(){
  var t=abreTela(topo('','')
   +'<div style="text-align:center;padding:30px 0 6px"><span style="background:#E11D2E;color:#fff;border-radius:50%;width:130px;height:130px;display:inline-flex;align-items:center;justify-content:center;font-size:76px;font-weight:900;box-shadow:0 0 0 18px rgba(225,29,46,.14)">✕</span></div>'
@@ -13592,7 +13637,7 @@ window.vcTelaSolicitacaoCancelada=function(){
  };
  t.querySelector('#vc-t4-lista').onclick=function(){fechaTela();if(typeof vcAbrirPerfil==='function')vcAbrirPerfil()};
 };
-/* 5. Ativar notificações no Perfil, com chave liga/desliga */
+
 var VAPID='BFWG0TgK3aMhPv40kS8GPsmZ2wX3m28uc9kT0wB7XTbM2vnNB3hNghFOGyu-hFCgNe3NMXBKLvOdPLCTgLgdfJ0';
 function b64(s){var p='='.repeat((4-s.length%4)%4);var b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function hash(t){var h=0;for(var i=0;i<t.length;i++)h=((h<<5)-h+t.charCodeAt(i))|0;return 'ap'+Math.abs(h).toString(36)}
@@ -13657,7 +13702,7 @@ function redesenhaCardNotif(){
  };
 }
 new MutationObserver(function(){redesenhaCardNotif()}).observe(document.documentElement,{childList:true,subtree:true});
-/* Chegadas pelas notificações abrem a tela certa do engenheiro. */
+
 var tent=0;
 var timer=setInterval(function(){
  tent++;
@@ -13728,14 +13773,7 @@ var timer=setInterval(function(){
 .vc-transporte-resumo small{display:block;color:#33465f;font-weight:700;margin-top:3px}
 </style>
 <script id="vc-atendimento-admin-js">
-/* Atendimento da administracao no chat (ordem do gerente 22/12/2026):
-   a Secretaria faz parte da administracao e responde cliente e
-   profissional que chamarem, como Antonio. Aviso imediato ao
-   administrador a cada mensagem/pedido (push ja publicado) e, com o
-   aplicativo do administrador aberto, conferencia a cada 30 segundos:
-   conversa esperando recebe a resposta aprovada uma unica vez por
-   mensagem, sem fechar negocio, sem prometer prazo e sem preco fora
-   da tabela. Assunto fora do padrao fica para o gerente decidir. */
+
 (function(){
 var TEXTO='Olá! Aqui é o Antônio, da Viana Construção. Recebi sua mensagem e já estou atendendo você por aqui. '
  +'Para eu te orientar direitinho, me conta qual serviço você precisa e, se puder, manda foto ou vídeo do local, as medidas aproximadas e o bairro aqui em Teresina. '
@@ -13989,7 +14027,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function daCidade(p,cidade){var c=p&&(p.cidade||(p.filialEscolhida&&p.filialEscolhida.cidade));if(!c)return norm(cidade)==='teresina';return norm(c)===norm(cidade)}
 function infoMestre(){return (typeof window.vcMestreResponsavelInfo==='function')?window.vcMestreResponsavelInfo():null}
-/* Aviso de transparencia no chat e junto ao cadastro de profissional. */
+
 function poeAviso(){
  try{
   var msgs=document.getElementById('vc-msgs');
@@ -14004,7 +14042,7 @@ function poeAviso(){
   }
  }catch(e){}
 }
-/* Historico completo da regiao no painel. */
+
 var conversas=null,cidadeAtual='';
 function linhaConversa(p){
  var st=String(p.status||'aguardando');
@@ -14112,8 +14150,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style id="vc-rota-toque-mapa-20261222">
-/* Toque no profissional abre a rota na hora (gerente 2026-12-22 22:23):
-   lista sai da frente, folha abre maior e o cartao da rota fica visivel. */
+
 #vc-mapa-filiais-tela.profissional-selecionado #vc-mf-aviso{display:none!important}
 #vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card{height:min(68dvh,640px)!important;max-height:min(68dvh,640px)!important;overflow:hidden!important}
 #vc-mapa-filiais-tela.profissional-selecionado #vc-mf-card{display:block!important;flex:1 1 auto;overflow-y:auto!important;min-height:0}
@@ -14122,8 +14159,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-mf-rota-visita{scroll-margin-top:8px}
 </style>
 <style id="vc-cartao-vertical-rolavel-20261222">
-/* Cartao do profissional em vertical rolavel, para todos (gerente 2026-12-22 22:39/22:40):
-   uma rolagem so dentro da folha, ate o fim, sem travar a pagina. */
+
 #vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card{display:flex!important;flex-direction:column!important;height:min(72dvh,680px)!important;max-height:min(72dvh,680px)!important;overflow:hidden!important;box-sizing:border-box;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
 #vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card .vc-alca{flex:0 0 auto!important}
 #vc-mapa-filiais-tela.profissional-selecionado #vc-mf-card{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable;padding:2px 2px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
@@ -14167,7 +14203,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .vc-ag-ver{flex:1;min-height:56px;border:1.5px solid #c9d8ea;border-radius:14px;background:#fff;color:#0A2A5E;font-weight:900;font-size:16px;cursor:pointer}
 .vc-ag-rodape{margin:0 14px 14px;background:#e3edf9;color:#33475f;border-radius:16px;padding:13px 15px;font-size:14.5px;line-height:1.45;text-align:center}
 .vc-ag-vazio{background:#fff;border:1px dashed #c7d4e4;border-radius:16px;padding:16px;color:#52657c;font-size:15px}
-/* Confirmar endereco da visita: topo marinho, mapa, cartao branco rolavel */
+
 #vc-mapa-uber{background:#eef2f8}
 #vc-mapa-uber #vc-mu-top{position:relative;top:auto;left:auto;right:auto;border-radius:0 0 24px 24px;background:linear-gradient(160deg,#0A2A5E,#0b2343);padding:calc(14px + env(safe-area-inset-top)) 18px 16px;box-shadow:none;flex:0 0 auto}
 #vc-mapa-uber #vc-mu-titulo{font-size:27px;font-weight:900;letter-spacing:-.01em}
@@ -14638,7 +14674,7 @@ function mapaMescla(publicos,agora){
 }
 function mapaHtml(){
  return '<section class="vc-ag-mapa" aria-label="Profissionais online no mapa">'
- +'<div class="vc-ag-mapa-topo"><b>🗺️ Profissionais no mapa</b><span id="vc-ag-mapa-conta">carregando ao vivo…</span><small style="opacity:.65;font-size:10px">v58</small></div>'
+ +'<div class="vc-ag-mapa-topo"><b>🗺️ Profissionais no mapa</b><span id="vc-ag-mapa-conta">carregando ao vivo…</span><small style="opacity:.65;font-size:10px">v60</small></div>'
  +'<div id="vc-ag-mapa-box" role="application" aria-label="Mapa de profissionais aprovados em Teresina"></div>'
  +'<div class="vc-ag-mapa-msg" id="vc-ag-mapa-msg">Carregando profissionais aprovados…</div>'
  +'<div class="vc-ag-pro-lista" id="vc-ag-pro-lista"></div>'
