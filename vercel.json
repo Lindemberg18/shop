@@ -36,6 +36,14 @@
     {
       "source": "/icon-maskable-512.png",
       "destination": "/api/icon?n=icon-maskable-512.png"
+    },
+    {
+      "source": "/agendamento",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/agendamento/",
+      "destination": "/index.html"
     }
   ]
 }
