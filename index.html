@@ -3861,7 +3861,7 @@ function vcCapaceteSvg(cap,classe){
  return '<svg class="'+(classe||'')+'" viewBox="0 0 48 32" aria-hidden="true"><path d="M8 24c0-9 7-16 16-16s16 7 16 16z" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2.4"/><path d="M20 8h8l1.5 16h-11z" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2"/><rect x="3" y="23" width="42" height="5" rx="2.5" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2.2"/></svg>';
 }
 function vcCapaceteChipHtml(info){return vcEhAdministracao(info)?'<span class="vc-capacete-chip">'+vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'')+'Primeiro mestre da região de Teresina • Mestre responsável • capacete branco • sempre online</span>':'';}
-function vcLegendaCapacetesHtml(){return '<p class="vc-legenda-capacete-branco" style="display:flex;align-items:center;gap:7px;margin:6px 0 0;font-size:12.5px;font-weight:800;color:#0b2343">'+vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'vc-legenda-capacete-svg')+'Capacete branco = Primeiro mestre da região de Teresina • Mestre responsável — responde pela obra e recebe o aviso (Antônio Viana, sempre online)</p>';}
+function vcLegendaCapacetesHtml(){return '<p class="vc-legenda-capacete-branco" style="display:flex;align-items:center;gap:7px;margin:6px 0 0;font-size:12.5px;font-weight:800;color:#0b2343">'+vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'vc-legenda-capacete-svg')+'Mestre de Obras</p>';}
 function vcAvatarHtml(nome,foto,classe,info){
  var ava='<span class="'+(classe||'vc-ava-mini')+'">'+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(nome||'profissional')+'">':vcIniciais(nome))+'</span>';
  if(!info)return ava;
