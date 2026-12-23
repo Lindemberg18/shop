@@ -203,6 +203,34 @@ async function cidadeDaSolicitacao(b, tok) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  /* Status publico do agendamento (v49): a pagina /agendamento?codigo=...
+     confere o registro do servidor para nao mostrar "aguardando" quando o
+     gerente ja confirmou no painel. Resposta minima: so codigo, status,
+     data e hora. Nunca nome, WhatsApp, endereco ou observacao. */
+  if (req.method === 'GET') {
+    try {
+      const q = req.query || {};
+      if (String(q.tipo || '') !== 'status-agendamento') { res.status(405).json({ ok: false }); return; }
+      const codigo = String(q.codigo || '').trim().toUpperCase();
+      if (!/^VC-[A-Z0-9]{6}$/.test(codigo)) { res.status(400).json({ ok: false, erro: 'codigo-invalido' }); return; }
+      const tok = await tokenRobo();
+      let reg = null, leituraOk = false;
+      for (const caminho of ['/pedidos/agendamento-' + codigo + '.json', '/notificacoesPainel/' + ADMIN_UID + '/agendamento-' + codigo + '.json']) {
+        const r = await jfetch(DB + caminho + '?auth=' + tok).catch(() => null);
+        if (r && r.status < 300 && !(r.json && r.json.error)) {
+          leituraOk = true;
+          if (r.json && r.json.tipoRegistro === 'agendamento' && r.json.agendamentoCodigo === codigo) { reg = r.json; break; }
+        }
+      }
+      if (!leituraOk) { res.status(502).json({ ok: false, erro: 'status-indisponivel' }); return; }
+      if (!reg) { res.status(200).json({ ok: true, encontrado: false, codigo, status: 'aguardando-confirmacao' }); return; }
+      const status = reg.status === 'confirmado' ? 'confirmado' : (reg.status === 'cancelado' ? 'cancelado' : 'aguardando-confirmacao');
+      res.status(200).json({ ok: true, encontrado: true, codigo, status,
+        data: /^\d{4}-\d{2}-\d{2}$/.test(String(reg.agendamentoData || '')) ? reg.agendamentoData : '',
+        hora: /^\d{2}:\d{2}$/.test(String(reg.agendamentoHora || '')) ? reg.agendamentoHora : '' });
+      return;
+    } catch (e) { res.status(502).json({ ok: false, erro: 'status-indisponivel' }); return; }
+  }
   if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
   try {
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
