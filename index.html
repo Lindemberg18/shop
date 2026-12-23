@@ -3700,7 +3700,7 @@ var ADMIN_UID='BYVAnmMkwNbp9gM8vXpiVDY3ZBv1';
 var FILIAIS=[
  {uid:'filial-mocambinho',nome:'Carlos Silva',categoria:'Telhador',categorias:['Telhador','Calheiro'],servicos:'Retelhamento, troca de telha, goteira e calha',bairro:'Mocambinho',lat:-5.03,lng:-42.825,filial:true},
  {uid:'filial-primavera',nome:'José Santos',categoria:'Pedreiro',categorias:['Pedreiro','Servente / Ajudante'],servicos:'Alvenaria, reboco, contrapiso e reforma',bairro:'Primavera',lat:-5.06,lng:-42.83,filial:true},
- {uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obras',mestre:true,universal:true,administrador:true,categorias:['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante','Manutenção de climatizadores'],servicos:'Todas as áreas da construção e reforma, manutenção, limpeza e conserto de climatizadores',bairro:'Real Copagri',lat:-5.135,lng:-42.815,filial:true,matriz:true,sempreOnline:true,administracaoCidade:true},
+ {uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obras',mestre:true,universal:true,administrador:true,categorias:['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante','Manutenção de climatizadores'],servicos:'',bairro:'Real Copagri',lat:-5.135,lng:-42.815,filial:true,matriz:true,sempreOnline:true,administracaoCidade:true},
  {uid:'filial-dirceu',nome:'Marcos Oliveira',categoria:'Eletricista',categorias:['Eletricista'],servicos:'Tomadas, quadro, iluminação e revisão elétrica',bairro:'Dirceu',lat:-5.115,lng:-42.745,filial:true},
  {uid:'filial-centro',nome:'Paulo Costa',categoria:'Encanador / Bombeiro hidráulico',categorias:['Encanador / Bombeiro hidráulico'],servicos:'Vazamento, torneira, caixa d\'água e rede hidráulica',bairro:'Centro',lat:-5.0892,lng:-42.8019,filial:true},
  {uid:'filial-ininga',nome:'Raimundo Alves',categoria:'Azulejista',categorias:['Azulejista','Pedreiro'],servicos:'Piso, porcelanato, cerâmica e revestimento',bairro:'Ininga',lat:-5.07,lng:-42.76,filial:true},
@@ -6250,7 +6250,6 @@ function buscar(tentativa){tentativa=tentativa||0;var catEl=$('vc-cat'),cidEl=$(
    +'<span class="vc-cli2-pro-meio"><b>'+esc(_nomeP)+'</b>'+(p.filial?' <small>• Viana Construção</small>':'')
    +'<div class="vc-cli2-pro-cat">⛑️ '+esc(cat)+'</div>'
    +'<div class="vc-cli2-pro-meta">'+_aval+'<span>📍 '+esc(_bairroP)+', Teresina/PI</span></div>'
-   +((p.categorias&&p.categorias.length)?'<div class="vc-cli2-pro-serv">Também atende: '+esc(p.categorias.join(', '))+'</div>':'')
    +(p.servicos?'<div class="vc-cli2-pro-serv">'+esc(p.servicos)+'</div>':'')
    +'</span><span class="vc-cli2-status"><span class="vc-cli2-badge '+st[0]+'">● '+(st[0]==='online'?'Online':(st[0]==='ocupado'?'Ocupado':'Offline'))+'</span>'
    +(_dist?'<span class="vc-cli2-dist">📍 '+_dist+'</span>':'')+'</span></div>'
@@ -6855,7 +6854,7 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
      var _casaCartao=vcCasaClienteNoMapa(el,bairro);
      if(_casaCartao&&el._map&&window.L){try{el._map.fitBounds(L.latLngBounds([[f.lat,f.lng],[_casaCartao.lat,_casaCartao.lng]]),{paddingTopLeft:[36,36],paddingBottomRight:[36,220],maxZoom:14})}catch(e){}}
      var card=el.querySelector('#vc-mu-card');if(card){card.classList.remove('recolhida');card.classList.add('expandido')}
-    document.getElementById('vc-mf-card').innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>'+'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+'<span>'+(function(){var d=vcMpDistancia(f);return (d!=null?('📍 '+vcMpFmtDist(d)+' de você &bull; '):'📍 ')+esc(vcMpUltimaTexto(f))+' &bull; ponto do mapa aproximado do bairro'})()+'</span></div></div>'+vcSeletorProHtml(el,f)+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+((f.categorias&&f.categorias.length)?'<br><small>Também atende: '+esc(f.categorias.join(', '))+'</small>':'')+'</p>':'')+vcRotaPainelHtml()+vcBotoesEscolhaHtml(f,el)+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'');
+    document.getElementById('vc-mf-card').innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>'+'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+'<span>'+(function(){var d=vcMpDistancia(f);return (d!=null?('📍 '+vcMpFmtDist(d)+' de você &bull; '):'📍 ')+esc(vcMpUltimaTexto(f))+' &bull; ponto do mapa aproximado do bairro'})()+'</span></div></div>'+vcSeletorProHtml(el,f)+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+'</p>':'')+vcRotaPainelHtml()+vcBotoesEscolhaHtml(f,el)+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'');
     vcLigaBotoesEscolha(el,f,cat,cidade,bairro);
     vcGerarRotaPrevia(el,f,bairro,false);
     var _cd2=el.querySelector('#vc-mu-card');if(_cd2)_cd2.scrollTop=0;
@@ -8853,7 +8852,7 @@ function vcVisitaPedidoDados(d,extra){
   categoria:d.categoria,cidade:d.cidade,bairro:d.bairro,
   descricao:'Visita técnica para orçamento — '+(d.descricao||d.categoria)+(d.medida?' — medida aproximada: '+d.medida+' m²':'')+' (Bairro: '+d.bairro+'; Urgência: '+vcUrgenciaResumo(d.urgencia)+')',fotoLocal:(function(){try{return sessionStorage.getItem('vc-visita-foto')||''}catch(e){return ''}})(),
   urgencia:vcUrgenciaNome(d.urgencia),visitaUrgenciaPrazo:vcUrgenciaInfo(d.urgencia).prazo,visitaAcrescimoPct:vcUrgenciaInfo(d.urgencia).pct,visitaValorBase:vcValorBaseVisita(km),profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',profissionalFoto:'',
-  categorias:['Mestre de obras'],filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obras',categorias:['Mestre de obras'],bairro:'Real Copagri',servicos:'Todas as áreas da construção e reforma',foto:'',lat:-5.135,lng:-42.815},
+  categorias:['Mestre de obras'],filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obras',categorias:['Mestre de obras'],bairro:'Real Copagri',servicos:'',foto:'',lat:-5.135,lng:-42.815},
   clienteLat:st.cli&&st.cli.exato?st.cli.lat:null,clienteLng:st.cli&&st.cli.exato?st.cli.lng:null,
   clienteGpsExato:!!(st.cli&&st.cli.exato),clientePrecisao:st.cli?st.cli.precisao||null:null,
   profissionalLat:st.pro?st.pro.lat:null,profissionalLng:st.pro?st.pro.lng:null,
@@ -12829,7 +12828,6 @@ sec.appendChild(rodape);
   if(serv)partes.push('Ele faz: '+serv.replace(/\.+$/,'')+'.');
   var cats=(f.categorias||[]).map(function(c){return limpo(c,60)}).filter(Boolean)
    .filter(function(c){return c.toLowerCase()!==cat.toLowerCase()});
-  if(cats.length)partes.push('Também atende como '+cats.join(', ')+'.');
   var esp=limpo(f.especialidade,160);
   if(esp)partes.push('Especialidade: '+esp.replace(/\.+$/,'')+'.');
   var qual=limpo(f.qualificacoes,220);
