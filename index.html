@@ -13689,24 +13689,40 @@ window.vcConfereAtendimentoAdmin=confere;
      (campos mestreResponsavel/cidadeResponsavel no cadastro aprovado).
      Profissional comum e cliente nunca veem este painel. -->
 <style id="vc-painel-mestre-responsavel-20261222">
-.vc-mestre-painel{background:linear-gradient(160deg,#0A2A5E,#0b2343);color:#fff;border:3px solid #FFC700;border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 10px 24px rgba(11,35,67,.35)}
-.vc-mestre-topo{display:flex;gap:12px;align-items:center}
-.vc-mestre-capacete{flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid #FFC700;display:grid;place-items:center}
-.vc-mestre-capacete svg{width:46px;height:32px}
-.vc-mestre-topo h3{margin:0;font-size:21px;line-height:1.15;color:#fff}
-.vc-mestre-topo p{margin:3px 0 0;font-size:14px;color:#d7e5f5}
-.vc-mestre-selo{display:inline-block;background:#FFC700;color:#0A2A5E;font-weight:900;font-size:12.5px;border-radius:999px;padding:3px 10px;margin-top:6px}
-.vc-mestre-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.vc-mestre-card{background:#fff;color:#0b2343;border-radius:14px;padding:12px;text-align:left;border:0;width:100%;cursor:pointer}
-.vc-mestre-card b{display:block;font-size:26px;line-height:1;color:#0A2A5E}
-.vc-mestre-card span{display:block;font-size:13.5px;font-weight:800;margin-top:4px}
-.vc-mestre-card small{display:block;font-size:12px;color:#52657c;margin-top:2px}
-.vc-mestre-lista{margin-top:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px}
-.vc-mestre-lista h4{margin:0 0 8px;color:#FFC700;font-size:15px}
-.vc-mestre-lista p{margin:0 0 6px;font-size:14px;color:#fff}
-.vc-mestre-lista small{color:#d7e5f5}
-.vc-mestre-rodape{margin-top:10px;font-size:12.5px;color:#d7e5f5}
-@media(max-width:420px){.vc-mestre-grade{grid-template-columns:1fr 1fr}.vc-mestre-topo h3{font-size:19px}}
+.vc-mestre-painel{background:#f4f7fb;color:#0b2343;border:0;border-radius:20px;padding:0;margin:0 0 14px;overflow:hidden;box-shadow:0 10px 24px rgba(11,35,67,.18)}
+.vc-mestre-cabeca{background:linear-gradient(160deg,#0A2A5E,#0b2343);color:#fff;border:3px solid #FFC700;border-radius:20px;padding:18px;margin:0}
+.vc-mestre-topo{display:flex;gap:14px;align-items:center}
+.vc-mestre-capacete{flex:0 0 auto;width:78px;height:78px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.vc-mestre-capacete svg{width:54px;height:38px}
+.vc-mestre-topo h3{margin:0;font-size:26px;line-height:1.12;color:#fff}
+.vc-mestre-topo p{margin:5px 0 0;font-size:14px;color:#d7e5f5}
+.vc-mestre-topo p b{color:#2ee06f;font-weight:700}
+.vc-mestre-selo{display:inline-flex;gap:6px;align-items:center;background:#FFC700;color:#0A2A5E;font-weight:900;font-size:13px;border-radius:12px;padding:8px 12px;margin-top:10px;line-height:1.25}
+.vc-mestre-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 14px 4px}
+.vc-mestre-card{position:relative;background:#fff;color:#0b2343;border-radius:18px;padding:16px;text-align:left;border:1px solid #e3eaf3;width:100%;cursor:pointer;box-shadow:0 4px 14px rgba(11,35,67,.07);font-family:inherit}
+.vc-mestre-ico{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:13px;font-size:23px;margin-bottom:10px}
+.vc-mestre-card b{display:block;font-size:32px;line-height:1;color:#0A2A5E}
+.vc-mestre-card span{display:block;font-size:17px;font-weight:900;margin-top:5px;line-height:1.2;color:#0A2A5E}
+.vc-mestre-card small{display:block;font-size:12.5px;color:#52657c;margin-top:5px}
+.vc-mestre-seta{position:absolute;right:14px;bottom:14px;color:#8aa0b8;font-size:20px}
+.vc-mestre-bolinha{position:absolute;top:10px;left:52px;background:#e53935;color:#fff;font-size:12px;font-weight:900;min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+.vc-mestre-chave{position:absolute;right:14px;bottom:16px;width:52px;height:30px;border-radius:999px;background:#18b957}
+.vc-mestre-chave:after{content:'';position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff}
+.vc-mestre-secao{padding:16px 14px 4px}
+.vc-mestre-secao h4{margin:0;color:#c79400;font-size:19px}
+.vc-mestre-secao>p{margin:2px 0 10px;color:#52657c;font-size:13px}
+.vc-mestre-linha{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3eaf3;border-radius:16px;padding:13px 14px;margin:0 0 10px;box-shadow:0 4px 14px rgba(11,35,67,.06)}
+.vc-mestre-linha .av{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;background:#FFC700;color:#0A2A5E}
+.vc-mestre-linha .av.azul{background:#0A2A5E;color:#fff;border-radius:13px}
+.vc-mestre-linha .tx{flex:1;min-width:0}
+.vc-mestre-linha .tx b{display:block;color:#0A2A5E;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-mestre-linha .tx small{color:#52657c;font-size:13px}
+.vc-mestre-status{background:#fff3c4;color:#7a5b00;font-weight:800;font-size:13px;border-radius:10px;padding:7px 10px;white-space:nowrap}
+.vc-mestre-online{background:#dcf7e6;color:#0c7a3e;font-weight:800;font-size:13px;border-radius:10px;padding:7px 10px;white-space:nowrap}
+.vc-mestre-off{background:#eef2f7;color:#52657c;font-weight:800;font-size:13px;border-radius:10px;padding:7px 10px;white-space:nowrap}
+.vc-mestre-vazio{background:#fff;border:1px dashed #c7d4e4;border-radius:16px;padding:14px;color:#52657c;font-size:14px;margin:0 0 10px}
+.vc-mestre-rodape{background:#0A2A5E;color:#fff;text-align:center;font-size:14px;padding:16px;margin-top:14px;line-height:1.35}
+@media(max-width:420px){.vc-mestre-topo h3{font-size:23px}.vc-mestre-capacete{width:66px;height:66px}.vc-mestre-card span{font-size:15.5px}}
 </style>
 <script id="vc-painel-mestre-responsavel-js">
 (function(){
@@ -13762,31 +13778,51 @@ window.vcMestreResumo=resumo;
 function pinta(el,info,r){
  var transporte='';
  try{var tr=(typeof vcTransporteDoProfissional==='function')?vcTransporteDoProfissional({administrador:true,nome:info.nome}):null;
-  if(tr)transporte=tr.icone+' '+tr.nome+' • R$ '+Number(tr.valorKm).toFixed(2).replace('.',',')+'/km';}catch(e){}
- function card(n,titulo,sub,aba){return '<button type="button" class="vc-mestre-card" data-mestre-aba="'+aba+'"><b>'+n+'</b><span>'+titulo+'</span><small>'+sub+'</small></button>'}
+  if(tr)transporte=tr.nome;}catch(e){}
+ function card(ico,cor,n,titulo,sub,aba,extra){
+  return '<button type="button" class="vc-mestre-card" data-mestre-aba="'+aba+'">'
+  +'<span class="vc-mestre-ico" style="background:'+cor+'">'+ico+'</span>'+(extra||'')
+  +(n!==null?'<b>'+n+'</b>':'')+'<span>'+titulo+'</span><small>'+sub+'</small>'
+  +(aba==='disponibilidade'?'<i class="vc-mestre-chave" aria-hidden="true"></i>':'<i class="vc-mestre-seta">›</i>')
+  +'</button>'}
  var lp=r.listaPedidos.map(function(p){
-  return '<p>📋 '+escM(p.categoria||'Serviço')+' • '+escM(p.bairro||'bairro a confirmar')+' <small>'+escM(p.status||'aguardando')+(p.profissionalNome?' • '+escM(p.profissionalNome):'')+'</small></p>';
- }).join('')||'<p>Nenhum pedido da cidade ainda.</p>';
+  var st=String(p.status||'aguardando');
+  var rotulo=st==='cancelado'?'Cancelado':(st==='aguardando'||st==='pendente'||st==='novo'||!st?'⏳ Aguardando':st);
+  return '<div class="vc-mestre-linha"><span class="av azul">🛠️</span><div class="tx"><b>'+escM(p.categoria||'Serviço')+'</b><small>'+escM(p.bairro||'bairro a confirmar')+'</small></div>'
+  +'<span class="vc-mestre-status">'+escM(rotulo)+'</span>'
+  +(p.profissionalNome?'<div class="tx" style="flex:0 1 auto"><b>'+escM(p.profissionalNome)+'</b><small>Profissional</small></div>':'')
+  +'</div>';
+ }).join('')||'<div class="vc-mestre-vazio">Nenhum pedido da cidade ainda.</div>';
  var lpr=r.listaPros.map(function(x){
-  return '<p>'+(x.online?'🟢':'⚪')+' '+escM(x.p.nome||'Profissional')+' <small>'+escM(x.p.categoria||'')+' • '+escM(x.p.bairro||'')+(x.p.aprovado?'':' • aguardando aprovação')+'</small></p>';
- }).join('')||'<p>Nenhum profissional cadastrado na cidade ainda.</p>';
- el.innerHTML='<div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span>'
-  +'<div><h3>Painel do mestre responsável</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • online sempre</p>'
-  +'<span class="vc-mestre-selo">⚪ Primeiro mestre da região de Teresina • Mestre responsável</span></div></div>'
+  var nome=x.p.nome||'Profissional';
+  return '<div class="vc-mestre-linha"><span class="av">'+escM(nome.trim().charAt(0).toUpperCase()||'P')+'</span><div class="tx"><b>'+escM(nome)+'</b><small>'+escM(x.p.categoria||'')+(x.p.bairro?' • '+escM(x.p.bairro):'')+(x.p.aprovado?'':' • aguardando aprovação')+'</small></div>'
+  +(x.online?'<span class="vc-mestre-online">● Online</span>':'<span class="vc-mestre-off">Offline</span>')
+  +'</div>';
+ }).join('')||'<div class="vc-mestre-vazio">Nenhum profissional cadastrado na cidade ainda.</div>';
+ el.innerHTML='<div class="vc-mestre-cabeca"><div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span>'
+  +'<div><h3>Painel do mestre<br>responsável</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • <b>● online sempre</b></p>'
+  +'<span class="vc-mestre-selo">📍 Primeiro mestre da região de '+escM(info.cidade)+' • Mestre responsável</span></div></div></div>'
   +'<div class="vc-mestre-grade">'
-  +card(r.pedidos,'Pedidos da cidade','toque para ver as atividades','atividades')
-  +card(r.aguardando,'Conversas aguardando','pedido novo sem aceite','atividades')
-  +card(r.visitasPix,'Visitas / Pix','aguardando conferência','creditos')
-  +card(r.cancelamentos,'Cancelamentos','pedido ou visita cancelada','atividades')
-  +card(r.pros,'Profissionais da cidade',r.prosOnline+' online agora','profissionais')
-  +card('🟢','Minha disponibilidade','sempre online'+(transporte?' • '+transporte:''),'profissionais')
+  +card('📄','#e2ecf9',r.pedidos,'Pedidos da cidade','Toque para ver atividades','atividades')
+  +card('💬','#fff3c4',r.aguardando,'Conversas aguardando','Pedido novo sem aceite','atividades',r.aguardando?'<i class="vc-mestre-bolinha">'+r.aguardando+'</i>':'')
+  +card('💲','#dcf7e6',r.visitasPix,'Visitas / Pix','Aguardando conferência','creditos')
+  +card('✕','#fde3e3',r.cancelamentos,'Cancelamentos','Pedido ou visita','atividades')
+  +card('👥','#e6e9fb',r.pros,'Profissionais da cidade','● '+r.prosOnline+' online agora','profissionais')
+  +card('✅','#dcf7e6',null,'Minha disponibilidade','Sempre online'+(transporte?' • Transporte: '+escM(transporte):''),'disponibilidade')
   +'</div>'
-  +'<div class="vc-mestre-lista"><h4>Pedidos recentes de '+escM(info.cidade)+'</h4>'+lp+'</div>'
-  +'<div class="vc-mestre-lista"><h4>Profissionais de '+escM(info.cidade)+'</h4>'+lpr+'</div>'
-  +'<p class="vc-mestre-rodape">Painel só do mestre responsável da cidade. Profissional comum vê só o painel dele, sem dados dos outros.</p>';
+  +'<div class="vc-mestre-secao"><h4>Pedidos recentes de '+escM(info.cidade)+'</h4><p>Serviço • Bairro • Status • Profissional</p>'+lp+'</div>'
+  +'<div class="vc-mestre-secao"><h4>Profissionais de '+escM(info.cidade)+'</h4><p>Nome • Categoria • Bairro</p>'+lpr+'</div>'
+  +'<div class="vc-mestre-rodape">Painel só do mestre<br>responsável da cidade.</div>';
  Array.prototype.forEach.call(el.querySelectorAll('[data-mestre-aba]'),function(b){
   b.onclick=function(){
-   try{window.vcAdminAba=b.getAttribute('data-mestre-aba');localStorage.setItem('vc-admin-aba',window.vcAdminAba)}catch(e){}
+   var aba=b.getAttribute('data-mestre-aba');
+   if(aba==='disponibilidade'){
+    var alvo=document.querySelector('[data-vc-transporte],[id*="transporte"]');
+    if(alvo){alvo.scrollIntoView({behavior:'smooth',block:'center'});return}
+    alert('Você está sempre online como mestre responsável.'+(transporte?' Transporte atual: '+transporte+'. Para trocar, use o seletor de transporte no seu perfil.':''));
+    return;
+   }
+   try{window.vcAdminAba=aba;localStorage.setItem('vc-admin-aba',aba)}catch(e){}
    if(typeof renderAdmin==='function'&&(typeof isAdmin==='function'&&isAdmin()))renderAdmin();
    else{var l=document.getElementById('vc-list');if(l)l.scrollIntoView({behavior:'smooth'})}
   };
@@ -13799,7 +13835,7 @@ function injeta(){
  var el=document.createElement('section');
  el.id='vc-painel-mestre';el.className='vc-mestre-painel';
  el.setAttribute('aria-label','Painel do mestre responsável de '+info.cidade);
- el.innerHTML='<div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span><div><h3>Painel do mestre responsável</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • carregando a cidade…</p></div></div>';
+ el.innerHTML='<div class="vc-mestre-cabeca"><div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span><div><h3>Painel do mestre responsável</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • carregando a cidade…</p></div></div></div>';
  corpo.insertBefore(el,corpo.firstChild);
  if(typeof db==='undefined'){pinta(el,info,resumo([],[],info.cidade));return}
  Promise.all([
