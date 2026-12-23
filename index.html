@@ -1834,9 +1834,9 @@ window.alert=function(msg){window.vcAlert(msg)};
       <p class="company-line">LINDEMBERG ANTONIO VIANA · CNPJ 40.232.119/0001-04 · Situação: ATIVA<br>Real Copagri, Teresina/PI · CEP 64006-090 · www.vianaconstrucao.com.br</p>
     </section>
 
-    <!-- Vagas para mestre responsavel em outras cidades (gerente 2026-12-22 21:02).
+    <!-- Vagas em outras cidades (gerente 2026-12-22 21:02).
      Cadastro de interesse, sem promessa de vaga/trabalho/valor/prazo.
-     Aprovacao so do gerente. Antonio = primeiro mestre da regiao de Teresina. -->
+     Aprovacao so do gerente. -->
 <style id="vc-vagas-mestre-20261222">
 #vagas-mestre-responsavel{background:transparent;color:#0A2A5E;margin:18px 0;padding:0;border:0}
 #vagas-mestre-responsavel .vc-vagas-card{background:linear-gradient(150deg,#0A2A5E 55%,#071d3d);color:#fff;border:2px solid #FFC700;border-radius:22px;padding:26px 24px;position:relative;overflow:hidden}
@@ -1861,12 +1861,12 @@ window.alert=function(msg){window.vcAlert(msg)};
 #vc-vagas-msg{font-weight:800;color:#0A2A5E;min-height:22px;text-align:center}
 @media(max-width:560px){#vagas-mestre-responsavel h2{font-size:32px}#vagas-mestre-responsavel .vc-vagas-kicker{font-size:12px;letter-spacing:1.6px}#vagas-mestre-responsavel input,#vagas-mestre-responsavel select{font-size:16px}}
 </style>
-<section id="vagas-mestre-responsavel" aria-label="Vagas para mestre responsável em outras cidades">
+<section id="vagas-mestre-responsavel" aria-label="Vagas em outras cidades">
   <div class="vc-vagas-card">
     <p class="vc-vagas-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M4 15a8 8 0 0 1 5-7.4V5h6v2.6A8 8 0 0 1 20 15"/><path d="M2.5 15h19v2.5h-19z"/><path d="M10 5v6M14 5v6"/></svg>Capacete branco • Expansão</p>
-    <h2>Vagas para mestre responsável em outras cidades</h2>
+    <h2>Vagas em outras cidades</h2>
     <div class="vc-vagas-linha"></div>
-    <p class="vc-vagas-sub">Antônio Viana é o primeiro mestre da região de Teresina • Mestre responsável, sempre online.</p>
+    
   </div>
   <div class="vc-vagas-aviso"><span class="vc-vagas-escudo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Cadastro de interesse, sem promessa de vaga, trabalho, valor ou prazo.<br><b>Aprovação só do gerente.</b></span></div>
   <form id="vc-vagas-form" novalidate>
@@ -1874,7 +1874,7 @@ window.alert=function(msg){window.vcAlert(msg)};
     <div class="vc-vagas-campo"><span class="vc-vagas-icone"><svg viewBox="0 0 24 24" fill="#0A2A5E"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#eef3f9"/></svg></span><label for="vc-vagas-cidade">Cidade / região onde você atende</label><input id="vc-vagas-cidade" name="cidade" placeholder="Cidade / região onde você atende" required></div>
     <div class="vc-vagas-campo"><span class="vc-vagas-icone"><svg viewBox="0 0 24 24" fill="none" stroke="#0A2A5E" stroke-width="2" stroke-linecap="round"><path d="m14 5 5 5M11 3l7 7-3 3-7-7z" fill="#0A2A5E"/><path d="m12 12-8.5 8.5a1.8 1.8 0 0 1-2.5-2.5L9.5 9.5"/></svg></span><label for="vc-vagas-profissao">Sua profissão</label><select id="vc-vagas-profissao" name="profissao" required>
       <option value="">Sua profissão</option>
-      <option>Mestre de obra</option><option>Pedreiro</option><option>Pintor</option>
+      <option>Pedreiro</option><option>Pintor</option>
       <option>Eletricista</option><option>Encanador / Bombeiro hidráulico</option>
       <option>Azulejista</option><option>Gesseiro</option><option>Carpinteiro</option>
       <option>Telhador</option><option>Engenheiro civil</option><option>Outra da construção civil</option>
@@ -1902,7 +1902,7 @@ function liga(){
   if(nome.length<5||!cidade||!prof||exp.length<3||whats.length<10||whats.length>11){msg.textContent='Confira: nome completo, cidade/região, profissão, experiência e WhatsApp com DDD (10 ou 11 números).';return}
   var dados={nome:nome,cidade:cidade,profissao:prof,experiencia:exp,whatsapp:whats,origem:'site-vagas-mestre-responsavel',criadoEm:Date.now(),status:'interesse-aguardando-gerente'};
   try{if(typeof db!=='undefined')db.ref('vagasMestreResponsavel').push(dados).catch(function(){})}catch(e){}
-  var texto='Olá, Viana Construção! Quero registrar meu interesse em vaga de mestre responsável.\n'
+  var texto='Olá, Viana Construção! Quero registrar meu interesse em vaga em outra cidade.\n'
    +'Nome: '+nome+'\nCidade/região: '+cidade+'\nProfissão: '+prof+'\nExperiência: '+exp+'\nWhatsApp: '+whats
    +'\nSei que é cadastro de interesse, sem promessa de vaga, trabalho, valor ou prazo, e que a aprovação é do gerente.';
   msg.textContent='Interesse registrado e aguardando aprovação do gerente. Abrindo o WhatsApp da Viana para confirmar o envio…';
@@ -3694,13 +3694,13 @@ var CATS=['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','
 var BAIRROS={'Centro':[-5.0892,-42.8019],'Real Copagri':[-5.135,-42.815],'Lourival Parente':[-5.14,-42.79],'Angelim':[-5.125,-42.775],'Esplanada':[-5.15,-42.8],'Primavera':[-5.06,-42.83],'Ininga':[-5.07,-42.76],'Horto':[-5.065,-42.775],'Novo Horizonte':[-5.16,-42.81],'São Cristóvão':[-5.075,-42.815],'Dirceu':[-5.115,-42.745],'Mocambinho':[-5.03,-42.825],'Parque Piauí':[-5.145,-42.785],'Promorar':[-5.155,-42.775],'Timon':[-5.094,-42.836]};
 var ADMIN_UID='BYVAnmMkwNbp9gM8vXpiVDY3ZBv1';
 /* Equipe padrão Viana (gerente 2026-12-17): 11 online = Antônio Viana,
-   mestre de obra/administrador (capacete branco) + 10 filiais nos seus lugares.
+   administrador (capacete branco) + 10 filiais nos seus lugares.
    Pedido para qualquer um cai ao administrador, registrando quem foi escolhido.
    Cadastro real novo aprovado soma na equipe (12, 13...); teste fica oculto. */
 var FILIAIS=[
  {uid:'filial-mocambinho',nome:'Carlos Silva',categoria:'Telhador',categorias:['Telhador','Calheiro'],servicos:'Retelhamento, troca de telha, goteira e calha',bairro:'Mocambinho',lat:-5.03,lng:-42.825,filial:true},
  {uid:'filial-primavera',nome:'José Santos',categoria:'Pedreiro',categorias:['Pedreiro','Servente / Ajudante'],servicos:'Alvenaria, reboco, contrapiso e reforma',bairro:'Primavera',lat:-5.06,lng:-42.83,filial:true},
- {uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obra',mestre:true,universal:true,administrador:true,categorias:['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante','Manutenção de climatizadores'],servicos:'Todas as áreas da construção e reforma, manutenção, limpeza e conserto de climatizadores',bairro:'Real Copagri',lat:-5.135,lng:-42.815,filial:true,matriz:true,sempreOnline:true,administracaoCidade:true},
+ {uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Administração',mestre:true,universal:true,administrador:true,categorias:['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante','Manutenção de climatizadores'],servicos:'Todas as áreas da construção e reforma, manutenção, limpeza e conserto de climatizadores',bairro:'Real Copagri',lat:-5.135,lng:-42.815,filial:true,matriz:true,sempreOnline:true,administracaoCidade:true},
  {uid:'filial-dirceu',nome:'Marcos Oliveira',categoria:'Eletricista',categorias:['Eletricista'],servicos:'Tomadas, quadro, iluminação e revisão elétrica',bairro:'Dirceu',lat:-5.115,lng:-42.745,filial:true},
  {uid:'filial-centro',nome:'Paulo Costa',categoria:'Encanador / Bombeiro hidráulico',categorias:['Encanador / Bombeiro hidráulico'],servicos:'Vazamento, torneira, caixa d\'água e rede hidráulica',bairro:'Centro',lat:-5.0892,lng:-42.8019,filial:true},
  {uid:'filial-ininga',nome:'Raimundo Alves',categoria:'Azulejista',categorias:['Azulejista','Pedreiro'],servicos:'Piso, porcelanato, cerâmica e revestimento',bairro:'Ininga',lat:-5.07,lng:-42.76,filial:true},
@@ -3822,12 +3822,12 @@ function distKm(a,b){if(!a||!b)return null;var R=6371,dLa=(b[0]-a[0])*Math.PI/18
    avatar profissional Viana com as iniciais. Cliente = ícone da obra/casa. */
 function vcFotoDe(o){if(!o)return '';var f=o.foto||o.photoURL||o.fotoUrl||o.avatar||o.imagem||'';return (/^(https?:|data:image\/)/.test(f))?f:'';}
 function vcIniciais(nome){var p=String(nome||'Viana Construção').trim().split(/\s+/);return esc(((p[0]||'V')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase());}
-/* Capacete por especialidade (gerente 2026-12-16): branco = mestre de obra,
+/* Capacete por especialidade (gerente 2026-12-16): branco = administração,
    faz tudo / várias funções; azul = pedreiro; verde = servente/ajudante;
    laranja = eletricista; amarelo = pintor e as demais especialidades têm
    cor própria na legenda. Cliente = casinha de obra da reforma. */
 var VC_CAPACETES={
- 'Mestre de obra':{cor:'#ffffff',nome:'branco',rotulo:'Administração da cidade — capacete branco'},
+ 'Administração':{cor:'#ffffff',nome:'branco',rotulo:'Administração da cidade — capacete branco'},
  'Pedreiro':{cor:'#1565c0',nome:'azul',rotulo:'Pedreiro'},
  'Servente / Ajudante':{cor:'#2e7d32',nome:'verde',rotulo:'Servente / ajudante'},
  'Eletricista':{cor:'#ef6c00',nome:'laranja',rotulo:'Eletricista'},
@@ -3852,7 +3852,7 @@ function vcCapaceteDe(info){
  var cats=(o.categorias&&o.categorias.length)?o.categorias:(o.categoria?[o.categoria]:[]);
  /* Gerente 2026-12-22: capacete branco = administração da cidade.
     Mestre/profissional comum continua na cor da profissão, nunca branco. */
- if(vcEhAdministracao(o))return VC_CAPACETES['Mestre de obra'];
+ if(vcEhAdministracao(o))return VC_CAPACETES['Administração'];
  if(o.universal||o.mestre||cats.length>=4||/mestre/i.test(String(o.categoria||'')))return VC_CAPACETES['Pedreiro'];
  return VC_CAPACETES[o.categoria]||VC_CAPACETES[cats[0]]||VC_CAPACETES['Pedreiro'];
 }
@@ -3860,8 +3860,8 @@ function vcCapaceteSvg(cap,classe){
  cap=cap||VC_CAPACETES['Pedreiro'];
  return '<svg class="'+(classe||'')+'" viewBox="0 0 48 32" aria-hidden="true"><path d="M8 24c0-9 7-16 16-16s16 7 16 16z" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2.4"/><path d="M20 8h8l1.5 16h-11z" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2"/><rect x="3" y="23" width="42" height="5" rx="2.5" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2.2"/></svg>';
 }
-function vcCapaceteChipHtml(info){return vcEhAdministracao(info)?'<span class="vc-capacete-chip">'+vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'')+'Primeiro mestre da região de Teresina • Mestre responsável • capacete branco • sempre online</span>':'';}
-function vcLegendaCapacetesHtml(){return '<p class="vc-legenda-capacete-branco" style="display:flex;align-items:center;gap:7px;margin:6px 0 0;font-size:12.5px;font-weight:800;color:#0b2343">'+vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'vc-legenda-capacete-svg')+'Mestre de Obras</p>';}
+function vcCapaceteChipHtml(info){return '';}
+function vcLegendaCapacetesHtml(){return '';}
 function vcAvatarHtml(nome,foto,classe,info){
  var ava='<span class="'+(classe||'vc-ava-mini')+'">'+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(nome||'profissional')+'">':vcIniciais(nome))+'</span>';
  if(!info)return ava;
@@ -4639,7 +4639,7 @@ function vcCartaoProAdmin(v){
   +vcSeloPresenca(p)+'</div>'
   +'<div class="vc-pro-selos"><span class="vc-selo '+(p.aprovado?'vc-selo-aprovado':'vc-selo-aguardando')+'">'+(p.aprovado?'✓ Aprovado':'⏳ Aguardando aprovação')+'</span></div>'
   +vcUltimaAtividadePro(p)
-  +(p.filial?'<p style="margin:8px 0 0"><small>'+(p.administrador?'Administrador • mestre de obra • equipe padrão online':'Equipe padrão online')+'</small></p>':'<button class="vc-pro-acao'+(p.aprovado?' vc-pro-suspender':'')+'" data-apr="'+v.id+'">'+(p.aprovado?'Suspender':'Aprovar')+'</button>'+vcBtnExcluir('data-del-pro',v.id,'Excluir cadastro de '+nome))+'</div>';
+  +(p.filial?'<p style="margin:8px 0 0"><small>'+(p.administrador?'Administrador • equipe padrão online':'Equipe padrão online')+'</small></p>':'<button class="vc-pro-acao'+(p.aprovado?' vc-pro-suspender':'')+'" data-apr="'+v.id+'">'+(p.aprovado?'Suspender':'Aprovar')+'</button>'+vcBtnExcluir('data-del-pro',v.id,'Excluir cadastro de '+nome))+'</div>';
 }
 function vcCartaoPedidoAdmin(v){
  var p=v.ped||{};
@@ -6302,7 +6302,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   var agora=Date.now(),id=db.ref('pedidos').push().key,cat=o.categoria||'Pedreiro';
   var nomeCli=(o.cliente&&o.cliente.nome)||(myProfile&&myProfile.nome)||'Cliente';
   var texto='Orçamento do site: '+o.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(vcOrcamentoTotal(o))+' mão de obra. (Bairro: '+bairro+'; Urgência: Normal — outro dia — sem acréscimo sobre a taxa da rota)';
-  var ped={clienteUid:me.uid,clienteNome:nomeCli,categoria:cat,cidade:'Teresina',bairro:bairro,descricao:texto,urgencia:'Normal',visitaUrgenciaPrazo:'outro dia',visitaAcrescimoPct:0,resumoCaderno:'Orçamento compartilhado: '+vcOrcamentoResumo(o),orcamentoCliente:o,orcamentoCompartilhadoEm:agora,profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',categorias:[cat],viaFilial:true,filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:cat,categorias:[cat,'Mestre de obra'],bairro:'Real Copagri'},status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agora,confirmacaoAutomaticaEm:agora+20000,visitaStatus:'aguardando-confirmacao',criadoEm:agora,ultimaMensagemEm:agora,ultimaMensagemTexto:texto,ultimaMensagemAutor:nomeCli,ultimaAtividadeEm:agora,origem:'botao-orcamento-perfil-conectado'};
+  var ped={clienteUid:me.uid,clienteNome:nomeCli,categoria:cat,cidade:'Teresina',bairro:bairro,descricao:texto,urgencia:'Normal',visitaUrgenciaPrazo:'outro dia',visitaAcrescimoPct:0,resumoCaderno:'Orçamento compartilhado: '+vcOrcamentoResumo(o),orcamentoCliente:o,orcamentoCompartilhadoEm:agora,profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',categorias:[cat],viaFilial:true,filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:cat,categorias:[cat,'Administração'],bairro:'Real Copagri'},status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agora,confirmacaoAutomaticaEm:agora+20000,visitaStatus:'aguardando-confirmacao',criadoEm:agora,ultimaMensagemEm:agora,ultimaMensagemTexto:texto,ultimaMensagemAutor:nomeCli,ultimaAtividadeEm:agora,origem:'botao-orcamento-perfil-conectado'};
   var respondeu=false;
   var prazo=setTimeout(function(){if(respondeu)return;if(btn){btn.disabled=false;btn.textContent='📩 Enviar este orçamento para o meu perfil conectado'}alert('Demorou para confirmar o envio. Confira em Conversas se o orçamento já chegou antes de tocar de novo, para não duplicar.')},15000);
   db.ref('pedidos/'+id).set(ped).then(function(){
@@ -6403,8 +6403,8 @@ function vcMapaListaAtual(el){
   if(!f||f.lat==null||f.lng==null)return;
   var chave=f.uid||f.nome;if(vistos[chave])return;vistos[chave]=1;
   if(vcEhAdministracao(f)){f.administrador=true;f.mestre=true;f.universal=true;f.sempreOnline=true;f.presenca=true;f.statusManual='disponivel';f.ultimoVisto=Date.now();lista.push(f);return}
-  var _catsOk=CATS.concat(['Mestre de obra']);
-  if(_catsOk.indexOf(f.categoria)<0&&!((f.categorias||[]).some(function(c){return _catsOk.indexOf(c)>=0})))return;
+  var _catsOk=CATS.concat(['Administração']);
+  if(_catsOk.indexOf(f.categoria)<0&&!/mestre/i.test(String(f.categoria||''))&&!((f.categorias||[]).some(function(c){return _catsOk.indexOf(c)>=0||/mestre/i.test(String(c||''))})))return;
   if(filtro!=='Todas'&&!(f.categoria===filtro||(f.categorias&&f.categorias.indexOf(filtro)>=0)))return;
   if(filtroTr!=='todos'&&vcTransporteDoProfissional(f).id!==filtroTr)return;
   if(el&&el._soOnline&&statusOf(f)[0]!=='online')return;
@@ -6424,7 +6424,7 @@ function vcMpLinhaProHtml(el,f){
  var valor=(d!=null)?vcMoedaUrg(vcValorVisitaUrgencia(d,'Normal',tr.id)):'pela rota';
  return '<button type="button" class="vc-mp-linha-pro'+(el._alvo&&String(el._alvo.uid||el._alvo.nome)===String(f.uid||f.nome)?' ativo':'')+'" data-mp-linha="'+esc(f.uid||f.nome)+'" aria-label="'+esc(f.nome+', '+vcPdCatCurta(f.categoria||'Profissional')+(d!=null?', a '+vcMpFmtDist(d)+', visita a partir de '+valor:''))+'">'
   +'<span class="vc-mp-linha-foto'+(admin?' vc-mp-linha-foto-admin':'')+'">'+(admin?vcCapaceteSvg(vcCapaceteDe(f),'vc-mp-linha-capacete-branco'):'')+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(f.nome)+'">':vcIniciais(f.nome))+'</span>'
-  +'<span class="vc-mp-linha-meio"><b>'+esc(admin?'Primeiro mestre da região de Teresina • Mestre responsável':vcPdCatCurta(f.categoria||'Profissional'))+'</b><small>'+esc(f.nome)+' &bull; '+esc(admin?'online sempre':statusOf(f)[2])+'</small>'+aval+'<small>'+distTxt+'</small></span>'
+  +'<span class="vc-mp-linha-meio"><b>'+esc(admin?'Administração':vcPdCatCurta(f.categoria||'Profissional'))+'</b><small>'+esc(f.nome)+' &bull; '+esc(admin?'online sempre':statusOf(f)[2])+'</small>'+aval+'<small>'+distTxt+'</small></span>'
   +'<span class="vc-mp-linha-valor"><b>'+valor+'</b><small>'+tr.icone+' a partir de</small></span>'
   +'<span class="vc-mp-linha-seta">&rsaquo;</span></button>';
 }
@@ -6742,7 +6742,7 @@ function vcPdPinHtml(f){
  var st=statusOf(f),cap=vcCapaceteDe(f),d=vcMpDistancia(f),admin=vcEhAdministracao(f);
  var sub=admin?('Antônio Viana • online sempre'+(d!=null?' • '+vcMpFmtDist(d):'')):((d!=null)?vcMpFmtDist(d):(f.bairro||f.cidade||'Teresina'));
  var _tela=document.getElementById('vc-mapa-filiais-tela');var _alvo=_tela&&_tela._alvo;var _sel=_alvo&&String(_alvo.uid||_alvo.nome)===String(f.uid||f.nome);
- return '<div class="vc-mp-pin'+(_sel?' vc-pin-selecionado':'')+(admin?' vc-pin-administracao':'')+'" title="'+esc(admin?'Antônio Viana — mestre responsável, administração da cidade, sempre online':f.nome)+'"><div class="vc-mp-pin-cap'+(admin?' vc-mp-pin-cap-branco':'')+'">'+(admin?vcCapaceteSvg(cap,'vc-mp-capacete-branco'):vcPdIconeCat(f.categoria||'Todos'))
+ return '<div class="vc-mp-pin'+(_sel?' vc-pin-selecionado':'')+(admin?' vc-pin-administracao':'')+'" title="'+esc(admin?'Antônio Viana — sempre online':f.nome)+'"><div class="vc-mp-pin-cap'+(admin?' vc-mp-pin-cap-branco':'')+'">'+(admin?vcCapaceteSvg(cap,'vc-mp-capacete-branco'):vcPdIconeCat(f.categoria||'Todos'))
   +'<span class="vc-mp-pin-ponto'+(st[0]==='online'?'':(' '+st[0]))+'"></span></div>'
   +'<div class="vc-mp-pin-label"><b>'+esc(admin?'Administração':vcPdCatCurta(f.categoria||'Profissional'))+'</b>'
   +'<span>'+esc(sub)+'</span></div></div>';
@@ -8771,9 +8771,9 @@ function vcVisitaCalculaRota(forcar){
 }
 function vcVisitaPins(){
  var st=vcVisitaLink;if(!st.map||!window.L)return;
- if(st.pro){if(!st.pinPro){st.pinPro=L.marker([st.pro.lat,st.pro.lng],{icon:vcIconePro('Antônio Viana','',{categoria:'Mestre de obra',categorias:['Mestre de obra'],administrador:true,mestre:true})}).addTo(st.map)}
+ if(st.pro){if(!st.pinPro){st.pinPro=L.marker([st.pro.lat,st.pro.lng],{icon:vcIconePro('Antônio Viana','',{categoria:'Administração',categorias:['Administração'],administrador:true,mestre:true})}).addTo(st.map)}
   else st.pinPro.setLatLng([st.pro.lat,st.pro.lng]);
-  st.pinPro.bindPopup('<b>Antônio Viana — Mestre de obra</b><br>'+esc(st.pro.rotulo));}
+  st.pinPro.bindPopup('<b>Antônio Viana</b><br>'+esc(st.pro.rotulo));}
  if(st.cli){if(!st.pinCli){st.pinCli=L.marker([st.cli.lat,st.cli.lng],{icon:vcIconeCli(),draggable:true}).addTo(st.map);
    st.pinCli.on('dragend',function(){var ll=st.pinCli.getLatLng();st.cli={lat:ll.lat,lng:ll.lng,fonte:'pino-arrastado',exato:false};st.pixPayload='';var px=$('vc-visita-pix');if(px)px.innerHTML='';vcVisitaCalculaRota(true)});}
   else st.pinCli.setLatLng([st.cli.lat,st.cli.lng]);
@@ -8821,7 +8821,7 @@ function vcVisitaPedidoDados(d,extra){
   categoria:d.categoria,cidade:d.cidade,bairro:d.bairro,
   descricao:'Visita técnica para orçamento — '+(d.descricao||d.categoria)+(d.medida?' — medida aproximada: '+d.medida+' m²':'')+' (Bairro: '+d.bairro+'; Urgência: '+vcUrgenciaResumo(d.urgencia)+')',fotoLocal:(function(){try{return sessionStorage.getItem('vc-visita-foto')||''}catch(e){return ''}})(),
   urgencia:vcUrgenciaNome(d.urgencia),visitaUrgenciaPrazo:vcUrgenciaInfo(d.urgencia).prazo,visitaAcrescimoPct:vcUrgenciaInfo(d.urgencia).pct,visitaValorBase:vcValorBaseVisita(km),profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',profissionalFoto:'',
-  categorias:['Mestre de obra'],filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obra',categorias:['Mestre de obra'],bairro:'Real Copagri',servicos:'Todas as áreas da construção e reforma',foto:'',lat:-5.135,lng:-42.815},
+  categorias:['Administração'],filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Administração',categorias:['Administração'],bairro:'Real Copagri',servicos:'Todas as áreas da construção e reforma',foto:'',lat:-5.135,lng:-42.815},
   clienteLat:st.cli&&st.cli.exato?st.cli.lat:null,clienteLng:st.cli&&st.cli.exato?st.cli.lng:null,
   clienteGpsExato:!!(st.cli&&st.cli.exato),clientePrecisao:st.cli?st.cli.precisao||null:null,
   profissionalLat:st.pro?st.pro.lat:null,profissionalLng:st.pro?st.pro.lng:null,
@@ -9024,7 +9024,7 @@ function renderLinkVisita(){
       var m=$('vc-visita-pix-msg');if(m)m.innerHTML='✅ <b>Visita registrada!</b> O escritório confere o Pix e libera a saída do Viana para '+esc(dados.data.split('-').reverse().join('/'))+' às '+esc(dados.hora)+'.<br><button type="button" id="vc-visita-conversa" style="width:100%;min-height:64px;font-size:20px;font-weight:900;margin-top:10px">💬 Abrir conversa com a Viana</button>';
       var bc=$('vc-visita-conversa');if(bc)bc.onclick=function(){try{sessionStorage.removeItem('vc-link-visita')}catch(e){}abrirConversa(pid)};
       vcMostrarComprovantePix({tipo:'Visita técnica para orçamento',codigo:'VC-VISITA-'+txid,cliente:dados.nome,
-       profissional:'Antônio Viana — Mestre de obra',descricao:'Visita técnica — '+dados.categoria,
+       profissional:'Antônio Viana',descricao:'Visita técnica — '+dados.categoria,
        itens:vcItensComprovanteVisita(km,dados.urgencia,'Visita técnica ('+vcVisitaEnderecoTexto(dados)+')'),
        subtotal:valor,desconto:0,total:valor,criadoEm:agora,
        detalhe:'Agendada para '+dados.data.split('-').reverse().join('/')+' às '+dados.hora+' • '+vcUrgenciaResumo(dados.urgencia)+' • '+vcContaVisitaTexto(km,dados.urgencia)+' • Pix CNPJ 40.232.119/0001-04',
@@ -13749,13 +13749,13 @@ function vcMestreInfo(){
   var ehAntonio=/^antonio viana$/.test(norm(nome));
   if(admin||ehAntonio)return{nome:'Antônio Viana',cidade:(pro&&(pro.cidadeResponsavel||pro.cidade))||'Teresina'};
   if(pro&&pro.aprovado&&(pro.mestreResponsavel||pro.administracaoCidade)&&pro.cidadeResponsavel)
-   return{nome:pro.nome||'Mestre responsável',cidade:pro.cidadeResponsavel};
+   return{nome:pro.nome||'Responsável',cidade:pro.cidadeResponsavel};
  }catch(e){}
  return null;
 }
 window.vcMestreResponsavelInfo=vcMestreInfo;
 function capaceteBrancoSvg(){
- if(typeof vcCapaceteSvg==='function'&&typeof VC_CAPACETES!=='undefined')return vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'');
+ if(typeof vcCapaceteSvg==='function'&&typeof VC_CAPACETES!=='undefined')return vcCapaceteSvg(VC_CAPACETES['Administração'],'');
  return '<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M14 34a18 16 0 0 1 36 0z" fill="#fff" stroke="#0A2A5E" stroke-width="3"/><rect x="6" y="34" width="52" height="6" rx="3" fill="#fff" stroke="#0A2A5E" stroke-width="3"/></svg>';
 }
 function daCidade(obj,cidade){
@@ -13809,8 +13809,7 @@ function pinta(el,info,r){
   +'</div>';
  }).join('')||'<div class="vc-mestre-vazio">Nenhum profissional cadastrado na cidade ainda.</div>';
  el.innerHTML='<div class="vc-mestre-cabeca"><div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span>'
-  +'<div><h3>Painel do mestre<br>responsável</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • <b>● online sempre</b></p>'
-  +'<span class="vc-mestre-selo">📍 Primeiro mestre da região de '+escM(info.cidade)+' • Mestre responsável</span></div></div></div>'
+  +'<div><h3>Painel</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • <b>● online sempre</b></p></div></div></div>'
   +'<div class="vc-mestre-grade">'
   +card('📄','#e2ecf9',r.pedidos,'Pedidos da cidade','Toque para ver atividades','atividades')
   +card('💬','#fff3c4',r.aguardando,'Conversas aguardando','Pedido novo sem aceite','atividades',r.aguardando?'<i class="vc-mestre-bolinha">'+r.aguardando+'</i>':'')
@@ -13821,14 +13820,14 @@ function pinta(el,info,r){
   +'</div>'
   +'<div class="vc-mestre-secao"><h4>Pedidos recentes de '+escM(info.cidade)+'</h4><p>Serviço • Bairro • Status • Profissional</p>'+lp+'</div>'
   +'<div class="vc-mestre-secao"><h4>Profissionais de '+escM(info.cidade)+'</h4><p>Nome • Categoria • Bairro</p>'+lpr+'</div>'
-  +'<div class="vc-mestre-rodape">Painel só do mestre<br>responsável da cidade.</div>';
+  +'<div class="vc-mestre-rodape">Painel da cidade.</div>';
  Array.prototype.forEach.call(el.querySelectorAll('[data-mestre-aba]'),function(b){
   b.onclick=function(){
    var aba=b.getAttribute('data-mestre-aba');
    if(aba==='disponibilidade'){
     var alvo=document.querySelector('[data-vc-transporte],[id*="transporte"]');
     if(alvo){alvo.scrollIntoView({behavior:'smooth',block:'center'});return}
-    alert('Você está sempre online como mestre responsável.'+(transporte?' Transporte atual: '+transporte+'. Para trocar, use o seletor de transporte no seu perfil.':''));
+    alert('Você está sempre online.'+(transporte?' Transporte atual: '+transporte+'. Para trocar, use o seletor de transporte no seu perfil.':''));
     return;
    }
    try{window.vcAdminAba=aba;localStorage.setItem('vc-admin-aba',aba)}catch(e){}
@@ -13843,8 +13842,8 @@ function injeta(){
  if(document.getElementById('vc-painel-mestre'))return;
  var el=document.createElement('section');
  el.id='vc-painel-mestre';el.className='vc-mestre-painel';
- el.setAttribute('aria-label','Painel do mestre responsável de '+info.cidade);
- el.innerHTML='<div class="vc-mestre-cabeca"><div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span><div><h3>Painel do mestre responsável</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • carregando a cidade…</p></div></div></div>';
+ el.setAttribute('aria-label','Painel de '+info.cidade);
+ el.innerHTML='<div class="vc-mestre-cabeca"><div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span><div><h3>Painel</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • carregando a cidade…</p></div></div></div>';
  corpo.insertBefore(el,corpo.firstChild);
  if(typeof db==='undefined'){pinta(el,info,resumo([],[],info.cidade));return}
  Promise.all([
@@ -13898,7 +13897,7 @@ window.vcInjetaPainelMestre=injeta;
 <script id="vc-supervisao-mestre-js">
 (function(){
 'use strict';
-var AVISO='🛡️ <b>Supervisão da região:</b> o mestre responsável da sua região (capacete branco) pode acessar esta conversa completa para acompanhar a obra/serviço. O profissional continua livre para orçar e conversar com você por aqui.';
+var AVISO='🛡️ <b>Supervisão da região:</b> o responsável da sua região pode acessar esta conversa completa para acompanhar a obra/serviço. O profissional continua livre para orçar e conversar com você por aqui.';
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function daCidade(p,cidade){var c=p&&(p.cidade||(p.filialEscolhida&&p.filialEscolhida.cidade));if(!c)return norm(cidade)==='teresina';return norm(c)===norm(cidade)}
@@ -13918,7 +13917,7 @@ function poeAviso(){
   }
  }catch(e){}
 }
-/* Historico completo da regiao no painel do mestre. */
+/* Historico completo da regiao no painel. */
 var conversas=null,cidadeAtual='';
 function linhaConversa(p){
  var st=String(p.status||'aguardando');
@@ -13966,7 +13965,7 @@ function abreConversa(id){
  ov.innerHTML='<div class="vc-sup-folha" role="dialog" aria-label="Conversa completa da região">'
   +'<h3>'+esc(p.categoria||p.servico||'Conversa')+' • '+esc(p.bairro||'')+'</h3>'
   +'<p class="sub">Cliente: '+esc(p.clienteNome||'—')+' • Profissional: '+esc(p.profissionalNome||'—')
-  +'<br>Histórico completo para supervisão do mestre responsável — <b>somente leitura</b>: sem apagar, sem editar e sem mandar mensagem pelo profissional.</p>'
+  +'<br>Histórico completo de supervisão — <b>somente leitura</b>: sem apagar, sem editar e sem mandar mensagem pelo profissional.</p>'
   +'<div id="vc-sup-msgs"><p class="sub">Carregando a conversa completa…</p></div>'
   +'<button type="button" class="vc-sup-fechar" id="vc-sup-fechar">Fechar</button></div>';
  document.body.appendChild(ov);
