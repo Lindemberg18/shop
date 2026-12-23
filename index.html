@@ -4090,7 +4090,7 @@ function vcSeletorProHtml(el,f){
  var chave=String((f&&(f.uid||f.nome))||'');
  if(f&&!lista.some(function(x){return String(x.uid||x.nome)===chave}))lista=[f].concat(lista);
  if(lista.length<2)return '';
- return '<label class="vc-seletor-pro"><span>Profissional no mapa</span><select id="vc-mf-seletor-pro" aria-label="Escolher profissional no mapa">'
+ return '<label class="vc-seletor-pro"><select id="vc-mf-seletor-pro" aria-label="Escolher profissional">'
   +lista.map(function(x,i){var cx=String(x.uid||x.nome);return '<option value="'+i+'"'+(cx===chave?' selected':'')+'>'+esc(x.nome)+' — '+esc(x.categoria||'Profissional')+' • '+esc(x.bairro||x.cidade||'Teresina')+'</option>'}).join('')
   +'</select></label>';
 }
@@ -6854,7 +6854,7 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
      var _casaCartao=vcCasaClienteNoMapa(el,bairro);
      if(_casaCartao&&el._map&&window.L){try{el._map.fitBounds(L.latLngBounds([[f.lat,f.lng],[_casaCartao.lat,_casaCartao.lng]]),{paddingTopLeft:[36,36],paddingBottomRight:[36,220],maxZoom:14})}catch(e){}}
      var card=el.querySelector('#vc-mu-card');if(card){card.classList.remove('recolhida');card.classList.add('expandido')}
-    document.getElementById('vc-mf-card').innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>'+'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+'<span>'+(function(){var d=vcMpDistancia(f);return (d!=null?('📍 '+vcMpFmtDist(d)+' de você &bull; '):'📍 ')+esc(vcMpUltimaTexto(f))+' &bull; ponto do mapa aproximado do bairro'})()+'</span></div></div>'+vcSeletorProHtml(el,f)+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+'</p>':'')+vcRotaPainelHtml()+vcBotoesEscolhaHtml(f,el)+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'');
+    document.getElementById('vc-mf-card').innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>'+'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+(function(){var d=vcMpDistancia(f);return d!=null?('<span>📍 '+vcMpFmtDist(d)+' de você</span>'):''})()+'</div></div>'+vcSeletorProHtml(el,f)+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+'</p>':'')+vcRotaPainelHtml()+vcBotoesEscolhaHtml(f,el)+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'');
     vcLigaBotoesEscolha(el,f,cat,cidade,bairro);
     vcGerarRotaPrevia(el,f,bairro,false);
     var _cd2=el.querySelector('#vc-mu-card');if(_cd2)_cd2.scrollTop=0;
@@ -12055,7 +12055,7 @@ function rotuloCasa(titulo){
  if(/bairro aproximado/i.test(t))return 'Sua casa (aprox.)';
  return 'Sua casa';
 }
-/* Profissional no mapa principal: gota com capacete + etiqueta */
+/* Pino principal: gota com capacete + etiqueta */
 if(typeof window.vcPdPinHtml==='function'){
  window.vcPdPinHtml=function(f){
   var st=statusOf(f),cap=vcCapaceteDe(f),d=vcMpDistancia(f);
