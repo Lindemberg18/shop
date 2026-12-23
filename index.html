@@ -14705,11 +14705,51 @@ publica de aprovado; pendente nao aparece. Sem login para ver. */
 var mapaRef=null,mapaObj=null,mapaCamada=null,mapaTimer=null,mapaLista=[];
 var agAtual=null;
 function agContexto(){if(agAtual&&agAtual.codigo)return agAtual;return {codigo:param('codigo'),data:param('data'),hora:param('hora'),bairro:param('bairro')}}
+function mapaDistKm(a,b,c,d){var R=6371,rad=Math.PI/180,dl=(c-a)*rad,dn=(d-b)*rad,h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(h))}
+function mapaRotaHtml(x,origem,origemRotulo){
+var km=mapaDistKm(origem[0],origem[1],x.lat,x.lng),valor=Math.max(0,km*3);
+return '<div id="vc-ag-rota" role="dialog" aria-label="Rota até você, visita técnica" style="position:relative;z-index:1200;margin:12px;background:#fff;border:3px solid #ffc400;border-radius:18px;padding:16px;color:#0b2343;box-shadow:0 12px 30px rgba(11,35,67,.25)">'
++'<button type="button" id="vc-ag-rota-fechar" aria-label="Fechar rota" style="float:right;width:44px;height:44px;border:0;border-radius:50%;background:#0b2343;color:#fff;font-size:20px">✕</button>'
++'<small style="font-weight:900;color:#b26a00">ROTA ATÉ VOCÊ — VISITA TÉCNICA • v62</small>'
++'<h3 style="margin:6px 0;font-size:24px">'+esc(x.nome)+'</h3><p style="margin:0 0 10px">'+esc(x.categoria)+' • '+esc(x.bairro)+' (aproximado) • '+(x.status==='online'?'● Online agora':esc(x.status||''))+'</p>'
++'<p id="vc-ag-rota-dados" style="font-size:17px;line-height:1.5"><b>Rota:</b> '+esc(origemRotulo)+' → '+esc(x.bairro)+'<br><b>Distância:</b> '+km.toFixed(1).replace('.',',')+' km<br><b>Valor da visita:</b> R$ '+valor.toFixed(2).replace('.',',')+' <small>(R$ 3,00/km, valor final pela rota)</small></p>'
++'<button type="button" id="vc-ag-rota-local" style="display:block;width:100%;min-height:54px;border:2px solid #0b2343;border-radius:14px;background:#fff;color:#0b2343;font-weight:900;font-size:16px">📍 Ativar minha localização</button>'
++'<p style="font-size:13px">A localização é só para calcular distância e valor. Endereço exato fica privado.</p>'
++'<button type="button" id="vc-ag-rota-pix" style="display:block;width:100%;min-height:58px;border:0;border-radius:14px;background:#0b2343;color:#fff;font-weight:900;font-size:17px">💠 Pagar Pix da visita<small style="display:block;font-weight:700">Login de cliente e confirmação antes de gerar o Pix</small></button>'
++'<p style="margin:14px 0 8px"><b>Você também pode solicitar gratuitamente pela calculadora.</b></p>'
++'<button type="button" id="vc-ag-rota-calc" style="display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:#ffc400;color:#0b2343;font-weight:900;font-size:16px">🧮 Ir para a calculadora (grátis)</button>'
++'<button type="button" id="vc-ag-rota-chat" style="display:block;width:100%;min-height:52px;margin-top:10px;border:2px solid #0b2343;border-radius:14px;background:#fff;color:#0b2343;font-weight:900">💬 Conversar com '+(x.mestre?'o Mestre de obras':esc(x.nome.split(' ')[0]))+' (pede login)</button></div>';
+}
 function mapaConversar(x){
 if(!x)return;
-if(window.vcConversarProAgendamento&&window.vcConversarProAgendamento(x,agContexto()))return;
-try{localStorage.setItem('vc-agendamento-retorno',JSON.stringify({url:String(location.href||''),codigo:agContexto().codigo,quando:Date.now()}))}catch(e){}
-location.href='/#chat';
+var ag=agContexto(),origem=null,rotulo=ag.bairro||'seu bairro';
+try{if(window.BAIRROS&&ag.bairro&&window.BAIRROS[ag.bairro])origem=window.BAIRROS[ag.bairro]}catch(e){}
+if(!origem){origem=[-5.09,-42.8];rotulo=ag.bairro?ag.bairro+' (aproximado)':'Teresina (aproximado)'}
+var sec=document.querySelector('.vc-ag-mapa');if(!sec)return;
+var antigo=document.getElementById('vc-ag-rota');if(antigo)antigo.remove();
+sec.insertAdjacentHTML('afterbegin',mapaRotaHtml(x,origem,rotulo));
+var painel=document.getElementById('vc-ag-rota');
+try{painel.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+document.getElementById('vc-ag-rota-fechar').onclick=function(){painel.remove()};
+document.getElementById('vc-ag-rota-local').onclick=function(){
+var btn=this;btn.textContent='Ativando localização…';
+if(!navigator.geolocation){btn.textContent='Localização indisponível — rota pelo bairro';return}
+navigator.geolocation.getCurrentPosition(function(pos){
+var novo=document.createElement('div');novo.innerHTML=mapaRotaHtml(x,[pos.coords.latitude,pos.coords.longitude],'sua localização');
+painel.replaceWith(novo.firstChild);mapaConversarLigar(x);
+},function(){btn.textContent='Localização não permitida — rota pelo bairro'}, {enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+};
+mapaConversarLigar(x);
+}
+function mapaConversarLigar(x){
+var pix=document.getElementById('vc-ag-rota-pix'),calc=document.getElementById('vc-ag-rota-calc'),chat=document.getElementById('vc-ag-rota-chat'),fechar=document.getElementById('vc-ag-rota-fechar'),painel=document.getElementById('vc-ag-rota');
+if(fechar&&painel)fechar.onclick=function(){painel.remove()};
+function seguir(){try{localStorage.setItem('vc-agendamento-retorno',JSON.stringify({url:String(location.href||''),codigo:agContexto().codigo,profissional:x.nome,quando:Date.now()}))}catch(e){}
+if(window.vcConversarProAgendamento&&window.vcConversarProAgendamento(x,agContexto()))return;location.href='/#chat'}
+if(pix)pix.onclick=seguir;if(chat)chat.onclick=seguir;
+if(calc)calc.onclick=function(){try{localStorage.setItem('vc-agendamento-retorno',JSON.stringify({url:String(location.href||''),codigo:agContexto().codigo,profissional:x.nome,quando:Date.now()}))}catch(e){}location.href='/#calculadora'};
+var local=document.getElementById('vc-ag-rota-local');
+if(local&&!local.onclick)local.onclick=function(){var btn=this;if(!navigator.geolocation){btn.textContent='Localização indisponível — rota pelo bairro';return}btn.textContent='Ativando localização…';navigator.geolocation.getCurrentPosition(function(pos){var p=document.getElementById('vc-ag-rota');var novo=document.createElement('div');novo.innerHTML=mapaRotaHtml(x,[pos.coords.latitude,pos.coords.longitude],'sua localização');p.replaceWith(novo.firstChild);mapaConversarLigar(x)},function(){btn.textContent='Localização não permitida — rota pelo bairro'},{enableHighAccuracy:false,timeout:10000,maximumAge:60000})};
 }
 function mapaStatus(p,agora){
 agora=agora||Date.now();
@@ -14750,11 +14790,11 @@ return Object.keys(por).map(function(k){var x=por[k];x.status=mapaStatus(x,agora
 }
 function mapaHtml(){
 return '<section class="vc-ag-mapa" aria-label="Profissionais online no mapa">'
-+'<div class="vc-ag-mapa-topo"><b>🗺️ Profissionais no mapa</b><span id="vc-ag-mapa-conta">carregando ao vivo…</span><small style="opacity:.65;font-size:10px">v61</small></div>'
++'<div class="vc-ag-mapa-topo"><b>🗺️ Profissionais no mapa</b><span id="vc-ag-mapa-conta">carregando ao vivo…</span><small style="opacity:.65;font-size:10px">v62</small></div>'
 +'<div id="vc-ag-mapa-box" role="application" aria-label="Mapa de profissionais aprovados em Teresina"></div>'
 +'<div class="vc-ag-mapa-msg" id="vc-ag-mapa-msg">Carregando profissionais aprovados…</div>'
 +'<div class="vc-ag-pro-lista" id="vc-ag-pro-lista"></div>'
-+'<div class="vc-ag-mapa-rodape">Ponto aproximado do bairro. Toque no capacete ou no nome para conversar com o profissional; conversar pede conta.</div></section>';
++'<div class="vc-ag-mapa-rodape">Ponto aproximado do bairro. Toque no capacete ou no nome para ver a rota da visita técnica; chat e Pix pedem conta.</div></section>';
 }
 function mapaDesliga(){
 if(mapaTimer){clearTimeout(mapaTimer);mapaTimer=null}
@@ -14799,6 +14839,7 @@ var html=mapaPinHtml(x);
 x._mk=L.marker([x.lat,x.lng],{icon:L.divIcon({className:'vc-ag-pin-grande',html:html,iconSize:[74,104],iconAnchor:[37,100]}),title:x.nome+' — conversar'})
 .addTo(mapaCamada)
 .bindPopup('<div class="vc-ag-pop"><b>'+esc(x.nome)+'</b><span>'+esc(x.categoria)+'</span><span>'+esc(x.bairro)+' (ponto aproximado)</span><b>'+(x.status==='online'?'● Online agora':(x.status==='ocupado'?'● Ocupado':'Offline'))+'</b><button type="button" class="vc-ag-pop-btn" data-ag-conversar="1">💬 Conversar com '+(x.mestre?'o Mestre de obras':esc(x.nome.split(' ')[0]))+'</button></div>',{minWidth:230});
+x._mk.on('click',function(){mapaConversar(x)});
 x._mk.on('popupopen',function(ev){
 var el=ev.popup&&ev.popup.getElement?ev.popup.getElement():null;
 var btn=el?el.querySelector('[data-ag-conversar]'):null;
