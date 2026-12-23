@@ -108,6 +108,7 @@ const TEXTOS = {
   'solicitacao-cancelada': { titulo: 'Solicitação cancelada', corpo: 'Uma solicitação foi cancelada no aplicativo da Viana Construção.' },
   'pedido-aceito': { titulo: 'Profissional confirmado', corpo: 'O profissional aceitou seu pedido. Abra o aplicativo para ver a rota e a visita.' },
   'profissional-trocado': { titulo: 'Pedido passado ao próximo profissional', corpo: 'Como ninguém aceitou em 30 minutos, o pedido foi para o próximo profissional disponível. Abra o aplicativo para acompanhar.' },
+  'agendamento-novo': { titulo: '🗓️ Novo agendamento pelo site', corpo: 'Chegou um agendamento pelo link. Toque para abrir o painel e confirmar.' },
   'teste': { titulo: 'Notificações ativadas', corpo: 'Pronto: o aplicativo da Viana Construção vai avisar você aqui.' }
 };
 
@@ -211,7 +212,7 @@ module.exports = async (req, res) => {
     const remetente = await verificarRemetente(b.idToken);
     /* Interesse no mapa pode vir de cliente deslogado, com texto fixo do
        servidor. Os demais avisos exigem conta logada e nunca para si mesmo. */
-    if (tipo !== 'interesse-mapa' && !remetente) { res.status(401).json({ ok: false }); return; }
+    if (tipo !== 'interesse-mapa' && tipo !== 'agendamento-novo' && !remetente) { res.status(401).json({ ok: false }); return; }
     if (remetente && remetente === paraUid && tipo !== 'teste') { res.status(200).json({ ok: true, pulado: true }); return; }
 
     const tag = String(b.tag || (tipo + '-' + paraUid)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
@@ -263,6 +264,36 @@ module.exports = async (req, res) => {
       payload.imagem = 'https://www.vianaconstrucao.com.br/api/mapa-notificacao?' + qs.toString();
     }
     const tok = await tokenRobo();
+    if (tipo === 'agendamento-novo') {
+      /* Todo agendamento do link entra no historico do painel
+         administrativo (ultimas atividades). Sem endereco completo:
+         so codigo, dia, hora, nome, WhatsApp, bairro e status. */
+      const ag = (b.agendamento && typeof b.agendamento === 'object') ? b.agendamento : {};
+      const limpo = (v, max) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
+      const codigo = limpo(ag.codigo, 20).replace(/[^A-Za-z0-9-]/g, '');
+      const data = /^\d{4}-\d{2}-\d{2}$/.test(String(ag.data || '')) ? String(ag.data) : '';
+      const hora = /^\d{2}:\d{2}$/.test(String(ag.hora || '')) ? String(ag.hora) : '';
+      if (!codigo || !data || !hora) { res.status(400).json({ ok: false }); return; }
+      const registro = {
+        tipoRegistro: 'agendamento', status: 'aguardando-confirmacao',
+        clienteNome: limpo(ag.nome, 80), clienteWhats: limpo(ag.whats, 30),
+        bairro: limpo(ag.bairro, 60), cidade: 'Teresina',
+        categoria: 'Agendamento', descricao: limpo(ag.obs, 300),
+        profissionalNome: limpo(ag.profissional, 80),
+        agendamentoCodigo: codigo, agendamentoData: data, agendamentoHora: hora,
+        criadoEm: Date.now(), atualizadoEm: Date.now()
+      };
+      const grav = await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(registro)
+      }).catch(() => null);
+      if (!grav || grav.status >= 300) {
+        await jfetch(DB + '/notificacoesPainel/' + ADMIN_UID + '/agendamento-' + codigo + '.json?auth=' + tok, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ tipo, titulo: texto.titulo, corpo: texto.corpo, url, tag, criadoEm: Date.now(), lida: false }, registro))
+        }).catch(() => {});
+      }
+    }
     /* Entrega com registro no painel e sem duplicar: o id é determinístico
        pela tag+destinatário; se já existe, não dispara de novo. */
     async function entregar(uid, pl, tx) {
