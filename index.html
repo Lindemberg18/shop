@@ -14597,6 +14597,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-agendamento .vc-ag-link{word-break:break-all;background:#eef3fb;border:1px dashed #0A2A5E;border-radius:12px;padding:12px;font-size:14px;margin-top:8px}
 #vc-agendamento .vc-ag-resumo{font-size:16px;line-height:1.7;border:1.5px solid #d7e0ee;border-radius:14px;padding:15px}
 #vc-agendamento .vc-ag-selo{display:inline-block;background:#fff3bf;color:#7a5b00;border:1px solid #FFC700;font-weight:700;border-radius:999px;padding:5px 12px;font-size:13px;margin-bottom:12px}
+#vc-agendamento .vc-ag-selo-confirmado{background:#e6f7ec;color:#0b6b35;border-color:#35d07f}
+#vc-agendamento .vc-ag-selo-cancelado{background:#fdecec;color:#8b1a1a;border-color:#e57373}
+#vc-agendamento .vc-ag-status-nota{font-size:15px;line-height:1.5;margin:0 0 12px;color:#33465f}
 #vc-agendamento .vc-ag-rodape{text-align:center;font-size:14px;color:#5b6b84;margin-top:18px;line-height:1.55}
 #vc-agendamento .vc-ag-rodape b{color:#0A2A5E}
 #vc-agendamento .vc-ag-rodape .vc-ag-v{color:#e0a800;font-weight:900;font-style:italic}
@@ -14696,19 +14699,39 @@ function telaPronto(d){
  document.getElementById('vc-ag-copiar').onclick=function(){var b=this;function ok(){b.textContent='Link copiado ✓';setTimeout(function(){b.textContent='Copiar o link'},2500)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(ok).catch(function(){prompt('Copie o link do agendamento:',link)})}else prompt('Copie o link do agendamento:',link)};
  document.getElementById('vc-ag-novo').onclick=function(){telaForm()};
 }
+function aplicaStatusPublico(status,encontrado){
+ var selo=document.getElementById('vc-ag-status-selo'),nota=document.getElementById('vc-ag-status-nota');
+ if(!selo)return;
+ selo.className='vc-ag-selo';
+ if(status==='confirmado'){selo.classList.add('vc-ag-selo-confirmado');selo.textContent='✅ Confirmado pelo gerente/profissional';if(nota)nota.textContent='Horário confirmado pela Viana Construção. Guarde este link e o contador do dia do serviço.'}
+ else if(status==='cancelado'){selo.classList.add('vc-ag-selo-cancelado');selo.textContent='Cancelado — fale com o escritório';if(nota)nota.textContent='Este agendamento consta cancelado. Fale no WhatsApp da Viana para remarcar.'}
+ else if(status==='indisponivel'){selo.textContent='Status a confirmar com o escritório';if(nota)nota.textContent='Não consegui conferir o status agora. Fale no WhatsApp da Viana para confirmar o horário.'}
+ else{selo.textContent='Aguardando confirmação do gerente/profissional';if(nota)nota.textContent=encontrado?'Pedido registrado no escritório, aguardando a confirmação do gerente/profissional.':'O horário só vale depois que o gerente/profissional confirmar com você.'}
+}
+function confereStatusPublico(codigo){
+ if(!/^VC-[A-Z0-9]{6}$/i.test(codigo||'')){aplicaStatusPublico('aguardando',false);return}
+ var ctrl=null,timer=null;
+ try{ctrl=new AbortController();timer=setTimeout(function(){try{ctrl.abort()}catch(e){}},6000)}catch(e){}
+ fetch('/api/notificar?tipo=status-agendamento&codigo='+encodeURIComponent(codigo),{cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error('status');return r.json()})
+  .then(function(j){if(!j||j.ok!==true)throw new Error('status');aplicaStatusPublico(j.status,j.encontrado===true)})
+  .catch(function(){if(timer)clearTimeout(timer);aplicaStatusPublico('indisponivel',false)});
+}
 function telaLink(){
  var d={codigo:param('codigo'),data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')};
  var link=linkDe(d);
  var texto='Olá, Viana Construção! Sobre o agendamento '+d.codigo+' ('+dataBR(d.data)+' às '+d.hora+', bairro '+d.bairro+'): '+link;
  var html=topo('Agendamento '+d.codigo,'Pedido de horário feito pelo site da Viana Construção.')
  +'<div class="vc-ag-caixa"><div class="vc-ag-card">'
- +'<span class="vc-ag-selo">Aguardando confirmação do gerente/profissional</span>'
+ +'<span class="vc-ag-selo" id="vc-ag-status-selo">Conferindo status…</span>'
+ +'<p class="vc-ag-status-nota" id="vc-ag-status-nota">Conferindo o status no escritório…</p>'
  +resumo(d)+contadorHtml(d)
  +'<a class="vc-ag-btn vc-ag-verde" target="_blank" rel="noopener" href="https://wa.me/'+WHATS+'?text='+encodeURIComponent(texto)+'">Falar no WhatsApp da Viana</a>'
  +'<button type="button" class="vc-ag-btn vc-ag-amarelo" id="vc-ag-novo2">Fazer um agendamento</button>'
  +'</div>'+rodape()+'</div>';
  monta(html);
  document.getElementById('vc-ag-novo2').onclick=function(){telaForm(d)};
+ confereStatusPublico(d.codigo);
 }
 function botaoInicio(){
  try{
