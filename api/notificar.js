@@ -168,6 +168,33 @@ async function atenderNoChat(b, tipo, remetente, tok) {
   } catch (e) { return false; }
 }
 
+
+/* Mestre responsavel da regiao (gerente 22/12/2026 21:16): recebe copia
+   de toda solicitacao de orcamento da regiao dele. Antonio Viana =
+   primeiro mestre de Teresina (administrador, ja recebe a copia admin).
+   Outro mestre: profissional aprovado com mestreResponsavel/
+   administracaoCidade e cidadeResponsavel igual a cidade da solicitacao. */
+function normCidade(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+async function mestresDaRegiao(cidade, tok) {
+  const alvo = normCidade(cidade) || 'teresina';
+  const r = await jfetch(DB + '/profissionais.json?auth=' + tok).catch(() => null);
+  const todos = (r && r.json && typeof r.json === 'object' && !r.json.error) ? Object.entries(r.json) : [];
+  return todos.filter(([uid, p]) => p && p.aprovado && !p.excluido
+    && (p.mestreResponsavel || p.administracaoCidade)
+    && normCidade(p.cidadeResponsavel) === alvo
+    && uid !== ADMIN_UID).map(([uid]) => uid);
+}
+async function cidadeDaSolicitacao(b, tok) {
+  const ctx = (b.contexto && typeof b.contexto === 'object') ? b.contexto : {};
+  if (ctx.cidade) return String(ctx.cidade);
+  const pedidoId = String(ctx.pedidoId || '');
+  if (/^[A-Za-z0-9_-]{5,80}$/.test(pedidoId)) {
+    const rp = await jfetch(DB + '/pedidos/' + pedidoId + '.json?auth=' + tok).catch(() => null);
+    if (rp && rp.json && !rp.json.error && rp.json.cidade) return String(rp.json.cidade);
+  }
+  return 'Teresina';
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
@@ -267,8 +294,26 @@ module.exports = async (req, res) => {
       else pa.imagem = 'https://www.vianaconstrucao.com.br/api/mapa-notificacao?tipo=chat&nome=Profissional&categoria=&bairro=Centro';
       admin = await entregar(ADMIN_UID, pa, ta);
     }
+    /* Copia ao mestre responsavel da regiao, sem duplicar (tag propria
+       + registro deterministico no painel) e sem avisar a si mesmo. */
+    let mestre = { enviados: 0, aparelhos: 0, mestres: 0 };
+    if (tipo !== 'teste' && TEXTOS_ADMIN[tipo]) {
+      try {
+        const cidade = await cidadeDaSolicitacao(b, tok);
+        const uids = await mestresDaRegiao(cidade, tok);
+        const tm = TEXTOS_ADMIN[tipo];
+        for (const uid of uids) {
+          if (uid === paraUid || uid === remetente) continue;
+          const pm = { titulo: tm.titulo, corpo: tm.corpo.replace('no painel', 'no painel do mestre da sua região'),
+            url: '/#chat', tag: 'mestre-' + tag };
+          if (payload.imagem) pm.imagem = payload.imagem;
+          const r = await entregar(uid, pm, tm);
+          mestre.enviados += r.enviados; mestre.aparelhos += r.aparelhos; mestre.mestres++;
+        }
+      } catch (e) {}
+    }
     const enviados = principal.enviados, subs = { length: principal.aparelhos };
-    res.status(200).json({ ok: true, enviados, aparelhos: subs.length, adminEnviados: admin.enviados, adminAparelhos: admin.aparelhos, atendimento });
+    res.status(200).json({ ok: true, enviados, aparelhos: subs.length, adminEnviados: admin.enviados, adminAparelhos: admin.aparelhos, mestreEnviados: mestre.enviados, mestres: mestre.mestres, atendimento });
   } catch (e) {
     res.status(500).json({ ok: false });
   }

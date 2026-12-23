@@ -5075,7 +5075,7 @@ function renderProfile(){var pending='';try{pending=sessionStorage.getItem('vc-p
   db.ref('usuarios/'+me.uid).set(prof).then(function(){myProfile=prof;vcPerfilEstado='ok';
    if(tipo==='profissional'){var bairro=$('vc-bairro').value.trim(),pos=BAIRROS[bairro]||null;
     myPro={nome:nome,foto:me.photoURL||'',categoria:$('vc-cat').value,cidade:$('vc-cidade').value.trim()||'Teresina',bairro:bairro,lat:proPos?proPos.lat:(pos?pos[0]:null),lng:proPos?proPos.lng:(pos?pos[1]:null),gpsBase:!!proPos,localAproximado:!proPos,precisao:proPos?proPos.precisao:null,aprovado:false,statusManual:'disponivel',presenca:false,ultimoVisto:Date.now()};
-    return db.ref('profissionais/'+me.uid).set(myPro).then(function(){try{if(typeof vcNotificarPush==='function')vcNotificarPush(ADMIN_UID,'cadastro-profissional','cadastro-'+me.uid,'/#chat')}catch(e){}})}
+    return db.ref('profissionais/'+me.uid).set(myPro).then(function(){try{if(typeof vcNotificarPush==='function')vcNotificarPush(ADMIN_UID,'cadastro-profissional','cadastro-'+me.uid,'/#chat',{cidade:(myPro&&myPro.cidade)||'Teresina'})}catch(e){}})}
   }).then(render).catch(function(e){alert('Não consegui salvar seu cadastro agora. Confira a internet e toque em Salvar de novo.')})}}
 async function confirmarSair(){if(await vcConfirm('Sair da conta? Você volta para a tela de entrar e pode entrar com outra conta. Suas conversas ficam guardadas.'))sairLimpo()}
 function header(t){return '<div class="vc-row" style="justify-content:space-between"><h3>'+t+'</h3><button class="vc-sec" id="vc-out" type="button">Sair da conta</button></div>'}
@@ -8636,7 +8636,7 @@ function vcFinalizarConvitePro(){var c=vcConviteDaUrl();if(!c||!me)return Promis
   var pos=BAIRROS[d.bairro]||null;
   var prof={nome:d.nome,email:me.email,tipo:'profissional',foto:me.photoURL||'',telefone:d.telefone||'',criadoEm:Date.now(),conviteId:c.id};
   myPro={nome:d.nome,foto:me.photoURL||'',categoria:d.categoria,categorias:[d.categoria],cidade:d.cidade,bairro:d.bairro,lat:pos?pos[0]:null,lng:pos?pos[1]:null,gpsBase:false,localAproximado:true,precisao:null,aprovado:false,statusManual:'disponivel',disponibilidade:d.disponibilidade,presenca:false,ultimoVisto:Date.now(),telefone:d.telefone||'',conviteId:c.id,conviteVerificado:!!verificado,criadoEm:Date.now()};
-  return db.ref('usuarios/'+me.uid).set(prof).then(function(){myProfile=prof;vcPerfilEstado='ok';return db.ref('profissionais/'+me.uid).set(myPro)}).then(function(){try{if(typeof vcNotificarPush==='function')vcNotificarPush(ADMIN_UID,'cadastro-profissional','cadastro-'+me.uid,'/#chat')}catch(e){}return true});
+  return db.ref('usuarios/'+me.uid).set(prof).then(function(){myProfile=prof;vcPerfilEstado='ok';return db.ref('profissionais/'+me.uid).set(myPro)}).then(function(){try{if(typeof vcNotificarPush==='function')vcNotificarPush(ADMIN_UID,'cadastro-profissional','cadastro-'+me.uid,'/#chat',{cidade:(myPro&&myPro.cidade)||'Teresina'})}catch(e){}return true});
  });
 }
 function renderConviteProCarteira(){var c=vcConviteDaUrl();body.innerHTML='<h3 style="font-size:28px">💰 Proteja seu dinheiro</h3>'+vcConviteAudioHtml()+'<p style="font-size:21px">Agora crie o <b>PIN de 4 números</b> e tire sua <b>selfie</b>. É com isso que você abre sua carteira e saca seu dinheiro.</p>'+vcTravaHtml('profissional')+'<p class="vc-err" id="vc-err"></p>';
@@ -13859,6 +13859,161 @@ window.vcInjetaPainelMestre=injeta;
  var embrulho=function(){var r=orig.apply(this,arguments);setTimeout(injeta,60);return r};
  embrulho._vcMestre=true;window[nome]=embrulho;
 });
+})();
+</script>
+<!-- Supervisao do mestre responsavel (gerente 2026-12-22 21:16):
+     mestre da regiao recebe aviso de toda solicitacao, acessa historico
+     completo cliente-profissional da regiao dele somente leitura.
+     Profissional livre para orcar; mestre nao apaga/edita nem fala
+     se passando pelo profissional. Aviso de transparencia no chat. -->
+<style id="vc-supervisao-mestre-20261222">
+.vc-sup-aviso{background:#eef4fc;border:1px solid #c9dcf2;color:#0b2343;border-radius:14px;padding:11px 13px;margin:0 0 12px;font-size:13.5px;line-height:1.45}
+.vc-sup-aviso b{color:#0A2A5E}
+.vc-sup-busca{width:100%;box-sizing:border-box;min-height:52px;border:1.5px solid #c9d8ea;border-radius:14px;padding:12px 14px;font-size:16px;margin:0 0 10px;background:#fff;color:#0b2343}
+.vc-sup-linha{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3eaf3;border-radius:16px;padding:13px 14px;margin:0 0 10px;box-shadow:0 4px 14px rgba(11,35,67,.06);width:100%;text-align:left;cursor:pointer;font-family:inherit}
+.vc-sup-linha .tx{flex:1;min-width:0}
+.vc-sup-linha .tx b{display:block;color:#0A2A5E;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-sup-linha .tx small{color:#52657c;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-sup-ver{flex:none;background:#FFC700;color:#0A2A5E;font-weight:900;font-size:13.5px;border-radius:10px;padding:9px 12px}
+.vc-sup-overlay{position:fixed;inset:0;z-index:99999;background:rgba(6,24,48,.62);display:flex;align-items:flex-end;justify-content:center}
+.vc-sup-folha{background:#f4f7fb;width:100%;max-width:680px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.vc-sup-folha h3{margin:0;color:#0A2A5E;font-size:21px;line-height:1.25}
+.vc-sup-folha .sub{color:#52657c;font-size:13.5px;margin:5px 0 12px;line-height:1.45}
+.vc-sup-msg{background:#fff;border:1px solid #e3eaf3;border-radius:14px;padding:11px 13px;margin:0 0 9px}
+.vc-sup-msg .quem{font-weight:900;color:#0A2A5E;font-size:13.5px}
+.vc-sup-msg .quando{color:#8aa0b8;font-size:12px;font-weight:700}
+.vc-sup-msg p{margin:5px 0 0;font-size:15px;line-height:1.5;color:#10233d;white-space:pre-wrap;word-break:break-word}
+.vc-sup-msg img{max-width:100%;border-radius:10px;margin-top:8px}
+.vc-sup-fechar{width:100%;min-height:54px;background:#0A2A5E;color:#fff;border:0;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer;margin-top:6px}
+</style>
+<script id="vc-supervisao-mestre-js">
+(function(){
+'use strict';
+var AVISO='🛡️ <b>Supervisão da região:</b> o mestre responsável da sua região (capacete branco) pode acessar esta conversa completa para acompanhar a obra/serviço. O profissional continua livre para orçar e conversar com você por aqui.';
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function daCidade(p,cidade){var c=p&&(p.cidade||(p.filialEscolhida&&p.filialEscolhida.cidade));if(!c)return norm(cidade)==='teresina';return norm(c)===norm(cidade)}
+function infoMestre(){return (typeof window.vcMestreResponsavelInfo==='function')?window.vcMestreResponsavelInfo():null}
+/* Aviso de transparencia no chat e junto ao cadastro de profissional. */
+function poeAviso(){
+ try{
+  var msgs=document.getElementById('vc-msgs');
+  if(msgs&&msgs.parentNode&&!document.getElementById('vc-sup-aviso-chat')){
+   var d=document.createElement('div');d.id='vc-sup-aviso-chat';d.className='vc-sup-aviso';d.innerHTML=AVISO;
+   msgs.parentNode.insertBefore(d,msgs);
+  }
+  var cad=document.getElementById('vc-gocadastropro');
+  if(cad&&cad.parentNode&&!document.getElementById('vc-sup-aviso-cadastro')){
+   var d2=document.createElement('div');d2.id='vc-sup-aviso-cadastro';d2.className='vc-sup-aviso';d2.innerHTML=AVISO;
+   cad.parentNode.insertBefore(d2,cad.nextSibling);
+  }
+ }catch(e){}
+}
+/* Historico completo da regiao no painel do mestre. */
+var conversas=null,cidadeAtual='';
+function linhaConversa(p){
+ var st=String(p.status||'aguardando');
+ var rotulo=st==='cancelado'?'Cancelado':(st==='aceito'?'Em andamento':(st==='concluido'||st==='finalizado'?'Concluído':'Aguardando'));
+ return '<button type="button" class="vc-sup-linha" data-sup-conversa="'+esc(p.id)+'">'
+  +'<span class="tx"><b>'+esc(p.categoria||p.servico||'Serviço')+' • '+esc(p.bairro||'bairro a confirmar')+'</b>'
+  +'<small>Cliente: '+esc(p.clienteNome||'—')+' • Profissional: '+esc(p.profissionalNome||'—')+' • '+esc(rotulo)+'</small>'
+  +(p.ultimaMensagemTexto?'<small>'+esc(String(p.ultimaMensagemTexto).slice(0,90))+'</small>':'')
+  +'</span><span class="vc-sup-ver">Ver conversa</span></button>';
+}
+function pintaLista(box,termo){
+ var t=norm(termo||'');
+ var lista=(conversas||[]).filter(function(p){
+  if(!t)return true;
+  return norm([p.categoria,p.servico,p.bairro,p.profissionalNome,p.clienteNome,p.status].join(' ')).indexOf(t)>=0;
+ });
+ box.innerHTML=lista.length?lista.map(linhaConversa).join('')
+  :'<div class="vc-mestre-vazio">Nenhuma conversa da região encontrada.</div>';
+ Array.prototype.forEach.call(box.querySelectorAll('[data-sup-conversa]'),function(b){
+  b.onclick=function(){abreConversa(b.getAttribute('data-sup-conversa'))};
+ });
+}
+function quando(m){
+ var ts=Number(m.criadoEm||m.timestamp||0);
+ if(!ts)return '';
+ try{return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}
+}
+function corpoMsg(m){
+ var txt=m.texto||m.mensagem||'';
+ var h='';
+ if(txt)h+='<p>'+esc(txt)+'</p>';
+ if(m.tipo==='foto'||m.foto||m.imagem){
+  var src=m.foto||m.imagem||m.dados||'';
+  if(src&&/^data:image|^https?:/.test(src))h+='<img alt="Foto da conversa" src="'+esc(src)+'">';
+  else h+='<p>📷 Foto enviada na conversa.</p>';
+ }
+ if(m.tipo==='audio'||m.audio)h+='<p>🎤 Áudio enviado na conversa.</p>';
+ if(m.tipo==='orcamento')h+='<p>🧾 Orçamento enviado na conversa'+(m.total!=null?' — R$ '+esc(Number(m.total).toFixed(2).replace('.',',')):'')+'.</p>';
+ if(!h)h='<p>'+esc(m.tipo||'Mensagem')+'</p>';
+ return h;
+}
+function abreConversa(id){
+ var p=(conversas||[]).filter(function(x){return x.id===id})[0]||{};
+ var ov=document.createElement('div');ov.className='vc-sup-overlay';ov.id='vc-sup-overlay';
+ ov.innerHTML='<div class="vc-sup-folha" role="dialog" aria-label="Conversa completa da região">'
+  +'<h3>'+esc(p.categoria||p.servico||'Conversa')+' • '+esc(p.bairro||'')+'</h3>'
+  +'<p class="sub">Cliente: '+esc(p.clienteNome||'—')+' • Profissional: '+esc(p.profissionalNome||'—')
+  +'<br>Histórico completo para supervisão do mestre responsável — <b>somente leitura</b>: sem apagar, sem editar e sem mandar mensagem pelo profissional.</p>'
+  +'<div id="vc-sup-msgs"><p class="sub">Carregando a conversa completa…</p></div>'
+  +'<button type="button" class="vc-sup-fechar" id="vc-sup-fechar">Fechar</button></div>';
+ document.body.appendChild(ov);
+ document.getElementById('vc-sup-fechar').onclick=function(){ov.remove()};
+ ov.onclick=function(e){if(e.target===ov)ov.remove()};
+ if(typeof db==='undefined')return;
+ db.ref('conversas/'+id+'/mensagens').once('value').then(function(s){
+  var box=document.getElementById('vc-sup-msgs');if(!box)return;
+  var msgs=[];s.forEach(function(c){var m=c.val()||{};m._k=c.key;msgs.push(m)});
+  msgs.sort(function(a,b){return (a.criadoEm||a.timestamp||0)-(b.criadoEm||b.timestamp||0)});
+  box.innerHTML=msgs.length?msgs.map(function(m){
+   return '<div class="vc-sup-msg"><span class="quem">'+esc(m.autorNome||'Participante')+'</span> '
+    +'<span class="quando">'+esc(quando(m))+'</span>'+corpoMsg(m)+'</div>';
+  }).join(''):'<p class="sub">Esta conversa ainda não tem mensagens.</p>';
+ }).catch(function(){
+  var box=document.getElementById('vc-sup-msgs');if(!box)return;
+  box.innerHTML='<p class="sub">A regra do banco ainda não liberou a leitura completa para o mestre desta região. '
+   +'A regra exata já foi preparada para colar no Firebase; depois de publicada, o histórico abre aqui sem abrir conversa para todo mundo.</p>';
+ });
+}
+function injetaHistorico(){
+ var info=infoMestre();if(!info)return;
+ var painel=document.getElementById('vc-painel-mestre');if(!painel)return;
+ if(document.getElementById('vc-sup-historico'))return;
+ var sec=document.createElement('div');sec.className='vc-mestre-secao';sec.id='vc-sup-historico';
+ sec.innerHTML='<h4>Histórico de conversas de '+esc(info.cidade)+' e região</h4>'
+  +'<p>Cliente • Profissional • Serviço • Bairro • Status — leitura completa para supervisão</p>'
+  +'<input class="vc-sup-busca" id="vc-sup-busca" type="search" placeholder="Buscar serviço, bairro, profissional ou status" aria-label="Buscar conversa da região">'
+  +'<div id="vc-sup-lista"><div class="vc-mestre-vazio">Carregando conversas da região…</div></div>';
+ var rodape=painel.querySelector('.vc-mestre-rodape');
+ if(rodape)painel.insertBefore(sec,rodape);else painel.appendChild(sec);
+ cidadeAtual=info.cidade;
+ var busca=document.getElementById('vc-sup-busca');
+ busca.oninput=function(){pintaLista(document.getElementById('vc-sup-lista'),busca.value)};
+ if(typeof db==='undefined'){conversas=[];pintaLista(document.getElementById('vc-sup-lista'),'');return}
+ var admin=(typeof isAdmin==='function'&&isAdmin());
+ var leitura=admin?db.ref('pedidos').once('value')
+  :db.ref('pedidos').orderByChild('cidade').equalTo(info.cidade).once('value');
+ leitura.then(function(s){
+  conversas=[];
+  s.forEach(function(c){var p=c.val()||{};p.id=c.key;
+   if(p.tipoRegistro!=='financeiro'&&!p.excluido&&daCidade(p,info.cidade))conversas.push(p)});
+  conversas.sort(function(a,b){return (b.ultimaAtividadeEm||b.criadoEm||0)-(a.ultimaAtividadeEm||a.criadoEm||0)});
+  var box=document.getElementById('vc-sup-lista');if(box)pintaLista(box,busca.value);
+ }).catch(function(){
+  conversas=[];
+  var box=document.getElementById('vc-sup-lista');
+  if(box)box.innerHTML='<div class="vc-mestre-vazio">A regra do banco ainda não liberou os pedidos desta região para o mestre. '
+   +'A regra exata já foi preparada para colar no Firebase.</div>';
+ });
+}
+window.vcSupervisaoMestre={injetaHistorico:injetaHistorico,abreConversa:abreConversa,daCidade:daCidade,
+ podeVer:function(info,p){return !!info&&daCidade(p,info.cidade)}};
+var obs=new MutationObserver(function(){poeAviso();injetaHistorico()});
+function liga(){poeAviso();injetaHistorico();obs.observe(document.body,{childList:true,subtree:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
 })();
 </script>
 </body>
