@@ -3717,6 +3717,11 @@ function vcEquipePadrao(){return FILIAIS.slice().sort(function(a,b){return (b.ad
 function vcMesclarEquipeAdmin(dbPros){var equipe=vcEquipePadrao().map(function(f){return{id:f.uid,ped:f}});(dbPros||[]).forEach(function(v){var p=v.ped||{};if(vcEhTestePro(p))return;var alvo=null;if(v.id===ADMIN_UID||p.administrador||p.universal)alvo=equipe.filter(function(x){return x.ped.administrador})[0];else alvo=equipe.filter(function(x){return x.id===v.id||(p.filial&&x.ped.nome===p.nome)})[0];if(alvo){alvo.ped=Object.assign({},p,alvo.ped,{foto:vcFotoDe(p)||vcFotoDe(alvo.ped),presenca:true,statusManual:'disponivel',ultimoVisto:Date.now(),aprovado:true});return}equipe.push(v)});return equipe}
 if(typeof firebase==='undefined'||!firebase.initializeApp){var _b=document.getElementById('vc-body');if(_b)_b.innerHTML='<h3>Chat temporariamente indisponível</h3><p style="font-size:18px;line-height:1.5">Não consegui carregar a conexão do chat agora. Confira sua internet e toque em tentar de novo. A calculadora e o WhatsApp (86) 99496-9565 continuam funcionando.</p><button type="button" onclick="location.reload()" style="width:100%;padding:16px;border:0;border-radius:14px;background:#ffc107;color:#0a2540;font-size:18px;font-weight:900">Tentar de novo</button>';return;}
 var app=firebase.initializeApp(CFG,'vianaChat'),auth=app.auth(),db=app.database();
+/* Pontes para a pagina /agendamento (script separado, v51): sem exportar,
+   o mapa ao vivo do link nao enxergava db/equipe/Leaflet e abria branco
+   sem profissionais (prova ao vivo 2026-12-23). So funcoes/dados publicos;
+   regras do Firebase continuam valendo. */
+try{window.db=db;window.BAIRROS=BAIRROS;window.vcEquipePadrao=vcEquipePadrao;window.vcCarregaLeaflet=vcCarregaLeaflet;window.vcTiles=vcTiles;window.vcPinHtmlPro=vcPinHtmlPro}catch(e){}
 var me=null,myProfile=null,myPro=null,clientPos=null,clientPosExato=false,clientPosPrecisao=null,currentPedido=null,msgRef=null,heartbeat=null,authReady=false,vcSaindo=false,vcEntrando=false,vcAuthSeq=0;
 var vcPersistencia=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
 function guardarIntencao(){var i={chat:true,cat:($('vc-cat')||{}).value||'',bairro:($('vc-bairro')||{}).value||'',quando:Date.now(),retorno:location.origin+location.pathname+'#chat'};try{localStorage.setItem('vc-intencao',JSON.stringify(i));sessionStorage.setItem('vc-intencao',JSON.stringify(i))}catch(e){}try{if(!vcEhRotaProfissionaisDisponiveis())history.replaceState(null,'',location.pathname+'#chat')}catch(e){}}
@@ -14772,7 +14777,7 @@ function mapaRender(){
 }
 function mapaErro(texto){
  var msg=document.getElementById('vc-ag-mapa-msg'),conta=document.getElementById('vc-ag-mapa-conta');
- if(conta)conta.textContent='mapa ao vivo indisponível';
+ if(conta&&!mapaLista.length)conta.textContent='mapa ao vivo indisponível';
  if(msg){msg.style.display='block';msg.innerHTML=esc(texto)+'<button type="button" id="vc-ag-mapa-retry">Tentar de novo</button>';
   var b=document.getElementById('vc-ag-mapa-retry');if(b)b.onclick=function(){mapaLiga(true)}}
 }
