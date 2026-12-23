@@ -3721,7 +3721,7 @@ var app=firebase.initializeApp(CFG,'vianaChat'),auth=app.auth(),db=app.database(
    o mapa ao vivo do link nao enxergava db/equipe/Leaflet e abria branco
    sem profissionais (prova ao vivo 2026-12-23). So funcoes/dados publicos;
    regras do Firebase continuam valendo. */
-try{window.db=db;window.BAIRROS=BAIRROS;window.vcEquipePadrao=vcEquipePadrao;window.vcCarregaLeaflet=vcCarregaLeaflet;window.vcTiles=vcTiles;window.vcPinHtmlPro=vcPinHtmlPro}catch(e){}
+try{window.db=db;window.BAIRROS=BAIRROS;window.vcEquipePadrao=vcEquipePadrao;window.vcCarregaLeaflet=vcCarregaLeaflet;window.vcTiles=vcTiles;window.vcPinHtmlPro=vcPinHtmlPro;window.vcCapaceteDe=vcCapaceteDe;window.vcCapaceteSvg=vcCapaceteSvg;window.vcEhAdministracao=vcEhAdministracao;window.vcNomePublicoPro=vcNomePublicoPro;window.vcIniciais=vcIniciais}catch(e){}
 var me=null,myProfile=null,myPro=null,clientPos=null,clientPosExato=false,clientPosPrecisao=null,currentPedido=null,msgRef=null,heartbeat=null,authReady=false,vcSaindo=false,vcEntrando=false,vcAuthSeq=0;
 var vcPersistencia=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
 function guardarIntencao(){var i={chat:true,cat:($('vc-cat')||{}).value||'',bairro:($('vc-bairro')||{}).value||'',quando:Date.now(),retorno:location.origin+location.pathname+'#chat'};try{localStorage.setItem('vc-intencao',JSON.stringify(i));sessionStorage.setItem('vc-intencao',JSON.stringify(i))}catch(e){}try{if(!vcEhRotaProfissionaisDisponiveis())history.replaceState(null,'',location.pathname+'#chat')}catch(e){}}
@@ -3850,7 +3850,7 @@ var VC_CAPACETES={
 };
 function vcEhAdministracao(info){
  var o=(info&&typeof info==='object')?info:{};
- return !!(o.administrador||o.administracaoCidade||o.sempreOnline||o.uid==='filial-real-copagri'||o.id==='filial-real-copagri'||/^ant[oô]nio viana$/i.test(String(o.nome||'').trim()));
+ return !!(o.administrador||o.administracaoCidade||o.sempreOnline||o.uid==='filial-real-copagri'||o.id==='filial-real-copagri'||/^ant[oô]nio viana$/i.test(String(o.nome||'').trim())||/^mestre de obras$/i.test(String(o.categoria||'').trim())||/^mestre de obras$/i.test(String(o.nome||'').trim()));
 }
 function vcNomePublicoPro(info){
  var o=(info&&typeof info==='object')?info:{nome:info};
@@ -12237,7 +12237,8 @@ window.vcSalvarEstadoCliente=salvar;
 .vc-mp2-rota-gota{width:50px;height:50px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);border:3px solid #fff;display:grid;place-items:center}
 .vc-mp2-rota-gota svg{transform:rotate(45deg)}
 .vc-mp2-rota-gota.cap svg{width:33px;height:24px}
-.vc-mp2-rota-gota.cap svg path,.vc-mp2-rota-gota.cap svg rect{fill:#fff!important;stroke:#0b2343!important}
+.vc-mp2-rota-gota.cap svg path,.vc-mp2-rota-gota.cap svg rect{stroke:#0b2343!important}
+.vc-mp2-rota-pin.mestre .vc-mp2-rota-gota.cap{box-shadow:0 0 0 3px #ffc400,0 5px 7px rgba(11,35,67,.45)}
 .vc-mp2-rota-gota.casa{background:#ffc400;box-shadow:0 0 0 9px rgba(21,101,192,.28)}
 .vc-mp2-rota-gota.casa svg{width:30px;height:30px}
 .vc-mp2-rota-foto{position:absolute;bottom:8px;right:2px;width:24px;height:24px;border-radius:50%;background:#fff;color:#0b2343;border:2px solid #0b2343;display:grid;place-items:center;font-size:10px;font-weight:900;overflow:hidden}
@@ -12269,9 +12270,9 @@ if(typeof window.vcPdPinHtml==='function'){
 if(typeof window.vcPinHtmlPro==='function'){
  window.vcPinHtmlPro=function(nome,foto,info){
   if(info&&(vcEhAdministracao(info)||/^mestre de obras$/i.test(String(info.categoria||'').trim())))nome='Mestre de obras';
-  var cap=vcCapaceteDe(info||{});
-  return '<div class="vc-mp2-rota-pin" title="'+esc(nome||'Profissional')+'">'
-   +'<span class="vc-mp2-rota-gota cap" style="background:'+cap.cor+'">'+vcCapaceteSvg(cap,'')+'</span>'
+  var cap=vcCapaceteDe(info||{}),mestre=(cap.cor==='#ffffff');
+  return '<div class="vc-mp2-rota-pin'+(mestre?' mestre':'')+'" data-capacete-cor="'+cap.cor+'" data-capacete-nome="'+esc(cap.nome||'')+'" title="'+esc(nome||'Profissional')+' — capacete '+esc(cap.nome||'')+'">'
+   +'<span class="vc-mp2-rota-gota cap" style="background:#0b2343;border-color:'+(mestre?'#ffc400':cap.cor)+'">'+vcCapaceteSvg(cap,'')+'</span>'
    +'<span class="vc-mp2-rota-foto">'+(foto?'<img src="'+esc(foto)+'" alt="">':esc(vcIniciais(nome)))+'</span></div>';
  };
 }
@@ -14634,7 +14635,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-agendamento #vc-ag-mapa-box{height:82dvh;min-height:560px;width:100%;background:#eef3fb;position:relative;z-index:0}
 #vc-agendamento #vc-ag-mapa-box .leaflet-control-zoom{margin-top:10px;margin-right:10px;border:0;box-shadow:0 6px 20px rgba(7,31,71,.35)}
 #vc-agendamento #vc-ag-mapa-box .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:24px;color:#0A2A5E}
-#vc-agendamento #vc-ag-mapa-box .vc-pin-wrap{transform:scale(1.28);transform-origin:50% 100%}
+#vc-agendamento #vc-ag-mapa-box .vc-pin-wrap,#vc-agendamento #vc-ag-mapa-box .vc-mp2-rota-pin{transform:scale(1.28);transform-origin:50% 100%}
 #vc-agendamento #vc-ag-mapa-box .leaflet-popup-content{font-size:15px;line-height:1.45}
 #vc-agendamento .vc-ag-mapa-msg{padding:12px 14px;font-size:15px;line-height:1.45;color:#33465f}
 #vc-agendamento .vc-ag-mapa-msg button{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#FFC700;color:#0A2A5E;font-weight:900;font-size:16px}
