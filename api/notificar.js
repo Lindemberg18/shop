@@ -109,6 +109,7 @@ const TEXTOS = {
   'pedido-aceito': { titulo: 'Profissional confirmado', corpo: 'O profissional aceitou seu pedido. Abra o aplicativo para ver a rota e a visita.' },
   'profissional-trocado': { titulo: 'Pedido passado ao próximo profissional', corpo: 'Como ninguém aceitou em 30 minutos, o pedido foi para o próximo profissional disponível. Abra o aplicativo para acompanhar.' },
   'agendamento-novo': { titulo: '🗓️ Novo agendamento pelo site', corpo: 'Chegou um agendamento pelo link. Toque para abrir o painel e confirmar.' },
+  'agendamento-retroativo': { titulo: '🗓️ Agendamento registrado no histórico', corpo: 'Um agendamento anterior entrou no histórico do painel.' },
   'teste': { titulo: 'Notificações ativadas', corpo: 'Pronto: o aplicativo da Viana Construção vai avisar você aqui.' }
 };
 
@@ -213,7 +214,7 @@ module.exports = async (req, res) => {
     /* Interesse no mapa pode vir de cliente deslogado, com texto fixo do
        servidor. Os demais avisos exigem conta logada e nunca para si mesmo. */
     if (tipo !== 'interesse-mapa' && tipo !== 'agendamento-novo' && !remetente) { res.status(401).json({ ok: false }); return; }
-    if (remetente && remetente === paraUid && tipo !== 'teste') { res.status(200).json({ ok: true, pulado: true }); return; }
+    if (remetente && remetente === paraUid && tipo !== 'teste' && tipo !== 'agendamento-retroativo') { res.status(200).json({ ok: true, pulado: true }); return; }
 
     const tag = String(b.tag || (tipo + '-' + paraUid)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
     const url = /^\/[A-Za-z0-9_#?=&/-]*$/.test(String(b.url || '')) ? String(b.url) : '/#chat';
@@ -283,16 +284,71 @@ module.exports = async (req, res) => {
         agendamentoCodigo: codigo, agendamentoData: data, agendamentoHora: hora,
         criadoEm: Date.now(), atualizadoEm: Date.now()
       };
+      /* Reenvio do mesmo codigo nao zera criadoEm nem desfaz confirmacao
+         do gerente: registro existente vence nesses campos. Grava nas
+         duas fontes (pedidos + espelho no painel); o historico mescla
+         sem duplicar pelo codigo. */
+      const existente = await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok).catch(() => null);
+      const ant = (existente && existente.json && !existente.json.error) ? existente.json : null;
+      if (ant) {
+        if (ant.criadoEm) registro.criadoEm = ant.criadoEm;
+        if (ant.status) registro.status = ant.status;
+        if (!registro.clienteWhats && ant.clienteWhats) registro.clienteWhats = ant.clienteWhats;
+      }
       const grav = await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(registro)
       }).catch(() => null);
-      if (!grav || grav.status >= 300) {
-        await jfetch(DB + '/notificacoesPainel/' + ADMIN_UID + '/agendamento-' + codigo + '.json?auth=' + tok, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ tipo, titulo: texto.titulo, corpo: texto.corpo, url, tag, criadoEm: Date.now(), lida: false }, registro))
-        }).catch(() => {});
+      const espelho = await jfetch(DB + '/notificacoesPainel/' + ADMIN_UID + '/agendamento-' + codigo + '.json?auth=' + tok, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ tipo, titulo: texto.titulo, corpo: texto.corpo, url, tag, lida: false }, registro))
+      }).catch(() => null);
+      if ((!grav || grav.status >= 300) && (!espelho || espelho.status >= 300)) {
+        res.status(502).json({ ok: false, erro: 'agendamento-nao-gravado' }); return;
       }
+    }
+    if (tipo === 'agendamento-retroativo') {
+      /* Allan VC-BZVAH4 agendou 23/12/2026 07:46, antes de o servidor
+         gravar agendamentos; gerente confirmou (confirmacao enviada
+         08:34). So o administrador pede o registro retroativo; o
+         WhatsApp vem de variavel de ambiente, nunca do codigo publico,
+         e registro existente nao e sobrescrito. */
+      if (remetente !== ADMIN_UID) { res.status(401).json({ ok: false }); return; }
+      const codigo = 'VC-BZVAH4';
+      const existente = await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok).catch(() => null);
+      const ant = (existente && existente.json && !existente.json.error) ? existente.json : null;
+      if (ant && ant.agendamentoCodigo === codigo) {
+        if (ant.status !== 'confirmado') {
+          await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok, {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'confirmado', atualizadoEm: Date.now() })
+          }).catch(() => {});
+        }
+        res.status(200).json({ ok: true, retroativo: 'existente' }); return;
+      }
+      const registro = {
+        tipoRegistro: 'agendamento', status: 'confirmado',
+        clienteNome: 'Allan de Melo Chaves',
+        clienteWhats: String(process.env.VC_ALLAN_WHATSAPP || '').slice(0, 30),
+        bairro: 'de Fátima', cidade: 'Teresina', categoria: 'Agendamento',
+        descricao: 'Pintura do quarto e troca/instalação da janela — confirmado pelo gerente.',
+        profissionalNome: '', agendamentoCodigo: codigo,
+        agendamentoData: '2027-01-05', agendamentoHora: '08:00',
+        criadoEm: Date.UTC(2026, 11, 23, 10, 46, 0),
+        atualizadoEm: Date.UTC(2026, 11, 23, 11, 34, 0)
+      };
+      const grav = await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(registro)
+      }).catch(() => null);
+      const espelho = await jfetch(DB + '/notificacoesPainel/' + ADMIN_UID + '/agendamento-' + codigo + '.json?auth=' + tok, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ tipo, titulo: texto.titulo, corpo: texto.corpo, url, tag, lida: false }, registro))
+      }).catch(() => null);
+      if ((!grav || grav.status >= 300) && (!espelho || espelho.status >= 300)) {
+        res.status(502).json({ ok: false, erro: 'retroativo-nao-gravado' }); return;
+      }
+      res.status(200).json({ ok: true, retroativo: 'gravado' }); return;
     }
     /* Entrega com registro no painel e sem duplicar: o id é determinístico
        pela tag+destinatário; se já existe, não dispara de novo. */
