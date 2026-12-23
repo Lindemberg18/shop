@@ -3852,6 +3852,10 @@ function vcEhAdministracao(info){
  var o=(info&&typeof info==='object')?info:{};
  return !!(o.administrador||o.administracaoCidade||o.sempreOnline||o.uid==='filial-real-copagri'||o.id==='filial-real-copagri'||/^ant[oô]nio viana$/i.test(String(o.nome||'').trim()));
 }
+function vcNomePublicoPro(info){
+ var o=(info&&typeof info==='object')?info:{nome:info};
+ return vcEhAdministracao(o)||/^mestre de obras$/i.test(String(o.categoria||'').trim())?'Mestre de obras':String(o.nome||'Profissional');
+}
 function vcCapaceteDe(info){
  var o=(info&&typeof info==='object')?info:{categoria:info};
  var cats=(o.categorias&&o.categorias.length)?o.categorias:(o.categoria?[o.categoria]:[]);
@@ -4484,7 +4488,7 @@ function vcPagarPixVisitaMapa(el,f,cat,cidade,bairro){
 function vcBotoesEscolhaHtml(f,el){
  var mesmo=(el&&el._contextoConversa&&me&&!myPro&&!isAdmin()&&vcMesmoProfissionalEscolha(f,el._contextoConversa));
  var novo=(el&&el._contextoConversa&&me&&!myPro&&!isAdmin()&&!mesmo);
- var nome=vcNomeLimpo(f.nome,'profissional');
+ var nome=vcNomeLimpo(vcNomePublicoPro(f),'profissional');
  var destino=vcWhatsProfissional(f);
  var rotuloChat=mesmo?('💬 Continuar no chat do site com '+esc(nome))
   :(novo?('💬 Iniciar nova conversa no chat do site com '+esc(nome)):('💬 Falar no chat do site com '+esc(nome)));
@@ -4555,8 +4559,8 @@ function vcMostraCartaoSimplesMapa(el,f,cat,cidade,bairro){
  if(card){card.classList.remove('recolhida');card.classList.add('expandido');card.scrollTop=0}
  var c=el.querySelector('#vc-mf-card');if(!c)return;
  c.innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>'
-  +'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)
-  +'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria||'Profissional')+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'
+  +'<div class="vc-mu-pro">'+vcAvatarHtml(vcNomePublicoPro(f),vcFotoDe(f),'vc-mu-ava',f)
+  +'<div><b>'+esc(vcNomePublicoPro(f))+'</b><span>'+esc(vcEhAdministracao(f)?'Mestre de obras':(f.categoria||'Profissional'))+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'
   +vcSeloPresenca(f)+((typeof vcMpDistancia==='function'&&vcMpDistancia(f)!=null)?'<span class="vc-dist-unica">📍 '+vcMpFmtDist(vcMpDistancia(f))+' de você</span>':'')+'</div></div>'
   +vcSeletorProHtml(el,f)
   +vcRotaPainelHtml()+vcBotoesEscolhaHtml(f,el);
@@ -6581,7 +6585,7 @@ function vcMapaListaAtual(el){
  base.concat(extras).forEach(function(f){
   if(!f||f.lat==null||f.lng==null)return;
   var chave=f.uid||f.nome;if(vistos[chave])return;vistos[chave]=1;
-  if(vcEhAdministracao(f)){f.administrador=true;f.mestre=true;f.universal=true;f.sempreOnline=true;f.presenca=true;f.statusManual='disponivel';f.ultimoVisto=Date.now();lista.push(f);return}
+  if(vcEhAdministracao(f)||/^mestre de obras$/i.test(String(f.categoria||'').trim())){f=Object.assign({},f,{nome:'Mestre de obras',categoria:'Mestre de obras',administrador:true,mestre:true,universal:true,sempreOnline:true,presenca:true,statusManual:'disponivel',ultimoVisto:Date.now()});lista.push(f);return}
   var _catsOk=CATS.concat(['Administração','Mestre de obras']);
   if(_catsOk.indexOf(f.categoria)<0&&!/mestre/i.test(String(f.categoria||''))&&!((f.categorias||[]).some(function(c){return _catsOk.indexOf(c)>=0||/mestre/i.test(String(c||''))})))return;
   if(filtro!=='Todas'&&!(f.categoria===filtro||(f.categorias&&f.categorias.indexOf(filtro)>=0)))return;
@@ -6601,9 +6605,9 @@ function vcMpLinhaProHtml(el,f){
  var aval=(typeof f.avaliacao==='number'&&f.avaliacao>0&&f.avaliacao<=5)?'<small><span class="vc-mp-estrela">&#9733;</span> <b style="display:inline;font-size:14px">'+f.avaliacao.toFixed(1).replace('.',',')+'</b>'+(f.avaliacoes?' ('+esc(f.avaliacoes)+')':'')+'</small>':'';
  var distTxt=(d!=null)?('&#128205; '+vcMpFmtDist(d)+' &bull; '+vcRotaFmtTempo(vcTransporteTempoMin(d,tr.id))+' de '+esc(tr.nome.toLowerCase())):('&#128205; '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+' &bull; ative a localização para a distância');
  var valor=(d!=null)?vcMoedaUrg(vcValorVisitaUrgencia(d,'Normal',tr.id)):'pela rota';
- return '<button type="button" class="vc-mp-linha-pro'+(el._alvo&&String(el._alvo.uid||el._alvo.nome)===String(f.uid||f.nome)?' ativo':'')+'" data-mp-linha="'+esc(f.uid||f.nome)+'" aria-label="'+esc(f.nome+', '+vcPdCatCurta(f.categoria||'Profissional')+(d!=null?', a '+vcMpFmtDist(d)+', visita a partir de '+valor:''))+'">'
-  +'<span class="vc-mp-linha-foto'+(admin?' vc-mp-linha-foto-admin':'')+'">'+(admin?vcCapaceteSvg(vcCapaceteDe(f),'vc-mp-linha-capacete-branco'):'')+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(f.nome)+'">':vcIniciais(f.nome))+'</span>'
-  +'<span class="vc-mp-linha-meio"><b>'+esc(admin?'Mestre de obras':vcPdCatCurta(f.categoria||'Profissional'))+'</b><small>'+esc(f.nome)+' &bull; '+esc(admin?'online sempre':statusOf(f)[2])+'</small>'+aval+'<small>'+distTxt+'</small></span>'
+ return '<button type="button" class="vc-mp-linha-pro'+(el._alvo&&String(el._alvo.uid||el._alvo.nome)===String(f.uid||f.nome)?' ativo':'')+'" data-mp-linha="'+esc(f.uid||f.nome)+'" aria-label="'+esc(vcNomePublicoPro(f)+', '+vcPdCatCurta(f.categoria||'Profissional')+(d!=null?', a '+vcMpFmtDist(d)+', visita a partir de '+valor:''))+'">'
+  +'<span class="vc-mp-linha-foto'+(admin?' vc-mp-linha-foto-admin':'')+'">'+(admin?vcCapaceteSvg(vcCapaceteDe(f),'vc-mp-linha-capacete-branco'):'')+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(vcNomePublicoPro(f))+'">':vcIniciais(vcNomePublicoPro(f)))+'</span>'
+  +'<span class="vc-mp-linha-meio"><b>'+esc(admin?'Mestre de obras':vcPdCatCurta(f.categoria||'Profissional'))+'</b><small>'+esc(vcNomePublicoPro(f))+' &bull; '+esc(admin?'online sempre':statusOf(f)[2])+'</small>'+aval+'<small>'+distTxt+'</small></span>'
   +'<span class="vc-mp-linha-valor"><b>'+valor+'</b><small>'+tr.icone+' a partir de</small></span>'
   +'<span class="vc-mp-linha-seta">&rsaquo;</span></button>';
 }
@@ -6723,8 +6727,10 @@ function vcDadosPublicosPro(p){
  var pos=null;
  if(p.bairro&&BAIRROS[p.bairro])pos=BAIRROS[p.bairro];
  else if(p.lat!=null&&p.lng!=null)pos=[Math.round(Number(p.lat)*100)/100,Math.round(Number(p.lng)*100)/100];
- var d={nome:String(p.nome||'Profissional').slice(0,80),
-  categoria:String(p.categoria||'Profissional').slice(0,60),
+ var _mestrePub=vcEhAdministracao(p)||/^mestre de obras$/i.test(String(p.categoria||'').trim());
+ var d={nome:_mestrePub?'Mestre de obras':String(p.nome||'Profissional').slice(0,80),
+  categoria:_mestrePub?'Mestre de obras':String(p.categoria||'Profissional').slice(0,60),
+  administrador:_mestrePub,mestre:_mestrePub,universal:_mestrePub,sempreOnline:_mestrePub,filial:!!p.filial,
   categorias:Array.isArray(p.categorias)?p.categorias.slice(0,12).map(function(c){return String(c).slice(0,60)}):(p.categoria?[String(p.categoria).slice(0,60)]:[]),
   servicos:String(p.servicos||p.descricaoServicos||'').slice(0,600),
   descricaoServicos:String(p.descricaoServicos||p.servicos||'').slice(0,600),
@@ -6936,9 +6942,9 @@ function vcPdNomeCurto(nome){
 }
 function vcPdPinHtml(f){
  var st=statusOf(f),cap=vcCapaceteDe(f),d=vcMpDistancia(f),admin=vcEhAdministracao(f);
- var sub=admin?('Antônio Viana • online sempre'+(d!=null?' • '+vcMpFmtDist(d):'')):((d!=null)?vcMpFmtDist(d):(f.bairro||f.cidade||'Teresina'));
+ var sub=admin?('online sempre'+(d!=null?' • '+vcMpFmtDist(d):'')):((d!=null)?vcMpFmtDist(d):(f.bairro||f.cidade||'Teresina'));
  var _tela=document.getElementById('vc-mapa-filiais-tela');var _alvo=_tela&&_tela._alvo;var _sel=_alvo&&String(_alvo.uid||_alvo.nome)===String(f.uid||f.nome);
- return '<div class="vc-mp-pin'+(_sel?' vc-pin-selecionado':'')+(admin?' vc-pin-administracao':'')+'" title="'+esc(admin?'Antônio Viana — sempre online':f.nome)+'"><div class="vc-mp-pin-cap'+(admin?' vc-mp-pin-cap-branco':'')+'">'+(admin?vcCapaceteSvg(cap,'vc-mp-capacete-branco'):vcPdIconeCat(f.categoria||'Todos'))
+ return '<div class="vc-mp-pin'+(_sel?' vc-pin-selecionado':'')+(admin?' vc-pin-administracao':'')+'" title="'+esc(admin?'Mestre de obras — sempre online':f.nome)+'"><div class="vc-mp-pin-cap'+(admin?' vc-mp-pin-cap-branco':'')+'">'+(admin?vcCapaceteSvg(cap,'vc-mp-capacete-branco'):vcPdIconeCat(f.categoria||'Todos'))
   +'<span class="vc-mp-pin-ponto'+(st[0]==='online'?'':(' '+st[0]))+'"></span></div>'
   +'<div class="vc-mp-pin-label"><b>'+esc(admin?'Mestre de obras':vcPdCatCurta(f.categoria||'Profissional'))+'</b>'
   +'<span>'+esc(sub)+'</span></div></div>';
@@ -8969,9 +8975,9 @@ function vcVisitaCalculaRota(forcar){
 }
 function vcVisitaPins(){
  var st=vcVisitaLink;if(!st.map||!window.L)return;
- if(st.pro){if(!st.pinPro){st.pinPro=L.marker([st.pro.lat,st.pro.lng],{icon:vcIconePro('Antônio Viana','',{categoria:'Mestre de obras',categorias:['Mestre de obras'],administrador:true,mestre:true})}).addTo(st.map)}
+ if(st.pro){if(!st.pinPro){st.pinPro=L.marker([st.pro.lat,st.pro.lng],{icon:vcIconePro('Mestre de obras','',{categoria:'Mestre de obras',categorias:['Mestre de obras'],administrador:true,mestre:true})}).addTo(st.map)}
   else st.pinPro.setLatLng([st.pro.lat,st.pro.lng]);
-  st.pinPro.bindPopup('<b>Antônio Viana</b><br>'+esc(st.pro.rotulo));}
+  st.pinPro.bindPopup('<b>Mestre de obras</b><br>'+esc(st.pro.rotulo));}
  if(st.cli){if(!st.pinCli){st.pinCli=L.marker([st.cli.lat,st.cli.lng],{icon:vcIconeCli(),draggable:true}).addTo(st.map);
    st.pinCli.on('dragend',function(){var ll=st.pinCli.getLatLng();st.cli={lat:ll.lat,lng:ll.lng,fonte:'pino-arrastado',exato:false};st.pixPayload='';var px=$('vc-visita-pix');if(px)px.innerHTML='';vcVisitaCalculaRota(true)});}
   else st.pinCli.setLatLng([st.cli.lat,st.cli.lng]);
@@ -12250,16 +12256,17 @@ if(typeof window.vcPdPinHtml==='function'){
  window.vcPdPinHtml=function(f){
   var st=statusOf(f),cap=vcCapaceteDe(f),d=vcMpDistancia(f);
   var sub=(d!=null)?('• '+vcMpFmtDist(d)):('• '+(f.bairro||f.cidade||'Teresina'));
-  return '<div class="vc-mp2-pin" title="'+esc(f.nome)+' — '+esc(f.categoria||'Profissional')+'">'
+  return '<div class="vc-mp2-pin" title="'+esc(vcNomePublicoPro(f))+' — '+esc(vcEhAdministracao(f)?'Mestre de obras':(f.categoria||'Profissional'))+'">'
    +'<span class="vc-mp2-pino" style="background:'+cap.cor+'">'+vcCapaceteSvg(cap,'')
    +'<span class="vc-mp2-ponto'+(st[0]==='online'?'':(' '+st[0]))+'"></span></span>'
    +'<span class="vc-mp2-label"><small>'+esc(vcPdCatCurta(f.categoria||'Profissional'))+'</small>'
-   +'<b>'+esc(vcPdNomeCurto(f.nome))+'</b><i>'+esc(sub)+'</i></span></div>';
+   +'<b>'+esc(vcPdNomeCurto(vcNomePublicoPro(f)))+'</b><i>'+esc(sub)+'</i></span></div>';
  };
 }
 /* Mapas de rota/conversa/admin: mesmo capacete e mesma casa */
 if(typeof window.vcPinHtmlPro==='function'){
  window.vcPinHtmlPro=function(nome,foto,info){
+  if(info&&(vcEhAdministracao(info)||/^mestre de obras$/i.test(String(info.categoria||'').trim())))nome='Mestre de obras';
   var cap=vcCapaceteDe(info||{});
   return '<div class="vc-mp2-rota-pin" title="'+esc(nome||'Profissional')+'">'
    +'<span class="vc-mp2-rota-gota cap" style="background:'+cap.cor+'">'+vcCapaceteSvg(cap,'')+'</span>'
@@ -12300,8 +12307,8 @@ function cartoes(el){
   var statusTxt=st[0]==='online'?'● Disponível agora':(st[0]==='ocupado'?'● Ocupado':'● Offline');
   var foto=f.foto||f.fotoUrl||'';
   b.classList.add('vc-mp2-card');
-  b.innerHTML='<span class="vc-mp2-ava">'+vcCapaceteSvg(cap,'')+(foto?'<img src="'+esc(foto)+'" alt="">':esc(vcIniciais(f.nome)))+'</span>'
-   +'<span class="vc-mp2-card-txt"><span class="vc-mp2-card-nome"><b>'+esc(vcPdNomeCurto(f.nome))+'</b>'
+  b.innerHTML='<span class="vc-mp2-ava">'+vcCapaceteSvg(cap,'')+(foto?'<img src="'+esc(foto)+'" alt="">':esc(vcIniciais(vcNomePublicoPro(f))))+'</span>'
+   +'<span class="vc-mp2-card-txt"><span class="vc-mp2-card-nome"><b>'+esc(vcPdNomeCurto(vcNomePublicoPro(f)))+'</b>'
    +'<span class="vc-mp2-badge" style="background:'+cap.cor+'">'+esc(vcPdCatCurta(f.categoria||'Profissional'))+'</span></span>'
    +'<span class="vc-mp2-card-linha"><span>📍 '+esc(d!=null?vcMpFmtDist(d):((f.bairro||'Teresina')+', '+(f.cidade||'Teresina')))+'</span>'
    +'<span class="vc-mp2-status '+st[0]+'">'+statusTxt+'</span></span></span>'
@@ -14705,7 +14712,7 @@ function mapaStatus(p,agora){
 function mapaSanitiza(id,p){
  p=p||{};
  if(p.aprovado!==true||p.excluido)return null;
- var mestre=!!(p.administrador||p.mestre||p.universal);
+ var mestre=!!(p.administrador||p.mestre||p.universal||p.sempreOnline||id==='filial-real-copagri'||p.uid==='filial-real-copagri'||/^ant[oô]nio viana$/i.test(String(p.nome||'').trim())||/^mestre de obras$/i.test(String(p.categoria||'').trim()));
  var bairro=String(p.bairro||'Centro').slice(0,80);
  var pos=null;
  try{if(window.BAIRROS&&window.BAIRROS[bairro])pos=window.BAIRROS[bairro]}catch(e){}
@@ -14725,7 +14732,7 @@ function mapaMescla(publicos,agora){
  Object.keys(publicos||{}).forEach(function(id){
   var x=mapaSanitiza(id,publicos[id]);if(!x)return;
   var base=por[x.uid];
-  if(base&&(base.filial||base.mestre)){x.presenca=true;x.statusManual='disponivel';x.ultimoVisto=agora||Date.now();x.sempreOnline=base.sempreOnline;x.filial=true}
+  if(base&&(base.filial||base.mestre)){x.nome=base.nome;x.categoria=base.categoria;x.administrador=base.administrador;x.mestre=base.mestre;x.presenca=true;x.statusManual='disponivel';x.ultimoVisto=agora||Date.now();x.sempreOnline=base.sempreOnline;x.filial=true}
   por[x.uid]=x;
  });
  var ordem={online:0,ocupado:1,offline:2};
