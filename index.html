@@ -1966,7 +1966,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .vc-proj-card{border:1px solid #dfe8f5;border-left:6px solid #ffd400;border-radius:15px;padding:14px;margin:10px 0;background:#fff}
 .vc-proj-status{display:inline-block;background:#0b2343;color:#ffd400;border-radius:999px;padding:4px 11px;font-weight:900}
 </style>
-<section id="painel-admin" style="display:none;padding:24px 16px"><h2>Painel Administrativo — Orçamentos</h2><p>Área só do Viana. Entre com o e-mail e a senha cadastrados no Firebase Authentication.</p><label style="display:block;margin:8px 0">E-mail <input id="painelEmail" type="email" autocomplete="username" style="width:100%;min-height:46px;padding:9px 10px;border:1.5px solid #dfe5ed;border-radius:9px"></label><label style="display:block;margin:8px 0">Senha <input id="painelSenha" type="password" autocomplete="current-password" style="width:100%;min-height:46px;padding:9px 10px;border:1.5px solid #dfe5ed;border-radius:9px"></label><button type="button" id="painelLoginBtn" style="background:#0b2343;color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:800;cursor:pointer;min-height:48px">Entrar no painel</button><div id="listaOrcamentos" style="margin-top:14px;line-height:1.6">Faça login para ver os orçamentos.</div></section></main>
+<section id="painel-admin" style="display:none;padding:24px 16px"><h2>Painel Mestre de obras — Orçamentos</h2><p>Área só do Viana. Entre com o e-mail e a senha cadastrados no Firebase Authentication.</p><label style="display:block;margin:8px 0">E-mail <input id="painelEmail" type="email" autocomplete="username" style="width:100%;min-height:46px;padding:9px 10px;border:1.5px solid #dfe5ed;border-radius:9px"></label><label style="display:block;margin:8px 0">Senha <input id="painelSenha" type="password" autocomplete="current-password" style="width:100%;min-height:46px;padding:9px 10px;border:1.5px solid #dfe5ed;border-radius:9px"></label><button type="button" id="painelLoginBtn" style="background:#0b2343;color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:800;cursor:pointer;min-height:48px">Entrar no painel</button><div id="listaOrcamentos" style="margin-top:14px;line-height:1.6">Faça login para ver os orçamentos.</div></section></main>
 </div>
 
 <div class="nb-sticky" id="nbSticky">
@@ -2821,7 +2821,7 @@ function vcOrcamentoSeguindoHtml(){
  var admin=false,pro=false;
  try{admin=(typeof isAdmin==='function'&&isAdmin());pro=(typeof myPro!=='undefined'&&!!myPro)}catch(e){}
  var acoes='';
- if(admin)acoes='<br><button type="button" id="vc-orc-enviar-perfil" style="width:100%;min-height:60px;margin-top:10px;font-size:17px;font-weight:900">📩 Enviar este orçamento para o meu perfil conectado</button><br><button type="button" id="vc-orc-trocar-cliente" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente para escolher no mapa</button><br><small>Você está no perfil do administrador (Antônio Viana). No botão amarelo, o orçamento chega neste perfil, na conversa. Para testar como cliente, use o segundo botão: o orçamento continua guardado.</small>';
+ if(admin)acoes='<br><button type="button" id="vc-orc-enviar-perfil" style="width:100%;min-height:60px;margin-top:10px;font-size:17px;font-weight:900">📩 Enviar este orçamento para o meu perfil conectado</button><br><button type="button" id="vc-orc-trocar-cliente" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente para escolher no mapa</button><br><small>Você está no perfil do Mestre de obras (Antônio Viana). No botão amarelo, o orçamento chega neste perfil, na conversa. Para testar como cliente, use o segundo botão: o orçamento continua guardado.</small>';
  else if(pro)acoes='<br><button type="button" id="vc-orc-trocar-cliente" style="width:100%;min-height:56px;margin-top:10px;font-weight:900">Sair e entrar como cliente para enviar</button><br><small>Você está como profissional. O pedido é feito pela conta do cliente; o orçamento continua guardado ao trocar de conta.</small>';
  return '<div class="vc-orc-seguindo" id="vc-orc-seguindo"><b>📋 Seu orçamento está seguindo com você</b><br>'+esc(vcOrcamentoResumo(o))+'<br><small>Ao escolher o profissional e enviar o pedido, este orçamento entra na conversa para ele ver. Categoria sugerida: '+esc(o.categoria||'Pedreiro')+'.</small>'+acoes+'<br><button type="button" id="vc-orc-voltar-pedido" style="min-height:48px;margin-top:8px">✏️ Conferir ou mudar o orçamento</button> <button type="button" id="vc-orc-remover" style="min-height:48px;margin-top:8px">Não levar este orçamento</button></div>';
 }
@@ -2926,7 +2926,7 @@ function vcEnviarOrcamentoParaProfissional(){
    return;
   }
   if(msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Agora escolha o profissional no mapa; ele recebe este orçamento na conversa.';
-  try{if(typeof me!=='undefined'&&me&&typeof isAdmin==='function'&&isAdmin()&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está no perfil do administrador: na próxima tela, toque em “Enviar este orçamento para o meu perfil conectado” ou saia e entre como cliente.';else if(typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está como profissional: na próxima tela, saia e entre como cliente para escolher no mapa.'}catch(e){}
+  try{if(typeof me!=='undefined'&&me&&typeof isAdmin==='function'&&isAdmin()&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está no perfil do Mestre de obras: na próxima tela, toque em “Enviar este orçamento para o meu perfil conectado” ou saia e entre como cliente.';else if(typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&msg)msg.textContent='✓ Orçamento guardado: '+vcOrcamentoResumo(o)+'. Você está como profissional: na próxima tela, saia e entre como cliente para escolher no mapa.'}catch(e){}
   vcAbrirChatOrcamento();
  }catch(e){
   if(btn){btn.dataset.vcOrcAbrindo='';btn.disabled=false;btn.textContent='👷 Enviar orçamento para um profissional'}
@@ -3700,7 +3700,7 @@ var ADMIN_UID='BYVAnmMkwNbp9gM8vXpiVDY3ZBv1';
 var FILIAIS=[
  {uid:'filial-mocambinho',nome:'Carlos Silva',categoria:'Telhador',categorias:['Telhador','Calheiro'],servicos:'Retelhamento, troca de telha, goteira e calha',bairro:'Mocambinho',lat:-5.03,lng:-42.825,filial:true},
  {uid:'filial-primavera',nome:'José Santos',categoria:'Pedreiro',categorias:['Pedreiro','Servente / Ajudante'],servicos:'Alvenaria, reboco, contrapiso e reforma',bairro:'Primavera',lat:-5.06,lng:-42.83,filial:true},
- {uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Administração',mestre:true,universal:true,administrador:true,categorias:['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante','Manutenção de climatizadores'],servicos:'Todas as áreas da construção e reforma, manutenção, limpeza e conserto de climatizadores',bairro:'Real Copagri',lat:-5.135,lng:-42.815,filial:true,matriz:true,sempreOnline:true,administracaoCidade:true},
+ {uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obras',mestre:true,universal:true,administrador:true,categorias:['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante','Manutenção de climatizadores'],servicos:'Todas as áreas da construção e reforma, manutenção, limpeza e conserto de climatizadores',bairro:'Real Copagri',lat:-5.135,lng:-42.815,filial:true,matriz:true,sempreOnline:true,administracaoCidade:true},
  {uid:'filial-dirceu',nome:'Marcos Oliveira',categoria:'Eletricista',categorias:['Eletricista'],servicos:'Tomadas, quadro, iluminação e revisão elétrica',bairro:'Dirceu',lat:-5.115,lng:-42.745,filial:true},
  {uid:'filial-centro',nome:'Paulo Costa',categoria:'Encanador / Bombeiro hidráulico',categorias:['Encanador / Bombeiro hidráulico'],servicos:'Vazamento, torneira, caixa d\'água e rede hidráulica',bairro:'Centro',lat:-5.0892,lng:-42.8019,filial:true},
  {uid:'filial-ininga',nome:'Raimundo Alves',categoria:'Azulejista',categorias:['Azulejista','Pedreiro'],servicos:'Piso, porcelanato, cerâmica e revestimento',bairro:'Ininga',lat:-5.07,lng:-42.76,filial:true},
@@ -3827,7 +3827,7 @@ function vcIniciais(nome){var p=String(nome||'Viana Construção').trim().split(
    laranja = eletricista; amarelo = pintor e as demais especialidades têm
    cor própria na legenda. Cliente = casinha de obra da reforma. */
 var VC_CAPACETES={
- 'Administração':{cor:'#ffffff',nome:'branco',rotulo:'Administração da cidade — capacete branco'},
+ 'Administração':{cor:'#ffffff',nome:'branco',rotulo:'Mestre de obras'},
  'Pedreiro':{cor:'#1565c0',nome:'azul',rotulo:'Pedreiro'},
  'Servente / Ajudante':{cor:'#2e7d32',nome:'verde',rotulo:'Servente / ajudante'},
  'Eletricista':{cor:'#ef6c00',nome:'laranja',rotulo:'Eletricista'},
@@ -4594,7 +4594,7 @@ function vcLigaBotoesRotaTroca(el,id,ped){
 function vcBtnExcluir(attr,id,rotulo){return '<button type="button" class="vc-excluir" '+attr+'="'+esc(id)+'" aria-label="'+esc(rotulo)+'">🗑 Excluir</button>'}
 async function vcExcluirPedido(id,aoTerminar){
  var admin=isAdmin();
- var pergunta=admin?'Excluir este pedido/conversa de vez? Ele sai da lista do administrador e não volta ao atualizar.':'Excluir esta conversa da sua lista? Ela some para você e não volta ao atualizar. A conversa do outro lado não é apagada.';
+ var pergunta=admin?'Excluir este pedido/conversa de vez? Ele sai da lista do Mestre de obras e não volta ao atualizar.':'Excluir esta conversa da sua lista? Ela some para você e não volta ao atualizar. A conversa do outro lado não é apagada.';
  if(!await vcConfirm(pergunta))return;
  vcMarcarOculto('pedidos',id);vcTirarIdLocal(id);
  function fim(){if(aoTerminar)aoTerminar()}
@@ -4639,7 +4639,7 @@ function vcCartaoProAdmin(v){
   +vcSeloPresenca(p)+'</div>'
   +'<div class="vc-pro-selos"><span class="vc-selo '+(p.aprovado?'vc-selo-aprovado':'vc-selo-aguardando')+'">'+(p.aprovado?'✓ Aprovado':'⏳ Aguardando aprovação')+'</span></div>'
   +vcUltimaAtividadePro(p)
-  +(p.filial?'<p style="margin:8px 0 0"><small>'+(p.administrador?'Administrador • equipe padrão online':'Equipe padrão online')+'</small></p>':'<button class="vc-pro-acao'+(p.aprovado?' vc-pro-suspender':'')+'" data-apr="'+v.id+'">'+(p.aprovado?'Suspender':'Aprovar')+'</button>'+vcBtnExcluir('data-del-pro',v.id,'Excluir cadastro de '+nome))+'</div>';
+  +(p.filial?'<p style="margin:8px 0 0"><small>'+(p.administrador?'Mestre de obras • equipe padrão online':'Equipe padrão online')+'</small></p>':'<button class="vc-pro-acao'+(p.aprovado?' vc-pro-suspender':'')+'" data-apr="'+v.id+'">'+(p.aprovado?'Suspender':'Aprovar')+'</button>'+vcBtnExcluir('data-del-pro',v.id,'Excluir cadastro de '+nome))+'</div>';
 }
 function vcCartaoPedidoAdmin(v){
  var p=v.ped||{};
@@ -4715,7 +4715,7 @@ function vcCartaoConversa(v,modo){
   +'<button class="'+(chamado?'vc-sec ':'')+'vc-pro-acao vc-abrir-conv" data-ped="'+v.id+'">💬 Abrir conversa</button>'
   +vcBtnExcluir('data-del-ped',v.id,'Excluir conversa')+'</div>';
 }
-function statusOf(p){if(typeof vcEhAdministracao==='function'&&vcEhAdministracao(p))return['online','vc-on','online sempre • administração'];var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
+function statusOf(p){if(typeof vcEhAdministracao==='function'&&vcEhAdministracao(p))return['online','vc-on','online sempre • Mestre de obras'];var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
 
 /* Leaflet: CSS+JS com reserva (gerente 2026-12-16: mapa não aparecia — faltava o CSS
    e o JS vinha de um CDN só, sem erro visível). */
@@ -5678,7 +5678,7 @@ function vcRecusarCreditoCliente(clienteUid,extratoId){return vcResolverCreditoC
 /* ===== Carteira do administrador (retenção/escrow) + etapas do contrato =====
    Cliente paga saldo/Pix -> valor fica RETIDO com o administrador.
    Entrada fica DISPONÍVEL ao profissional no início (após conferência do Pix).
-   Cada etapa seguinte só libera quando cliente/administrador confirma a
+   Cada etapa seguinte só libera quando cliente/Mestre de obras confirma a
    etapa concluída. Profissional: disponível / a liberar / saque.
    Nós separados: creditosPendentes/ e carteiraAdmin/ (admin lê a lista,
    sem listar usuarios). Espelho em pedidos/ (tipoRegistro financeiro)
@@ -5940,7 +5940,7 @@ function vcAdminFinCacheLer(){
 function vcStatusFinanceiroTexto(x){
  var m={'pendente-conferencia':'⏳ aguardando conferência','confirmado':'✅ confirmado/entrada',
   'recusado':'✕ recusado','aguardando-conferencia':'⏳ Pix aguardando conferência',
-  'retido':'🔒 retido com o administrador','parcial':'🔒 parcialmente liberado',
+  'retido':'🔒 retido com o Mestre de obras','parcial':'🔒 parcialmente liberado',
   'liberado':'✅ liberado ao profissional','estornado':'↩️ estornado ao cliente',
   'aguardando-pagamento':'🏦 saque aguardando pagamento','pago':'✅ saque pago'};
  return m[x.status]||esc(x.status||'');
@@ -5964,7 +5964,7 @@ function vcMovimentacoesAdminHtml(financeiros){
 function vcEtapasHtml(e,podeConfirmar){
  var r=vcEscrowResumo(e);
  return '<div style="margin-top:8px"><b>Etapas do contrato</b> — total '+vcMoeda(r.valorTotal)+
-  ' • retido com administrador '+vcMoeda(r.retido)+' • liberado '+vcMoeda(r.liberado+ r.disponivel)+
+  ' • retido com o Mestre de obras '+vcMoeda(r.retido)+' • liberado '+vcMoeda(r.liberado+ r.disponivel)+
   r.etapas.map(function(x){
    var selo=x.status==='retida'?'🔒 a liberar (retida)':(x.status==='liberada'||x.status==='disponivel'?'✅ disponível/liberada':(x.status==='estornada'?'✕ estornada':esc(x.status||'')));
    return '<div class="vc-cli-lanc"><div><b>'+esc(x.nome||('Etapa '+x.n))+'</b><br><small>'+selo+
@@ -5985,7 +5985,7 @@ function vcLigaConfirmarEtapas(raiz,recarregar){
 /* ---- Cliente: agenda dos profissionais escolhidos + caderno + pagar serviço ---- */
 function vcAgendaClienteHtml(){
  return '<div class="vc-pro-secao"><h4>🗓️ Minha agenda e Seu Pedido</h4>'+
-  '<p>Profissionais que você escolheu, etapas do contrato e pagamento do serviço. O valor pago fica <b>retido na carteira do administrador</b> e só libera ao profissional por etapa concluída — segurança para você.</p>'+
+  '<p>Profissionais que você escolheu, etapas do contrato e pagamento do serviço. O valor pago fica <b>retido na carteira do Mestre de obras</b> e só libera ao profissional por etapa concluída — segurança para você.</p>'+
   '<div id="vc-cli-agenda"><p>Carregando sua agenda…</p></div><div id="vc-cli-pagar-box"></div></div>';
 }
 function vcLigaAgendaCliente(){
@@ -6028,7 +6028,7 @@ function vcLigaAgendaCliente(){
 function vcFormPagarServico(v){
  var p=v.ped,box=$('vc-cli-pagar-box');if(!box)return;
  box.innerHTML='<div class="vc-card"><h4>💰 Pagar serviço — '+esc(p.profissionalNome||'profissional')+'</h4>'+
-  vcAudioPixHtml('servico')+'<p>O valor fica <b>retido com o administrador</b>. A <b>entrada fica disponível</b> ao profissional no início; as outras etapas liberam quando você confirmar cada etapa concluída.</p>'+
+  vcAudioPixHtml('servico')+'<p>O valor fica <b>retido com o Mestre de obras</b>. A <b>entrada fica disponível</b> ao profissional no início; as outras etapas liberam quando você confirmar cada etapa concluída.</p>'+
   '<label>Valor total da mão de obra (R$)</label><input id="vc-pg-total" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Ex.: 1000,00">'+
   '<label>Entrada disponível no início (R$)</label><input id="vc-pg-entrada" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 300,00">'+
   '<label>Quantidade de etapas depois da entrada</label><input id="vc-pg-etapas" type="number" min="0" max="24" step="1" value="2">'+
@@ -6055,7 +6055,7 @@ function vcFormPagarServico(v){
   if(x.total-x.entrada>0&&x.qtd<1){msg.textContent='Informe pelo menos 1 etapa para o restante.';return null}
   msg.textContent='';return x}
  $('vc-pg-saldo').onclick=async function(){var x=valida();if(!x)return;
-  if(!await vcConfirm('Pagar '+vcMoeda(x.total)+' com seu saldo? O valor fica retido com o administrador e libera por etapa.'))return;
+  if(!await vcConfirm('Pagar '+vcMoeda(x.total)+' com seu saldo? O valor fica retido com o Mestre de obras e libera por etapa.'))return;
   var btn=this;btn.disabled=true;btn.textContent='Debitando e retendo…';
   vcDebitarSaldoCliente(x.total,'Serviço retido — '+(p.categoria||''),v.id,p.profissionalNome,Date.now())
    .then(function(cart){var liquido=vcArred(cart._valorLiquido!=null?cart._valorLiquido:x.total);
@@ -6064,7 +6064,7 @@ function vcFormPagarServico(v){
      profissionalUid:p.profissionalUid,profissionalNome:p.profissionalNome,
      descricao:'Serviço '+(p.categoria||'')+' — '+(p.descricao||''),valorTotal:liquido,valorOriginal:x.total,descontoCliente:vcArred(cart._descontoUsado),
      entrada:Math.min(x.entrada,liquido),qtdEtapas:x.qtd,origem:'saldo',ciclo:Date.now(),tipo:'servico'})})
-   .then(function(){box.innerHTML='<p>✅ Pagamento retido com o administrador. Entrada disponível ao profissional; acompanhe as etapas na agenda.</p>';vcLigaAgendaCliente()})
+   .then(function(){box.innerHTML='<p>✅ Pagamento retido com o Mestre de obras. Entrada disponível ao profissional; acompanhe as etapas na agenda.</p>';vcLigaAgendaCliente()})
    .catch(function(e){btn.disabled=false;btn.textContent='💰 Pagar com meu saldo (desconto até 30%)';
     $('vc-pg-msg').textContent=(e&&e.message==='saldo-insuficiente')?
      'Saldo insuficiente. Adicione crédito ou pague via Pix.':'Não consegui pagar agora. Confira a internet e tente de novo.'});};
@@ -6073,7 +6073,7 @@ function vcFormPagarServico(v){
   var vvPix=vcValoresComDesconto(x.total,bonusPix);x.liquido=vvPix.valorLiquidoProfissional;x.desconto=vvPix.descontoCliente;
   var txid='SERV'+Date.now().toString(36).toUpperCase(),payload=vcPixPayloadCredito(x.liquido,txid);
   var pb=$('vc-pg-pix-box');
-  pb.innerHTML='<div class="vc-cli-pix"><p class="vc-pix-topo">Pagar com Pix — Viana Construção | CONSTRUÇÃO / TERESINA / PI</p><p class="vc-pix-valor">'+vcMoeda(x.liquido)+'</p><p class="vc-pix-para">Para '+VC_CREDITO_CONFIG.cnpjTexto+'<br>Viana Construção</p><p class="vc-pix-instrucao">Pagamento do serviço, valor líquido já descontado, retido com o administrador e liberado por etapa. Utilize o QR Code ou o código abaixo. Confira valor e recebedor no banco.</p><div id="vc-pg-pix-qr" class="vc-cli-qr"></div>'+
+  pb.innerHTML='<div class="vc-cli-pix"><p class="vc-pix-topo">Pagar com Pix — Viana Construção | CONSTRUÇÃO / TERESINA / PI</p><p class="vc-pix-valor">'+vcMoeda(x.liquido)+'</p><p class="vc-pix-para">Para '+VC_CREDITO_CONFIG.cnpjTexto+'<br>Viana Construção</p><p class="vc-pix-instrucao">Pagamento do serviço, valor líquido já descontado, retido com o Mestre de obras e liberado por etapa. Utilize o QR Code ou o código abaixo. Confira valor e recebedor no banco.</p><div id="vc-pg-pix-qr" class="vc-cli-qr"></div>'+
    ''+(x.desconto>0?'<br>Valor original '+vcMoeda(x.total)+' − desconto '+vcMoeda(x.desconto)+' = líquido já descontado.':'')+'<textarea readonly rows="3" id="vc-pg-pix-copia">'+esc(payload)+'</textarea>'+
    '<button type="button" id="vc-pg-pix-copiar" style="width:100%;min-height:56px">Copiar código</button>'+
    '<button type="button" id="vc-pg-pix-ja" style="width:100%;min-height:56px;margin-top:8px;background:#1a9e4b;color:#fff;border:0;border-radius:14px;font-weight:900">✅ Já paguei — registrar retenção</button>'+
@@ -6112,7 +6112,7 @@ function vcCarteiraProHtml(){
    +'<button type="button" id="vc-pro-solicitar-saque" style="width:100%;min-height:54px;margin-top:10px;background:#1a9e4b;color:#fff;border:0;border-radius:14px;font-weight:900">🏦 Solicitar saque</button>'
    +'<p id="vc-pro-carteira-msg" class="vc-pro-msg"></p>',true)
  +vcAccHtml('pro','vc-acc-pro-ultimo','📌 Último serviço fechado','etapas',
-   '<p>O cliente paga e o valor fica <b>retido com o administrador</b>. A <b>entrada fica disponível no início</b>; cada etapa confirmada libera aqui. No chamado: <b>original − desconto = líquido</b>, aceito já descontado.</p><div id="vc-pro-ultimo-servico"><p>Carregando…</p></div>',false)
+   '<p>O cliente paga e o valor fica <b>retido com o Mestre de obras</b>. A <b>entrada fica disponível no início</b>; cada etapa confirmada libera aqui. No chamado: <b>original − desconto = líquido</b>, aceito já descontado.</p><div id="vc-pro-ultimo-servico"><p>Carregando…</p></div>',false)
  +vcAccHtml('pro','vc-acc-pro-extrato','🧾 Extrato da carteira','histórico','<div id="vc-pro-extrato"><p>Carregando…</p></div>',false);
 }
 var vcProGraficoDados={disponivel:0,aLiberar:0,saque:0};
@@ -6267,7 +6267,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   var card2=el?el.querySelector('#vc-mu-card'):null;
   var aviso=el?el.querySelector('#vc-mf-aviso'):null;
   var _temOrc=(typeof vcOrcamentoGuardado==='function'&&vcOrcamentoGuardado());
-  if(aviso){aviso.innerHTML='<div class="vc-pd-aviso">'+(vcIntencaoPixMapa()?'<b>Para pagar o Pix da visita, entre como cliente.</b><br>':'')+'Você está logado como <b>'+(isAdmin()?'administrador':'profissional')+'</b>, então esta tela está em conferência. O pedido de orçamento é feito pela conta do cliente.'+(_temOrc&&isAdmin()?'<br><button type="button" id="vc-mf-orc-perfil" style="width:100%;min-height:56px;margin-top:10px;font-weight:900">📩 Enviar o orçamento para o meu perfil conectado</button>':'')+'<br><button type="button" id="vc-mf-trocar-cliente" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente</button></div>';
+  if(aviso){aviso.innerHTML='<div class="vc-pd-aviso">'+(vcIntencaoPixMapa()?'<b>Para pagar o Pix da visita, entre como cliente.</b><br>':'')+'Você está logado como <b>'+(isAdmin()?'Mestre de obras':'profissional')+'</b>, então esta tela está em conferência. O pedido de orçamento é feito pela conta do cliente.'+(_temOrc&&isAdmin()?'<br><button type="button" id="vc-mf-orc-perfil" style="width:100%;min-height:56px;margin-top:10px;font-weight:900">📩 Enviar o orçamento para o meu perfil conectado</button>':'')+'<br><button type="button" id="vc-mf-trocar-cliente" style="width:100%;min-height:52px;margin-top:8px">Sair e entrar como cliente</button></div>';
    var _bp=aviso.querySelector('#vc-mf-orc-perfil');if(_bp)_bp.onclick=function(){vcEnviarOrcamentoPerfilConectado(_bp)};
    var _bt=aviso.querySelector('#vc-mf-trocar-cliente');if(_bt)_bt.onclick=async function(){if(await vcConfirm('Sair desta conta e entrar como cliente? O orçamento continua guardado.')){if(el)el.style.display='none';sairLimpo()}};
    aviso.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -6293,7 +6293,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   return true;
  }
  async function vcEnviarOrcamentoPerfilConectado(btn){
-  if(!me||!isAdmin()){alert('Este envio direto é só no perfil do administrador conectado. Entre como cliente para escolher o profissional no mapa.');return}
+  if(!me||!isAdmin()){alert('Este envio direto é só no perfil do Mestre de obras conectado. Entre como cliente para escolher o profissional no mapa.');return}
   var o=(typeof vcOrcamentoGuardado==='function'?vcOrcamentoGuardado():null)||(typeof vcOrcamentoSnapshot==='function'?vcOrcamentoSnapshot():null);
   if(!o||!o.itens||!o.itens.length){alert('Monte o orçamento no Seu Pedido e toque no botão azul de novo.');return}
   var bairro=(o.cliente&&o.cliente.local&&o.cliente.local.length<=80)?o.cliente.local:'';
@@ -6302,7 +6302,7 @@ function vcMapaPedir(el,f,cat,cidade,bairro){
   var agora=Date.now(),id=db.ref('pedidos').push().key,cat=o.categoria||'Pedreiro';
   var nomeCli=(o.cliente&&o.cliente.nome)||(myProfile&&myProfile.nome)||'Cliente';
   var texto='Orçamento do site: '+o.itens.map(function(it){return it.nome+' '+qtyFmt(it.quantidade)+' '+it.unidade}).join('; ')+' — total '+fmt(vcOrcamentoTotal(o))+' mão de obra. (Bairro: '+bairro+'; Urgência: Normal — outro dia — sem acréscimo sobre a taxa da rota)';
-  var ped={clienteUid:me.uid,clienteNome:nomeCli,categoria:cat,cidade:'Teresina',bairro:bairro,descricao:texto,urgencia:'Normal',visitaUrgenciaPrazo:'outro dia',visitaAcrescimoPct:0,resumoCaderno:'Orçamento compartilhado: '+vcOrcamentoResumo(o),orcamentoCliente:o,orcamentoCompartilhadoEm:agora,profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',categorias:[cat],viaFilial:true,filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:cat,categorias:[cat,'Administração'],bairro:'Real Copagri'},status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agora,confirmacaoAutomaticaEm:agora+20000,visitaStatus:'aguardando-confirmacao',criadoEm:agora,ultimaMensagemEm:agora,ultimaMensagemTexto:texto,ultimaMensagemAutor:nomeCli,ultimaAtividadeEm:agora,origem:'botao-orcamento-perfil-conectado'};
+  var ped={clienteUid:me.uid,clienteNome:nomeCli,categoria:cat,cidade:'Teresina',bairro:bairro,descricao:texto,urgencia:'Normal',visitaUrgenciaPrazo:'outro dia',visitaAcrescimoPct:0,resumoCaderno:'Orçamento compartilhado: '+vcOrcamentoResumo(o),orcamentoCliente:o,orcamentoCompartilhadoEm:agora,profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',categorias:[cat],viaFilial:true,filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:cat,categorias:[cat,'Mestre de obras'],bairro:'Real Copagri'},status:'aguardando-confirmacao',aceiteAutomaticoFilial:false,confirmacaoSolicitadaEm:agora,confirmacaoAutomaticaEm:agora+20000,visitaStatus:'aguardando-confirmacao',criadoEm:agora,ultimaMensagemEm:agora,ultimaMensagemTexto:texto,ultimaMensagemAutor:nomeCli,ultimaAtividadeEm:agora,origem:'botao-orcamento-perfil-conectado'};
   var respondeu=false;
   var prazo=setTimeout(function(){if(respondeu)return;if(btn){btn.disabled=false;btn.textContent='📩 Enviar este orçamento para o meu perfil conectado'}alert('Demorou para confirmar o envio. Confira em Conversas se o orçamento já chegou antes de tocar de novo, para não duplicar.')},15000);
   db.ref('pedidos/'+id).set(ped).then(function(){
@@ -6403,7 +6403,7 @@ function vcMapaListaAtual(el){
   if(!f||f.lat==null||f.lng==null)return;
   var chave=f.uid||f.nome;if(vistos[chave])return;vistos[chave]=1;
   if(vcEhAdministracao(f)){f.administrador=true;f.mestre=true;f.universal=true;f.sempreOnline=true;f.presenca=true;f.statusManual='disponivel';f.ultimoVisto=Date.now();lista.push(f);return}
-  var _catsOk=CATS.concat(['Administração']);
+  var _catsOk=CATS.concat(['Administração','Mestre de obras']);
   if(_catsOk.indexOf(f.categoria)<0&&!/mestre/i.test(String(f.categoria||''))&&!((f.categorias||[]).some(function(c){return _catsOk.indexOf(c)>=0||/mestre/i.test(String(c||''))})))return;
   if(filtro!=='Todas'&&!(f.categoria===filtro||(f.categorias&&f.categorias.indexOf(filtro)>=0)))return;
   if(filtroTr!=='todos'&&vcTransporteDoProfissional(f).id!==filtroTr)return;
@@ -6424,7 +6424,7 @@ function vcMpLinhaProHtml(el,f){
  var valor=(d!=null)?vcMoedaUrg(vcValorVisitaUrgencia(d,'Normal',tr.id)):'pela rota';
  return '<button type="button" class="vc-mp-linha-pro'+(el._alvo&&String(el._alvo.uid||el._alvo.nome)===String(f.uid||f.nome)?' ativo':'')+'" data-mp-linha="'+esc(f.uid||f.nome)+'" aria-label="'+esc(f.nome+', '+vcPdCatCurta(f.categoria||'Profissional')+(d!=null?', a '+vcMpFmtDist(d)+', visita a partir de '+valor:''))+'">'
   +'<span class="vc-mp-linha-foto'+(admin?' vc-mp-linha-foto-admin':'')+'">'+(admin?vcCapaceteSvg(vcCapaceteDe(f),'vc-mp-linha-capacete-branco'):'')+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(f.nome)+'">':vcIniciais(f.nome))+'</span>'
-  +'<span class="vc-mp-linha-meio"><b>'+esc(admin?'Administração':vcPdCatCurta(f.categoria||'Profissional'))+'</b><small>'+esc(f.nome)+' &bull; '+esc(admin?'online sempre':statusOf(f)[2])+'</small>'+aval+'<small>'+distTxt+'</small></span>'
+  +'<span class="vc-mp-linha-meio"><b>'+esc(admin?'Mestre de obras':vcPdCatCurta(f.categoria||'Profissional'))+'</b><small>'+esc(f.nome)+' &bull; '+esc(admin?'online sempre':statusOf(f)[2])+'</small>'+aval+'<small>'+distTxt+'</small></span>'
   +'<span class="vc-mp-linha-valor"><b>'+valor+'</b><small>'+tr.icone+' a partir de</small></span>'
   +'<span class="vc-mp-linha-seta">&rsaquo;</span></button>';
 }
@@ -6744,7 +6744,7 @@ function vcPdPinHtml(f){
  var _tela=document.getElementById('vc-mapa-filiais-tela');var _alvo=_tela&&_tela._alvo;var _sel=_alvo&&String(_alvo.uid||_alvo.nome)===String(f.uid||f.nome);
  return '<div class="vc-mp-pin'+(_sel?' vc-pin-selecionado':'')+(admin?' vc-pin-administracao':'')+'" title="'+esc(admin?'Antônio Viana — sempre online':f.nome)+'"><div class="vc-mp-pin-cap'+(admin?' vc-mp-pin-cap-branco':'')+'">'+(admin?vcCapaceteSvg(cap,'vc-mp-capacete-branco'):vcPdIconeCat(f.categoria||'Todos'))
   +'<span class="vc-mp-pin-ponto'+(st[0]==='online'?'':(' '+st[0]))+'"></span></div>'
-  +'<div class="vc-mp-pin-label"><b>'+esc(admin?'Administração':vcPdCatCurta(f.categoria||'Profissional'))+'</b>'
+  +'<div class="vc-mp-pin-label"><b>'+esc(admin?'Mestre de obras':vcPdCatCurta(f.categoria||'Profissional'))+'</b>'
   +'<span>'+esc(sub)+'</span></div></div>';
 }
 function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
@@ -7154,7 +7154,7 @@ function abrirRotaAdminLeitura(id,ped,voltar){
  var nomePro=vcNomeLimpo((ped.filialEscolhida&&ped.filialEscolhida.nome)||ped.profissionalNome,'Viana Construção');
  body.innerHTML=audioBtn('admin-rota')+'<div class="vc-admin-rota-tela">'
   +'<div id="vc-admin-rota-banner" role="status" style="background:#0b2343;color:#fff;border-left:6px solid #ffd400;border-radius:14px;padding:14px;margin:4px 0 10px">'
-  +'<b style="font-size:18px">🧭 Acompanhamento da rota — administrador</b>'
+  +'<b style="font-size:18px">🧭 Acompanhamento da rota — Mestre de obras</b>'
    +'<p style="margin:2px 0 0;line-height:1.3;color:#eaf1fb"><b>'+esc(nomePro)+'</b> → casa de <b>'+esc(nomeCli)+'</b></p></div>'
   +'<div class="vc-conv-acoes vc-admin-rota-acoes"><button class="vc-sec" id="vc-admin-rota-voltar" type="button">← Voltar</button>'
   +'<button type="button" id="vc-admin-rota-centrar" aria-pressed="true">◎ Centralizar / seguir</button><button class="vc-sec" id="vc-admin-rota-profissionais" type="button">👷 Profissionais no mapa</button></div>'
@@ -7162,7 +7162,7 @@ function abrirRotaAdminLeitura(id,ped,voltar){
   +'<div id="vc-admin-rota-map" aria-label="Mapa da rota do profissional até a casa do cliente"></div>'
   +'<div id="vc-admin-rota-erro" role="alert" style="display:none"><span id="vc-admin-rota-erro-txt">Não consegui carregar o mapa agora. Confira a internet.</span><button type="button" id="vc-admin-rota-tentar">🔄 Tentar carregar o mapa de novo</button></div>'
   +'<div class="vc-card" id="vc-admin-rota-card" style="margin-top:10px">'
-  +'<div class="vc-admin-rota-pro">'+vcAvatarHtml(nomePro,ped.profissionalFoto,'vc-mu-ava',{categoria:ped.categoria,categorias:ped.categorias})+'<div><b>'+esc(nomePro)+'</b><span>'+esc(ped.categoria||'Profissional Viana')+' → '+esc(nomeCli)+'</span><span class="vc-mu-online">● acompanhamento do administrador</span></div></div>'
+  +'<div class="vc-admin-rota-pro">'+vcAvatarHtml(nomePro,ped.profissionalFoto,'vc-mu-ava',{categoria:ped.categoria,categorias:ped.categorias})+'<div><b>'+esc(nomePro)+'</b><span>'+esc(ped.categoria||'Profissional Viana')+' → '+esc(nomeCli)+'</span><span class="vc-mu-online">● acompanhamento do Mestre de obras</span></div></div>'
   +'<div class="vc-admin-rota-metricas"><b id="vc-admin-rota-eta" style="color:#0b2343">Calculando…</b><b id="vc-admin-rota-dist" style="color:#0b2343"></b></div>'
   +'<div style="display:flex;justify-content:space-between;margin-top:10px"><span>Progresso da rota</span><b class="vc-progresso-pct">0%</b></div>'
   +'<div style="height:12px;background:#e3e9f2;border-radius:99px;overflow:hidden;margin:6px 0"><div class="vc-progresso-barra" style="height:100%;width:0%;background:#1a9e4b;border-radius:99px;transition:width .5s"></div></div>'
@@ -7480,7 +7480,7 @@ function abrirConversaAdminLeitura(id,ped){
  var infoMapa=vcInfoMapaPro({},ped);
  body.innerHTML=audioBtn('admin-leitura')+
   '<div id="vc-admin-leitura-banner" role="status" style="background:#0b2343;color:#fff;border-left:6px solid #ffd400;border-radius:14px;padding:14px;margin:4px 0 10px">'
-  +'<b style="font-size:18px">👁 Administrador acompanhando — somente leitura</b>'
+  +'<b style="font-size:18px">👁 Mestre de obras acompanhando — somente leitura</b>'
   +'<p style="margin:6px 0 0;line-height:1.45;color:#eaf1fb">Você está só acompanhando a conversa entre o cliente e o profissional. Você não participa desta conversa: não envia mensagem, foto ou áudio, não liga e não cancela a visita por aqui.</p></div>'
   +'<div class="vc-conv-acoes"><button class="vc-sec" id="vc-admin-voltar-painel" type="button">← Voltar ao painel</button>'
   +'<button type="button" id="vc-admin-rota-leitura">🧭 Acompanhar rota do profissional</button><button class="vc-sec" id="vc-admin-profissionais-mapa" type="button">👷 Profissionais no mapa</button></div>'
@@ -7813,7 +7813,7 @@ function abrirConversa(id,ped){if(!me){document.body.classList.add('vc-travado')
      +'<button id="vc-end-confirmar" type="button" style="width:100%;min-height:60px;margin-top:10px;border:0;border-radius:16px;background:#1a9e4b;color:#fff;font-weight:900;font-size:17px">✅ Confirmar este endereço e ponto</button></div>';
    }
    h+='<p id="vc-end-erro" style="display:none;color:#b71c1c;font-weight:800;margin:10px 0 0"></p>'
-    +'<p style="font-size:13px;color:#455a6b">🔒 O endereço completo fica só para você e o administrador. O profissional só vê rua e número depois do pagamento da visita.</p>';
+    +'<p style="font-size:13px;color:#455a6b">🔒 O endereço completo fica só para você e o Mestre de obras. O profissional só vê rua e número depois do pagamento da visita.</p>';
    return h;
   }
   function vcLigaFormEndereco(box){
@@ -8181,7 +8181,7 @@ function abrirConversa(id,ped){if(!me){document.body.classList.add('vc-travado')
    var texto='Acompanhe em tempo real a rota da Viana Construção: '+link;
    if(navigator.share){navigator.share({title:'Rota Viana Construção',text:texto,url:link}).catch(function(){})}
    else if(navigator.clipboard){navigator.clipboard.writeText(link).then(function(){muMsg('Link copiado. Cole no WhatsApp para compartilhar a rota em tempo real.')}).catch(function(){})}
-  }).catch(function(){mu.rotaAtiva=false;muMsg('Não consegui gerar o link agora. Confira a internet e tente de novo; se continuar, avise a administração para liberar as rotas públicas.')});
+  }).catch(function(){mu.rotaAtiva=false;muMsg('Não consegui gerar o link agora. Confira a internet e tente de novo; se continuar, avise o Mestre de obras para liberar as rotas públicas.')});
  }
  mapaRef.on('value',function(s){desenhaMapa(s.val()||{})});
   vcPedidoRef.on('value',function(s){var p2=s.val();if(!p2)return;
@@ -8229,10 +8229,10 @@ function abrirConversa(id,ped){if(!me){document.body.classList.add('vc-travado')
   if(ped.status==='aceito'&&ped.visitaStatus!=='cancelada'&&!mu.compartilhando&&(me.uid!==ped.clienteUid||(mu.locs[me.uid]&&mu.locs[me.uid].consentimento)))muShareToggle();else if(ped.status==='aceito'&&me.uid===ped.clienteUid){muMsg('🏠 Confirme rua e número da casa no cartão da visita e confira o pino. O GPS é opcional: toque em Compartilhar minha localização só se quiser.');try{vcAtualizaPagamento()}catch(e){}}else if(ped.status!=='cancelado'&&ped.visitaStatus!=='cancelada'){muStatus('⏳ Aguardando confirmação do profissional');muMsg(ped.viaFilial?'Rota prévia até sua casa no mapa, com pontos aproximados. O profissional está confirmando; o Pix da visita libera depois da confirmação.':'Rota prévia até sua casa no mapa, com pontos aproximados. O profissional parceiro precisa confirmar primeiro; o Pix da visita libera depois da confirmação.');try{vcAtualizaPagamento()}catch(e){}}
  };
  $('vc-contrato').onclick=function(){gerarContrato(id,ped)};
- $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e administração.'};r.readAsDataURL(f)};
+ $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e Mestre de obras.'};r.readAsDataURL(f)};
  $('vc-text').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('vc-send').click()}});$('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})};
  var rec=null,chunks=[],t0=0,timer=null;
- $('vc-denunciar').onclick=function(){db.ref('denuncias').push({pedidoId:pedidoId,autorUid:me.uid,criadoEm:Date.now()});alert('Denúncia registrada para a administração. Você pode sair desta conversa.')};$('vc-img').onclick=function(){$('vc-img-file').click()};var bmf=$('vc-minhas-fotos');if(bmf)bmf.onclick=function(){vcAbreMinhasFotosChat(id)};$('vc-img-file').onchange=function(){var f=this.files[0];if(!f)return;if(!/^image\//.test(f.type)||f.size>2500000){alert('Imagem inválida: envie foto até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'imagem',imagem:r.result,criadoEm:Date.now()})};r.readAsDataURL(f)};$('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
+ $('vc-denunciar').onclick=function(){db.ref('denuncias').push({pedidoId:pedidoId,autorUid:me.uid,criadoEm:Date.now()});alert('Denúncia registrada para o Mestre de obras. Você pode sair desta conversa.')};$('vc-img').onclick=function(){$('vc-img-file').click()};var bmf=$('vc-minhas-fotos');if(bmf)bmf.onclick=function(){vcAbreMinhasFotosChat(id)};$('vc-img-file').onchange=function(){var f=this.files[0];if(!f)return;if(!/^image\//.test(f.type)||f.size>2500000){alert('Imagem inválida: envie foto até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'imagem',imagem:r.result,criadoEm:Date.now()})};r.readAsDataURL(f)};$('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Gravação de áudio não disponível neste aparelho.');
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){chunks=[];rec=new MediaRecorder(stream);t0=Date.now();
    rec.ondataavailable=function(e){chunks.push(e.data)};
@@ -8507,7 +8507,7 @@ function vcRenderCadastroProfissionaisSeNecessario(){
  +'<div class="vc-cp-corpo">'
  +'<div class="vc-cp-etapas" aria-label="Etapas do cadastro"><div class="vc-cp-etapa ativa" id="vc-cp-etapa-1"><i>👤</i>Seus dados</div><div class="vc-cp-etapa-linha"></div><div class="vc-cp-etapa" id="vc-cp-etapa-2"><i>2</i>Profissão</div><div class="vc-cp-etapa-linha"></div><div class="vc-cp-etapa" id="vc-cp-etapa-3"><i>3</i>Concluir</div></div>'
  +'<p class="vc-cp-nota">Depois do cadastro, a equipe faz a <b>triagem</b> e aprova quem entra para receber chamados. O cadastro <b>não promete trabalho</b>: ele coloca você na fila de análise. Para o cliente aparecem só seu nome, profissão, cidade e bairro.</p>'
- +(adminLogado?'<p style="font-size:18px;background:#fff8e1;border:2px solid #b58900;border-radius:14px;padding:12px">Você está logado como <b>administrador</b>, então esta tela está em conferência. Para cadastrar um profissional de verdade, saia da conta e abra este link deslogado.</p>':'')
+ +(adminLogado?'<p style="font-size:18px;background:#fff8e1;border:2px solid #b58900;border-radius:14px;padding:12px">Você está logado como <b>Mestre de obras</b>, então esta tela está em conferência. Para cadastrar um profissional de verdade, saia da conta e abra este link deslogado.</p>':'')
  +'<label class="vc-cp-campo"><span class="vc-cp-ico">👤</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Nome completo</span><input id="vc-cp-nome" autocomplete="name" placeholder="Ex.: João Silva Santos" value="'+nomePre+'"></span></label>'
  +'<div class="vc-cp-dupla"><label class="vc-cp-campo"><span class="vc-cp-ico">💼</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Sua profissão / categoria</span><select id="vc-cp-cat">'+cats+'</select></span></label>'
  +'<label class="vc-cp-campo"><span class="vc-cp-ico">📍</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Cidade</span><input id="vc-cp-cidade" autocomplete="address-level2" value="Teresina"></span></label></div>'
@@ -8537,7 +8537,7 @@ function vcRenderCadastroProfissionaisSeNecessario(){
  var googleCp=$('vc-cp-google');if(googleCp)googleCp.onclick=function(){if(vcEntrando)return;vcEntrando=true;vcSaindo=false;var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});vcGoogleEntrar(prov)};
  $('vc-cp-enviar').onclick=function(){
   if(vcCadastroProEnviando)return;
-  if(adminLogado){erroCp('Você está logado como administrador. Saia da conta para cadastrar um profissional de verdade neste link.');return}
+  if(adminLogado){erroCp('Você está logado como Mestre de obras. Saia da conta para cadastrar um profissional de verdade neste link.');return}
   var nome=$('vc-cp-nome').value.trim(),cat=$('vc-cp-cat').value,cidade=$('vc-cp-cidade').value.trim()||'Teresina',bairro=$('vc-cp-bairro').value.trim(),disp=$('vc-cp-disp').value,transporte=vcTransporteInfo(($('vc-cp-transporte')||{}).value||vcTransporteDaUrl()).id,tel=$('vc-cp-tel').value.trim(),em=$('vc-cp-email').value.trim();
   if(!nome){erroCp('Informe seu nome completo.');return}
   if(!bairro){erroCp('Informe seu bairro. É o bairro que aparece para o cliente, não seu endereço completo.');return}
@@ -8684,7 +8684,7 @@ function vcVisitaAudioHtml(){return '<button type="button" id="vc-visita-audio" 
 function vcLigaVisitaAudio(){var b=$('vc-visita-audio'),a=$('vc-visita-audio-el');if(b&&a)b.onclick=function(){if(a.paused){a.play();b.textContent='⏸ PAUSAR ORIENTAÇÃO'}else{a.pause();b.textContent='🔊 OUVIR ORIENTAÇÃO'}};if(a)a.onended=function(){if(b)b.textContent='🔊 OUVIR ORIENTAÇÃO'}}
 function vcVisitaAdminHtml(){var link=vcVisitaLinkUrl();var texto='Olá! Para pedir o orçamento com visita técnica da Viana Construção, toque neste link, confirme seu endereço no mapa, escolha dia e horário e pague a visita pelo Pix: '+link;
  return '<details id="vc-visita-admin" style="background:#fff8e1;border:2px solid #b8860b;border-radius:16px;padding:12px;margin:0 0 12px"><summary style="font-size:19px;font-weight:900;cursor:pointer;min-height:48px">🧭 Link de orçamento / visita técnica</summary>'
- +'<p>Um link só para passar aos clientes. A pessoa se cadastra rapidinho, confirma o endereço, vê a <b>rota do Viana até a casa dela</b>, agenda e paga a visita pela rota, base <b>R$ 3,00/km</b> conforme o transporte, no Pix do CNPJ. O pedido cai aqui no administrador.</p>'
+ +'<p>Um link só para passar aos clientes. A pessoa se cadastra rapidinho, confirma o endereço, vê a <b>rota do Viana até a casa dela</b>, agenda e paga a visita pela rota, base <b>R$ 3,00/km</b> conforme o transporte, no Pix do CNPJ. O pedido cai aqui no Mestre de obras.</p>'
  +'<label>Link para compartilhar</label><textarea id="vc-visita-link" readonly rows="3" style="width:100%;font-size:15px">'+esc(link)+'</textarea>'
  +'<div class="vc-row"><button type="button" id="vc-visita-copiar">📋 Copiar link</button><a class="vc-sec" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 14px" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(texto)+'">💬 Enviar no WhatsApp</a></div>'
  +'<p id="vc-visita-gps-estado" aria-live="polite">📍 Sua localização exata só aparece para quem abrir o link <b>enquanto você deixar ligada aqui</b> (vale por 12 horas). Desligada, o mapa mostra só o ponto aproximado do Real Copagri.</p>'
@@ -8771,7 +8771,7 @@ function vcVisitaCalculaRota(forcar){
 }
 function vcVisitaPins(){
  var st=vcVisitaLink;if(!st.map||!window.L)return;
- if(st.pro){if(!st.pinPro){st.pinPro=L.marker([st.pro.lat,st.pro.lng],{icon:vcIconePro('Antônio Viana','',{categoria:'Administração',categorias:['Administração'],administrador:true,mestre:true})}).addTo(st.map)}
+ if(st.pro){if(!st.pinPro){st.pinPro=L.marker([st.pro.lat,st.pro.lng],{icon:vcIconePro('Antônio Viana','',{categoria:'Mestre de obras',categorias:['Mestre de obras'],administrador:true,mestre:true})}).addTo(st.map)}
   else st.pinPro.setLatLng([st.pro.lat,st.pro.lng]);
   st.pinPro.bindPopup('<b>Antônio Viana</b><br>'+esc(st.pro.rotulo));}
  if(st.cli){if(!st.pinCli){st.pinCli=L.marker([st.cli.lat,st.cli.lng],{icon:vcIconeCli(),draggable:true}).addTo(st.map);
@@ -8821,7 +8821,7 @@ function vcVisitaPedidoDados(d,extra){
   categoria:d.categoria,cidade:d.cidade,bairro:d.bairro,
   descricao:'Visita técnica para orçamento — '+(d.descricao||d.categoria)+(d.medida?' — medida aproximada: '+d.medida+' m²':'')+' (Bairro: '+d.bairro+'; Urgência: '+vcUrgenciaResumo(d.urgencia)+')',fotoLocal:(function(){try{return sessionStorage.getItem('vc-visita-foto')||''}catch(e){return ''}})(),
   urgencia:vcUrgenciaNome(d.urgencia),visitaUrgenciaPrazo:vcUrgenciaInfo(d.urgencia).prazo,visitaAcrescimoPct:vcUrgenciaInfo(d.urgencia).pct,visitaValorBase:vcValorBaseVisita(km),profissionalUid:ADMIN_UID,profissionalNome:'Antônio Viana',profissionalFoto:'',
-  categorias:['Administração'],filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Administração',categorias:['Administração'],bairro:'Real Copagri',servicos:'Todas as áreas da construção e reforma',foto:'',lat:-5.135,lng:-42.815},
+  categorias:['Mestre de obras'],filialEscolhida:{uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obras',categorias:['Mestre de obras'],bairro:'Real Copagri',servicos:'Todas as áreas da construção e reforma',foto:'',lat:-5.135,lng:-42.815},
   clienteLat:st.cli&&st.cli.exato?st.cli.lat:null,clienteLng:st.cli&&st.cli.exato?st.cli.lng:null,
   clienteGpsExato:!!(st.cli&&st.cli.exato),clientePrecisao:st.cli?st.cli.precisao||null:null,
   profissionalLat:st.pro?st.pro.lat:null,profissionalLng:st.pro?st.pro.lng:null,
@@ -9052,9 +9052,9 @@ function vcAdminAvisoHtml(){
 }
 function vcAdminAvisar(titulo,texto,tipo){try{sessionStorage.setItem('vc-admin-aviso',JSON.stringify({titulo:titulo,texto:texto||'',tipo:tipo||'ok'}))}catch(e){}}
 function vcAdminHeroHtml(){
- return '<section class="vc-admin-hero" aria-label="Painel do administrador">'
+ return '<section class="vc-admin-hero" aria-label="Painel do Mestre de obras">'
  +'<div class="vc-admin-hero-topo"><div class="vc-admin-logo"><span class="vc-admin-logo-casa">⌂</span><b>VIANA</b><small>CONSTRUÇÃO</small><em>Teresina - Piauí</em></div>'
- +'<div class="vc-admin-quem"><span class="vc-admin-monograma">LV</span><div><b>Lindemberg Antonio Viana</b><span class="vc-admin-selo">🛡️ Administrador</span></div>'
+ +'<div class="vc-admin-quem"><span class="vc-admin-monograma">LV</span><div><b>Lindemberg Antonio Viana</b><span class="vc-admin-selo">🛡️ Mestre de obras</span></div>'
  +'<button type="button" class="vc-admin-sino" data-aba="atividades" aria-label="Ver últimas atividades">🔔</button></div></div>'
  +'<div class="vc-admin-hero-info"><span>🏢 CNPJ 40.232.119/0001-04</span><a href="https://wa.me/5586994969565" target="_blank" rel="noopener">💬 (86) 99496-9565</a>'
  +'<span>📍 Real Copagri</span><a href="https://www.vianaconstrucao.com.br" target="_blank" rel="noopener">🌐 www.vianaconstrucao.com.br</a></div>'
@@ -9066,7 +9066,7 @@ function vcAdminStatsHtml(){
   +'<span class="vc-admin-stat-topo"><span class="vc-admin-stat-ico '+cor+'">'+ico+'</span><span class="vc-admin-stat-rotulo">'+rotulo+'</span></span>'
   +'<b class="vc-admin-stat-num" id="'+idNum+'">—</b><span class="vc-admin-stat-sub" id="'+idSub+'">'+sub+'</span></button>';
  }
- return '<div class="vc-admin-stats" role="tablist" aria-label="Escolher lista do administrador">'
+ return '<div class="vc-admin-stats" role="tablist" aria-label="Escolher lista do Mestre de obras">'
  +card('profissionais','azul','👥','Profissionais','vc-admin-num-pro','vc-aba-pro-conta','carregando…')
  +card('atividades','laranja','📋','Últimas atividades','vc-admin-num-ativ','vc-aba-ativ-conta','carregando…')
  +card('creditos','roxo','👛','Carteira','vc-admin-num-cred','vc-aba-cred-conta','carregando…')
@@ -9117,7 +9117,7 @@ function renderAdmin(){try{vcSincronizarVitrinePublica()}catch(e){}var _seq=++vc
     var totalEntradas=escrowsAdmin.reduce(function(t,e){return t+(Number(e.valorTotal)||0)},0);
     var totalPixConferir=totalAguardando+creditosPendentes.reduce(function(t,x){return t+x.valor},0);
     h=vcTravaBotaoBloquearHtml('admin')
-     +'<div class="vc-wallet"><div class="vc-wallet-top"><div><div class="vc-wallet-rotulo">🔒 Retido com o administrador</div>'
+     +'<div class="vc-wallet"><div class="vc-wallet-top"><div><div class="vc-wallet-rotulo">🔒 Retido com o Mestre de obras</div>'
      +'<div class="vc-wallet-saldo">'+vcMoeda(totalRetido)+'</div><div class="vc-wallet-sub">todo valor do profissional passa por aqui e libera por etapa</div></div>'
      +'<span class="vc-wallet-selo">'+(creditosPendentes.length+saquesAdmin.length)+' pendente(s)</span></div>'
      +'<div class="vc-wallet-grade">'
@@ -9165,7 +9165,7 @@ function renderAdmin(){try{vcSincronizarVitrinePublica()}catch(e){}var _seq=++vc
    Array.prototype.forEach.call(document.querySelectorAll('[data-cred-ok]'),function(b){b.onclick=async function(){var p=b.getAttribute('data-cred-ok').split('|');if(!await vcConfirm('Confirmar que o Pix deste crédito caiu na conta da empresa? O saldo e o bônus de R$ 0,30 por R$ 1,00 entram na carteira do cliente.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito confirmado!','Saldo e bônus de R$ 0,30 por R$ 1,00 entraram na carteira do cliente. Lista atualizada.');else if(res.motivo==='confirmado')vcAdminAvisar('Crédito já estava confirmado','Saldo e bônus já tinham entrado na carteira do cliente. Lista atualizada.');else if(res.motivo==='recusado')vcAdminAvisar('Crédito já estava recusado','Nada entrou na carteira do cliente. Lista atualizada.','erro');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente. Avise o escritório.','erro');else vcAdminAvisar('Ainda não confirmou','O crédito continua pendente em conferência. Toque em Confirmar de novo.','erro');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✓ Confirmar';alert('Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-cred-no]'),function(b){b.onclick=async function(){var p=b.getAttribute('data-cred-no').split('|');if(!await vcConfirm('Recusar este crédito? Só recuse se o Pix NÃO caiu na conta da empresa. Não entra saldo nem bônus para o cliente.'))return;b.disabled=true;b.textContent='Recusando…';vcRecusarCreditoCliente(p[0],p[1]).then(function(res){if(res.committed)vcAdminAvisar('Crédito recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='recusado')vcAdminAvisar('Crédito já estava recusado','Não entrou saldo nem bônus para o cliente. Lista atualizada.');else if(res.motivo==='confirmado')vcAdminAvisar('Crédito já estava confirmado','Saldo e bônus já tinham entrado na carteira do cliente. Lista atualizada.','erro');else if(res.motivo==='extrato-nao-encontrado')vcAdminAvisar('Não achei este crédito','Nada foi alterado na carteira do cliente.','erro');else vcAdminAvisar('Ainda não recusou','O crédito continua pendente em conferência. Toque em Recusar de novo.','erro');renderAdmin()}).catch(function(){b.disabled=false;b.textContent='✕ Recusar';alert('Não consegui recusar agora. Confira a conexão e tente de novo.')})}});
    vcLigaConfirmarEtapas(document,renderAdmin);
-   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-pix-ok]'),function(b){b.onclick=async function(){if(!await vcConfirm('Confirmar que o Pix caiu na conta da empresa? O valor fica retido e a entrada libera ao profissional.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarPixEscrow(b.getAttribute('data-escrow-pix-ok')).then(function(e){alert(e&&e._jaConfirmado?'ℹ️ Este Pix já estava confirmado. Atualizando o painel.':'✅ Pix confirmado: valor retido com o administrador e entrada liberada ao profissional.');renderAdmin()}).catch(function(err){b.disabled=false;b.textContent='✓ Confirmar Pix recebido e reter';alert(err&&err.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-pix-ok]'),function(b){b.onclick=async function(){if(!await vcConfirm('Confirmar que o Pix caiu na conta da empresa? O valor fica retido e a entrada libera ao profissional.'))return;b.disabled=true;b.textContent='Confirmando…';vcConfirmarPixEscrow(b.getAttribute('data-escrow-pix-ok')).then(function(e){alert(e&&e._jaConfirmado?'ℹ️ Este Pix já estava confirmado. Atualizando o painel.':'✅ Pix confirmado: valor retido com o Mestre de obras e entrada liberada ao profissional.');renderAdmin()}).catch(function(err){b.disabled=false;b.textContent='✓ Confirmar Pix recebido e reter';alert(err&&err.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui confirmar agora. Confira a conexão e tente de novo.')})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-escrow-estornar]'),function(b){b.onclick=async function(){if(!await vcConfirm('Estornar o valor retido ao cliente? Só faça se o serviço não vai acontecer.'))return;b.disabled=true;b.textContent='Estornando…';vcEstornarEscrow(b.getAttribute('data-escrow-estornar')).then(function(e){alert(e&&e._jaEstornado?'ℹ️ Este valor já estava estornado. Atualizando o painel.':(e&&e.origem==='saldo'?'↩️ Estorno feito: valor voltou para a carteira do cliente.':'↩️ Estorno registrado: o escritório devolve o Pix ao cliente.'));renderAdmin()}).catch(function(e){b.disabled=false;b.textContent='↩️ Estornar valor retido ao cliente';alert(e&&e.message==='ja-tem-etapa-liberada'?'Já existe etapa liberada; estorno precisa de conferência do escritório.':(e&&e.message==='escrow-nao-encontrado'?'⚠️ Não achei este valor retido — nada foi alterado.':'Não consegui estornar agora. Confira a conexão e tente de novo.'))})}});
    Array.prototype.forEach.call(document.querySelectorAll('[data-saque-pago]'),function(b){b.onclick=async function(){var x=saquesAdmin.filter(function(y){return y.id===b.getAttribute('data-saque-pago')})[0];if(!x)return;if(!await vcConfirm('Confirmar que o saque líquido de '+vcMoeda(x.valor)+' foi transferido ao profissional'+((Number(x.taxaManutencao)||0)?' (bruto '+vcMoeda(x.valorBruto)+' − taxa de manutenção '+vcMoeda(x.taxaManutencao)+' da empresa)':'')+'?'))return;b.disabled=true;vcPagarSaqueAdmin(x).then(renderAdmin).catch(function(){b.disabled=false;alert('Não consegui marcar o saque agora.')})}});
    vcLigaExclusoes(document,renderAdmin);vcLigaNomeMapa(document);
@@ -13279,7 +13279,7 @@ window.vcCancelarInteressePro=function(tag,reg){
    if(clienteUid)vcNotificarPush(clienteUid,'profissional-indisponivel','indisponivel-'+tag,'/?profissional-indisponivel=1#chat');
   };
   if(typeof isAdmin==='function'&&isAdmin()){
-   mostrar('Este aviso era da equipe fixa e caiu no administrador. Nenhum cadastro foi marcado como indisponível.');
+   mostrar('Este aviso era da equipe fixa e caiu no Mestre de obras. Nenhum cadastro foi marcado como indisponível.');
    if(reg)avisarCliente(reg.clienteUid);
    return;
   }
@@ -13539,7 +13539,7 @@ function redesenhaCardNotif(){
   +'<span style="background:#FFF3C4;border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#FFC700">'+icoSino(34)+'</span>'
   +'<button type="button" id="vc-notif-chave" aria-label="Ligar ou desligar notificações" style="width:64px;height:36px;border:0;border-radius:20px;background:#CBD5E1;position:relative"><span id="vc-notif-bola" style="position:absolute;left:4px;top:4px;width:28px;height:28px;background:#fff;border-radius:50%;transition:.2s"></span></button></div>'
   +'<h3 style="font-size:29px;margin:14px 0 8px">Ativar notificações</h3>'
-  +'<p style="color:#5A6B84;font-size:17px;line-height:1.45">'+((typeof isAdmin==='function'&&isAdmin())?'Administrador: toque em <b>Permitir notificações</b> e aceite no aparelho. Você recebe aviso de <b>todo pedido online</b>: calculadora, mapa, conversa nova, visita, Pix, cadastro de profissional e cancelamento.':'Receba avisos quando um cliente clicar em você no mapa, quando o profissional entrar no chat, e quando uma solicitação for cancelada. <b>Sem spam.</b>')+'</p>'
+  +'<p style="color:#5A6B84;font-size:17px;line-height:1.45">'+((typeof isAdmin==='function'&&isAdmin())?'Mestre de obras: toque em <b>Permitir notificações</b> e aceite no aparelho. Você recebe aviso de <b>todo pedido online</b>: calculadora, mapa, conversa nova, visita, Pix, cadastro de profissional e cancelamento.':'Receba avisos quando um cliente clicar em você no mapa, quando o profissional entrar no chat, e quando uma solicitação for cancelada. <b>Sem spam.</b>')+'</p>'
   +'<div id="vc-notif-painel"></div>'
   +btnAma('vc-notif-btn',icoSino(24)+' Permitir notificações')
   +'<p style="text-align:center;color:#5A6B84">Você pode desativar quando quiser em Perfil - Notificações.</p>'
@@ -13682,7 +13682,7 @@ function pintaFila(n){
    card.style.cssText='background:#0A2A5E;color:#fff;border-radius:16px;padding:14px;margin:0 0 12px';
    corpo.insertBefore(card,corpo.firstChild);
   }
-  card.innerHTML='<b style="font-size:17px">💬 Atendimento da administração</b>'
+  card.innerHTML='<b style="font-size:17px">💬 Atendimento do Mestre de obras</b>'
    +'<p style="margin:6px 0 0;font-size:14px">'+n+' conversa(s) esperando resposta. A resposta aprovada do Antônio já foi enviada e o gerente foi avisado. Fechamento, preço fora da tabela e reclamação ficam para o gerente decidir.</p>';
  }catch(e){}
 }
