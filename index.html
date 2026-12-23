@@ -14433,14 +14433,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 'use strict';
 var WHATS='5586994969565';
-var SERVICOS=['Visita técnica / orçamento em obra','Pedreiro','Pintura','Eletricista','Encanador / bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador / retelhamento','Manutenção de ar-condicionado','Manutenção de climatizadores','Outro serviço de construção ou reforma'];
 function ehRota(){try{var p=String(location.pathname||'').replace(/\/+$/,'');if(p==='/agendamento')return true;if(location.hash==='#agendamento')return true;return /[?&]agendamento=1(?:&|$)/.test(location.search||'')}catch(e){return false}}
 function param(n){try{return new URLSearchParams(location.search).get(n)||''}catch(e){return ''}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function dataBR(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(iso||'')}
 function codigoNovo(){var c='';var letras='ABCDEFGHJKMNPQRSTUVWXYZ23456789';try{var a=new Uint8Array(6);crypto.getRandomValues(a);for(var i=0;i<6;i++)c+=letras[a[i]%letras.length]}catch(e){for(var j=0;j<6;j++)c+=letras[Math.floor(Math.random()*letras.length)]}return 'VC-'+c}
-function linkDe(d){var q=new URLSearchParams();q.set('codigo',d.codigo);q.set('servico',d.servico);q.set('data',d.data);q.set('hora',d.hora);q.set('bairro',d.bairro);if(d.profissional)q.set('profissional',d.profissional);return 'https://www.vianaconstrucao.com.br/agendamento?'+q.toString()}
-function opcoesServico(sel){return SERVICOS.map(function(s){return '<option'+(s===sel?' selected':'')+'>'+esc(s)+'</option>'}).join('')}
+function linkDe(d){var q=new URLSearchParams();q.set('codigo',d.codigo);q.set('data',d.data);q.set('hora',d.hora);q.set('bairro',d.bairro);if(d.profissional)q.set('profissional',d.profissional);return 'https://www.vianaconstrucao.com.br/agendamento?'+q.toString()}
 function opcoesHora(sel){var h='';for(var i=7;i<=18;i++){['00','30'].forEach(function(m){var v=(i<10?'0':'')+i+':'+m;h+='<option'+(v===sel?' selected':'')+'>'+v+'</option>'})}return h}
 function hojeISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function topo(titulo,sub){return '<div class="vc-ag-topo"><button type="button" class="vc-ag-voltar" id="vc-ag-voltar">‹ Voltar</button><h1>'+esc(titulo)+'</h1><p class="vc-ag-sub">'+esc(sub)+'</p></div>'}
@@ -14448,9 +14446,8 @@ function rodape(){return '<p class="vc-ag-rodape">Viana Construção — Teresin
 function monta(html){var antigo=document.getElementById('vc-agendamento');if(antigo)antigo.remove();var el=document.createElement('div');el.id='vc-agendamento';el.innerHTML=html;document.body.appendChild(el);document.body.style.overflow='hidden';var v=document.getElementById('vc-ag-voltar');if(v)v.onclick=function(){if(String(location.pathname||'').replace(/\/+$/,'')==='/agendamento'){location.href='/';return}el.remove();document.body.style.overflow='';if(location.hash==='#agendamento')history.replaceState(null,'',location.pathname+location.search)};el.scrollTop=0;return el}
 function telaForm(pre){
  pre=pre||{};
- var html=topo('Agendar horário','Escolha o serviço, o dia e a hora. Sem precisar de conta.')
+ var html=topo('Agendar horário','Escolha o dia e a hora. Sem precisar de conta.')
  +'<div class="vc-ag-caixa"><div class="vc-ag-card">'
- +'<label for="vc-ag-servico">Serviço</label><select id="vc-ag-servico">'+opcoesServico(pre.servico)+'</select>'
  +'<div class="vc-ag-dupla"><div><label for="vc-ag-data">Data</label><input type="date" id="vc-ag-data" min="'+hojeISO()+'" value="'+esc(pre.data||'')+'"></div>'
  +'<div><label for="vc-ag-hora">Horário</label><select id="vc-ag-hora">'+opcoesHora(pre.hora||'08:00')+'</select></div></div>'
  +'<label for="vc-ag-nome">Seu nome</label><input id="vc-ag-nome" autocomplete="name" placeholder="Nome completo">'
@@ -14466,7 +14463,6 @@ function telaForm(pre){
  monta(html);
  document.getElementById('vc-ag-confirmar').onclick=function(){
   var d={codigo:codigoNovo(),
-   servico:document.getElementById('vc-ag-servico').value,
    data:document.getElementById('vc-ag-data').value,
    hora:document.getElementById('vc-ag-hora').value,
    nome:document.getElementById('vc-ag-nome').value.trim(),
@@ -14483,7 +14479,6 @@ function telaForm(pre){
  };
 }
 function resumo(d){return '<div class="vc-ag-resumo">'
- +'<b>Serviço:</b> '+esc(d.servico)+'<br>'
  +'<b>Data:</b> '+esc(dataBR(d.data))+' às '+esc(d.hora)+'<br>'
  +'<b>Bairro:</b> '+esc(d.bairro)+'<br>'
  +(d.profissional?'<b>Profissional:</b> '+esc(d.profissional)+'<br>':'')
@@ -14491,7 +14486,7 @@ function resumo(d){return '<div class="vc-ag-resumo">'
 function telaPronto(d){
  var link=linkDe(d);
  var texto='Olá, Viana Construção! Fiz um agendamento pelo site.\n'
-  +'Código: '+d.codigo+'\nServiço: '+d.servico+'\nData: '+dataBR(d.data)+' às '+d.hora
+  +'Código: '+d.codigo+'\nData: '+dataBR(d.data)+' às '+d.hora
   +'\nNome: '+d.nome+'\nMeu WhatsApp: '+d.whats+'\nBairro: '+d.bairro
   +(d.endereco?'\nEndereço: '+d.endereco:'')
   +(d.profissional?'\nProfissional: '+d.profissional:'')
@@ -14513,9 +14508,9 @@ function telaPronto(d){
  document.getElementById('vc-ag-novo').onclick=function(){telaForm()};
 }
 function telaLink(){
- var d={codigo:param('codigo'),servico:param('servico'),data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')};
+ var d={codigo:param('codigo'),data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')};
  var link=linkDe(d);
- var texto='Olá, Viana Construção! Sobre o agendamento '+d.codigo+' ('+d.servico+', '+dataBR(d.data)+' às '+d.hora+', bairro '+d.bairro+'): '+link;
+ var texto='Olá, Viana Construção! Sobre o agendamento '+d.codigo+' ('+dataBR(d.data)+' às '+d.hora+', bairro '+d.bairro+'): '+link;
  var html=topo('Agendamento '+d.codigo,'Pedido de horário feito pelo site da Viana Construção.')
  +'<div class="vc-ag-caixa"><div class="vc-ag-card">'
  +'<span class="vc-ag-selo">Aguardando confirmação do gerente/profissional</span>'
@@ -14538,7 +14533,7 @@ function botaoInicio(){
  }catch(e){}
 }
 function liga(){
- if(ehRota()){document.title='Agendamento — Viana Construção';if(param('codigo'))telaLink();else telaForm({servico:param('servico'),data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')});return}
+ if(ehRota()){document.title='Agendamento — Viana Construção';if(param('codigo'))telaLink();else telaForm({data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')});return}
  botaoInicio();
  var obs=new MutationObserver(function(){botaoInicio()});obs.observe(document.body,{childList:true,subtree:true});
 }
