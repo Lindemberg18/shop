@@ -352,6 +352,13 @@ html.vc-rota-cp #vc-chat .vc-box>.vc-row,html.vc-rota-cp #vc-sub{display:none!im
 #vc-chat .vc-cp-voltar-linha{display:block;width:100%;background:none;border:0;color:#43536b;font-size:15px;min-height:48px;margin:0}
 .vc-cp-simples{padding:22px 20px 40px}
 @media(max-width:400px){.vc-cp-hero h3{font-size:29px}.vc-cp-foto-circulo{width:104px;height:104px;font-size:52px}.vc-cp-dupla{gap:9px}#vc-chat .vc-cp-campo input,#vc-chat .vc-cp-campo select{font-size:15.5px}}
+/* Antônio administração capacete branco (gerente 2026-12-22) */
+#vc-mapa-filiais-tela.design-mapa .vc-mp-pin-cap-branco{background:#fff;border:3px solid #0b2343;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#vc-mapa-filiais-tela.design-mapa .vc-mp-capacete-branco{width:52px;height:36px}
+#vc-mapa-filiais-tela.design-mapa .vc-pin-administracao .vc-mp-pin-label{border:2px solid #0b2343}
+.vc-legenda-capacete-svg{width:34px;height:23px;flex:0 0 auto}
+.vc-mp-linha-foto-admin{position:relative;overflow:visible!important}
+.vc-mp-linha-capacete-branco{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:40px;height:27px;z-index:2;filter:drop-shadow(0 2px 3px rgba(11,35,67,.35))}
 </style>
 <!-- Página autocontida: sem fontes nem arquivos externos, para o HTML
      funcionar sozinho no celular (file://), mesmo sem internet. -->
@@ -3615,7 +3622,7 @@ var ADMIN_UID='BYVAnmMkwNbp9gM8vXpiVDY3ZBv1';
 var FILIAIS=[
  {uid:'filial-mocambinho',nome:'Carlos Silva',categoria:'Telhador',categorias:['Telhador','Calheiro'],servicos:'Retelhamento, troca de telha, goteira e calha',bairro:'Mocambinho',lat:-5.03,lng:-42.825,filial:true},
  {uid:'filial-primavera',nome:'José Santos',categoria:'Pedreiro',categorias:['Pedreiro','Servente / Ajudante'],servicos:'Alvenaria, reboco, contrapiso e reforma',bairro:'Primavera',lat:-5.06,lng:-42.83,filial:true},
- {uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obra',mestre:true,universal:true,administrador:true,categorias:['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante','Manutenção de climatizadores'],servicos:'Todas as áreas da construção e reforma, manutenção, limpeza e conserto de climatizadores',bairro:'Real Copagri',lat:-5.135,lng:-42.815,filial:true,matriz:true},
+ {uid:'filial-real-copagri',nome:'Antônio Viana',categoria:'Mestre de obra',mestre:true,universal:true,administrador:true,categorias:['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico','Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro','Armador de ferragens','Vidraceiro','Servente / Ajudante','Manutenção de climatizadores'],servicos:'Todas as áreas da construção e reforma, manutenção, limpeza e conserto de climatizadores',bairro:'Real Copagri',lat:-5.135,lng:-42.815,filial:true,matriz:true,sempreOnline:true,administracaoCidade:true},
  {uid:'filial-dirceu',nome:'Marcos Oliveira',categoria:'Eletricista',categorias:['Eletricista'],servicos:'Tomadas, quadro, iluminação e revisão elétrica',bairro:'Dirceu',lat:-5.115,lng:-42.745,filial:true},
  {uid:'filial-centro',nome:'Paulo Costa',categoria:'Encanador / Bombeiro hidráulico',categorias:['Encanador / Bombeiro hidráulico'],servicos:'Vazamento, torneira, caixa d\'água e rede hidráulica',bairro:'Centro',lat:-5.0892,lng:-42.8019,filial:true},
  {uid:'filial-ininga',nome:'Raimundo Alves',categoria:'Azulejista',categorias:['Azulejista','Pedreiro'],servicos:'Piso, porcelanato, cerâmica e revestimento',bairro:'Ininga',lat:-5.07,lng:-42.76,filial:true},
@@ -3742,7 +3749,7 @@ function vcIniciais(nome){var p=String(nome||'Viana Construção').trim().split(
    laranja = eletricista; amarelo = pintor e as demais especialidades têm
    cor própria na legenda. Cliente = casinha de obra da reforma. */
 var VC_CAPACETES={
- 'Mestre de obra':{cor:'#ffffff',nome:'branco',rotulo:'Mestre de obra — faz tudo'},
+ 'Mestre de obra':{cor:'#ffffff',nome:'branco',rotulo:'Administração da cidade — capacete branco'},
  'Pedreiro':{cor:'#1565c0',nome:'azul',rotulo:'Pedreiro'},
  'Servente / Ajudante':{cor:'#2e7d32',nome:'verde',rotulo:'Servente / ajudante'},
  'Eletricista':{cor:'#ef6c00',nome:'laranja',rotulo:'Eletricista'},
@@ -3758,18 +3765,25 @@ var VC_CAPACETES={
  'Manutenção de climatizadores':{cor:'#00acc1',nome:'ciano',rotulo:'Manutenção de climatizadores'},
  'Engenheiro civil':{cor:'#37474f',nome:'cinza-azulado',rotulo:'Engenheiro civil'}
 };
+function vcEhAdministracao(info){
+ var o=(info&&typeof info==='object')?info:{};
+ return !!(o.administrador||o.administracaoCidade||o.sempreOnline||o.uid==='filial-real-copagri'||o.id==='filial-real-copagri'||/^ant[oô]nio viana$/i.test(String(o.nome||'').trim()));
+}
 function vcCapaceteDe(info){
  var o=(info&&typeof info==='object')?info:{categoria:info};
  var cats=(o.categorias&&o.categorias.length)?o.categorias:(o.categoria?[o.categoria]:[]);
- if(o.universal||o.mestre||cats.length>=4||/mestre/i.test(String(o.categoria||'')))return VC_CAPACETES['Mestre de obra'];
+ /* Gerente 2026-12-22: capacete branco = administração da cidade.
+    Mestre/profissional comum continua na cor da profissão, nunca branco. */
+ if(vcEhAdministracao(o))return VC_CAPACETES['Mestre de obra'];
+ if(o.universal||o.mestre||cats.length>=4||/mestre/i.test(String(o.categoria||'')))return VC_CAPACETES['Pedreiro'];
  return VC_CAPACETES[o.categoria]||VC_CAPACETES[cats[0]]||VC_CAPACETES['Pedreiro'];
 }
 function vcCapaceteSvg(cap,classe){
  cap=cap||VC_CAPACETES['Pedreiro'];
  return '<svg class="'+(classe||'')+'" viewBox="0 0 48 32" aria-hidden="true"><path d="M8 24c0-9 7-16 16-16s16 7 16 16z" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2.4"/><path d="M20 8h8l1.5 16h-11z" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2"/><rect x="3" y="23" width="42" height="5" rx="2.5" fill="'+cap.cor+'" stroke="#0b2343" stroke-width="2.2"/></svg>';
 }
-function vcCapaceteChipHtml(info){return '';}
-function vcLegendaCapacetesHtml(){return '';}
+function vcCapaceteChipHtml(info){return vcEhAdministracao(info)?'<span class="vc-capacete-chip">'+vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'')+'Primeiro mestre da região de Teresina • Mestre responsável • capacete branco • sempre online</span>':'';}
+function vcLegendaCapacetesHtml(){return '<p class="vc-legenda-capacete-branco" style="display:flex;align-items:center;gap:7px;margin:6px 0 0;font-size:12.5px;font-weight:800;color:#0b2343">'+vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'vc-legenda-capacete-svg')+'Capacete branco = Primeiro mestre da região de Teresina • Mestre responsável — responde pela obra e recebe o aviso (Antônio Viana, sempre online)</p>';}
 function vcAvatarHtml(nome,foto,classe,info){
  var ava='<span class="'+(classe||'vc-ava-mini')+'">'+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(nome||'profissional')+'">':vcIniciais(nome))+'</span>';
  if(!info)return ava;
@@ -3971,7 +3985,7 @@ function vcUrgenciaNome(urg){return vcUrgenciaInfo(urg).nome}
 var VC_TRANSPORTES=[{id:'a-pe',nome:'A pé',icone:'🚶',pct:-10,valorKm:2.70,minKm:5,selo:'Menor valor'},{id:'bicicleta',nome:'Bicicleta',icone:'🚲',pct:0,valorKm:3.00,minKm:3,selo:'Base'},{id:'moto',nome:'Moto',icone:'🏍️',pct:10,valorKm:3.30,minKm:2,selo:'+10%'},{id:'carro',nome:'Carro',icone:'🚗',pct:20,valorKm:3.60,minKm:1.8,selo:'+20% Mais rápido'}];
 function vcTransporteInfo(id){var t=null;try{t=id||localStorage.getItem('vc-visita-transporte')}catch(e){t=id}for(var i=0;i<VC_TRANSPORTES.length;i++)if(VC_TRANSPORTES[i].id===t)return VC_TRANSPORTES[i];return VC_TRANSPORTES[1]}
 function vcPodeEscolherTransporte(){try{return !!((typeof isAdmin==='function'&&isAdmin())||(typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&myPro.aprovado))}catch(e){return false}}
-function vcTransporteDoProfissional(f){if(f&&f.transporteVisita)return vcTransporteInfo(f.transporteVisita);if(f&&typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&f.uid&&f.uid===me.uid&&myPro.transporteVisita)return vcTransporteInfo(myPro.transporteVisita);return VC_TRANSPORTES[1]}
+function vcTransporteDoProfissional(f){if(f&&typeof vcEhAdministracao==='function'&&vcEhAdministracao(f)&&typeof myPro!=='undefined'&&myPro&&myPro.transporteVisita)return vcTransporteInfo(myPro.transporteVisita);if(f&&f.transporteVisita)return vcTransporteInfo(f.transporteVisita);if(f&&typeof me!=='undefined'&&me&&typeof myPro!=='undefined'&&myPro&&f.uid&&f.uid===me.uid&&myPro.transporteVisita)return vcTransporteInfo(myPro.transporteVisita);return VC_TRANSPORTES[1]}
 function vcTransporteAtual(){if(vcPodeEscolherTransporte())return vcTransporteInfo((typeof myPro!=='undefined'&&myPro&&myPro.transporteVisita)||null);var r=window.__vcRotaPreviaEscolha;if(r&&r.transporte)return vcTransporteInfo(r.transporte);return VC_TRANSPORTES[1]}
 function vcTransporteDefine(id){var t=vcTransporteInfo(id);try{localStorage.setItem('vc-visita-transporte',t.id)}catch(e){}return t}
 function vcTransporteTempoMin(km,id){return Math.max(1,Math.round((Number(km)||0)*vcTransporteInfo(id).minKm))}
@@ -4618,7 +4632,7 @@ function vcCartaoConversa(v,modo){
   +'<button class="'+(chamado?'vc-sec ':'')+'vc-pro-acao vc-abrir-conv" data-ped="'+v.id+'">💬 Abrir conversa</button>'
   +vcBtnExcluir('data-del-ped',v.id,'Excluir conversa')+'</div>';
 }
-function statusOf(p){var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
+function statusOf(p){if(typeof vcEhAdministracao==='function'&&vcEhAdministracao(p))return['online','vc-on','online sempre • administração'];var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
 
 /* Leaflet: CSS+JS com reserva (gerente 2026-12-16: mapa não aparecia — faltava o CSS
    e o JS vinha de um CDN só, sem erro visível). */
@@ -6262,6 +6276,7 @@ function vcMpUltimaTexto(f){
 }
 function vcMpOrdena(lista){
  return lista.slice().sort(function(a,b){
+  var aa=vcEhAdministracao(a)?0:1,ab=vcEhAdministracao(b)?0:1;if(aa!==ab)return aa-ab;
   var da=vcMpDistancia(a),db=vcMpDistancia(b);
   if(da!=null&&db!=null&&da!==db)return da-db;
   if(da!=null&&db==null)return -1;
@@ -6304,6 +6319,7 @@ function vcMapaListaAtual(el){
  base.concat(extras).forEach(function(f){
   if(!f||f.lat==null||f.lng==null)return;
   var chave=f.uid||f.nome;if(vistos[chave])return;vistos[chave]=1;
+  if(vcEhAdministracao(f)){f.administrador=true;f.mestre=true;f.universal=true;f.sempreOnline=true;f.presenca=true;f.statusManual='disponivel';f.ultimoVisto=Date.now();lista.push(f);return}
   var _catsOk=CATS.concat(['Mestre de obra']);
   if(_catsOk.indexOf(f.categoria)<0&&!((f.categorias||[]).some(function(c){return _catsOk.indexOf(c)>=0})))return;
   if(filtro!=='Todas'&&!(f.categoria===filtro||(f.categorias&&f.categorias.indexOf(filtro)>=0)))return;
@@ -6319,13 +6335,13 @@ function vcPdLogoHtml(claro){
 }
 
 function vcMpLinhaProHtml(el,f){
- var d=vcMpDistancia(f),tr=vcTransporteDoProfissional(f),foto=vcFotoDe(f);
+ var d=vcMpDistancia(f),tr=vcTransporteDoProfissional(f),foto=vcFotoDe(f),admin=vcEhAdministracao(f);
  var aval=(typeof f.avaliacao==='number'&&f.avaliacao>0&&f.avaliacao<=5)?'<small><span class="vc-mp-estrela">&#9733;</span> <b style="display:inline;font-size:14px">'+f.avaliacao.toFixed(1).replace('.',',')+'</b>'+(f.avaliacoes?' ('+esc(f.avaliacoes)+')':'')+'</small>':'';
  var distTxt=(d!=null)?('&#128205; '+vcMpFmtDist(d)+' &bull; '+vcRotaFmtTempo(vcTransporteTempoMin(d,tr.id))+' de '+esc(tr.nome.toLowerCase())):('&#128205; '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+' &bull; ative a localização para a distância');
  var valor=(d!=null)?vcMoedaUrg(vcValorVisitaUrgencia(d,'Normal',tr.id)):'pela rota';
  return '<button type="button" class="vc-mp-linha-pro'+(el._alvo&&String(el._alvo.uid||el._alvo.nome)===String(f.uid||f.nome)?' ativo':'')+'" data-mp-linha="'+esc(f.uid||f.nome)+'" aria-label="'+esc(f.nome+', '+vcPdCatCurta(f.categoria||'Profissional')+(d!=null?', a '+vcMpFmtDist(d)+', visita a partir de '+valor:''))+'">'
-  +'<span class="vc-mp-linha-foto">'+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(f.nome)+'">':vcIniciais(f.nome))+'</span>'
-  +'<span class="vc-mp-linha-meio"><b>'+esc(vcPdCatCurta(f.categoria||'Profissional'))+'</b><small>'+esc(f.nome)+' &bull; '+esc(statusOf(f)[2])+'</small>'+aval+'<small>'+distTxt+'</small></span>'
+  +'<span class="vc-mp-linha-foto'+(admin?' vc-mp-linha-foto-admin':'')+'">'+(admin?vcCapaceteSvg(vcCapaceteDe(f),'vc-mp-linha-capacete-branco'):'')+(foto?'<img src="'+esc(foto)+'" alt="Foto de '+esc(f.nome)+'">':vcIniciais(f.nome))+'</span>'
+  +'<span class="vc-mp-linha-meio"><b>'+esc(admin?'Primeiro mestre da região de Teresina • Mestre responsável':vcPdCatCurta(f.categoria||'Profissional'))+'</b><small>'+esc(f.nome)+' &bull; '+esc(admin?'online sempre':statusOf(f)[2])+'</small>'+aval+'<small>'+distTxt+'</small></span>'
   +'<span class="vc-mp-linha-valor"><b>'+valor+'</b><small>'+tr.icone+' a partir de</small></span>'
   +'<span class="vc-mp-linha-seta">&rsaquo;</span></button>';
 }
@@ -6364,7 +6380,7 @@ function vcMapaAvisoAtualiza(el){
   :'<p class="vc-mp-nota"><b>Ative sua localização</b> (botão Centralizar) para a distância aparecer certinha. A do profissional é a última registrada, mesmo offline.</p>';
  box.innerHTML=avisoConversa+'<div class="vc-mp-folha">'
   +'<div class="vc-mp-folha-topo"><h2>Profissionais perto de você</h2><button id="vc-pd-ver-todos" class="vc-mp-ver-todos" type="button">Ver todos &nbsp;&rsaquo;</button></div>'
-  +'<p>'+ativos+' profissionais ativos &bull; toque num profissional: a <b>rota até sua casa</b> e o valor da visita aparecem na hora.</p>'
+  +'<p>'+ativos+' profissionais ativos &bull; toque num profissional: a <b>rota até sua casa</b> e o valor da visita aparecem na hora.</p>'+vcLegendaCapacetesHtml()
   +(linhas?'<div class="vc-mp-linhas" role="group" aria-label="Profissionais perto de você">'+linhas+'</div>':'<p>Nenhum profissional com essa busca/filtro. Limpe a busca ou toque em Todos.</p>')
   +'<button id="vc-pd-ver-mapa" class="vc-mp-ver-mapa" type="button">&#128205; Ver no mapa</button>'
   +secundarios+notaLoc+'</div>';
@@ -6640,12 +6656,12 @@ function vcPdNomeCurto(nome){
  return p.length>1?(p[0]+' '+p[p.length-1][0].toUpperCase()+'.'):p[0];
 }
 function vcPdPinHtml(f){
- var st=statusOf(f),cap=vcCapaceteDe(f),d=vcMpDistancia(f);
- var sub=(d!=null)?vcMpFmtDist(d):(f.bairro||f.cidade||'Teresina');
+ var st=statusOf(f),cap=vcCapaceteDe(f),d=vcMpDistancia(f),admin=vcEhAdministracao(f);
+ var sub=admin?('Antônio Viana • online sempre'+(d!=null?' • '+vcMpFmtDist(d):'')):((d!=null)?vcMpFmtDist(d):(f.bairro||f.cidade||'Teresina'));
  var _tela=document.getElementById('vc-mapa-filiais-tela');var _alvo=_tela&&_tela._alvo;var _sel=_alvo&&String(_alvo.uid||_alvo.nome)===String(f.uid||f.nome);
- return '<div class="vc-mp-pin'+(_sel?' vc-pin-selecionado':'')+'" title="'+esc(f.nome)+'"><div class="vc-mp-pin-cap">'+vcPdIconeCat(f.categoria||'Todos')
+ return '<div class="vc-mp-pin'+(_sel?' vc-pin-selecionado':'')+(admin?' vc-pin-administracao':'')+'" title="'+esc(admin?'Antônio Viana — mestre responsável, administração da cidade, sempre online':f.nome)+'"><div class="vc-mp-pin-cap'+(admin?' vc-mp-pin-cap-branco':'')+'">'+(admin?vcCapaceteSvg(cap,'vc-mp-capacete-branco'):vcPdIconeCat(f.categoria||'Todos'))
   +'<span class="vc-mp-pin-ponto'+(st[0]==='online'?'':(' '+st[0]))+'"></span></div>'
-  +'<div class="vc-mp-pin-label"><b>'+esc(vcPdCatCurta(f.categoria||'Profissional'))+'</b>'
+  +'<div class="vc-mp-pin-label"><b>'+esc(admin?'Administração':vcPdCatCurta(f.categoria||'Profissional'))+'</b>'
   +'<span>'+esc(sub)+'</span></div></div>';
 }
 function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
@@ -6734,7 +6750,7 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
  el._desenha=desenha;
  function reservaAtual(){
   var lista=vcMapaListaAtual(el);
-  var pontosReserva=lista.map(function(f){return{lat:f.lat,lng:f.lng,nome:f.nome,foto:vcFotoDe(f),categoria:f.categoria,categorias:f.categorias,pro:f}});
+  var pontosReserva=lista.map(function(f){return{lat:f.lat,lng:f.lng,nome:f.nome,uid:f.uid,foto:vcFotoDe(f),categoria:f.categoria,categorias:f.categorias,administrador:!!f.administrador,sempreOnline:!!f.sempreOnline,pro:f}});
   if(el._alvo&&!pontosReserva.some(function(f){return f.nome===el._alvo.nome}))pontosReserva.push({lat:el._alvo.lat,lng:el._alvo.lng,nome:el._alvo.nome,foto:vcFotoDe(el._alvo),categoria:el._alvo.categoria,categorias:el._alvo.categorias,pro:el._alvo});
   var casaReserva=vcCasaClienteNoMapa(el,bairro),linhaReserva=null;
   if(casaReserva){pontosReserva.push({lat:casaReserva.lat,lng:casaReserva.lng,nome:casaReserva.nome,cli:true});
@@ -13587,6 +13603,148 @@ setInterval(confere,30000);
 setTimeout(confere,4000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)confere()});
 window.vcConfereAtendimentoAdmin=confere;
+})();
+</script>
+<!-- Painel diferenciado do mestre responsavel (gerente 2026-12-22 21:00):
+     Antonio Viana = mestre responsavel de Teresina, capacete branco,
+     sempre online. Estrutura pronta para outro mestre por cidade
+     (campos mestreResponsavel/cidadeResponsavel no cadastro aprovado).
+     Profissional comum e cliente nunca veem este painel. -->
+<style id="vc-painel-mestre-responsavel-20261222">
+.vc-mestre-painel{background:linear-gradient(160deg,#0A2A5E,#0b2343);color:#fff;border:3px solid #FFC700;border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 10px 24px rgba(11,35,67,.35)}
+.vc-mestre-topo{display:flex;gap:12px;align-items:center}
+.vc-mestre-capacete{flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid #FFC700;display:grid;place-items:center}
+.vc-mestre-capacete svg{width:46px;height:32px}
+.vc-mestre-topo h3{margin:0;font-size:21px;line-height:1.15;color:#fff}
+.vc-mestre-topo p{margin:3px 0 0;font-size:14px;color:#d7e5f5}
+.vc-mestre-selo{display:inline-block;background:#FFC700;color:#0A2A5E;font-weight:900;font-size:12.5px;border-radius:999px;padding:3px 10px;margin-top:6px}
+.vc-mestre-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.vc-mestre-card{background:#fff;color:#0b2343;border-radius:14px;padding:12px;text-align:left;border:0;width:100%;cursor:pointer}
+.vc-mestre-card b{display:block;font-size:26px;line-height:1;color:#0A2A5E}
+.vc-mestre-card span{display:block;font-size:13.5px;font-weight:800;margin-top:4px}
+.vc-mestre-card small{display:block;font-size:12px;color:#52657c;margin-top:2px}
+.vc-mestre-lista{margin-top:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px}
+.vc-mestre-lista h4{margin:0 0 8px;color:#FFC700;font-size:15px}
+.vc-mestre-lista p{margin:0 0 6px;font-size:14px;color:#fff}
+.vc-mestre-lista small{color:#d7e5f5}
+.vc-mestre-rodape{margin-top:10px;font-size:12.5px;color:#d7e5f5}
+@media(max-width:420px){.vc-mestre-grade{grid-template-columns:1fr 1fr}.vc-mestre-topo h3{font-size:19px}}
+</style>
+<script id="vc-painel-mestre-responsavel-js">
+(function(){
+'use strict';
+function escM(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+/* Quem e mestre responsavel: administrador (Antonio Viana, Teresina) ou
+   profissional aprovado marcado mestreResponsavel/administracaoCidade com
+   cidadeResponsavel no cadastro. Cliente e profissional comum: nunca. */
+function vcMestreInfo(){
+ try{
+  var admin=(typeof isAdmin==='function'&&isAdmin());
+  var pro=(typeof myPro!=='undefined'&&myPro)?myPro:null;
+  var nome=(pro&&pro.nome)||(typeof myProfile!=='undefined'&&myProfile&&myProfile.nome)||'';
+  var ehAntonio=/^antonio viana$/.test(norm(nome));
+  if(admin||ehAntonio)return{nome:'Antônio Viana',cidade:(pro&&(pro.cidadeResponsavel||pro.cidade))||'Teresina'};
+  if(pro&&pro.aprovado&&(pro.mestreResponsavel||pro.administracaoCidade)&&pro.cidadeResponsavel)
+   return{nome:pro.nome||'Mestre responsável',cidade:pro.cidadeResponsavel};
+ }catch(e){}
+ return null;
+}
+window.vcMestreResponsavelInfo=vcMestreInfo;
+function capaceteBrancoSvg(){
+ if(typeof vcCapaceteSvg==='function'&&typeof VC_CAPACETES!=='undefined')return vcCapaceteSvg(VC_CAPACETES['Mestre de obra'],'');
+ return '<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M14 34a18 16 0 0 1 36 0z" fill="#fff" stroke="#0A2A5E" stroke-width="3"/><rect x="6" y="34" width="52" height="6" rx="3" fill="#fff" stroke="#0A2A5E" stroke-width="3"/></svg>';
+}
+function daCidade(obj,cidade){
+ var c=obj&&(obj.cidade||(obj.filialEscolhida&&obj.filialEscolhida.cidade));
+ if(!c)return norm(cidade)==='teresina'; /* registro antigo sem cidade = Teresina */
+ return norm(c)===norm(cidade);
+}
+function resumo(pedidos,pros,cidade){
+ var r={pedidos:0,aguardando:0,visitasPix:0,cancelamentos:0,pros:0,prosOnline:0,listaPedidos:[],listaPros:[]};
+ pedidos.forEach(function(p){
+  if(!p||p.tipoRegistro==='financeiro'||p.excluido||!daCidade(p,cidade))return;
+  r.pedidos++;
+  var st=String(p.status||''),vs=String(p.visitaStatus||'');
+  if(st==='cancelado'||vs==='cancelada')r.cancelamentos++;
+  else if(!st||st==='aguardando'||st==='pendente'||st==='novo')r.aguardando++;
+  if(p.visitaPaga===true||vs==='paga'||p.visitaPagamentoConfirmadoClienteEm)r.visitasPix++;
+  if(r.listaPedidos.length<5)r.listaPedidos.push(p);
+ });
+ pros.forEach(function(p){
+  if(!p||p.excluido||!daCidade(p,cidade))return;
+  r.pros++;
+  var online=(typeof statusOf==='function')?statusOf(p)[0]==='online':!!p.presenca;
+  if(online)r.prosOnline++;
+  if(r.listaPros.length<6)r.listaPros.push({p:p,online:online});
+ });
+ return r;
+}
+window.vcMestreResumo=resumo;
+function pinta(el,info,r){
+ var transporte='';
+ try{var tr=(typeof vcTransporteDoProfissional==='function')?vcTransporteDoProfissional({administrador:true,nome:info.nome}):null;
+  if(tr)transporte=tr.icone+' '+tr.nome+' • R$ '+Number(tr.valorKm).toFixed(2).replace('.',',')+'/km';}catch(e){}
+ function card(n,titulo,sub,aba){return '<button type="button" class="vc-mestre-card" data-mestre-aba="'+aba+'"><b>'+n+'</b><span>'+titulo+'</span><small>'+sub+'</small></button>'}
+ var lp=r.listaPedidos.map(function(p){
+  return '<p>📋 '+escM(p.categoria||'Serviço')+' • '+escM(p.bairro||'bairro a confirmar')+' <small>'+escM(p.status||'aguardando')+(p.profissionalNome?' • '+escM(p.profissionalNome):'')+'</small></p>';
+ }).join('')||'<p>Nenhum pedido da cidade ainda.</p>';
+ var lpr=r.listaPros.map(function(x){
+  return '<p>'+(x.online?'🟢':'⚪')+' '+escM(x.p.nome||'Profissional')+' <small>'+escM(x.p.categoria||'')+' • '+escM(x.p.bairro||'')+(x.p.aprovado?'':' • aguardando aprovação')+'</small></p>';
+ }).join('')||'<p>Nenhum profissional cadastrado na cidade ainda.</p>';
+ el.innerHTML='<div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span>'
+  +'<div><h3>Painel do mestre responsável</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • online sempre</p>'
+  +'<span class="vc-mestre-selo">⚪ Primeiro mestre da região de Teresina • Mestre responsável</span></div></div>'
+  +'<div class="vc-mestre-grade">'
+  +card(r.pedidos,'Pedidos da cidade','toque para ver as atividades','atividades')
+  +card(r.aguardando,'Conversas aguardando','pedido novo sem aceite','atividades')
+  +card(r.visitasPix,'Visitas / Pix','aguardando conferência','creditos')
+  +card(r.cancelamentos,'Cancelamentos','pedido ou visita cancelada','atividades')
+  +card(r.pros,'Profissionais da cidade',r.prosOnline+' online agora','profissionais')
+  +card('🟢','Minha disponibilidade','sempre online'+(transporte?' • '+transporte:''),'profissionais')
+  +'</div>'
+  +'<div class="vc-mestre-lista"><h4>Pedidos recentes de '+escM(info.cidade)+'</h4>'+lp+'</div>'
+  +'<div class="vc-mestre-lista"><h4>Profissionais de '+escM(info.cidade)+'</h4>'+lpr+'</div>'
+  +'<p class="vc-mestre-rodape">Painel só do mestre responsável da cidade. Profissional comum vê só o painel dele, sem dados dos outros.</p>';
+ Array.prototype.forEach.call(el.querySelectorAll('[data-mestre-aba]'),function(b){
+  b.onclick=function(){
+   try{window.vcAdminAba=b.getAttribute('data-mestre-aba');localStorage.setItem('vc-admin-aba',window.vcAdminAba)}catch(e){}
+   if(typeof renderAdmin==='function'&&(typeof isAdmin==='function'&&isAdmin()))renderAdmin();
+   else{var l=document.getElementById('vc-list');if(l)l.scrollIntoView({behavior:'smooth'})}
+  };
+ });
+}
+function injeta(){
+ var info=vcMestreInfo();if(!info)return;
+ var corpo=document.getElementById('vc-body');if(!corpo)return;
+ if(document.getElementById('vc-painel-mestre'))return;
+ var el=document.createElement('section');
+ el.id='vc-painel-mestre';el.className='vc-mestre-painel';
+ el.setAttribute('aria-label','Painel do mestre responsável de '+info.cidade);
+ el.innerHTML='<div class="vc-mestre-topo"><span class="vc-mestre-capacete">'+capaceteBrancoSvg()+'</span><div><h3>Painel do mestre responsável</h3><p>'+escM(info.nome)+' • '+escM(info.cidade)+'/PI • carregando a cidade…</p></div></div>';
+ corpo.insertBefore(el,corpo.firstChild);
+ if(typeof db==='undefined'){pinta(el,info,resumo([],[],info.cidade));return}
+ Promise.all([
+  db.ref('pedidos').once('value').catch(function(){return null}),
+  db.ref('profissionais').once('value').catch(function(){return null})
+ ]).then(function(res){
+  if(!document.getElementById('vc-painel-mestre'))return;
+  var pedidos=[],pros=[];
+  if(res[0])res[0].forEach(function(c){pedidos.push(c.val()||{})});
+  if(res[1])res[1].forEach(function(c){var p=c.val()||{};p.uid=c.key;pros.push(p)});
+  pedidos.sort(function(a,b){return (b.criadoEm||0)-(a.criadoEm||0)});
+  pinta(el,info,resumo(pedidos,pros,info.cidade));
+ }).catch(function(){pinta(el,info,resumo([],[],info.cidade))});
+}
+window.vcInjetaPainelMestre=injeta;
+/* Entra no topo do painel do administrador e do painel do profissional
+   mestre, sem mexer no painel comum nem no do cliente. */
+['renderAdmin','renderPro'].forEach(function(nome){
+ var orig=window[nome];
+ if(typeof orig!=='function'||orig._vcMestre)return;
+ var embrulho=function(){var r=orig.apply(this,arguments);setTimeout(injeta,60);return r};
+ embrulho._vcMestre=true;window[nome]=embrulho;
+});
 })();
 </script>
 </body>
