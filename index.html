@@ -3863,7 +3863,9 @@ function vcCapaceteDe(info){
     Mestre/profissional comum continua na cor da profissão, nunca branco. */
  if(vcEhAdministracao(o))return VC_CAPACETES['Administração'];
  if(o.universal||o.mestre||cats.length>=4||/mestre/i.test(String(o.categoria||'')))return VC_CAPACETES['Pedreiro'];
- return VC_CAPACETES[o.categoria]||VC_CAPACETES[cats[0]]||VC_CAPACETES['Pedreiro'];
+ var alias={'Encanador':'Encanador / Bombeiro hidráulico','Bombeiro hidráulico':'Encanador / Bombeiro hidráulico','Servente':'Servente / Ajudante','Ajudante':'Servente / Ajudante','Climatizador':'Manutenção de climatizadores','Ar-condicionado':'Manutenção de climatizadores','Engenheiro':'Engenheiro civil'};
+ var cat=o.categoria||cats[0];cat=alias[cat]||cat;
+ return VC_CAPACETES[cat]||VC_CAPACETES['Pedreiro'];
 }
 function vcCapaceteSvg(cap,classe){
  cap=cap||VC_CAPACETES['Pedreiro'];
@@ -14618,7 +14620,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-agendamento .vc-ag-rodape .vc-ag-v{color:#e0a800;font-weight:900;font-style:italic}
 #vc-agendamento .vc-ag-rodape a{color:#0A2A5E;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
-#vc-agendamento .vc-ag-contador{margin-top:16px;background:linear-gradient(135deg,#0A2A5E,#071f47);border:2px solid #FFC700;border-radius:16px;padding:16px 12px;text-align:center;color:#fff}
+#vc-agendamento .vc-ag-contador{margin-top:12px;background:linear-gradient(135deg,#0A2A5E,#071f47);border:2px solid #FFC700;border-radius:16px;padding:12px 10px;text-align:center;color:#fff}
 #vc-agendamento .vc-ag-contador-titulo{font-weight:900;font-size:18px;line-height:1.35;color:#FFC700;margin-bottom:12px}
 #vc-agendamento .vc-ag-contador-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #vc-agendamento .vc-ag-contador-grade div{background:rgba(255,255,255,.10);border:1px solid rgba(255,199,0,.55);border-radius:12px;padding:10px 2px}
@@ -14626,13 +14628,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-agendamento .vc-ag-contador-grade small{display:block;margin-top:5px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#dbe7f7}
 @media(max-width:430px){#vc-agendamento .vc-ag-contador-grade b{font-size:24px}#vc-agendamento .vc-ag-contador-titulo{font-size:16px}}
 
-#vc-agendamento .vc-ag-mapa{margin-top:16px;border:1.5px solid #d7e0ee;border-radius:16px;overflow:hidden;background:#fff}
-#vc-agendamento .vc-ag-mapa-topo{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 14px;background:#0A2A5E;color:#fff}
-#vc-agendamento .vc-ag-mapa-topo b{font-size:17px}#vc-agendamento .vc-ag-mapa-topo span{font-size:13px;color:#dbe7f7;text-align:right}
-#vc-agendamento #vc-ag-mapa-box{height:340px;width:100%;background:#eef3fb;position:relative;z-index:0}
+#vc-agendamento .vc-ag-mapa{position:relative;margin-top:14px;width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);border:0;border-radius:0;overflow:hidden;background:#fff}
+#vc-agendamento .vc-ag-mapa-topo{position:absolute;z-index:1000;top:10px;left:10px;right:64px;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(10,42,94,.94);color:#fff;box-shadow:0 6px 20px rgba(7,31,71,.35);pointer-events:none}
+#vc-agendamento .vc-ag-mapa-topo b{font-size:16px;white-space:nowrap}#vc-agendamento .vc-ag-mapa-topo span{font-size:13px;color:#dbe7f7;text-align:right;white-space:nowrap}
+#vc-agendamento #vc-ag-mapa-box{height:82dvh;min-height:560px;width:100%;background:#eef3fb;position:relative;z-index:0}
+#vc-agendamento #vc-ag-mapa-box .leaflet-control-zoom{margin-top:10px;margin-right:10px;border:0;box-shadow:0 6px 20px rgba(7,31,71,.35)}
+#vc-agendamento #vc-ag-mapa-box .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:24px;color:#0A2A5E}
+#vc-agendamento #vc-ag-mapa-box .vc-pin-wrap{transform:scale(1.28);transform-origin:50% 100%}
+#vc-agendamento #vc-ag-mapa-box .leaflet-popup-content{font-size:15px;line-height:1.45}
 #vc-agendamento .vc-ag-mapa-msg{padding:12px 14px;font-size:15px;line-height:1.45;color:#33465f}
 #vc-agendamento .vc-ag-mapa-msg button{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#FFC700;color:#0A2A5E;font-weight:900;font-size:16px}
-#vc-agendamento .vc-ag-pro-lista{max-height:264px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#vc-agendamento .vc-ag-pro-lista{max-height:190px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #vc-agendamento .vc-ag-pro{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:0;border-top:1px solid #e8eef6;background:#fff;padding:10px 14px;text-align:left;cursor:pointer;font-family:inherit}
 #vc-agendamento .vc-ag-pro img,#vc-agendamento .vc-ag-pro-ava{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;background:#0A2A5E;color:#FFC700;display:flex;align-items:center;justify-content:center;font-weight:900}
 #vc-agendamento .vc-ag-pro-txt{flex:1;min-width:0}#vc-agendamento .vc-ag-pro-txt b{display:block;color:#0A2A5E;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -14640,7 +14646,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-agendamento .vc-ag-presenca{flex:0 0 auto;font-size:12px;font-weight:900;border-radius:999px;padding:5px 8px;background:#eef3fb;color:#5b6b84}
 #vc-agendamento .vc-ag-presenca.online{background:#e6f7ec;color:#0b6b35}#vc-agendamento .vc-ag-presenca.ocupado{background:#fff6d8;color:#7a5b00}
 #vc-agendamento .vc-ag-mapa-rodape{padding:10px 14px;font-size:13px;color:#5b6b84;border-top:1px solid #e8eef6}
-@media(max-width:430px){#vc-agendamento #vc-ag-mapa-box{height:320px}}
+@media(max-width:430px){#vc-agendamento #vc-ag-mapa-box{height:84dvh;min-height:540px}#vc-agendamento .vc-ag-mapa-topo b{font-size:15px}#vc-agendamento .vc-ag-mapa-topo span{font-size:12px}}@media(max-height:620px){#vc-agendamento #vc-ag-mapa-box{height:88dvh;min-height:460px}}
 @media(max-width:430px){#vc-agendamento h1{font-size:27px}#vc-agendamento .vc-ag-logo{flex-basis:60px;width:60px;height:60px;font-size:38px}#vc-agendamento .vc-ag-ico{flex-basis:40px;width:40px;height:40px}#vc-agendamento .vc-ag-btn{font-size:16px}}
 </style>
 <script id="vc-agendamento-js">
@@ -14722,7 +14728,7 @@ function mapaSanitiza(id,p){
  if(!(foto.indexOf('data:image/')===0||foto.indexOf('https://')===0)||foto.length>200000)foto='';
  return {uid:String(id||p.uid||''),nome:mestre?'Mestre de obras':String(p.nome||'Profissional').slice(0,80),
   categoria:mestre?'Mestre de obras':String(p.categoria||'Profissional').slice(0,60),
-  bairro:bairro,cidade:String(p.cidade||'Teresina').slice(0,60),lat:pos[0],lng:pos[1],foto:foto,
+  bairro:bairro,cidade:String(p.cidade||'Teresina').slice(0,60),categorias:Array.isArray(p.categorias)?p.categorias.slice(0,12).map(function(c){return String(c).slice(0,60)}):[],lat:pos[0],lng:pos[1],foto:foto,
   presenca:!!p.presenca,statusManual:(p.statusManual==='ocupado'||p.statusManual==='indisponivel'?p.statusManual:'disponivel'),
   ultimoVisto:Number(p.ultimoVisto)||0,sempreOnline:!!p.sempreOnline,administrador:mestre,mestre:mestre,filial:!!p.filial};
 }
@@ -14769,14 +14775,14 @@ function mapaRender(){
  Array.prototype.forEach.call(lista.querySelectorAll('[data-ag-pro]'),function(b){
   b.onclick=function(){var x=mapaLista[+b.getAttribute('data-ag-pro')];if(!x)return;
    if(mapaObj){mapaObj.setView([x.lat,x.lng],14);if(x._mk)x._mk.openPopup()}
-   var box=document.getElementById('vc-ag-mapa-box');if(box)box.scrollIntoView({behavior:'smooth',block:'center'})};
+   var box=document.getElementById('vc-ag-mapa-box');if(box)var sec=box.closest?box.closest('.vc-ag-mapa'):box;(sec||box).scrollIntoView({behavior:'smooth',block:'start'})};
  });
  if(mapaObj&&window.L){
   if(mapaCamada)mapaCamada.clearLayers();else mapaCamada=L.layerGroup().addTo(mapaObj);
   mapaLista.forEach(function(x){
    var html;
    try{html=window.vcPinHtmlPro?window.vcPinHtmlPro(x.nome,x.foto,x):'⛑️'}catch(e){html='⛑️'}
-   x._mk=L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:html,iconSize:[58,82],iconAnchor:[29,78]})})
+   x._mk=L.marker([x.lat,x.lng],{icon:L.divIcon({className:'vc-ag-pin-grande',html:html,iconSize:[74,104],iconAnchor:[37,100]})})
     .addTo(mapaCamada)
     .bindPopup('<b>'+esc(x.nome)+'</b><br>'+esc(x.categoria)+'<br>'+esc(x.bairro)+' (ponto aproximado)<br><b>'+(x.status==='online'?'● Online agora':(x.status==='ocupado'?'● Ocupado':'Offline'))+'</b><br><a href="/#chat">Conversar / pedir</a>');
   });
@@ -14797,7 +14803,11 @@ function mapaLiga(forcar){
    if(!mapaObj){box.innerHTML='';delete box._leaflet_id;mapaObj=L.map(box,{zoomControl:true,scrollWheelZoom:false}).setView([-5.095,-42.8],12);
     if(window.vcTiles)window.vcTiles(mapaObj,function(){mapaErro('As ruas do mapa não carregaram. A lista ao vivo continua abaixo.')});
     else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapaObj);
-    setTimeout(function(){try{mapaObj.invalidateSize()}catch(e){}},250);}
+    [0,80,250,600,1200].forEach(function(ms){setTimeout(function(){try{if(mapaObj)mapaObj.invalidateSize({animate:false})}catch(e){}},ms)});
+    if(!window.__vcAgMapaResize){window.__vcAgMapaResize=1;var reajusta=function(){setTimeout(function(){try{if(mapaObj)mapaObj.invalidateSize({animate:false})}catch(e){}},80)};
+     window.addEventListener('resize',reajusta);window.addEventListener('orientationchange',reajusta);
+     document.addEventListener('visibilitychange',function(){if(!document.hidden)reajusta()});
+     if(window.visualViewport)window.visualViewport.addEventListener('resize',reajusta);}}
    mapaRender();
   }catch(e){mapaErro('O mapa não abriu agora. A lista ao vivo continua abaixo.')}
  }
