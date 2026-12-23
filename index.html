@@ -4272,7 +4272,7 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
  var reta=(typeof distKm==='function')?distKm([f.lat,f.lng],[casa.lat,casa.lng]):null;
  vcDesenhaRotaPrevia(el,f,casa,[[f.lat,f.lng],[casa.lat,casa.lng]]);
  var _trIm=vcPodeEscolherTransporte()?vcTransporteAtual():vcTransporteDoProfissional(f);
- var _kmIm=(reta!=null?reta*1.25:0);
+ var _kmIm=(!casa.semGps&&typeof vcMpDistancia==='function'&&vcMpDistancia(f)!=null)?vcMpDistancia(f):(reta!=null?Math.round(reta*1.25*10)/10:0);
  vcRotaPainelMostra(el,f,bairro,
   '<b class="vc-rota-linha">🗺️ Rota até sua casa: '+vcRotaFmtKm(_kmIm)+' • '+vcTransporteTempoMin(_kmIm,_trIm.id)+' min de '+esc(_trIm.nome.toLowerCase())+' (estimado)</b>'
   +'<span class="vc-rota-visita-valor">Visita técnica: <b>'+vcMoedaUrg(vcValorVisitaUrgencia(_kmIm,vcUrgSel(el),_trIm.id))+'</b> — '+esc(vcContaVisitaTexto(_kmIm,vcUrgSel(el),_trIm.id))+'</span>'
@@ -4281,6 +4281,7 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
  el._rotaPreviaCache=el._rotaPreviaCache||{};
  function pronto(km,tempoMin,estimado,pts){
   if(el._rotaPreviaSeq!==seq)return;
+  km=Math.round((Number(km)||0)*10)/10;
   var valor=vcRotaValorVisita(km,'Normal');
   var dados={nome:f.nome||'',uid:f.uid||'',categoria:f.categoria||'',km:Math.round(km*10)/10,
    tempoMin:Math.round(tempoMin),valorVisita:valor,valorBaseVisita:valor,urgencia:'Normal',acrescimoPct:0,estimado:!!estimado,
@@ -4291,6 +4292,7 @@ function vcGerarRotaPrevia(el,f,bairro,forcar){
   dados.urgencia=vcUrgSel(el);var _trRota=vcPodeEscolherTransporte()?vcTransporteAtual():vcTransporteDoProfissional(f);dados.transporte=_trRota.id;dados.transporteNome=_trRota.nome;dados.valorKmTransporte=_trRota.valorKm;dados.valorBaseVisita=vcValorBaseVisita(km,dados.transporte);dados.valorVisita=vcValorVisitaUrgencia(km,dados.urgencia,dados.transporte);dados.acrescimoPct=(dados.urgencia==='Urgente'?30:(dados.urgencia==='Emergência'?50:0));el._rotaPrevia=dados;window.__vcRotaPreviaEscolha=dados;
   dados.tempoMin=vcTransporteTempoMin(km,dados.transporte);el._rotaPrevia=dados;window.__vcRotaPreviaEscolha=dados;
   vcRotaPainelMostra(el,f,bairro,vcRotaProntoHtml(el,f,km,dados.tempoMin,estimado,casa));
+  if(!casa.semGps)vcAtualizaDistanciaUnica(el,f,km);
   vcPdStatus(el,'');
  }
  if(!forcar&&el._rotaPreviaCache[chave]){
@@ -4550,7 +4552,7 @@ function vcMostraCartaoSimplesMapa(el,f,cat,cidade,bairro){
  c.innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>'
   +'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)
   +'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria||'Profissional')+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'
-  +vcSeloPresenca(f)+'</div></div>'
+  +vcSeloPresenca(f)+((typeof vcMpDistancia==='function'&&vcMpDistancia(f)!=null)?'<span class="vc-dist-unica">📍 '+vcMpFmtDist(vcMpDistancia(f))+' de você</span>':'')+'</div></div>'
   +vcSeletorProHtml(el,f)
   +vcRotaPainelHtml()+vcBotoesEscolhaHtml(f,el);
  vcLigaBotoesEscolha(el,f,cat,cidade,bairro);
@@ -6355,10 +6357,35 @@ function vcMpUltimaDe(f){
  if(f.lat!=null&&f.lng!=null)return{lat:+f.lat,lng:+f.lng,em:f.gpsAtualizadoEm||null,fonte:f.filial?'base':'bairro'};
  return null;
 }
+function vcRotaKmChave(f){
+ if(!f||!clientPos)return '';
+ return String(f.uid||f.nome||'')+'@'+clientPos[0].toFixed(3)+','+clientPos[1].toFixed(3);
+}
 function vcMpDistancia(f){
  var u=vcMpUltimaDe(f);
  if(!u||!clientPosExato||!clientPos)return null;
- return distKm(clientPos,[u.lat,u.lng]);
+ var cache=window.__vcRotaKmCache||{};
+ var kmRua=cache[vcRotaKmChave(f)];
+ if(kmRua>0)return kmRua;
+ var reta=distKm(clientPos,[u.lat,u.lng]);
+ return reta==null?null:Math.round(reta*1.25*10)/10;
+}
+function vcAtualizaDistanciaUnica(el,f,km){
+ km=Math.round((Number(km)||0)*10)/10;
+ if(!(km>0)||!f)return;
+ window.__vcRotaKmCache=window.__vcRotaKmCache||{};
+ if(clientPos)window.__vcRotaKmCache[vcRotaKmChave(f)]=km;
+ if(el){
+  Array.prototype.forEach.call(el.querySelectorAll('.vc-dist-unica'),function(sp){
+   sp.textContent='\u{1F4CD} '+vcMpFmtDist(km)+' de voc\u00ea';
+  });
+  if(el._pintaPins)try{el._pintaPins()}catch(e){}
+ }
+ try{
+  if(typeof cart!=='undefined'&&cart['visita-tecnica']&&cart['visita-tecnica'].profissionalNome===f.nome&&el&&el._rotaPrevia){
+   vcAcrescentaVisitaCaderno(el,f);
+  }
+ }catch(e){}
 }
 function vcMpFmtDist(d){
  if(d==null||!isFinite(d))return '';
@@ -6854,7 +6881,7 @@ function abrirMapaFiliais(cat,cidade,bairro,alvoInfo,opts){
      var _casaCartao=vcCasaClienteNoMapa(el,bairro);
      if(_casaCartao&&el._map&&window.L){try{el._map.fitBounds(L.latLngBounds([[f.lat,f.lng],[_casaCartao.lat,_casaCartao.lng]]),{paddingTopLeft:[36,36],paddingBottomRight:[36,220],maxZoom:14})}catch(e){}}
      var card=el.querySelector('#vc-mu-card');if(card){card.classList.remove('recolhida');card.classList.add('expandido')}
-    document.getElementById('vc-mf-card').innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>'+'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+(function(){var d=vcMpDistancia(f);return d!=null?('<span>📍 '+vcMpFmtDist(d)+' de você</span>'):''})()+'</div></div>'+vcSeletorProHtml(el,f)+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+'</p>':'')+vcRotaPainelHtml()+vcBotoesEscolhaHtml(f,el)+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'');
+    document.getElementById('vc-mf-card').innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-pro" type="button">&times; Fechar</button>'+'<div class="vc-mu-pro">'+vcAvatarHtml(f.nome,vcFotoDe(f),'vc-mu-ava',f)+'<div><b>'+esc(f.nome)+'</b><span>'+esc(f.categoria)+' • '+esc(f.bairro||'Teresina')+', '+esc(f.cidade||'Teresina')+'/PI</span>'+vcCapaceteChipHtml(f)+vcSeloPresenca(f)+(function(){var d=vcMpDistancia(f);return d!=null?('<span class="vc-dist-unica">📍 '+vcMpFmtDist(d)+' de você</span>'):''})()+'</div></div>'+vcSeletorProHtml(el,f)+((f.descricaoServicos||f.servicos)?'<p style="margin:10px 0">'+esc(f.descricaoServicos||f.servicos)+'</p>':'')+vcRotaPainelHtml()+vcBotoesEscolhaHtml(f,el)+vcGaleriaMapaHtml(f)+((f.especialidade||f.crea||f.areaAtendimento)?'<p style="margin:6px 0">'+(f.especialidade?'<b>Especialidade:</b> '+esc(f.especialidade)+'<br>':'')+(f.crea?'<b>Registro:</b> '+esc(f.crea)+'<br>':'')+(f.areaAtendimento?'<b>Área de atendimento:</b> '+esc(f.areaAtendimento):'')+'</p>':'')+(f.qualificacoes?'<p style="margin:6px 0"><b>Qualificações:</b> '+esc(f.qualificacoes)+'</p>':'');
     vcLigaBotoesEscolha(el,f,cat,cidade,bairro);
     vcGerarRotaPrevia(el,f,bairro,false);
     var _cd2=el.querySelector('#vc-mu-card');if(_cd2)_cd2.scrollTop=0;
@@ -14063,6 +14090,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-mapa-filiais-tela .vc-mp-linha-pro{min-height:76px!important;pointer-events:auto!important;position:relative;z-index:2;touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,196,0,.35)}
 #vc-mapa-filiais-tela .vc-mp-linha-pro:active{background:#fff3bf!important}
 #vc-mf-rota-visita{scroll-margin-top:8px}
+</style>
+<style id="vc-cartao-vertical-rolavel-20261222">
+/* Cartao do profissional em vertical rolavel, para todos (gerente 2026-12-22 22:39/22:40):
+   uma rolagem so dentro da folha, ate o fim, sem travar a pagina. */
+#vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card{display:flex!important;flex-direction:column!important;height:min(72dvh,680px)!important;max-height:min(72dvh,680px)!important;overflow:hidden!important;box-sizing:border-box;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card .vc-alca{flex:0 0 auto!important}
+#vc-mapa-filiais-tela.profissional-selecionado #vc-mf-card{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable;padding:2px 2px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+#vc-mapa-filiais-tela.profissional-selecionado #vc-mf-card>*{max-width:100%;box-sizing:border-box}
+#vc-mapa-filiais-tela.profissional-selecionado .vc-pd-fechar-cartao{position:sticky!important;top:0!important;float:right;z-index:20!important;min-height:44px!important;box-shadow:0 2px 10px rgba(11,35,67,.18)}
+#vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card>.vc-escolha-acoes{flex:0 0 auto!important;position:static!important;max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
+#vc-mapa-filiais-tela.profissional-selecionado .vc-visita-opcoes{grid-template-columns:1fr!important}
+#vc-mapa-filiais-tela.profissional-selecionado .vc-visita-opcoes button{display:flex!important;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:56px;padding:10px 14px!important;font-size:16px!important}
+#vc-mapa-filiais-tela.profissional-selecionado .vc-visita-opcoes button small{margin:0!important;font-size:13px!important}
+#vc-mapa-filiais-tela.profissional-selecionado .vc-visita-opcoes button b{margin:0 0 0 auto!important;font-size:18px!important;white-space:nowrap}
+#vc-mapa-filiais-tela.profissional-selecionado .vc-mu-pro{align-items:flex-start!important}
+#vc-mapa-filiais-tela.profissional-selecionado .vc-mu-pro>div{min-width:0}
+@media(max-height:700px){#vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card{height:min(76dvh,680px)!important;max-height:min(76dvh,680px)!important}}
 </style>
 </body>
 </html>
