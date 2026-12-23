@@ -1834,7 +1834,72 @@ window.alert=function(msg){window.vcAlert(msg)};
       <p class="company-line">LINDEMBERG ANTONIO VIANA · CNPJ 40.232.119/0001-04 · Situação: ATIVA<br>Real Copagri, Teresina/PI · CEP 64006-090 · www.vianaconstrucao.com.br</p>
     </section>
 
-    <footer class="vc-home-rodape">
+    <!-- Vagas para mestre responsavel em outras cidades (gerente 2026-12-22 21:02).
+     Cadastro de interesse, sem promessa de vaga/trabalho/valor/prazo.
+     Aprovacao so do gerente. Antonio = primeiro mestre da regiao de Teresina. -->
+<style id="vc-vagas-mestre-20261222">
+#vagas-mestre-responsavel{background:linear-gradient(160deg,#0A2A5E,#0b2343);color:#fff;border:3px solid #FFC700;border-radius:22px;padding:20px;margin:18px 0}
+#vagas-mestre-responsavel h2{color:#fff;margin:6px 0 8px;font-size:26px;line-height:1.15}
+#vagas-mestre-responsavel .vc-vagas-kicker{color:#FFC700;font-weight:900;letter-spacing:.6px;text-transform:uppercase;font-size:13px;margin:0}
+#vagas-mestre-responsavel p{color:#d7e5f5;line-height:1.45}
+#vagas-mestre-responsavel label{display:block;font-weight:800;margin:12px 0 5px;color:#fff}
+#vagas-mestre-responsavel input,#vagas-mestre-responsavel select,#vagas-mestre-responsavel textarea{width:100%;box-sizing:border-box;border-radius:12px;border:2px solid #d7e5f5;padding:13px;font-size:16px;background:#fff;color:#0b2343}
+#vagas-mestre-responsavel button{width:100%;margin-top:16px;background:#FFC700;color:#0A2A5E;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:900;cursor:pointer}
+#vc-vagas-msg{font-weight:800;color:#FFC700;min-height:22px}
+</style>
+<section id="vagas-mestre-responsavel" aria-label="Vagas para mestre responsável em outras cidades">
+  <p class="vc-vagas-kicker">⚪ Capacete branco • expansão Viana Construção</p>
+  <h2>Vagas para mestre responsável em outras cidades</h2>
+  <p>Antônio Viana é o <b>primeiro mestre da região de Teresina</b> • Mestre responsável, sempre online. Agora estamos abrindo cadastro de interesse para mestres responsáveis em outras cidades e regiões.</p>
+  <p>Preencha seu interesse. Isto <b>não é promessa de vaga, trabalho, valor nem prazo</b>: cada cidade passa pela análise e aprovação do gerente.</p>
+  <form id="vc-vagas-form" novalidate>
+    <label for="vc-vagas-nome">Seu nome completo</label>
+    <input id="vc-vagas-nome" name="nome" autocomplete="name" required>
+    <label for="vc-vagas-cidade">Cidade / região onde você atende</label>
+    <input id="vc-vagas-cidade" name="cidade" placeholder="Ex.: Timon/MA" required>
+    <label for="vc-vagas-profissao">Sua profissão</label>
+    <select id="vc-vagas-profissao" name="profissao" required>
+      <option value="">Escolha…</option>
+      <option>Mestre de obra</option><option>Pedreiro</option><option>Pintor</option>
+      <option>Eletricista</option><option>Encanador / Bombeiro hidráulico</option>
+      <option>Azulejista</option><option>Gesseiro</option><option>Carpinteiro</option>
+      <option>Telhador</option><option>Engenheiro civil</option><option>Outra da construção civil</option>
+    </select>
+    <label for="vc-vagas-experiencia">Sua experiência (anos e tipos de obra)</label>
+    <textarea id="vc-vagas-experiencia" name="experiencia" rows="3" required></textarea>
+    <label for="vc-vagas-whatsapp">Seu WhatsApp com DDD</label>
+    <input id="vc-vagas-whatsapp" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="(00) 90000-0000" required>
+    <button type="submit">Registrar meu interesse</button>
+    <p id="vc-vagas-msg" role="status"></p>
+  </form>
+</section>
+<script id="vc-vagas-mestre-js">
+(function(){
+'use strict';
+function liga(){
+ var form=document.getElementById('vc-vagas-form');if(!form||form._vcVagas)return;form._vcVagas=true;
+ form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var nome=document.getElementById('vc-vagas-nome').value.trim();
+  var cidade=document.getElementById('vc-vagas-cidade').value.trim();
+  var prof=document.getElementById('vc-vagas-profissao').value.trim();
+  var exp=document.getElementById('vc-vagas-experiencia').value.trim();
+  var whats=document.getElementById('vc-vagas-whatsapp').value.replace(/\D/g,'');
+  var msg=document.getElementById('vc-vagas-msg');
+  if(!nome||!cidade||!prof||!exp||whats.length<10){msg.textContent='Preencha nome, cidade/região, profissão, experiência e WhatsApp com DDD.';return}
+  var dados={nome:nome,cidade:cidade,profissao:prof,experiencia:exp,whatsapp:whats,origem:'site-vagas-mestre-responsavel',criadoEm:Date.now(),status:'interesse-aguardando-gerente'};
+  try{if(typeof db!=='undefined')db.ref('vagasMestreResponsavel').push(dados).catch(function(){})}catch(e){}
+  var texto='Olá, Viana Construção! Quero registrar meu interesse em vaga de mestre responsável.\n'
+   +'Nome: '+nome+'\nCidade/região: '+cidade+'\nProfissão: '+prof+'\nExperiência: '+exp+'\nWhatsApp: '+whats
+   +'\nSei que é cadastro de interesse, sem promessa de vaga, trabalho, valor ou prazo, e que a aprovação é do gerente.';
+  msg.textContent='Interesse registrado. Abrindo o WhatsApp da Viana para confirmar o envio…';
+  window.open('https://wa.me/5586994969565?text='+encodeURIComponent(texto),'_blank','noopener');
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
+})();
+</script>
+<footer class="vc-home-rodape">
       <div class="vc-home-rodape-logo"><span class="vc-home-rodape-img" aria-hidden="true"></span><span><b>VIANA</b><small>CONSTRUÇÃO</small></span></div>
       <p>Construção e Reforma em Teresina/PI</p>
       <p class="vc-home-rodape-slogan">Construindo um futuro melhor</p>
