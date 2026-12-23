@@ -8161,7 +8161,7 @@ function abrirConversa(id,ped){if(!me){document.body.classList.add('vc-travado')
   if(dist)dist.textContent=fmtKm(distM)+(aprox?' aproximados':' • rota mais rápida')+' • destino: '+((vcEnderecoConfirmado()&&(me.uid===ped.clienteUid||vcVisitaPaga()))?vcEnderecoTexto(ped.visitaEndereco):((ped.bairro||'')+', '+(ped.cidade||'Teresina')))+(cli.aproximado?' • bairro aproximado':(cli.enderecoConfirmado?' • endereço confirmado':''));
   mu.distM=distM;mu.durS=durS;try{localStorage.setItem('vc-visita-km',String(km))}catch(e){}
   var btnCad=document.getElementById('vc-mu-add-caderno');
-  if(btnCad&&btnCad.textContent.indexOf('✓')!==0){btnCad.disabled=ped.status!=='aceito';btnCad.textContent='➕ Adicionar visita (R$ '+vcValorVisitaUrgencia(km,ped.urgencia).toFixed(2).replace('.',',')+') ao Seu Pedido';}
+  if(btnCad&&btnCad.textContent.indexOf('✓')!==0){btnCad.disabled=ped.status!=='aceito';btnCad.textContent='🛒 Adicionar visita R$ '+vcValorVisitaUrgencia(km,ped.urgencia,ped.transporte||ped.transporteVisita).toFixed(2).replace('.',',')+' ao Seu Pedido';}
   var vis=document.getElementById('vc-mu-visita');
   if(vis)vis.innerHTML='💰 <b>Visita técnica: R$ '+vcValorVisitaUrgencia(km,ped.urgencia).toFixed(2).replace('.',',')+'</b><br>Conta: '+vcContaVisitaTexto(km,ped.urgencia)+(aprox?'<br><small>Distância aproximada até o GPS exato entrar. Sem base fixa. Material separado.</small>':'<br><small>Combustível e transporte pela distância da rota, sem base fixa. Material separado.</small>');
   if(mu.rotaAtiva&&mu.rotaToken)muPublicaRota();
@@ -13827,7 +13827,7 @@ function resumo(pedidos,pros,cidade){
   r.pedidos++;
   var st=String(p.status||''),vs=String(p.visitaStatus||'');
   if(st==='cancelado'||vs==='cancelada')r.cancelamentos++;
-  else if(!st||st==='aguardando'||st==='pendente'||st==='novo')r.aguardando++;
+  else if(!st||st==='aguardando'||st==='pendente'||st==='novo'||st==='aguardando-confirmacao'||st==='aguardando-aceite'||st==='aguardando-profissional-online')r.aguardando++;
   if(p.visitaPaga===true||vs==='paga'||p.visitaPagamentoConfirmadoClienteEm)r.visitasPix++;
   if(r.listaPedidos.length<5)r.listaPedidos.push(p);
  });
@@ -14108,5 +14108,303 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-mapa-filiais-tela.profissional-selecionado .vc-mu-pro>div{min-width:0}
 @media(max-height:700px){#vc-mapa-filiais-tela.profissional-selecionado #vc-mu-card{height:min(76dvh,680px)!important;max-height:min(76dvh,680px)!important}}
 </style>
+<!-- Conversas aguardando + confirmar endereco da visita (gerente 2026-12-22 22:54/22:55) -->
+<style id="vc-conversas-aguardando-20261222">
+.vc-aguardando-sec{margin:14px;background:#eef2f8;border-radius:22px;overflow:hidden;box-shadow:0 10px 24px rgba(11,35,67,.14)}
+.vc-ag-topo{background:linear-gradient(160deg,#0A2A5E,#0b2343);color:#fff;padding:16px 18px 18px;border-radius:0 0 26px 26px}
+.vc-ag-linha1{display:flex;align-items:center;gap:12px}
+.vc-ag-voltar{flex:none;width:46px;height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+.vc-ag-logo{font-weight:900;font-size:19px;line-height:1.1}
+.vc-ag-logo small{display:block;font-size:12px;letter-spacing:.14em;color:#c7d7ec}
+.vc-ag-sino{margin-left:auto;flex:none;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:21px;cursor:pointer;position:relative}
+.vc-ag-sino i{position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;background:#FFC700}
+.vc-ag-topo h3{margin:14px 0 6px;font-size:29px;line-height:1.12;color:#fff}
+.vc-ag-topo p{margin:0;color:#d7e5f5;font-size:16px;font-weight:700}
+.vc-ag-lista{padding:14px;display:flex;flex-direction:column;gap:14px;max-height:72dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.vc-ag-card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 5px 16px rgba(11,35,67,.08)}
+.vc-ag-selo{display:inline-flex;gap:6px;align-items:center;background:#fff3c4;color:#7a5b00;font-weight:800;font-size:13.5px;border-radius:999px;padding:6px 12px}
+.vc-ag-card h4{margin:10px 0 4px;font-size:22px;color:#0A2A5E;line-height:1.2}
+.vc-ag-desc{margin:0;color:#33475f;font-size:15.5px;line-height:1.4}
+.vc-ag-meta{margin:10px 0 0;color:#0A2A5E;font-weight:800;font-size:15.5px}
+.vc-ag-pro{display:flex;align-items:center;gap:12px;border-top:1px solid #e6edf5;margin-top:14px;padding-top:14px}
+.vc-ag-ava{flex:none;width:54px;height:54px;border-radius:50%;background:#0A2A5E;color:#FFC700;display:grid;place-items:center;font-weight:900;font-size:19px;overflow:hidden;position:relative}
+.vc-ag-ava img{width:100%;height:100%;object-fit:cover}
+.vc-ag-pro b{display:block;color:#0A2A5E;font-size:18px}
+.vc-ag-pro small{color:#52657c;font-size:14px}
+.vc-ag-pro .on{color:#0c7a3e;font-weight:800}.vc-ag-pro .off{color:#8aa0b8;font-weight:700}
+.vc-ag-acoes{display:flex;gap:10px;margin-top:14px}
+.vc-ag-aceitar{flex:1;min-height:56px;border:0;border-radius:14px;background:#FFC700;color:#0A2A5E;font-weight:900;font-size:17px;cursor:pointer}
+.vc-ag-aceitar:disabled{background:#e3eaf3;color:#8aa0b8}
+.vc-ag-ver{flex:1;min-height:56px;border:1.5px solid #c9d8ea;border-radius:14px;background:#fff;color:#0A2A5E;font-weight:900;font-size:16px;cursor:pointer}
+.vc-ag-rodape{margin:0 14px 14px;background:#e3edf9;color:#33475f;border-radius:16px;padding:13px 15px;font-size:14.5px;line-height:1.45;text-align:center}
+.vc-ag-vazio{background:#fff;border:1px dashed #c7d4e4;border-radius:16px;padding:16px;color:#52657c;font-size:15px}
+/* Confirmar endereco da visita: topo marinho, mapa, cartao branco rolavel */
+#vc-mapa-uber{background:#eef2f8}
+#vc-mapa-uber #vc-mu-top{position:relative;top:auto;left:auto;right:auto;border-radius:0 0 24px 24px;background:linear-gradient(160deg,#0A2A5E,#0b2343);padding:calc(14px + env(safe-area-inset-top)) 18px 16px;box-shadow:none;flex:0 0 auto}
+#vc-mapa-uber #vc-mu-titulo{font-size:27px;font-weight:900;letter-spacing:-.01em}
+#vc-mapa-uber #vc-mu-status{color:#2ee06f;font-size:15.5px;font-weight:800;margin-top:5px}
+#vc-mapa-uber #vc-mu-fechar{background:#FFC700;color:#0A2A5E;border-radius:14px;min-height:52px;padding:0 22px;font-size:17px}
+#vc-mapa-uber #vc-mu-map{position:relative;inset:auto;flex:1 1 auto;min-height:220px}
+#vc-mapa-uber .vc-centrar{top:14px;bottom:auto;right:14px;background:#fff;color:#0A2A5E;border-radius:14px;box-shadow:0 6px 18px rgba(11,35,67,.25)}
+#vc-mapa-uber .vc-centrar.ativo{background:#FFC700}
+#vc-mapa-uber #vc-mu-card{position:relative;left:auto;right:auto;bottom:auto;margin:-14px 0 0;border-radius:26px 26px 0 0;max-height:58dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 28px rgba(11,35,67,.22)}
+#vc-mapa-uber #vc-mu-pix{background:#fff!important;border:0!important;padding:0!important}
+#vc-mapa-uber #vc-mu-pix label{color:#0A2A5E;font-size:14px}
+#vc-mapa-uber #vc-mu-pix input{border:1.5px solid #c9d8ea!important;border-radius:14px!important;min-height:56px!important;font-size:17px!important}
+#vc-mapa-uber #vc-end-localizar{background:#0A2A5E!important;border-radius:14px!important;min-height:60px!important}
+#vc-mapa-uber #vc-mu-add-caderno{background:#0A2A5E;color:#fff;border-radius:14px;min-height:60px}
+#vc-mapa-uber #vc-mu-add-caderno:disabled{background:#e3eaf3;color:#8aa0b8}
+#vc-mapa-uber #vc-mu-cancelar-visita{background:#fff!important;color:#d32f2f!important;border:1.5px solid #f0b4b4!important;border-radius:14px!important;min-height:58px!important}
+#vc-mapa-uber #vc-mu-share{background:#FFC700!important;color:#0A2A5E!important;border-radius:14px!important;min-height:58px!important}
+#vc-mapa-uber #vc-mu-rota-share{background:#12a150!important;border-radius:14px!important;min-height:58px!important}
+#vc-mapa-uber #vc-mu-voltar-conversa,#vc-mapa-uber #vc-mu-trocar-profissional{background:#fff!important;color:#0A2A5E!important;border:1.5px solid #c9d8ea!important;border-radius:14px!important;min-height:58px!important}
+@media(max-width:420px){.vc-ag-topo h3{font-size:25px}.vc-ag-card h4{font-size:20px}#vc-mapa-uber #vc-mu-titulo{font-size:23px}}
+</style>
+<script id="vc-conversas-aguardando-js">
+(function(){
+'use strict';
+var STATUS_AG=['','aguardando','pendente','novo','aguardando-confirmacao','aguardando-aceite','aguardando-profissional-online'];
+var TR={'a-pe':{nome:'a pé',icone:'🚶',valorKm:2.70,minKm:5},'bicicleta':{nome:'bicicleta',icone:'🚲',valorKm:3.00,minKm:3},'moto':{nome:'moto',icone:'🏍️',valorKm:3.30,minKm:2},'carro':{nome:'carro',icone:'🚗',valorKm:3.60,minKm:1.8}};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function moeda(v){return 'R$ '+Number(v).toFixed(2).replace('.',',')}
+function aguardando(p){return !!p&&p.tipoRegistro!=='financeiro'&&!p.excluido&&STATUS_AG.indexOf(String(p.status||''))>=0&&p.visitaStatus!=='cancelada'}
+function desde(p){return Number(p.confirmacaoSolicitadaEm||p.criadoEm||0)||0}
+function tempoTxt(p,agora){var d=desde(p);if(!d)return 'Aguardando aceite';var min=Math.max(0,Math.floor(((agora||Date.now())-d)/60000));if(min<1)return 'Aguardando há menos de 1 min';if(min<60)return 'Aguardando há '+min+' min';var h=Math.floor(min/60),m=min%60;return 'Aguardando há '+h+'h '+(m<10?'0':'')+m+'min'}
+function daCidade(p,cidade){var c=p&&(p.cidade||(p.filialEscolhida&&p.filialEscolhida.cidade));if(!c)return norm(cidade)==='teresina';return norm(c)===norm(cidade)}
+function infoMestre(){return (typeof window.vcMestreResponsavelInfo==='function')?window.vcMestreResponsavelInfo():null}
+function ehAdmin(){return typeof isAdmin==='function'&&isAdmin()}
+function transporteDe(p,pro){var id=p.transporte||p.transporteVisita||(pro&&pro.transporteVisita)||'bicicleta';return TR[id]?{id:id,nome:TR[id].nome,icone:TR[id].icone,valorKm:TR[id].valorKm,minKm:TR[id].minKm}:{id:'bicicleta',nome:TR.bicicleta.nome,icone:TR.bicicleta.icone,valorKm:3,minKm:3}}
+function dadosCartao(p,pros,agora){
+ var pro=(pros&&p.profissionalUid&&pros[p.profissionalUid])||null;
+ var tr=transporteDe(p,pro);
+ var km=Number(p.visitaKm||p.rotaKm||p.kmVisita||0)||null;
+ var valor=Number(p.visitaValor||0)||null;
+ if(!valor&&km&&typeof vcValorVisitaUrgencia==='function')valor=vcValorVisitaUrgencia(km,p.urgencia,tr.id);
+ var min=Number(p.visitaTempoMin||0)||(km?Math.max(1,Math.round(km*tr.minKm)):null);
+ var online=false;
+ if(p.profissionalUid&&typeof ADMIN_UID!=='undefined'&&p.profissionalUid===ADMIN_UID)online=true;
+ else if(pro&&typeof statusOf==='function')online=statusOf(pro)[0]==='online';
+ var desc=String(p.descricao||p.resumoCaderno||p.ultimaMensagemTexto||'').replace(/\s+/g,' ').trim();
+ if(desc.length>110)desc=desc.slice(0,107)+'…';
+ return{tempo:tempoTxt(p,agora),titulo:(p.categoria||p.servico||'Serviço')+' • '+(p.bairro||'bairro a confirmar'),
+  descricao:desc,km:km,min:min,transporte:tr,valor:valor,
+  proNome:(p.filialEscolhida&&p.filialEscolhida.nome)||p.profissionalNome||(pro&&pro.nome)||'Profissional',
+  proFoto:p.profissionalFoto||(pro&&(pro.foto||pro.photoURL))||'',online:online};
+}
+function podeAceitar(p,info){
+ if(!window.me)return false;
+ if(ehAdmin())return true;
+ if(info&&daCidade(p,info.cidade))return true;
+ return p.profissionalUid===me.uid;
+}
+function iniciais(nome){var a=String(nome||'P').trim().split(/\s+/);return ((a[0]||'P').charAt(0)+(a.length>1?a[a.length-1].charAt(0):'')).toUpperCase()}
+function cardHtml(p,pros,info,agora){
+ var d=dadosCartao(p,pros,agora);
+ var meta=d.km?('📍 '+d.km.toFixed(1).replace('.',',')+' km • '+d.transporte.icone+' '+(d.min?d.min+' min de ':'')+d.transporte.nome+(d.valor?' • 💵 '+moeda(d.valor):''))
+  :'📍 Distância e valor da visita calculam na rota';
+ return '<article class="vc-ag-card" data-ag-pedido="'+esc(p.id)+'">'
+  +'<span class="vc-ag-selo">🕐 '+esc(d.tempo)+'</span>'
+  +'<h4>'+esc(d.titulo)+'</h4>'
+  +(d.descricao?'<p class="vc-ag-desc">'+esc(d.descricao)+'</p>':'')
+  +'<p class="vc-ag-meta">'+esc(meta)+'</p>'
+  +'<div class="vc-ag-pro"><span class="vc-ag-ava">'+(d.proFoto?'<img alt="" src="'+esc(d.proFoto)+'">':esc(iniciais(d.proNome)))+'</span>'
+  +'<div><b>'+esc(d.proNome)+'</b><small>Profissional • <span class="'+(d.online?'on':'off')+'">'+(d.online?'Online':'Offline')+'</span></small></div></div>'
+  +'<div class="vc-ag-acoes"><button type="button" class="vc-ag-aceitar" data-ag-aceitar="'+esc(p.id)+'"'+(podeAceitar(p,info)?'':' disabled title="Só o profissional do pedido ou o responsável da região pode aceitar"')+'>✓ Aceitar</button>'
+  +'<button type="button" class="vc-ag-ver" data-ag-ver="'+esc(p.id)+'">💬 Ver conversa</button></div></article>';
+}
+function avisar(uid,tipo,tag,pedidoId){try{if(uid&&typeof vcNotificarPush==='function')vcNotificarPush(uid,tipo,tag,'/#chat',{pedidoId:pedidoId})}catch(e){}}
+function aceitar(p,btn,recarregar){
+ if(!podeAceitar(p,infoMestre())){alert('Só o profissional do pedido ou o responsável da região pode aceitar.');return}
+ if(btn){btn.disabled=true;btn.textContent='Aceitando…'}
+ var agora=Date.now();
+ db.ref('pedidos/'+p.id).transaction(function(cur){
+  if(!cur||cur.status==='aceito'||cur.status==='cancelado'||cur.excluido)return;
+  cur.status='aceito';cur.aceitoEm=agora;cur.aceitoPorUid=me.uid;
+  cur.aceitoPorNome=(window.myProfile&&myProfile.nome)||me.displayName||'';
+  if(cur.visitaStatus==='aguardando-confirmacao')cur.visitaStatus='aguardando-pagamento';
+  cur.ultimaAtividadeEm=agora;return cur;
+ }).then(function(res){
+  if(!res.committed){alert('Este pedido já foi aceito ou cancelado. Atualizando a lista.');recarregar&&recarregar();return}
+  try{if(typeof vcEnviarMensagem==='function')vcEnviarMensagem(p.id,{autorUid:me.uid,autorNome:(window.myProfile&&myProfile.nome)||'Viana Construção',tipo:'sistema',texto:'✅ Profissional confirmado. Veja a rota até sua casa no mapa; pague a visita via Pix para liberar a saída do profissional.',criadoEm:Date.now()}).catch(function(){})}catch(e){}
+  avisar(p.clienteUid,'pedido-aceito','aceito-'+p.id,p.id);
+  if(typeof ADMIN_UID!=='undefined'&&ADMIN_UID!==me.uid)avisar(ADMIN_UID,'pedido-aceito','aceito-admin-'+p.id,p.id);
+  recarregar&&recarregar();
+ }).catch(function(){if(btn){btn.disabled=false;btn.textContent='✓ Aceitar'}alert('Não consegui registrar o aceite agora. Confira a internet e tente de novo.')});
+}
+function verConversa(p){
+ var participante=window.me&&(p.clienteUid===me.uid||p.profissionalUid===me.uid);
+ if((participante||ehAdmin())&&typeof abrirConversa==='function'){abrirConversa(p.id,p);return}
+ var ov=document.createElement('div');ov.className='vc-sup-overlay';
+ ov.innerHTML='<div class="vc-sup-folha" role="dialog" aria-label="Conversa do pedido"><h3>'+esc(p.categoria||'Conversa')+' • '+esc(p.bairro||'')+'</h3>'
+  +'<p class="sub">Cliente: '+esc(p.clienteNome||'—')+' • Profissional: '+esc(p.profissionalNome||'—')+'<br>Histórico de supervisão — <b>somente leitura</b>.</p>'
+  +'<div id="vc-ag-msgs"><p class="sub">Carregando a conversa…</p></div>'
+  +'<button type="button" class="vc-sup-fechar" id="vc-ag-fechar">Fechar</button></div>';
+ document.body.appendChild(ov);
+ document.getElementById('vc-ag-fechar').onclick=function(){ov.remove()};
+ ov.onclick=function(e){if(e.target===ov)ov.remove()};
+ db.ref('conversas/'+p.id+'/mensagens').once('value').then(function(s){
+  var box=document.getElementById('vc-ag-msgs');if(!box)return;
+  var msgs=[];s.forEach(function(c){var m=c.val()||{};msgs.push(m)});
+  msgs.sort(function(a,b){return (a.criadoEm||0)-(b.criadoEm||0)});
+  box.innerHTML=msgs.length?msgs.map(function(m){
+   var txt=m.texto||m.mensagem||(m.tipo==='foto'?'📷 Foto enviada.':(m.tipo==='audio'?'🎤 Áudio enviado.':(m.tipo||'Mensagem')));
+   return '<div class="vc-sup-msg"><span class="quem">'+esc(m.autorNome||'Participante')+'</span><p>'+esc(txt)+'</p></div>';
+  }).join(''):'<p class="sub">Esta conversa ainda não tem mensagens.</p>';
+ }).catch(function(){var box=document.getElementById('vc-ag-msgs');if(box)box.innerHTML='<p class="sub">A regra do banco ainda não liberou a leitura para esta conta.</p>'});
+}
+function proximoProfissional(p,pros){
+ var atual=(pros&&p.profissionalUid&&pros[p.profissionalUid])||null;
+ var trAtual=transporteDe(p,atual).id;
+ var tentados=Array.isArray(p.profissionaisTentados)?p.profissionaisTentados.slice():[];
+ if(p.profissionalUid&&tentados.indexOf(p.profissionalUid)<0)tentados.push(p.profissionalUid);
+ var cat=norm(p.categoria||'');
+ var cands=Object.keys(pros||{}).map(function(uid){var x=pros[uid]||{};x.uid=uid;return x}).filter(function(x){
+  if(!x.aprovado||x.excluido||tentados.indexOf(x.uid)>=0)return false;
+  if(typeof ADMIN_UID!=='undefined'&&x.uid===ADMIN_UID)return false;
+  if(!daCidade(x,p.cidade||'Teresina'))return false;
+  var cats=[x.categoria].concat(x.categorias||[]).map(norm);
+  if(cat&&cats.indexOf(cat)<0)return false;
+  if(typeof statusOf==='function'&&statusOf(x)[0]!=='online')return false;
+  return true;
+ });
+ cands.sort(function(a,b){
+  var ta=transporteDe({},a).id===trAtual?0:1,tb=transporteDe({},b).id===trAtual?0:1;
+  if(ta!==tb)return ta-tb;
+  function dist(x){if(p.clienteLat==null||x.lat==null)return 999;var dx=x.lat-p.clienteLat,dy=x.lng-p.clienteLng;return dx*dx+dy*dy}
+  return dist(a)-dist(b)||String(a.nome||'').localeCompare(String(b.nome||''));
+ });
+ return cands[0]||null;
+}
+function verificar30(pedidos,pros,agora){
+ agora=agora||Date.now();
+ var trocas=[];
+ (pedidos||[]).forEach(function(p){
+  if(!aguardando(p)||p.viaFilial)return;
+  if(typeof ADMIN_UID!=='undefined'&&p.profissionalUid===ADMIN_UID)return;
+  var base=desde(p);if(!base||agora-base<30*60*1000)return;
+  var prox=proximoProfissional(p,pros);if(!prox)return;
+  trocas.push(db.ref('pedidos/'+p.id).transaction(function(cur){
+   if(!cur||!aguardando(cur))return;
+   var b=Number(cur.confirmacaoSolicitadaEm||cur.criadoEm||0);
+   if(!b||Date.now()-b<30*60*1000)return;
+   if(cur.profissionalUid!==p.profissionalUid)return;
+   var tent=Array.isArray(cur.profissionaisTentados)?cur.profissionaisTentados.slice():[];
+   if(cur.profissionalUid&&tent.indexOf(cur.profissionalUid)<0)tent.push(cur.profissionalUid);
+   cur.profissionaisTentados=tent;
+   cur.profissionalAnteriorUid=cur.profissionalUid;cur.profissionalAnteriorNome=cur.profissionalNome||'';
+   cur.profissionalUid=prox.uid;cur.profissionalNome=prox.nome||'Profissional';
+   cur.profissionalFoto=prox.foto||prox.photoURL||'';
+   cur.categorias=prox.categorias||[prox.categoria||cur.categoria];
+   cur.transporte=transporteDe({},prox).id;cur.transporteVisita=cur.transporte;
+   cur.confirmacaoSolicitadaEm=Date.now();cur.trocaAutomaticaEm=Date.now();
+   cur.trocaAutomaticaMotivo='sem-aceite-30-min';cur.ultimaAtividadeEm=Date.now();
+   return cur;
+  }).then(function(res){
+   if(!res.committed)return null;
+   avisar(prox.uid,'profissional-trocado','troca-pro-'+p.id+'-'+prox.uid,p.id);
+   avisar(p.clienteUid,'profissional-trocado','troca-cli-'+p.id+'-'+prox.uid,p.id);
+   if(typeof ADMIN_UID!=='undefined')avisar(ADMIN_UID,'profissional-trocado','troca-admin-'+p.id+'-'+prox.uid,p.id);
+   return p.id;
+  }).catch(function(){return null}));
+ });
+ return Promise.all(trocas);
+}
+var estado={pedidos:[],pros:{},info:null,carregando:false};
+function pinta(sec){
+ var lista=sec.querySelector('.vc-ag-lista'),cont=sec.querySelector('.vc-ag-contagem');
+ var ag=estado.pedidos.filter(aguardando).sort(function(a,b){return desde(a)-desde(b)});
+ if(cont)cont.textContent=ag.length===1?'1 pedido novo sem aceite':ag.length+' pedidos novos sem aceite';
+ lista.innerHTML=ag.length?ag.map(function(p){return cardHtml(p,estado.pros,estado.info)}).join('')
+  :'<div class="vc-ag-vazio">Nenhum pedido aguardando aceite agora.</div>';
+ Array.prototype.forEach.call(lista.querySelectorAll('[data-ag-aceitar]'),function(b){
+  b.onclick=function(){var p=estado.pedidos.filter(function(x){return x.id===b.getAttribute('data-ag-aceitar')})[0];if(p)aceitar(p,b,function(){carrega(sec)})};
+ });
+ Array.prototype.forEach.call(lista.querySelectorAll('[data-ag-ver]'),function(b){
+  b.onclick=function(){var p=estado.pedidos.filter(function(x){return x.id===b.getAttribute('data-ag-ver')})[0];if(p)verConversa(p)};
+ });
+}
+function carrega(sec){
+ if(estado.carregando||typeof db==='undefined')return;
+ estado.carregando=true;
+ var info=estado.info;
+ var leituraPedidos=ehAdmin()?db.ref('pedidos').once('value')
+  :(info?db.ref('pedidos').orderByChild('cidade').equalTo(info.cidade).once('value')
+  :db.ref('pedidos').orderByChild('profissionalUid').equalTo(me.uid).once('value'));
+ var leituraPros=(ehAdmin()||info)?db.ref('profissionais').once('value').catch(function(){return null}):Promise.resolve(null);
+ Promise.all([leituraPedidos,leituraPros]).then(function(res){
+  estado.carregando=false;
+  estado.pedidos=[];res[0].forEach(function(c){var p=c.val()||{};p.id=c.key;
+   if(info?!daCidade(p,info.cidade):p.profissionalUid!==me.uid)return;
+   estado.pedidos.push(p)});
+  estado.pros={};
+  if(res[1])res[1].forEach(function(c){estado.pros[c.key]=c.val()||{}});
+  if(window.myPro&&window.me)estado.pros[me.uid]=myPro;
+  if(document.body.contains(sec))pinta(sec);
+  if(ehAdmin()||info)return verificar30(estado.pedidos,estado.pros).then(function(t){
+   if(t&&t.filter(Boolean).length&&document.body.contains(sec))carrega(sec);
+  });
+ }).catch(function(){
+  estado.carregando=false;
+  var lista=sec.querySelector('.vc-ag-lista');
+  if(lista&&document.body.contains(sec))lista.innerHTML='<div class="vc-ag-vazio">Não consegui carregar agora. Toque no sino para tentar de novo.</div>';
+ });
+}
+function injeta(){
+ try{
+  if(!window.me||typeof db==='undefined')return;
+  if(document.getElementById('vc-conversas-aguardando'))return;
+  var info=infoMestre();
+  var painel=document.getElementById('vc-painel-mestre');
+  var proAprovado=window.myPro&&myPro.aprovado;
+  if(!painel&&!proAprovado)return;
+  var corpo=document.getElementById('vc-body');if(!corpo)return;
+  estado.info=info;
+  var sec=document.createElement('section');sec.id='vc-conversas-aguardando';sec.className='vc-aguardando-sec';
+  sec.innerHTML='<div class="vc-ag-topo"><div class="vc-ag-linha1">'
+   +'<button type="button" class="vc-ag-voltar" aria-label="Voltar">←</button>'
+   +'<span class="vc-ag-logo">Viana Construção<small>CONSTRUÇÃO / TERESINA / PI</small></span>'
+   +'<button type="button" class="vc-ag-sino" aria-label="Atualizar conversas aguardando">🔔<i></i></button></div>'
+   +'<h3>Conversas aguardando</h3><p>🕐 <span class="vc-ag-contagem">carregando pedidos…</span></p></div>'
+   +'<div class="vc-ag-lista"><div class="vc-ag-vazio">Carregando pedidos sem aceite…</div></div>'
+   +'<p class="vc-ag-rodape">🕐 Se ninguém aceitar em 30 min, o pedido vai para o próximo profissional.</p>';
+  if(painel){
+   var grade=painel.querySelector('.vc-mestre-grade');
+   if(grade&&grade.nextSibling)painel.insertBefore(sec,grade.nextSibling);
+   else if(grade)painel.appendChild(sec);
+   else painel.appendChild(sec);
+   sec.style.margin='14px';
+  }else corpo.insertBefore(sec,corpo.firstChild);
+  sec.querySelector('.vc-ag-voltar').onclick=function(){sec.scrollIntoView({behavior:'smooth',block:'start'});window.scrollTo({top:0,behavior:'smooth'})};
+  sec.querySelector('.vc-ag-sino').onclick=function(){carrega(sec)};
+  carrega(sec);
+  if(!window.__vcAgTimer)window.__vcAgTimer=setInterval(function(){
+   var s=document.getElementById('vc-conversas-aguardando');
+   if(s)pinta(s);
+  },60000);
+ }catch(e){}
+}
+window.vcConversasAguardando={aguardando:aguardando,tempoTxt:tempoTxt,dadosCartao:dadosCartao,
+ podeAceitar:podeAceitar,proximoProfissional:proximoProfissional,verificar30:verificar30,injeta:injeta};
+var obs=new MutationObserver(function(){injeta()});
+function liga(){injeta();obs.observe(document.body,{childList:true,subtree:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
+/* Endereco: grafia certa do bairro e selo de confirmado no topo. */
+function ajustaEndereco(){
+ try{
+  var b=document.getElementById('vc-end-bairro');
+  if(b&&norm(b.value)==='real compagre'){b.value='Real Copagri';b.dispatchEvent(new Event('input',{bubbles:true}))}
+  var st=document.getElementById('vc-mu-status');
+  if(st&&/profissional confirmado/i.test(st.textContent)&&st.textContent.indexOf('✅')<0)st.textContent='✅ '+st.textContent;
+  var fechar=document.getElementById('vc-mu-fechar');
+  if(fechar&&fechar.textContent.trim()==='Voltar')fechar.textContent='Voltar ‹';
+ }catch(e){}
+}
+var obs2=new MutationObserver(function(){ajustaEndereco()});
+function liga2(){ajustaEndereco();obs2.observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga2);else liga2();
+})();
+</script>
+
 </body>
 </html>

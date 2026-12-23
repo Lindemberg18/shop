@@ -106,6 +106,8 @@ const TEXTOS = {
   'cadastro-profissional': { titulo: 'Novo profissional cadastrado', corpo: 'Um profissional novo se cadastrou e aguarda aprovação.' },
   'visita-nova': { titulo: 'Nova visita', corpo: 'Uma visita foi solicitada no aplicativo da Viana Construção.' },
   'solicitacao-cancelada': { titulo: 'Solicitação cancelada', corpo: 'Uma solicitação foi cancelada no aplicativo da Viana Construção.' },
+  'pedido-aceito': { titulo: 'Profissional confirmado', corpo: 'O profissional aceitou seu pedido. Abra o aplicativo para ver a rota e a visita.' },
+  'profissional-trocado': { titulo: 'Pedido passado ao próximo profissional', corpo: 'Como ninguém aceitou em 30 minutos, o pedido foi para o próximo profissional disponível. Abra o aplicativo para acompanhar.' },
   'teste': { titulo: 'Notificações ativadas', corpo: 'Pronto: o aplicativo da Viana Construção vai avisar você aqui.' }
 };
 
@@ -123,7 +125,9 @@ const TEXTOS_ADMIN = {
   'cliente-cancelou': { titulo: '🔔 Solicitação cancelada', corpo: 'Um cliente cancelou uma solicitação. Toque para abrir o painel.' },
   'solicitacao-cancelada': { titulo: '🔔 Solicitação cancelada', corpo: 'Uma solicitação foi cancelada. Toque para abrir o painel.' },
   'profissional-indisponivel': { titulo: '🔔 Profissional ficou indisponível', corpo: 'Um profissional cancelou e ficou indisponível no mapa.' },
-  'profissional-entrou': { titulo: '🔔 Profissional entrou no chat', corpo: 'O profissional entrou para atender o cliente. Toque para abrir o painel.' }
+  'profissional-entrou': { titulo: '🔔 Profissional entrou no chat', corpo: 'O profissional entrou para atender o cliente. Toque para abrir o painel.' },
+  'pedido-aceito': { titulo: '🔔 Pedido aceito', corpo: 'Um pedido aguardando foi aceito. Toque para abrir o painel.' },
+  'profissional-trocado': { titulo: '🔔 Pedido sem aceite há 30 min', corpo: 'O pedido foi passado ao próximo profissional disponível. Toque para abrir o painel.' }
 };
 
 
