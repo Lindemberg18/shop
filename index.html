@@ -3017,40 +3017,7 @@ var body=''
 +'<div style="font-size:12px;color:#444;line-height:1.65;margin-top:18px;border-top:1px solid #ddd;padding-top:12px"><strong>Observações:</strong> Materiais não incluídos. Recomenda-se pagamento por etapa entregue.</div>'
 +'<div style="margin-top:42px;font-size:13px;color:#333"><div style="border-top:1px solid #333;width:280px;padding-top:6px">'+esc(COMPANY.owner)+'<br>Viana Construção · CNPJ '+esc(COMPANY.cnpj)+'</div></div>';
 if(standalone){
-return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>\n\n
-<style id="vc-v64-visual">
-/* v64: Perfil fechável, nome legível no topo escuro, barra Seu Pedido sem cobrir */
-#vc-chat .vc-admin-nome,#vc-chat .vc-md-ola h3,#vc-chat .vc-pp-topo h3,#vc-chat .vc-pp-topo h2,#vc-chat .vc-admin-hero h3,#vc-chat .vc-md-hero h3,#vc-chat .vc-lg-hero h3,#vc-chat .vc-cp-hero h3{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
-#vc-v64-fechar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:10002;display:none;align-items:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid #ffc400;background:#0a2540;color:#fff;font:800 16px system-ui,Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
-#vc-v64-fechar:focus-visible{outline:3px solid #fff;outline-offset:2px}
-body.vc-v64-chat-aberto #vc-v64-fechar{display:inline-flex}
-body.vc-v64-chat-aberto .nb-sticky,body.vc-v64-chat-aberto .bottom,body.vc-v64-chat-aberto #vc-chat-btn{display:none!important}
-html{scroll-padding-bottom:210px}
-body.vc-com-caderno main,body:has(.nb-sticky.show) main{padding-bottom:calc(215px + env(safe-area-inset-bottom,0px))!important}
-.nb-sticky{max-height:92px;box-sizing:border-box}
-.nb-sticky .vc-sticky-texto{min-width:0;flex:1}
-.nb-sticky strong{white-space:nowrap;overflow:visible}
-@media(max-width:430px){.nb-sticky{gap:8px;padding:11px 12px}.nb-sticky strong{font-size:22px}.nb-sticky a.vc-sticky-ver{padding:12px 14px;font-size:15px}}
-</style>
-<script id="vc-v64-visual-js">
-(function(){
-var btn=document.createElement('button');btn.id='vc-v64-fechar';btn.type='button';btn.setAttribute('aria-label','Fechar e voltar');btn.innerHTML='✕ <span>Fechar</span>';document.body.appendChild(btn);
-var empurrou=false,fechandoPorVoltar=false;
-function chat(){return document.getElementById('vc-chat')}
-function aberto(){var c=chat();return !!(c&&getComputedStyle(c).display!=='none'&&c.offsetParent!==null||c&&c.style.display==='flex')}
-function fechar(){var b=document.getElementById('vc-close');if(b){b.click()}else{var c=chat();if(c)c.style.display='none';document.body.classList.remove('vc-travado')}sincroniza()}
-btn.onclick=function(){if(empurrou&&!fechandoPorVoltar){history.back()}else fechar()};
-document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&aberto()){e.preventDefault();btn.onclick()}});
-window.addEventListener('popstate',function(){if(aberto()&&empurrou){fechandoPorVoltar=true;empurrou=false;fechar();fechandoPorVoltar=false}});
-function sincroniza(){var a=aberto();document.body.classList.toggle('vc-v64-chat-aberto',a);
- if(a&&!empurrou&&location.pathname.replace(/\/+$/,'')!=='/cadastro_de_profissionais'){try{history.pushState({vcV64Perfil:true},'',location.href);empurrou=true}catch(e){}}
- if(!a)empurrou=false;}
-var c=chat();if(c)new MutationObserver(sincroniza).observe(c,{attributes:true,attributeFilter:['style','class']});
-setInterval(sincroniza,700);sincroniza();
-window.__vcV64={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
-})();
-</script>
-</body></html>';
+return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="UTF-8"><title>Orçamento — Viana Construção</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:760px;margin:24px auto;padding:0 16px">'+body+'<p style="font-size:12px;color:#666;margin-top:24px">Para salvar em PDF: abra este arquivo no navegador e use Imprimir → “Salvar como PDF”.</p>\n\n</body></html>';
 }
 return '<div style="max-width:760px;margin:0 auto">'+body+'</div>';
 }
@@ -15150,6 +15117,33 @@ function init(){botaoHome();if(ehRota())abrir()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 setTimeout(botaoHome,800);setTimeout(botaoHome,2000);
 window.addEventListener('hashchange',function(){if(ehRota())abrir()});
+})();
+</script>
+
+<style id="vc-v65-visual">
+#vc-chat .vc-admin-nome,#vc-chat .vc-md-ola h3,#vc-chat .vc-pp-topo h3,#vc-chat .vc-pp-topo h2,#vc-chat .vc-admin-hero h3,#vc-chat .vc-md-hero h3,#vc-chat .vc-lg-hero h3,#vc-chat .vc-cp-hero h3{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+#vc-v65-fechar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:10002;display:none;align-items:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid #ffc400;background:#0a2540;color:#fff;font:800 16px system-ui,Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+body.vc-v65-chat-aberto #vc-v65-fechar{display:inline-flex}
+body.vc-v65-chat-aberto .nb-sticky,body.vc-v65-chat-aberto .bottom,body.vc-v65-chat-aberto #vc-chat-btn{display:none!important}
+html{scroll-padding-bottom:210px}
+body.vc-com-caderno main,body:has(.nb-sticky.show) main{padding-bottom:calc(215px + env(safe-area-inset-bottom,0px))!important}
+.nb-sticky{max-height:92px;box-sizing:border-box}
+.nb-sticky .vc-sticky-texto{min-width:0;flex:1}
+.nb-sticky strong{white-space:nowrap;overflow:visible}
+@media(max-width:430px){.nb-sticky{gap:8px;padding:11px 12px}.nb-sticky strong{font-size:22px}.nb-sticky a.vc-sticky-ver{padding:12px 14px;font-size:15px}}
+</style>
+<script id="vc-v65-visual-js">
+(function(){
+function chat(){return document.getElementById('vc-chat')}
+function aberto(){var c=chat();if(!c)return false;var d=getComputedStyle(c).display;return d!=='none'&&d!==''}
+var btn=document.createElement('button');btn.id='vc-v65-fechar';btn.type='button';btn.setAttribute('aria-label','Fechar e voltar');btn.innerHTML='✕ <span>Fechar</span>';document.body.appendChild(btn);
+function fechar(){var b=document.getElementById('vc-close');if(b){b.click()}else{var c=chat();if(c)c.style.display='none';document.body.classList.remove('vc-travado')}setTimeout(sincroniza,50)}
+btn.onclick=fechar;
+document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&aberto()){e.preventDefault();fechar()}});
+function sincroniza(){document.body.classList.toggle('vc-v65-chat-aberto',aberto())}
+var c=chat();if(c&&window.MutationObserver)new MutationObserver(sincroniza).observe(c,{attributes:true,attributeFilter:['style','class']});
+setInterval(sincroniza,700);sincroniza();
+window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 })();
 </script>
 </body>
