@@ -6885,7 +6885,7 @@ vcLigaExclusoes(list,renderPro);vcLigaNomeMapa(list);
 });
 })}
 var vcAdminRenderSeq=0;
-var vcAdminAba='profissionais';try{var _abaSalva=localStorage.getItem('vc-admin-aba');vcAdminAba=(_abaSalva==='atividades'||_abaSalva==='creditos')?_abaSalva:'profissionais'}catch(e){}
+var vcAdminAba='profissionais';try{var _abaSalva=localStorage.getItem('vc-admin-aba');vcAdminAba=(_abaSalva==='atividades'||_abaSalva==='creditos'||_abaSalva==='divulgacao')?_abaSalva:'profissionais'}catch(e){}
 var VC_AUDIO_PAINEL_ADMIN='/api/audio-painel-admin';
 
 var vcCadastroProEnviando=false;var vcCpValores=null;var vcCpConcluido=false;
@@ -7531,6 +7531,7 @@ return '<div class="vc-admin-stats" role="tablist" aria-label="Escolher lista do
 +card('profissionais','azul','👥','Profissionais','vc-admin-num-pro','vc-aba-pro-conta','carregando…')
 +card('atividades','laranja','📋','Últimas atividades','vc-admin-num-ativ','vc-aba-ativ-conta','carregando…')
 +card('creditos','roxo','🔒','Carteira','vc-admin-num-cred','vc-aba-cred-conta','🛡️ protegida')
++card('divulgacao','laranja','📣','Divulgação','vc-admin-num-div','vc-aba-div-conta','cliques nos links')
 +'</div>';
 }
 function renderAdmin(){try{vcSincronizarVitrinePublica()}catch(e){}var _seq=++vcAdminRenderSeq;body.innerHTML='<div class="vc-admin-tela">'+vcAdminHeroHtml()+vcAdminStatsHtml()+vcAdminAvisoHtml()+(typeof vcOrcamentoSeguindoHtml==='function'?vcOrcamentoSeguindoHtml():'')+'<div id="vc-list">Carregando…</div><div id="vc-conv"></div>'+'<section class="vc-admin-ferramentas"><h4>Ferramentas do escritório</h4>'+vcEscritorioHtml('Bem-vindo, Engenheiro','')+vcVisitaAdminHtml()+vcConviteProAdminHtml()+'<button type="button" id="vc-voz-painel-admin" style="width:100%;min-height:64px;font-size:18px;font-weight:800;background:#ffd400;color:#0b2343;border-radius:14px;margin:4px 0 12px">🔊 Ouvir explicação do painel administrativo — controle, atividades, agendamentos e carteira</button><audio id="vc-voz-painel-admin-audio" preload="none" src="'+VC_AUDIO_PAINEL_ADMIN+'"></audio>'
@@ -7570,7 +7571,7 @@ var creditosPendentes=financeiros.filter(function(x){return x.tipo==='credito'&&
 var escrowsAdmin=financeiros.filter(function(x){return x.tipo==='escrow'&&x.status!=='estornado'});
 var saquesAdmin=financeiros.filter(function(x){return x.tipo==='saque'&&x.status==='aguardando-pagamento'});
 var creditosErro=false;
-return Promise.all((vcAdminAba==='creditos'?[]:itens).map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
+return Promise.all(((vcAdminAba==='creditos'||vcAdminAba==='divulgacao')?[]:itens).map(function(v){return vcBuscarUltima(v.id,v.ped).then(function(u){v.ult=u}).catch(function(){v.ult=vcUltimaDoPedido(v.ped)})})).then(function(){
 if(_seq!==vcAdminRenderSeq)return;
 itens.sort(vcCmpAtividadeAdmin);
 var on=pros.filter(function(v){return statusOf(v.ped)[0]==='online'}).length;
@@ -7624,8 +7625,9 @@ saquesAdmin.forEach(function(x){h+='<div class="vc-card"><b>👷 '+esc(x.profiss
 h+='</div></div>';
 }
 else if(vcAdminAba==='atividades'){var _verTodas=!!window.__vcAdminVerTodas;var _mostrar=_verTodas?itens:itens.slice(0,10);h='<div class="vc-admin-ativ-topo"><div><h4 class="vc-admin-titulo">Últimas atividades</h4><p>'+itens.length+' pedidos e agendamentos - resumidos, toque em Detalhes</p></div>'+(itens.length>10?'<button type="button" class="vc-admin-ver-todas" data-ver-todas="1">'+(_verTodas?'Ver menos ‹':'Ver todas ›')+'</button>':'')+'</div>'+_avisoAtiv;if(!itens.length)h+='<p>Nenhuma atividade ainda.</p>';_mostrar.forEach(function(v){h+=vcCartaoPedidoAdmin(v)})}
+else if(vcAdminAba==='divulgacao'){h=(typeof vcDivulgacaoHtml==='function'?vcDivulgacaoHtml():'<p>Divulgação carregando…</p>')}
 else{h='<h4 class="vc-admin-titulo">Profissionais <span>'+pros.length+' cadastros • '+on+' online</span></h4>';if(!pros.length)h+='<p>Nenhum profissional cadastrado ainda.</p>';pros.forEach(function(v){h+=vcCartaoProAdmin(v)})}
-var list=$('vc-list');if(!list)return;list.innerHTML=h;try{vcContagemLiga()}catch(e){}Array.prototype.forEach.call(list.querySelectorAll('[data-ver-todas]'),function(b){b.onclick=function(){window.__vcAdminVerTodas=!window.__vcAdminVerTodas;renderAdmin()}});Array.prototype.forEach.call(list.querySelectorAll('[data-admin-detalhe]'),function(b){b.onclick=function(){var d=document.getElementById(b.getAttribute('data-admin-detalhe'));if(!d)return;var abrir=d.hidden;d.hidden=!abrir;b.setAttribute('aria-expanded',String(abrir));b.textContent=abrir?'Ocultar ▴':'Detalhes ▾'}});Array.prototype.forEach.call(list.querySelectorAll('[data-recarregar-atividades]'),function(b){b.onclick=function(){b.disabled=true;b.textContent='Atualizando…';renderAdmin()}});
+var list=$('vc-list');if(!list)return;list.innerHTML=h;if(vcAdminAba==='divulgacao'&&typeof vcLigaDivulgacao==='function')vcLigaDivulgacao();try{vcContagemLiga()}catch(e){}Array.prototype.forEach.call(list.querySelectorAll('[data-ver-todas]'),function(b){b.onclick=function(){window.__vcAdminVerTodas=!window.__vcAdminVerTodas;renderAdmin()}});Array.prototype.forEach.call(list.querySelectorAll('[data-admin-detalhe]'),function(b){b.onclick=function(){var d=document.getElementById(b.getAttribute('data-admin-detalhe'));if(!d)return;var abrir=d.hidden;d.hidden=!abrir;b.setAttribute('aria-expanded',String(abrir));b.textContent=abrir?'Ocultar ▴':'Detalhes ▾'}});Array.prototype.forEach.call(list.querySelectorAll('[data-recarregar-atividades]'),function(b){b.onclick=function(){b.disabled=true;b.textContent='Atualizando…';renderAdmin()}});
 if(vcAdminAba==='creditos'&&!vcTravaAberta('admin'))vcLigaTrava('admin',renderAdmin);
 vcLigaBotaoBloquear('admin',renderAdmin);vcLigaAccordions();
 Array.prototype.forEach.call(document.querySelectorAll('[data-recarregar-carteira]'),function(b){b.onclick=function(){b.disabled=true;b.textContent='Atualizando…';renderAdmin()}});
@@ -11466,6 +11468,6 @@ window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 <style id="vc-v68-sair-css"> #vc-sair-outro-profissional-v68{pointer-events:auto!important;position:relative;z-index:5;touch-action:manipulation;cursor:pointer}#vc-sair-confirmar-v68:target{display:block!important}.vc-v68-marcador{text-align:center;color:#5b6b7d;font:800 13px system-ui,Arial,sans-serif;margin:8px 0 0}</style>
 
 
-<link rel="stylesheet" href="/v85.css">
+<link rel="stylesheet" href="/v85.css"><link rel="stylesheet" href="/v86.css"><script src="/v86.js" defer></script>
 <script id="vc-v85-flutuantes">(function(){function liga(){var alvo=document.querySelector('#inicio .hero-copy');if(!alvo||!('IntersectionObserver' in window))return;new IntersectionObserver(function(es){document.body.classList.toggle('vc-hero-visivel',es[0].isIntersecting)},{threshold:.08}).observe(alvo)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga()})();</script></body>
 </html>
