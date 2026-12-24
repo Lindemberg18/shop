@@ -14341,7 +14341,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-agendamento .vc-ag-topo:after{content:"";position:absolute;right:-30px;top:10px;width:170px;height:170px;border:1.5px solid rgba(255,255,255,.18);border-radius:8px;transform:rotate(0deg);background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
 #vc-agendamento .vc-ag-cab{display:flex;gap:16px;align-items:center;max-width:640px;margin:0 auto;position:relative;z-index:1}
 #vc-agendamento .vc-ag-logo{flex:0 0 72px;width:72px;height:72px;border-radius:50%;background:#FFC700;color:#0A2A5E;font-size:46px;font-weight:900;font-style:italic;display:flex;align-items:center;justify-content:center;line-height:1}
-#vc-agendamento .vc-ag-voltar{position:relative;z-index:1;display:inline-block;background:#FFC700;color:#0A2A5E;font-weight:700;border:0;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;margin:0 auto 14px;max-width:640px}
+#vc-agendamento .vc-ag-voltar{position:relative;z-index:1;display:inline-flex;align-items:center;gap:4px;width:auto;height:auto;min-width:0;min-height:44px;white-space:nowrap;overflow:visible;background:#FFC700;color:#0A2A5E;font-weight:700;border:0;border-radius:999px;padding:10px 18px;font-size:15px;line-height:1.2;cursor:pointer;margin:0 0 14px;max-width:100%;box-sizing:border-box}
 #vc-agendamento .vc-ag-voltar-wrap{max-width:640px;margin:0 auto}
 #vc-agendamento h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.5px}
 #vc-agendamento .vc-ag-sub{margin:7px 0 0;font-size:16px;line-height:1.35;opacity:.95}
@@ -14389,7 +14389,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-agendamento .vc-ag-rotulo{display:block;font-size:19px;font-weight:800;color:#0A2A5E;margin:22px 0 9px}
 #vc-agendamento .vc-ag-rotulo small{font-weight:500;color:#5b6b84;font-size:16px}
 #vc-agendamento .vc-ag-entrada{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #d7e0ee;border-radius:14px;padding:6px 14px;box-shadow:0 3px 12px rgba(10,42,94,.05)}
-#vc-agendamento .vc-ag-entrada input,#vc-agendamento .vc-ag-entrada textarea{flex:1;min-width:0;padding:13px 0;font-size:17px;color:#12233f}
+#vc-agendamento .vc-ag-entrada input,#vc-agendamento .vc-ag-entrada textarea{flex:1;min-width:0;width:100%;box-sizing:border-box;padding:13px 0;font-size:17px;color:#12233f}#vc-agendamento .vc-ag-entrada input::placeholder,#vc-agendamento .vc-ag-entrada textarea::placeholder{font-size:15px;color:#7a8aa0;opacity:1}
 #vc-agendamento .vc-ag-entrada .vc-ag-ico{flex-basis:34px;width:34px;height:34px;background:transparent;color:#5b6b84}
 #vc-agendamento .vc-ag-entrada .vc-ag-ico-wa{background:transparent;color:#1faa55}
 #vc-agendamento .vc-ag-aviso-linha{display:flex;gap:12px;align-items:flex-start;padding:11px 2px}
@@ -14530,9 +14530,9 @@ var html=topo('Agendar horário','Escolha o dia e a hora.<br>Sem precisar de con
 +entrada('pes','vc-ag-nome','Seu nome','<input id="vc-ag-nome" autocomplete="name" placeholder="Nome completo">')
 +entrada('wa','vc-ag-whats','Seu WhatsApp com DDD','<input id="vc-ag-whats" inputmode="tel" autocomplete="tel" placeholder="(86) 99999-9999">')
 +entrada('pin','vc-ag-bairro','Bairro da obra','<input id="vc-ag-bairro" placeholder="Ex.: Real Copagri" value="'+esc(pre.bairro||'')+'">')
-+entrada('casa','vc-ag-endereco','Endereço','<input id="vc-ag-endereco" placeholder="Rua, número e complemento">',true)
-+entrada('pes','vc-ag-prof','Profissional','<input id="vc-ag-prof" placeholder="Nome do profissional, se já escolheu" value="'+esc(pre.profissional||'')+'">',true)
-+entrada('','vc-ag-obs','Observação','<textarea id="vc-ag-obs" rows="2" placeholder="Conte rapidinho o que precisa"></textarea>',true)
++entrada('casa','vc-ag-endereco','Endereço','<input id="vc-ag-endereco" placeholder="Rua e número">',true)
++entrada('pes','vc-ag-prof','Profissional','<input id="vc-ag-prof" placeholder="Nome, se já escolheu" value="'+esc(pre.profissional||'')+'">',true)
++entrada('','vc-ag-obs','Observação','<textarea id="vc-ag-obs" rows="2" placeholder="O que você precisa"></textarea>',true)
 +'<div class="vc-ag-aviso">'
 +'<div class="vc-ag-aviso-linha"><span class="vc-ag-aviso-ico" aria-hidden="true">🔗</span><div>Ao confirmar, o site <b>cria o link</b> do seu agendamento para compartilhar.</div></div>'
 +'<div class="vc-ag-aviso-linha"><span class="vc-ag-aviso-ico" aria-hidden="true">◷</span><div>O horário fica aguardando confirmação do gerente / profissional - <b>não é confirmação automática.</b></div></div>'
@@ -14764,7 +14764,7 @@ return '<div class="vc-ag-resumo" aria-label="Dados do agendamento">'
 +dado('pin','Bairro',d.bairro)
 +dado('cap','Profissional',d.profissional||'A confirmar')
 +dado('msg','Código',d.codigo,'<button type="button" class="vc-ag-copiar-codigo" id="vc-ag-copiar-codigo" aria-label="Copiar código do agendamento">⧉</button>')
-+'</div><p class="vc-ag-rodape" style="margin:8px 0 0">agendamento v72</p>'}
++'</div><p class="vc-ag-rodape" style="margin:8px 0 0">agendamento v73</p>'}
 function copiaTexto(texto,btn,okTxt,voltarTxt){function ok(){if(btn){btn.textContent=okTxt;setTimeout(function(){btn.textContent=voltarTxt},2200)}}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(texto).then(ok).catch(function(){prompt('Copie:',texto)})}else prompt('Copie:',texto)}
 function ligaCopiarCodigo(d){var b=document.getElementById('vc-ag-copiar-codigo');if(b)b.onclick=function(){copiaTexto(d.codigo,b,'✓','⧉')};var c=document.getElementById('vc-ag-compartilhar');if(c)c.onclick=function(){var link=linkDe(d);if(navigator.share){navigator.share({title:'Agendamento Viana Construção',text:'Agendamento '+d.codigo+' — '+dataBR(d.data)+' às '+d.hora,url:link}).catch(function(){})}else copiaTexto(link,c,'✓','↗')}}
 function telaPronto(d){
