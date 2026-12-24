@@ -8699,13 +8699,13 @@ body.innerHTML='<div class="vc-cpl-tela"><header class="vc-cpl-topo"><button cla
 +'<div class="vc-cpl-email"><span class="vc-cpl-email-ico">'+_svgCarta+'</span><span class="vc-cpl-email-txt" id="vc-cp-email-txt">'+esc(_mascara)+'</span><button class="vc-cpl-ver" id="vc-cp-email-ver" type="button" aria-pressed="false">'+_svgOlho+'Ver</button></div>'
 +'<p class="vc-cpl-ok"><b>✓</b> '+(myPro.aprovado?'Seu cadastro já está aprovado - você pode receber pedidos.':'Seu cadastro está aguardando aprovação da equipe.')+'</p></section>'
 +'<button class="vc-cpl-principal" id="vc-cp-painel" type="button"><span>Ir para meu painel de profissional</span><i aria-hidden="true">→</i></button>'
-+'<div class="vc-cpl-dupla"><button class="vc-cpl-sec" id="vc-sair-outro-profissional-v67" data-vc-sair-v67="1" type="button">'+_svgSair+'<span>Sair e cadastrar<br>outro profissional</span></button>'
++'<div class="vc-cpl-dupla"><a class="vc-cpl-sec" id="vc-sair-outro-profissional-v68" href="#vc-sair-confirmar-v68" style="text-decoration:none">'+_svgSair+'<span>Sair e cadastrar<br>outro profissional</span></a>'
 +'<button class="vc-cpl-sec" id="vc-cp-voltar" type="button">'+_svgGlobo+'<span>Voltar<br>ao site</span></button></div>'
-+'<p class="vc-cpl-rodape"><i aria-hidden="true">i</i><span>Para trocar de conta, saia primeiro.<br>Seus dados ficam salvos.</span></p><p class="vc-v67-marcador" aria-label="Versão 67">v67</p><p class="vc-err" id="vc-err"></p></main></div>';
++'<section id="vc-sair-confirmar-v68" role="dialog" aria-label="Confirmar sair da conta" style="display:none;margin-top:18px;background:#fff;border:2px solid #f5b90d;border-radius:22px;padding:22px;text-align:center;box-shadow:0 16px 40px rgba(11,35,67,.18)"><h3 style="margin:0 0 10px;font-size:24px;color:#0b2343">Tem certeza que quer sair?</h3><p style="margin:0;font-size:16.5px;line-height:1.45;color:#26394f">Você vai precisar entrar de novo. Depois de sair, abre o cadastro para outro profissional. Seus dados ficam salvos.</p><div style="display:flex;gap:12px;margin-top:20px"><a href="#vc-sair-outro-profissional-v68" style="flex:1;min-height:58px;border-radius:15px;border:2px solid #0b2343;background:#fff;color:#0b2343;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none">Não</a><a href="/cadastro_de_profissionais?novo=1&amp;sair=1" onclick="event.preventDefault();var ir=function(){location.href=\'/cadastro_de_profissionais?novo=1&sair=1\'};try{if(window.firebase&&firebase.auth){var feito=false;var t=setTimeout(function(){if(!feito){feito=true;ir()}},4000);firebase.auth().signOut().then(function(){if(!feito){feito=true;clearTimeout(t);ir()}}).catch(function(){if(!feito){feito=true;clearTimeout(t);ir()}})}else ir()}catch(e){ir()}" style="flex:1;min-height:58px;border-radius:15px;background:#ffc400;color:#0b2343;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none">Sim, sair</a></div></section>'+'<p class="vc-cpl-rodape"><i aria-hidden="true">i</i><span>Para trocar de conta, saia primeiro.<br>Seus dados ficam salvos.</span></p><p class="vc-v68-marcador" aria-label="Versão 68">v68</p><p class="vc-err" id="vc-err"></p></main></div>';
 $('vc-cp-painel').onclick=function(){vcCpConcluido=true;renderPro()};
 var _ver=$('vc-cp-email-ver'),_mostrando=false;
 if(_ver)_ver.onclick=function(){_mostrando=!_mostrando;var t=$('vc-cp-email-txt');if(t)t.textContent=_mostrando?_email:_mascara;_ver.setAttribute('aria-pressed',String(_mostrando));_ver.innerHTML=_svgOlho+(_mostrando?'Ocultar':'Ver')};
-$('vc-sair-outro-profissional-v67').onclick=function(){
+var _sairV68=$('vc-sair-outro-profissional-v67');if(_sairV68)_sairV68.onclick=function(){
 var fundo=document.createElement('div');fundo.id='vc-cp-confirmar-sair';
 fundo.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(7,26,51,.68);display:flex;align-items:center;justify-content:center;padding:18px';
 fundo.innerHTML='<div role="dialog" aria-modal="true" aria-label="Confirmar sair da conta" style="background:#fff;border-radius:24px;padding:24px;max-width:420px;width:100%;color:#0b2343;text-align:center;box-shadow:0 24px 60px rgba(3,17,36,.45)"><h3 style="margin:0 0 10px;font-size:24px">Sair desta conta?</h3><p style="font-size:16.5px;line-height:1.45;margin:0">Você volta para a tela de entrar e pode cadastrar outro profissional. Seus dados ficam salvos.</p><div style="display:flex;gap:12px;margin-top:22px"><button id="vc-cp-sair-nao" type="button" style="flex:1;min-height:56px;border-radius:14px;border:2px solid #0b2343;background:#fff;color:#0b2343;font-weight:900;font-size:17px">Não</button><button id="vc-cp-sair-sim" type="button" style="flex:1;min-height:56px;border-radius:14px;border:0;background:#ffc400;color:#0b2343;font-weight:900;font-size:17px">Sim</button></div></div>';
@@ -15032,73 +15032,10 @@ setInterval(sincroniza,700);sincroniza();
 window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 })();
 </script>
-<style id="vc-v67-sair-css">
-#vc-sair-outro-profissional-v67,#vc-cp-sair{pointer-events:auto!important;position:relative;z-index:5;touch-action:manipulation;cursor:pointer}
-.vc-v67-marcador{text-align:center;color:#5b6b7d;font:800 13px system-ui,Arial,sans-serif;margin:8px 0 0}#vc-sair-outro-profissional-v67 *{pointer-events:none!important}#vc-v67-confirmar{position:fixed;inset:0;z-index:2147483000;background:rgba(7,26,51,.72);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
-#vc-v67-confirmar .vc-v67-caixa{background:#fff;border-radius:24px;padding:26px 22px;max-width:430px;width:100%;color:#0b2343;text-align:center;box-shadow:0 24px 60px rgba(3,17,36,.5);box-sizing:border-box}
-#vc-v67-confirmar h3{margin:0 0 12px;font-size:25px;line-height:1.2;color:#0b2343}
-#vc-v67-confirmar p{font-size:17px;line-height:1.5;margin:0;color:#26394f}
-#vc-v67-confirmar .vc-v67-botoes{display:flex;gap:12px;margin-top:24px}
-#vc-v67-confirmar button{flex:1;min-height:60px;border-radius:15px;font-weight:900;font-size:18px;touch-action:manipulation;cursor:pointer}
-#vc-v67-nao{border:2px solid #0b2343;background:#fff;color:#0b2343}
-#vc-v67-sim{border:0;background:#ffc400;color:#0b2343}
-#vc-v67-sim:disabled{opacity:.65}
-#vc-v67-erro{display:none;margin-top:16px;background:#fff1f1;border:1.5px solid #e5a3a3;color:#8f1d1d;border-radius:14px;padding:13px;font-size:16px;line-height:1.4}
-#vc-v67-tentar{display:none;width:100%;margin-top:12px;border:0;background:#0b2343;color:#fff}
+<style id="vc-v68-sair-css">
+#vc-sair-outro-profissional-v68{pointer-events:auto!important;position:relative;z-index:5;touch-action:manipulation;cursor:pointer}
+#vc-sair-confirmar-v68:target{display:block!important}
+.vc-v68-marcador{text-align:center;color:#5b6b7d;font:800 13px system-ui,Arial,sans-serif;margin:8px 0 0}
 </style>
-<script id="vc-v67-sair-js">
-(function(){
-function rotaCadastro(){try{var p=String(location.pathname||'').replace(/\/+$/,'');return p==='/cadastro_de_profissionais'||location.hash==='#cadastro_de_profissionais'}catch(e){return false}}
-function limparSessaoLocal(){
-try{var chaves=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf('firebase:authUser')===0||k.indexOf('vc-')===0))chaves.push(k)}chaves.forEach(function(k){localStorage.removeItem(k)})}catch(e){}
-try{var chaves2=[];for(var j=0;j<sessionStorage.length;j++){var k2=sessionStorage.key(j);if(k2&&(k2.indexOf('firebase:authUser')===0||k2.indexOf('vc-')===0))chaves2.push(k2)}chaves2.forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}
-}
-function abrirConfirmacao(){
-var antigo=document.getElementById('vc-v67-confirmar');if(antigo)antigo.remove();
-var fundo=document.createElement('div');fundo.id='vc-v67-confirmar';
-fundo.innerHTML='<div class="vc-v67-caixa" role="dialog" aria-modal="true" aria-label="Confirmar sair da conta">'
-+'<h3>Tem certeza que quer sair?</h3>'
-+'<p>Você vai precisar entrar de novo. Depois de sair, abre o cadastro para outro profissional. Seus dados ficam salvos.</p>'
-+'<div id="vc-v67-erro" role="alert"></div>'
-+'<button id="vc-v67-tentar" type="button">Tentar de novo</button>'
-+'<div class="vc-v67-botoes"><button id="vc-v67-nao" type="button">Não</button><button id="vc-v67-sim" type="button">Sim, sair</button></div></div>';
-document.body.appendChild(fundo);
-var nao=fundo.querySelector('#vc-v67-nao'),sim=fundo.querySelector('#vc-v67-sim'),tentar=fundo.querySelector('#vc-v67-tentar'),erro=fundo.querySelector('#vc-v67-erro');
-function fechar(){fundo.remove()}
-nao.onclick=function(ev){ev.preventDefault();ev.stopPropagation();fechar()};
-fundo.addEventListener('click',function(ev){if(ev.target===fundo)fechar()});
-function falhou(msg){
-sim.disabled=false;sim.textContent='Sim, sair';nao.disabled=false;
-erro.textContent=msg||'Não consegui sair agora. Confira a internet e toque em Tentar de novo.';
-erro.style.display='block';tentar.style.display='block';
-}
-function sair(){
-sim.disabled=true;nao.disabled=true;sim.textContent='Saindo…';erro.style.display='none';tentar.style.display='none';
-var terminou=false;
-var prazo=setTimeout(function(){if(!terminou){terminou=true;falhou('Demorou para sair. Confira a internet e toque em Tentar de novo.');}},15000);
-function ok(){if(terminou)return;terminou=true;clearTimeout(prazo);limparSessaoLocal();location.href='/cadastro_de_profissionais?novo=1';}
-function erroSair(){if(terminou)return;terminou=true;clearTimeout(prazo);falhou();}
-try{
-if(!window.firebase||!window.firebase.auth){erroSair();return}
-var p=window.firebase.auth().signOut();
-if(p&&typeof p.then==='function')p.then(ok).catch(erroSair);else ok();
-}catch(e){erroSair()}
-}
-sim.onclick=function(ev){ev.preventDefault();ev.stopPropagation();sair()};
-tentar.onclick=function(ev){ev.preventDefault();ev.stopPropagation();sair()};
-setTimeout(function(){try{nao.focus()}catch(e){}},30);
-}
-document.addEventListener('click',function(ev){
-var alvo=ev.target;
-var btn=alvo&&alvo.closest?alvo.closest('#vc-sair-outro-profissional-v67,[data-vc-sair-v67],#vc-cp-sair'):null;
-if(!btn)return;
-ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
-abrirConfirmacao();
-},true);
-function ligarBotaoV67(){var btns=document.querySelectorAll('#vc-sair-outro-profissional-v67,[data-vc-sair-v67],#vc-cp-sair');Array.prototype.forEach.call(btns,function(btn){if(btn.__vcV67Ligado)return;btn.__vcV67Ligado=true;btn.onclick=function(ev){ev.preventDefault();ev.stopPropagation();abrirConfirmacao()}});var tela=document.querySelector('.vc-cpl-tela');if(tela&&!tela.querySelector('.vc-v67-marcador')){var m=document.createElement('p');m.className='vc-v67-marcador';m.textContent='v67';tela.appendChild(m)}}
-ligarBotaoV67();if(typeof MutationObserver!=='undefined')new MutationObserver(ligarBotaoV67).observe(document.documentElement,{childList:true,subtree:true});setInterval(ligarBotaoV67,1000);
-window.__vcV67Sair={abrir:abrirConfirmacao,ligar:ligarBotaoV67};
-})();
-</script>
 </body>
 </html>
