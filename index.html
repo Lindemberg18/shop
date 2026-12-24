@@ -14950,7 +14950,58 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #vc-fin .vc-fin-modelo b{font-size:27px;display:block;margin:6px 0}
 #vc-fin .vc-fin-rodape{text-align:center;color:#0A2A5E;margin-top:20px;line-height:1.6}
 #vc-fin .vc-fin-rodape a{color:#0A2A5E;font-weight:800}
-@media(max-width:480px){#vc-fin h1{font-size:27px}#vc-fin .vc-fin-opcoes{grid-template-columns:1fr}}
+@media(max-width:480px){#vc-fin h1{font-size:27px}}
+
+/* v70 design financiamento print gerente */
+#vc-fin{background:#f3f6fb;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+#vc-fin .vc-fin-caixa{max-width:720px;padding:0 12px 34px}
+#vc-fin .vc-fin-topo{margin:0 -12px;border-radius:0 0 28px 28px;padding:18px 20px 26px;background:radial-gradient(circle at 88% 18%,rgba(255,199,0,.28),transparent 34%),linear-gradient(135deg,#061c46,#0A2A5E 62%,#123d7d)}
+#vc-fin .vc-fin-voltar{border:1.5px solid rgba(255,255,255,.65);border-radius:99px;padding:8px 14px;background:rgba(255,255,255,.08)}
+#vc-fin .vc-fin-logo{text-align:center;color:#FFC700;font-weight:900;letter-spacing:2px;font-size:25px;margin-top:-38px}
+#vc-fin .vc-fin-logo small{display:block;color:#fff;letter-spacing:5px;font-size:11px;margin-top:2px}
+#vc-fin h1{font-size:38px;letter-spacing:.2px;max-width:520px;margin-top:22px}
+#vc-fin .vc-fin-local{color:#FFC700!important;font-weight:900}
+#vc-fin .vc-fin-casa{position:absolute;right:16px;bottom:14px;font-size:58px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#vc-fin .vc-fin-progresso{display:flex;align-items:center;gap:14px;border-radius:18px;padding:16px 18px;box-shadow:0 5px 18px rgba(10,42,94,.09)}
+#vc-fin .vc-fin-progresso-main{flex:1;min-width:0}
+#vc-fin #vc-fin-status{font-size:19px}
+#vc-fin #vc-fin-tenho{display:block;color:#159947;font-size:15px;margin-top:3px}
+#vc-fin .vc-fin-anel{--p:0;width:72px;height:72px;flex:0 0 72px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#FFC700 calc(var(--p)*1%),#dbe5f2 0);position:relative;font-size:19px}
+#vc-fin .vc-fin-anel:before{content:"";position:absolute;inset:8px;background:#fff;border-radius:50%}
+#vc-fin .vc-fin-anel b{position:relative;z-index:1}
+#vc-fin .vc-fin-card{position:relative;border:1px solid #e2eaf4;border-radius:20px;padding:18px 16px 16px 18px;margin-top:12px}
+#vc-fin .vc-fin-card-top{display:flex;gap:14px;align-items:flex-start}
+#vc-fin .vc-fin-num{position:absolute;left:-4px;top:14px;width:30px;height:30px;border-radius:9px;background:#0A2A5E;font-size:15px;margin:0}
+#vc-fin .vc-fin-ico{width:64px;height:64px;flex:0 0 64px;border-radius:50%;background:#e8eff9;color:#0A2A5E;display:grid;place-items:center;font-size:31px;font-weight:900}
+#vc-fin .vc-fin-card h2{font-size:21px;margin:2px 0 5px}
+#vc-fin .vc-fin-card p{margin:0;color:#26364d}
+#vc-fin .vc-fin-chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 2px}
+#vc-fin .vc-fin-chips span{background:#e8eff9;color:#0A2A5E;border-radius:9px;padding:7px 10px;font-size:14px;font-weight:800}
+#vc-fin .vc-fin-opcoes{gap:9px;margin-top:14px}
+#vc-fin .vc-fin-opcoes button{min-height:48px;font-size:15px;padding:8px 4px;background:#fff}
+#vc-fin .vc-fin-opcoes .op-tenho{border-color:#9ed8ae;background:#eaf8ee;color:#087a35}
+#vc-fin .vc-fin-opcoes .op-nao{border-color:#f2b8b5;background:#fff0ef;color:#c62828}
+#vc-fin .vc-fin-opcoes .op-providenciar{border-color:#f3d27a;background:#fff8df;color:#8a6500}
+#vc-fin .vc-fin-opcoes button.sel{box-shadow:inset 0 0 0 2px currentColor;transform:translateY(-1px)}
+#vc-fin .vc-fin-opcoes .op-tenho.sel{background:#159947;color:#fff}
+#vc-fin .vc-fin-opcoes .op-nao.sel{background:#d32f2f;color:#fff}
+#vc-fin .vc-fin-opcoes .op-providenciar.sel{background:#FFC700;color:#0A2A5E}
+#vc-fin .vc-fin-bancos{border-radius:20px;padding:18px 16px}
+#vc-fin .vc-fin-bancos h2{font-size:22px}
+#vc-fin .vc-fin-banco-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#vc-fin .vc-fin-banco{background:#fff;border-radius:12px;padding:13px 12px;font-weight:900;display:flex;align-items:center;gap:9px;min-height:54px;box-sizing:border-box}
+#vc-fin .vc-fin-banco i{font-style:normal;border-radius:7px;color:#fff;padding:6px 7px;font-size:13px}
+#vc-fin .vc-fin-bancos p{font-size:14px}
+#vc-fin .vc-fin-campo{position:relative;margin-top:10px}
+#vc-fin .vc-fin-campo input{margin:0;padding:15px 92px 15px 44px}
+#vc-fin .vc-fin-campo b{position:absolute;left:15px;top:15px;color:#0A2A5E}
+#vc-fin .vc-fin-campo small{position:absolute;right:14px;top:17px;color:#718096}
+#vc-fin .verde-btn{background:#159947;box-shadow:0 8px 20px rgba(21,153,71,.25)}
+#vc-fin .vc-fin-modelo{text-align:left;display:flex;gap:14px;align-items:center;border-radius:18px}
+#vc-fin .vc-fin-modelo .escudo{font-size:42px}
+#vc-fin .vc-fin-modelo b{font-size:23px}
+#vc-fin .vc-fin-versao{text-align:center;color:#718096;font-size:12px;margin-top:12px}
+@media(max-width:480px){#vc-fin h1{font-size:31px;max-width:78%}#vc-fin .vc-fin-logo{font-size:21px;margin-top:8px;text-align:right}#vc-fin .vc-fin-casa{font-size:44px;right:10px}#vc-fin .vc-fin-ico{width:54px;height:54px;flex-basis:54px;font-size:26px}#vc-fin .vc-fin-opcoes{grid-template-columns:1fr 1fr 1.25fr;gap:7px}#vc-fin .vc-fin-opcoes button{font-size:13px}#vc-fin .vc-fin-banco{font-size:14px;padding:11px 9px}}
 </style>
 <script id="vc-fin-js">
 (function(){
@@ -14967,7 +15018,7 @@ function ehRota(){try{var p=String(location.pathname||'').replace(/\/+$/,'');ret
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function atualiza(){
 var feitos=Object.keys(resp).length, tenho=ITENS.filter(function(i){return resp[i[0]]==='Tenho'}).length;
-var el=document.getElementById('vc-fin-status');if(el)el.textContent=feitos+' de '+ITENS.length+' respondidos · '+tenho+' você já tem';
+var el=document.getElementById('vc-fin-status');if(el)el.textContent=feitos+' de '+ITENS.length+' respondidos';var th=document.getElementById('vc-fin-tenho');if(th)th.textContent=tenho+' você já tem';var pc=Math.round(feitos/ITENS.length*100);var an=document.getElementById('vc-fin-anel');if(an){an.style.setProperty('--p',pc);an.innerHTML='<b>'+pc+'%</b>'}
 var bar=document.getElementById('vc-fin-barra-i');if(bar)bar.style.width=(feitos/ITENS.length*100)+'%';
 var r=document.getElementById('vc-fin-resultado');
 if(r){r.innerHTML=feitos<ITENS.length?'Responda todos os itens para ver o resultado.':(tenho===ITENS.length?'✅ <b>Você tem os dados principais.</b> Próximo passo: levar terreno, projeto e renda ao banco para análise do sistema construtivo.':'⚠️ <b>Ainda faltam itens.</b> Veja acima o que está “Não tenho” ou “Vou providenciar” e fale com a Viana antes de comprar a casa.')}
@@ -14975,20 +15026,23 @@ if(r){r.innerHTML=feitos<ITENS.length?'Responda todos os itens para ver o result
 function abrir(){
 if(document.getElementById('vc-fin'))return;
 var el=document.createElement('div');el.id='vc-fin';
-var cards=ITENS.map(function(i){
-return '<section class="vc-fin-card'+(i[0]==='medicoes'?' verde':(i[0]==='sistema'?' vermelho':''))+'"><h2>'+esc(i[1])+'</h2><p>'+esc(i[2])+'</p><div class="vc-fin-opcoes" data-item="'+i[0]+'">'+['Tenho','Não tenho','Vou providenciar'].map(function(o){return '<button type="button" data-op="'+o+'">'+o+'</button>'}).join('')+'</div></section>';
+var icones=['⌖','▦','◉','▥','⚠','▤'];
+var cards=ITENS.map(function(i,idx){
+var titulo=i[1].replace(/^\d+ · /,'');
+var chips=i[0]==='medicoes'?'<div class="vc-fin-chips"><span>% Caixa até 80%</span><span>▦ até 35 anos</span><span>▣ parcela até 30% da renda</span></div>':'';
+return '<section class="vc-fin-card"><span class="vc-fin-num">'+(idx+1)+'</span><div class="vc-fin-card-top"><span class="vc-fin-ico" aria-hidden="true">'+icones[idx]+'</span><div><h2>'+esc(titulo)+'</h2><p>'+esc(i[2])+'</p></div></div>'+chips+'<div class="vc-fin-opcoes" data-item="'+i[0]+'">'+[['Tenho','✓ Tenho','op-tenho'],['Não tenho','× Não tenho','op-nao'],['Vou providenciar','◷ Vou providenciar','op-providenciar']].map(function(o){return '<button type="button" class="'+o[2]+'" data-op="'+o[0]+'" aria-pressed="false">'+o[1]+'</button>'}).join('')+'</div></section>';
 }).join('');
 el.innerHTML='<div class="vc-fin-caixa">'
-+'<header class="vc-fin-topo"><button type="button" id="vc-fin-voltar" class="vc-fin-voltar">← Voltar</button><br><small>🏠 VIANA CONSTRUÇÃO</small><h1>FINANCIAMENTO DA CONSTRUÇÃO</h1><p>Terreno próprio · Teresina/PI</p><p>Veja se você já tem os dados para financiar a casa expansível.</p></header>'
-+'<div class="vc-fin-progresso"><span id="vc-fin-status">0 de '+ITENS.length+' respondidos</span><div class="vc-fin-barra"><i id="vc-fin-barra-i"></i></div></div>'
++'<header class="vc-fin-topo"><button type="button" id="vc-fin-voltar" class="vc-fin-voltar">← Voltar</button><div class="vc-fin-logo">⌂ VIANA<small>CONSTRUÇÃO</small></div><h1>FINANCIAMENTO DA CONSTRUÇÃO</h1><p class="vc-fin-local">⌖ Terreno próprio · Teresina/PI</p><p>Veja se você já tem os dados para financiar a casa expansível.</p><span class="vc-fin-casa" aria-hidden="true">🏡</span></header>'
++'<div class="vc-fin-progresso"><div class="vc-fin-progresso-main"><span id="vc-fin-status">0 de '+ITENS.length+' respondidos</span><span id="vc-fin-tenho">0 você já tem</span><div class="vc-fin-barra"><i id="vc-fin-barra-i"></i></div></div><div class="vc-fin-anel" id="vc-fin-anel" aria-label="Progresso do checklist"><b>0%</b></div></div>'
 +cards
-+'<section class="vc-fin-bancos"><h2>Bancos para procurar:</h2><span>CAIXA principal</span><span>Banco do Brasil</span><span>Bradesco</span><span>Santander</span><span>Itaú</span><span>BNB</span><p>Caixa: Construção em Terreno Próprio e Aquisição de Terreno + Construção. Demais bancos com regra própria; BNB modular não é garantido. Financiamento depende de análise e aprovação do banco. A Viana não promete aprovação.</p></section>'
-+'<section class="vc-fin-card"><h2>Seu resultado</h2><p id="vc-fin-resultado">Responda todos os itens para ver o resultado.</p><input id="vc-fin-nome" placeholder="Seu nome (opcional)"><input id="vc-fin-bairro" placeholder="Bairro do terreno (opcional)"><button type="button" id="vc-fin-wa" class="vc-fin-btn verde-btn">Ver meu resultado e enviar no WhatsApp →</button></section>'
-+'<div class="vc-fin-modelo">MODELO RECOMENDADO<b>Cliente paga 100%.</b>Viana Construção é só intermediadora / instaladora.</div>'
-+'<footer class="vc-fin-rodape"><b>WhatsApp (86) 99496-9565</b><br><a href="/">www.vianaconstrucao.com.br</a></footer></div>';
++'<section class="vc-fin-bancos"><h2>▦ Bancos para procurar</h2><div class="vc-fin-banco-grid"><div class="vc-fin-banco"><i style="background:#005ca9">CAIXA</i>principal</div><div class="vc-fin-banco"><i style="background:#f7d117;color:#003da5">BB</i>Banco do Brasil</div><div class="vc-fin-banco"><i style="background:#cc092f">B</i>Bradesco</div><div class="vc-fin-banco"><i style="background:#ec0000">S</i>Santander</div><div class="vc-fin-banco"><i style="background:#ec7000">itaú</i>Itaú</div><div class="vc-fin-banco"><i style="background:#b5121b">BNB</i>Banco do Nordeste</div></div><p>Caixa: Construção em Terreno Próprio e Aquisição de Terreno + Construção. Demais bancos com regra própria; BNB modular não é garantido. Financiamento depende de análise e aprovação do banco. <b>A Viana não promete aprovação.</b></p></section>'
++'<section class="vc-fin-card"><div class="vc-fin-card-top"><span class="vc-fin-ico" aria-hidden="true">▤</span><div><h2>Seu resultado</h2><p id="vc-fin-resultado">Responda todos os itens para ver o resultado.</p></div></div><label class="vc-fin-campo"><b>♟</b><input id="vc-fin-nome" placeholder="Seu nome" autocomplete="name"><small>opcional</small></label><label class="vc-fin-campo"><b>⌖</b><input id="vc-fin-bairro" placeholder="Bairro do terreno" autocomplete="address-level3"><small>opcional</small></label><button type="button" id="vc-fin-wa" class="vc-fin-btn verde-btn">◉ Ver meu resultado e enviar no WhatsApp →</button></section>'
++'<div class="vc-fin-modelo"><span class="escudo" aria-hidden="true">🛡</span><div>MODELO RECOMENDADO<b>Cliente paga 100%.</b>Viana Construção é só intermediadora / instaladora.</div></div>'
++'<footer class="vc-fin-rodape"><b>WhatsApp (86) 99496-9565</b><br><a href="/">www.vianaconstrucao.com.br</a><div class="vc-fin-versao">financiamento v70</div></footer></div>';
 document.body.appendChild(el);document.body.style.overflow='hidden';el.scrollTop=0;
 document.getElementById('vc-fin-voltar').onclick=function(){if(String(location.pathname||'').replace(/\/+$/,'')==='/financiamento_casa_expansivel'){location.href='/';return}el.remove();document.body.style.overflow='';if(location.hash==='#financiamento_casa_expansivel')history.replaceState(null,'',location.pathname+location.search)};
-el.querySelectorAll('.vc-fin-opcoes').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.onclick=function(){resp[g.getAttribute('data-item')]=b.getAttribute('data-op');g.querySelectorAll('button').forEach(function(x){x.classList.toggle('sel',x===b)});atualiza()}})});
+el.querySelectorAll('.vc-fin-opcoes').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.onclick=function(){resp[g.getAttribute('data-item')]=b.getAttribute('data-op');g.querySelectorAll('button').forEach(function(x){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b?'true':'false')});atualiza()}})});
 document.getElementById('vc-fin-wa').onclick=function(){
 var nome=document.getElementById('vc-fin-nome').value.trim(),bairro=document.getElementById('vc-fin-bairro').value.trim();
 var linhas=['Olá, Viana Construção! Fiz o checklist de financiamento da casa expansível no site.'];
