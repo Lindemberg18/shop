@@ -1999,7 +1999,7 @@ lista.appendChild(div);
 +'<div class="vc-load-steps"><div class="vc-load-step ativo"><span class="vc-load-ico">1</span><span>Verificando sua conta</span><small>Em andamento</small></div><div class="vc-load-step pendente"><span class="vc-load-ico">2</span><span>Carregando formulário</span><small>Pendente</small></div><div class="vc-load-step pendente"><span class="vc-load-ico">3</span><span>Pronto para preencher</span><small>Pendente</small></div></div>'
 +'<div class="vc-load-skel" aria-hidden="true"><div class="vc-load-field"><span>●</span><span class="vc-load-line" style="width:68%"></span></div><div class="vc-load-field"><span>✉</span><span class="vc-load-line" style="width:52%"></span></div><div class="vc-load-field"><span>▣</span><span class="vc-load-line" style="width:58%"></span></div><div class="vc-load-field"><span>▤</span><span class="vc-load-line" style="width:46%"></span></div></div>'
 +'<p class="vc-load-info">ⓘ Se demorar mais de 10 segundos, toque em <b>Tentar de novo</b>.</p></div>'
-+'<button class="vc-load-btn vc-load-retry" id="vc-load-retry" type="button" disabled>↻ Tentar de novo</button><a class="vc-load-btn vc-load-back" href="/">Voltar ao site →</a><p class="vc-load-foot">VIANA CONSTRUÇÃO • Teresina/PI • v69</p></div>';
++'<button class="vc-load-btn vc-load-retry" id="vc-load-retry" type="button" disabled>↻ Tentar de novo</button><a class="vc-load-btn vc-load-back" href="/">Voltar ao site →</a><p class="vc-load-foot">VIANA CONSTRUÇÃO • Teresina/PI</p></div>';
 var pct=8,inicio=Date.now();var timer=setInterval(function(){var fill=document.getElementById('vc-load-fill'),txt=document.getElementById('vc-load-pct'),retry=document.getElementById('vc-load-retry');if(!fill||!txt){clearInterval(timer);return}pct=Math.min(90,pct+Math.max(1,Math.round((92-pct)/8)));fill.style.width=pct+'%';txt.textContent=pct+'%';if(retry&&Date.now()-inicio>=10000){retry.disabled=false;retry.onclick=function(){location.reload()}}},450)}}catch(e){}})();</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -2539,7 +2539,7 @@ var nome=vcNomePublicoPro(f),cat=vcEhAdministracao(f)?'Mestre de obras':(f.categ
 var topo=el.querySelector('#vc-rota-fixo-topo');
 if(!topo){topo=document.createElement('div');topo.id='vc-rota-fixo-topo';var wrap=el.querySelector('.vc-mp-mapa-wrap');if(wrap&&wrap.parentNode)wrap.parentNode.insertBefore(topo,wrap);else el.appendChild(topo)}
 topo.style.cssText='flex:none;background:#ffc400;color:#0b2343;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:3px solid #0b2343;z-index:1003';
-topo.innerHTML='<div style="min-width:0"><b style="display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⛑️ '+esc(nome)+'</b><span style="display:block;font-size:14px;font-weight:700">'+esc(cat)+' • '+esc(f.bairro||'Teresina')+' • <i id="vc-rota-fixo-dist" style="font-style:normal">calculando…</i></span></div><small style="font-weight:900">v61</small>';
+topo.innerHTML='<div style="min-width:0"><b style="display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⛑️ '+esc(nome)+'</b><span style="display:block;font-size:14px;font-weight:700">'+esc(cat)+' • '+esc(f.bairro||'Teresina')+' • <i id="vc-rota-fixo-dist" style="font-style:normal">calculando…</i></span></div>';
 var fim=el.querySelector('#vc-rota-fim-fixo');
 if(!fim){fim=document.createElement('div');fim.id='vc-rota-fim-fixo';el.appendChild(fim)}
 fim.style.cssText='flex:none;background:#fff;color:#0b2343;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:3px solid #ffc400;box-shadow:0 -8px 24px rgba(11,35,67,.25);z-index:1003';
@@ -6904,7 +6904,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.vc-cp-olho'),function(b
 var regras=$('vc-cp-regras');
 function mostrarRegra(txt){if(!regras)return;if(regras.hidden||regras.getAttribute('data-txt')!==txt){regras.textContent=txt;regras.setAttribute('data-txt',txt);regras.hidden=false}else regras.hidden=true}
 var bt=$('vc-cp-termos');if(bt)bt.onclick=function(){mostrarRegra('Termos de Uso: atendimento pelo chat da Viana Construção, sem fechar preço fora da calculadora/orçamento e respeito com o cliente. O cadastro é grátis, passa por triagem e aprovação da equipe e não promete trabalho.')};
-var bp=$('vc-cp-privacidade');if(bp)bp.onclick=function(){mostrarRegra('Política de Privacidade: para o cliente aparecem só seu nome, profissão, cidade e bairro. Documento, endereço completo e localização exata não ficam públicos; localização exata só depois do aceite e com seu consentimento.')};
+var bp=$('vc-cp-privacidade');if(bp)bp.onclick=function(){mostrarRegra('Política de Privacidade: para o cliente aparecem só seu nome, profissão, cidade e bairro. Documento, endereço completo e localização exata não ficam públicos; localização exata só depois do aceite e com seu consentimento.')}; var _aceiteCp=$('vc-cp-aceite');if(_aceiteCp)_aceiteCp.addEventListener('change',function(){var e=$('vc-cp-aceite-erro');if(e)e.hidden=!!_aceiteCp.checked;var w=document.querySelector('.vc-cp-aceite');if(w)w.classList.toggle('vc-cp-aceite-falta',!_aceiteCp.checked)});
 function etapas(){
 var nome=($('vc-cp-nome')||{}).value||'',bairro=($('vc-cp-bairro')||{}).value||'',tel=($('vc-cp-tel')||{}).value||'',email=($('vc-cp-email')||{}).value||'';
 var pass=$('vc-cp-pass'),aceite=$('vc-cp-aceite');
@@ -6943,7 +6943,7 @@ body.innerHTML='<div class="vc-cpl-tela"><header class="vc-cpl-topo"><button cla
 +'<button class="vc-cpl-principal" id="vc-cp-painel" type="button"><span>Ir para meu painel de profissional</span><i aria-hidden="true">→</i></button>'
 +'<div class="vc-cpl-dupla"><a class="vc-cpl-sec" id="vc-sair-outro-profissional-v68" href="#vc-sair-confirmar-v68" style="text-decoration:none">'+_svgSair+'<span>Sair e cadastrar<br>outro profissional</span></a>'
 +'<button class="vc-cpl-sec" id="vc-cp-voltar" type="button">'+_svgGlobo+'<span>Voltar<br>ao site</span></button></div>'
-+'<section id="vc-sair-confirmar-v68" role="dialog" aria-label="Confirmar sair da conta" style="display:none;margin-top:18px;background:#fff;border:2px solid #f5b90d;border-radius:22px;padding:22px;text-align:center;box-shadow:0 16px 40px rgba(11,35,67,.18)"><h3 style="margin:0 0 10px;font-size:24px;color:#0b2343">Tem certeza que quer sair?</h3><p style="margin:0;font-size:16.5px;line-height:1.45;color:#26394f">Você vai precisar entrar de novo. Depois de sair, abre o cadastro para outro profissional. Seus dados ficam salvos.</p><div style="display:flex;gap:12px;margin-top:20px"><a href="#vc-sair-outro-profissional-v68" style="flex:1;min-height:58px;border-radius:15px;border:2px solid #0b2343;background:#fff;color:#0b2343;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none">Não</a><a href="/cadastro_de_profissionais?novo=1&amp;sair=1" onclick="event.preventDefault();var ir=function(){location.href=\'/cadastro_de_profissionais?novo=1&sair=1\'};try{if(window.firebase&&firebase.auth){var feito=false;var t=setTimeout(function(){if(!feito){feito=true;ir()}},4000);firebase.auth().signOut().then(function(){if(!feito){feito=true;clearTimeout(t);ir()}}).catch(function(){if(!feito){feito=true;clearTimeout(t);ir()}})}else ir()}catch(e){ir()}" style="flex:1;min-height:58px;border-radius:15px;background:#ffc400;color:#0b2343;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none">Sim, sair</a></div></section>'+'<p class="vc-cpl-rodape"><i aria-hidden="true">i</i><span>Para trocar de conta, saia primeiro.<br>Seus dados ficam salvos.</span></p><p class="vc-v68-marcador" aria-label="Versão 68">v68</p><p class="vc-err" id="vc-err"></p></main></div>';
++'<section id="vc-sair-confirmar-v68" role="dialog" aria-label="Confirmar sair da conta" style="display:none;margin-top:18px;background:#fff;border:2px solid #f5b90d;border-radius:22px;padding:22px;text-align:center;box-shadow:0 16px 40px rgba(11,35,67,.18)"><h3 style="margin:0 0 10px;font-size:24px;color:#0b2343">Tem certeza que quer sair?</h3><p style="margin:0;font-size:16.5px;line-height:1.45;color:#26394f">Você vai precisar entrar de novo. Depois de sair, abre o cadastro para outro profissional. Seus dados ficam salvos.</p><div style="display:flex;gap:12px;margin-top:20px"><a href="#vc-sair-outro-profissional-v68" style="flex:1;min-height:58px;border-radius:15px;border:2px solid #0b2343;background:#fff;color:#0b2343;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none">Não</a><a href="/cadastro_de_profissionais?novo=1&amp;sair=1" onclick="event.preventDefault();var ir=function(){location.href=\'/cadastro_de_profissionais?novo=1&sair=1\'};try{if(window.firebase&&firebase.auth){var feito=false;var t=setTimeout(function(){if(!feito){feito=true;ir()}},4000);firebase.auth().signOut().then(function(){if(!feito){feito=true;clearTimeout(t);ir()}}).catch(function(){if(!feito){feito=true;clearTimeout(t);ir()}})}else ir()}catch(e){ir()}" style="flex:1;min-height:58px;border-radius:15px;background:#ffc400;color:#0b2343;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none">Sim, sair</a></div></section>'+'<p class="vc-cpl-rodape"><i aria-hidden="true">i</i><span>Para trocar de conta, saia primeiro.<br>Seus dados ficam salvos.</span></p><p class="vc-err" id="vc-err"></p></main></div>';
 $('vc-cp-painel').onclick=function(){vcCpConcluido=true;renderPro()};
 var _ver=$('vc-cp-email-ver'),_mostrando=false;
 if(_ver)_ver.onclick=function(){_mostrando=!_mostrando;var t=$('vc-cp-email-txt');if(t)t.textContent=_mostrando?_email:_mascara;_ver.setAttribute('aria-pressed',String(_mostrando));_ver.innerHTML=_svgOlho+(_mostrando?'Ocultar':'Ver')};
@@ -6977,7 +6977,7 @@ body.innerHTML='<div class="vc-cpl-tela vc-cpc-tela"><header class="vc-cpl-topo"
 +'<section class="vc-cpc-confirmar" id="vc-cp-confirmar" role="dialog" aria-label="Confirmar sair da conta de cliente" hidden><h4>Tem certeza que quer sair?</h4><p>Você sai da conta de cliente e abre direto o formulário de profissional. Sua conta de cliente não é apagada.</p><div><button id="vc-cp-sair-nao" type="button">Não</button><button id="vc-cp-sair-sim" type="button">Sim, sair</button></div></section>'
 +'<button class="vc-cpc-voltar" id="vc-cp-voltar" type="button"><span aria-hidden="true">⌂</span> Voltar ao site</button>'
 +'<p class="vc-cpc-rodape"><i aria-hidden="true">i</i><span>Sua conta de cliente não é apagada. Você pode voltar a ela depois com o mesmo e-mail e senha.</span></p>'
-+'<p class="vc-v76-marcador" aria-label="Versão 76">v76</p><p class="vc-err" id="vc-err"></p></section></main></div>';
++'<p class="vc-err" id="vc-err"></p></section></main></div>';
 var _verC=$('vc-cp-email-ver'),_mostrandoC=false;
 if(_verC)_verC.onclick=function(){_mostrandoC=!_mostrandoC;var t=$('vc-cp-email-txt');if(t)t.textContent=_mostrandoC?_emailC:_mascaraC;_verC.setAttribute('aria-pressed',String(_mostrandoC));_verC.innerHTML=_olhoC+(_mostrandoC?'Ocultar':'Ver')};
 function _confirmarC(){var c=$('vc-cp-confirmar');if(c){c.hidden=false;c.scrollIntoView({behavior:'smooth',block:'center'});var n=$('vc-cp-sair-nao');if(n)n.focus()}}
@@ -7013,7 +7013,7 @@ body.innerHTML='<div class="vc-cp-tela">'
 +'<label class="vc-cp-campo"><span class="vc-cp-ico">✉</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">E-mail</span><input id="vc-cp-email" type="email" autocomplete="email" placeholder="seu@email.com" value="'+emailPre+'"'+(me?' readonly':'')+'></span></label></div>'
 +(me?'':'<div class="vc-cp-dupla"><label class="vc-cp-campo"><span class="vc-cp-ico">⚿</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Senha</span><input id="vc-cp-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><button class="vc-cp-olho" type="button" data-olho="vc-cp-pass" aria-label="Mostrar ou ocultar senha">◉</button></span></label>'
 +'<label class="vc-cp-campo"><span class="vc-cp-ico">⚿</span><span class="vc-cp-campo-txt"><span class="vc-cp-rot">Confirmar senha</span><input id="vc-cp-pass2" type="password" autocomplete="new-password" placeholder="Repita a senha"><button class="vc-cp-olho" type="button" data-olho="vc-cp-pass2" aria-label="Mostrar ou ocultar senha">◉</button></span></label></div>')
-+'<div class="vc-cp-aceite"><input type="checkbox" id="vc-cp-aceite"><span>Li e aceito os <button type="button" id="vc-cp-termos">Termos</button> e a <button type="button" id="vc-cp-privacidade">Política de Privacidade</button>.</span></div>'
++'<label class="vc-cp-aceite" for="vc-cp-aceite"><input type="checkbox" id="vc-cp-aceite" aria-describedby="vc-cp-aceite-erro"><span class="vc-cp-aceite-txt">Li e aceito os <button type="button" id="vc-cp-termos">Termos</button> e a <button type="button" id="vc-cp-privacidade">Política de Privacidade</button>.</span></label><p class="vc-cp-aceite-erro" id="vc-cp-aceite-erro" role="alert" hidden>Marque a caixinha para continuar: é preciso aceitar os Termos e a Política de Privacidade.</p>'
 +'<div class="vc-cp-regras" id="vc-cp-regras" hidden></div>'
 +'<p class="vc-cp-gratis-txt vc-cp-seguro"><span aria-hidden="true">✓</span> É grátis e você pode sair quando quiser.</p>'
 +'<button id="vc-cp-enviar" type="button">Fazer cadastro grátis<span class="vc-cp-seta">→</span></button>'
@@ -7021,14 +7021,14 @@ body.innerHTML='<div class="vc-cp-tela">'
 +'<button class="vc-cp-entrar-linha" id="vc-cp-entrar" type="button">Já tenho conta – <b>Entrar</b></button>')
 +'<button class="vc-cp-voltar-linha" id="vc-cp-voltar" type="button">◎&nbsp; Voltar ao site</button>'
 +(me?'<button class="vc-cp-voltar-linha" id="vc-cp-sair" type="button">Sair da conta</button>':'')
-+'<p class="vc-err" id="vc-err" role="alert" aria-live="assertive"></p><p class="vc-v77-marcador" aria-label="Versão 77">v77</p>'
++'<p class="vc-err" id="vc-err" role="alert" aria-live="assertive"></p>'
 +'</div></div>';
 vcCpRestaurar();vcCpLigarDesign();
 function erroCp(msg){var el=$('vc-err');if(el){el.style.color='#c62828';el.textContent=msg}}
 $('vc-cp-voltar').onclick=function(){location.href='/'};
 var sairCp=$('vc-cp-sair');if(sairCp)sairCp.onclick=confirmarSair;
 var entrarCp=$('vc-cp-entrar');if(entrarCp)entrarCp.onclick=function(){vcCpSaidaExplicita=true;renderLogin()};
-var googleCp=$('vc-cp-google');if(googleCp)googleCp.onclick=function(){if(vcEntrando)return;vcEntrando=true;vcSaindo=false;var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});vcGoogleEntrar(prov)};
+var googleCp=$('vc-cp-google');if(googleCp)googleCp.onclick=function(){if(vcEntrando)return;if(!$('vc-cp-aceite')||!$('vc-cp-aceite').checked){var _e=$('vc-cp-aceite-erro');if(_e)_e.hidden=false;var _w=document.querySelector('.vc-cp-aceite');if(_w)_w.classList.add('vc-cp-aceite-falta');erroCp('Para continuar, marque que leu e aceita os Termos e a Política de Privacidade.');if($('vc-cp-aceite'))$('vc-cp-aceite').focus();return}vcCpCapturar();vcEntrando=true;vcSaindo=false;var prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});vcGoogleEntrar(prov)};
 $('vc-cp-enviar').onclick=function(){
 if(vcCadastroProEnviando)return;
 if(adminLogado){erroCp('Você está logado como Mestre de obras. Saia da conta para cadastrar um profissional de verdade neste link.');return}
@@ -7043,7 +7043,7 @@ if(!em||em.indexOf('@')<0){erroCp('Informe um e-mail válido. Ele será seu logi
 if(p1.length<6){erroCp('Senha fraca. Use pelo menos 6 caracteres, com letras e números.');$('vc-cp-pass').focus();return}
 if(p1!==p2){erroCp('As senhas não conferem. Digite a mesma senha nos dois campos.');$('vc-cp-pass2').focus();return}
 }
-if(!$('vc-cp-aceite').checked){erroCp('Para continuar, marque que leu e aceita os Termos e a Política de Privacidade.');$('vc-cp-aceite').focus();return}
+if(!$('vc-cp-aceite').checked){var _e2=$('vc-cp-aceite-erro');if(_e2)_e2.hidden=false;var _w2=document.querySelector('.vc-cp-aceite');if(_w2)_w2.classList.add('vc-cp-aceite-falta');erroCp('Para continuar, marque que leu e aceita os Termos e a Política de Privacidade.');$('vc-cp-aceite').focus();return}
 vcCadastroProEnviando=true;busy(true);
 var el0=$('vc-err');if(el0){el0.style.color='#0b2343';el0.textContent='Enviando seu cadastro… aguarde.'}
 var estourou=false;var prazo=setTimeout(function(){estourou=true;vcCadastroProEnviando=false;render();erroCp('Demorou para enviar. Confira a internet e toque em Fazer cadastro grátis de novo. Se sua conta já foi criada, toque em Já tenho conta — Entrar.')},25000);
@@ -11195,7 +11195,7 @@ return Object.keys(por).map(function(k){var x=por[k];x.status=mapaStatus(x,agora
 }
 function mapaHtml(){
 return '<section class="vc-ag-mapa" aria-label="Profissionais online no mapa">'
-+'<div class="vc-ag-mapa-topo"><b>🗺️ Profissionais no mapa</b><span id="vc-ag-mapa-conta">carregando ao vivo…</span><small style="opacity:.65;font-size:10px">v75</small></div>'
++'<div class="vc-ag-mapa-topo"><b>🗺️ Profissionais no mapa</b><span id="vc-ag-mapa-conta">carregando ao vivo…</span></div>'
 +'<div id="vc-ag-mapa-box" role="application" aria-label="Mapa de profissionais aprovados em Teresina"></div>'
 +'<div class="vc-ag-mapa-msg" id="vc-ag-mapa-msg">Carregando profissionais aprovados…</div>'
 +'<div class="vc-ag-pro-lista" id="vc-ag-pro-lista"></div>'
@@ -11300,7 +11300,7 @@ return '<div class="vc-ag-resumo" aria-label="Dados do agendamento">'
 +dado('pin','Bairro',d.bairro)
 +dado('cap','Profissional',d.profissional||'A confirmar')
 +dado('msg','Código',d.codigo,'<button type="button" class="vc-ag-copiar-codigo" id="vc-ag-copiar-codigo" aria-label="Copiar código do agendamento">⧉</button>')
-+'</div><p class="vc-ag-rodape" style="margin:8px 0 0">agendamento v74</p>'}
++'</div>'}
 function copiaTexto(texto,btn,okTxt,voltarTxt){function ok(){if(btn){btn.textContent=okTxt;setTimeout(function(){btn.textContent=voltarTxt},2200)}}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(texto).then(ok).catch(function(){prompt('Copie:',texto)})}else prompt('Copie:',texto)}
 function ligaCopiarCodigo(d){var b=document.getElementById('vc-ag-copiar-codigo');if(b)b.onclick=function(){copiaTexto(d.codigo,b,'✓','⧉')};var c=document.getElementById('vc-ag-compartilhar');if(c)c.onclick=function(){var link=linkDe(d);if(navigator.share){navigator.share({title:'Agendamento Viana Construção',text:'Agendamento '+d.codigo+' — '+dataBR(d.data)+' às '+d.hora,url:link}).catch(function(){})}else copiaTexto(link,c,'✓','↗')}}
 function telaPronto(d){
@@ -11425,7 +11425,7 @@ el.innerHTML='<div class="vc-fin-caixa">'
 +'<section class="vc-fin-bancos"><h2>▦ Bancos para procurar</h2><div class="vc-fin-banco-grid"><div class="vc-fin-banco"><i style="background:#005ca9">CAIXA</i>principal</div><div class="vc-fin-banco"><i style="background:#f7d117;color:#003da5">BB</i>Banco do Brasil</div><div class="vc-fin-banco"><i style="background:#cc092f">B</i>Bradesco</div><div class="vc-fin-banco"><i style="background:#ec0000">S</i>Santander</div><div class="vc-fin-banco"><i style="background:#ec7000">itaú</i>Itaú</div><div class="vc-fin-banco"><i style="background:#b5121b">BNB</i>Banco do Nordeste</div></div><p>Caixa: Construção em Terreno Próprio e Aquisição de Terreno + Construção. Demais bancos com regra própria; BNB modular não é garantido. Financiamento depende de análise e aprovação do banco. <b>A Viana não promete aprovação.</b></p></section>'
 +'<section class="vc-fin-card"><div class="vc-fin-card-top"><span class="vc-fin-ico" aria-hidden="true">▤</span><div><h2>Seu resultado</h2><p id="vc-fin-resultado">Responda todos os itens para ver o resultado.</p></div></div><label class="vc-fin-campo"><b>♟</b><input id="vc-fin-nome" placeholder="Seu nome" autocomplete="name"><small>opcional</small></label><label class="vc-fin-campo"><b>⌖</b><input id="vc-fin-bairro" placeholder="Bairro do terreno" autocomplete="address-level3"><small>opcional</small></label><button type="button" id="vc-fin-wa" class="vc-fin-btn verde-btn">◉ Ver meu resultado e enviar no WhatsApp →</button></section>'
 +'<div class="vc-fin-modelo"><span class="escudo" aria-hidden="true">🛡</span><div>MODELO RECOMENDADO<b>Cliente paga 100%.</b>Viana Construção é só intermediadora / instaladora.</div></div>'
-+'<footer class="vc-fin-rodape"><b>WhatsApp (86) 99496-9565</b><br><a href="/">www.vianaconstrucao.com.br</a><div class="vc-fin-versao">financiamento v70</div></footer></div>';
++'<footer class="vc-fin-rodape"><b>WhatsApp (86) 99496-9565</b><br><a href="/">www.vianaconstrucao.com.br</a></footer></div>';
 document.body.appendChild(el);document.body.style.overflow='hidden';el.scrollTop=0;
 document.getElementById('vc-fin-voltar').onclick=function(){if(String(location.pathname||'').replace(/\/+$/,'')==='/financiamento_casa_expansivel'){location.href='/';return}el.remove();document.body.style.overflow='';if(location.hash==='#financiamento_casa_expansivel')history.replaceState(null,'',location.pathname+location.search)};
 el.querySelectorAll('.vc-fin-opcoes').forEach(function(g){g.querySelectorAll('button').forEach(function(b){b.onclick=function(){resp[g.getAttribute('data-item')]=b.getAttribute('data-op');g.querySelectorAll('button').forEach(function(x){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b?'true':'false')});atualiza()}})});
@@ -11474,6 +11474,6 @@ window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 <style id="vc-v68-sair-css"> #vc-sair-outro-profissional-v68{pointer-events:auto!important;position:relative;z-index:5;touch-action:manipulation;cursor:pointer}#vc-sair-confirmar-v68:target{display:block!important}.vc-v68-marcador{text-align:center;color:#5b6b7d;font:800 13px system-ui,Arial,sans-serif;margin:8px 0 0}</style>
 
 
-<link rel="stylesheet" href="/v77.css">
+<link rel="stylesheet" href="/v78.css">
 </body>
 </html>
