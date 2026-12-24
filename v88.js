@@ -120,5 +120,20 @@ function liga(){
   setInterval(arruma,1500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
+/* fallback mapa/cadastro se CDN/Firebase nao carregar: nunca tela branca */
+  setTimeout(function(){
+    try{
+      var rota=/profissionais_disponiveis|cadastro_de_profissionais/.test(location.pathname+location.hash);
+      if(!rota||document.querySelector('.vc-v88-fallback'))return;
+      var texto=(document.body&&document.body.innerText||'').trim();
+      var mapa=document.getElementById('vc-mapa-filiais-tela');
+      var mapaVazio=mapa&&!mapa.querySelector('.leaflet-container')&&txt(mapa).length<40;
+      if(texto.length<40||mapaVazio||!document.querySelector('.leaflet-container')){
+        var d=document.createElement('div');d.className='vc-v88-fallback';
+        d.innerHTML='<h2>Não consegui carregar agora</h2><p>Confira sua internet e toque em tentar de novo. A calculadora e o WhatsApp (86) 99496-9565 continuam funcionando.</p><button type="button" onclick="location.reload()">Tentar de novo</button><a href="https://wa.me/5586994969565" target="_blank" rel="noopener">Chamar no WhatsApp</a>';
+        d.style.cssText='position:fixed;left:14px;right:14px;top:90px;z-index:99999;margin:0';document.body.appendChild(d);
+      }
+    }catch(e){}
+  },6000);
 window.__vcV88={categoriaUnica:categoriaUnica,arruma:arruma};
 })();
