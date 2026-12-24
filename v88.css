@@ -1,0 +1,97 @@
+/* v88 — chat igual ao print do gerente (24/12/2026).
+   Por ordem do gerente, igual ao print: categoria exibida "Pedreiro"
+   e botão "Ver rota no mapa" também para o cliente. */
+#vc-chat .vc-box:has(#vc-wa-bar){background:#f2f5f9!important}
+/* topo marinho: logo + Viana Construção + Pedreiro em Teresina/PI + Fechar */
+#vc-chat .vc-chat-marca{min-height:86px!important;padding:12px 14px!important;background:linear-gradient(120deg,#061a33,#0a2540 62%,#0d3158)!important}
+#vc-chat .vc-chat-marca:after{display:none!important}
+#vc-chat .vc-chat-marca-logo img,#vc-chat .vc-chat-marca-v{width:58px!important;height:58px!important;border-radius:50%!important;background:#fff}
+#vc-chat .vc-chat-marca-nome b{color:#fff!important;font-family:system-ui,Arial,sans-serif!important;font-size:25px!important;letter-spacing:0!important;font-weight:900!important}
+#vc-chat .vc-chat-marca-nome span{display:none!important}
+#vc-chat .vc-chat-marca-nome small{color:#cfe0f2!important;font-style:normal!important;font-size:14px!important;margin-top:2px!important}
+#vc-chat .vc-chat-atendendo{display:none!important}
+#vc-chat .vc-box:has(#vc-wa-bar)>.vc-row{position:relative;margin:10px 10px 0;padding:12px!important;background:#fff!important;border:1px solid #e1eaf4!important;border-radius:18px;box-shadow:0 4px 14px rgba(10,37,64,.07)}
+#vc-chat .vc-box:has(#vc-wa-bar)>.vc-row #vc-close{position:absolute;top:-74px;right:2px;min-height:46px!important;padding:0 16px!important;border:1.5px solid rgba(255,255,255,.75)!important;border-radius:13px!important;background:transparent!important;color:#fff!important;font-size:16px!important;font-weight:800!important;z-index:3}
+#vc-chat .vc-chat-titulo-ico{width:52px!important;height:52px!important;border-radius:15px!important;font-size:25px!important}
+#vc-chat .vc-box:has(#vc-wa-bar)>.vc-row h2{font-size:21px!important;font-weight:900}
+#vc-chat .vc-chat-titulo small{font-size:13px!important}
+#vc-chat .vc-chat-audio-topo{width:auto!important;height:46px!important;min-height:46px!important;padding:0 4px 0 12px!important;border-radius:0!important;background:transparent!important;border:0!important;border-left:1.5px solid #e1eaf4!important;font-size:16px!important;font-weight:800;color:#0a2540!important}
+/* ações: combinado amarelo, trocar branco, cancelar contorno vermelho */
+#vc-chat #vc-body:has(#vc-wa-bar){padding:10px 10px 0!important;gap:9px!important;background:#f2f5f9!important}
+#vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes{gap:9px!important}
+#vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes button{min-height:64px!important;border-radius:16px!important;font-size:16px!important}
+#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-sair{display:none!important}
+#vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-cancelar-visita{min-height:56px!important;border:1.5px solid #e57373!important;font-size:17px!important}
+/* cartão do profissional: iniciais, nome, categoria única, offline, Detalhes */
+#vc-chat #vc-wa-head{flex-wrap:wrap;padding:14px!important;border-radius:18px!important}
+#vc-chat #vc-wa-head .vc-mu-ava,#vc-chat #vc-wa-head>span:first-child img{width:64px!important;height:64px!important;border:2.5px solid #ffc107;background:#0a2540;color:#fff;font-weight:900}
+#vc-chat #vc-wa-head b{font-size:20px!important;font-weight:900}
+#vc-chat .vc-chat-pro-meta{font-size:15px!important;margin-top:3px!important}
+#vc-chat .vc-chat-pro-dir{text-align:right}
+#vc-chat #vc-wa .vc-detalhes summary{color:#0a2540!important;font-weight:900!important;font-size:15px!important;list-style:none}
+#vc-chat #vc-wa .vc-detalhes summary small{display:block;color:#5b6b82;font-weight:600;font-size:12px}
+#vc-chat #vc-wa-status{font-size:14px!important;margin-top:4px}
+#vc-chat #vc-wa-head #vc-status-chip{flex:1 1 100%;order:9;display:block!important;margin:10px 0 0!important;padding:11px 14px!important;border-radius:12px!important;background:#fff3cd!important;color:#0a2540!important;font-size:15px!important;font-weight:800;text-align:left}
+#vc-chat #vc-wa-head #vc-status-chip:not(.aguardando){background:#e8f7ee!important;color:#087f23!important}
+/* aguardando confirmação: cartão amarelo grande */
+#vc-chat #vc-aguardando-confirmacao{background:linear-gradient(180deg,#ffd54d,#ffc107)!important;border:0!important;border-radius:18px!important;margin:0!important;padding:18px!important;color:#0a2540!important;box-shadow:0 4px 14px rgba(10,37,64,.10)}
+#vc-chat #vc-aguardando-confirmacao b{font-size:21px!important;line-height:1.25}
+#vc-chat #vc-aguardando-confirmacao p{font-size:15.5px!important;line-height:1.5!important;margin:8px 0 0!important}
+#vc-chat #vc-confirmado-banner{border-radius:18px!important;margin:0!important;padding:16px!important;font-size:15.5px;line-height:1.5}
+/* distância/valor/Pix do cliente (sem rota) e contrato */
+#vc-chat #vc-mapa-box{background:#fff;border:1px solid #e1eaf4;border-radius:18px;padding:16px!important;box-shadow:0 4px 14px rgba(10,37,64,.07)}
+#vc-chat .vc-chat-rota-tit b{font-size:17px;color:#0a2540}
+#vc-chat .vc-chat-rota-status{color:#e65100;font-weight:800;font-size:13px}
+#vc-chat .vc-chat-rota-status.ok{color:#087f23}
+#vc-chat #vc-mapa-msg{display:block!important;font-size:15px;line-height:1.55;color:#263d59}
+#vc-chat .vc-v88-distancia-valor{display:block;margin-top:8px;font-size:17px;font-weight:900;color:#0a2540}
+#vc-chat .vc-chat-rota-acoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+#vc-chat #vc-mapa-box #vc-mapa-abrir{min-height:58px!important;border-radius:14px!important;background:#0a2540!important;color:#fff!important;font-size:15.5px!important;font-weight:900;border:0}
+#vc-chat #vc-chat-contrato-btn{min-height:58px!important;border-radius:14px!important;background:#fff!important;color:#0a2540!important;border:1.5px solid #d7e3ef!important;font-size:15.5px!important;font-weight:900}
+/* campo de mensagem: foto, telefone, áudio, enviar verde */
+#vc-chat #vc-wa-bar{background:#f2f5f9!important;padding:8px 0 calc(10px + env(safe-area-inset-bottom))!important}
+#vc-chat .vc-chat-campo{background:#fff!important;border:1.5px solid #d7e3ef!important;border-radius:16px!important}
+#vc-chat #vc-text{font-size:16px!important}
+#vc-chat #vc-ligar-video{display:none!important}
+#vc-chat #vc-wa-bar #vc-send{background:#16a34a!important;color:#fff!important;border-radius:50%!important;width:54px!important;height:54px!important;min-height:54px!important;font-size:21px!important}
+@media(max-width:430px){
+#vc-chat .vc-chat-marca-nome b{font-size:21px!important}
+#vc-chat .vc-box:has(#vc-wa-bar)>.vc-row h2{font-size:18.5px!important}
+#vc-chat .vc-chat-audio-topo{font-size:14.5px!important;padding-left:9px!important}
+#vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes button{font-size:14.5px!important;min-height:58px!important}
+#vc-chat .vc-chat-rota-acoes{grid-template-columns:1fr 1fr}
+}
+/* v88 inicial (vídeo gerente): topo v85 uma vez, hero inteiro, sem fantasma */
+html{scroll-padding-bottom:110px!important}
+#inicio .hero{background:#0a1f3d!important;overflow:hidden!important}
+#inicio .vc-hero-foto{display:block!important;width:100%!important;height:auto!important;aspect-ratio:970/760!important;object-fit:contain!important;object-position:center top!important;background:#0a1f3d!important}
+#inicio .hero-bg,#inicio .hero-shade,#inicio .topline{display:none!important}
+#inicio .hero-in{width:min(100%,760px)!important;margin:-30px auto 0!important;padding:0 14px!important;position:relative!important;z-index:2!important;background:transparent!important}
+#inicio .hero-copy{margin:0!important;padding:26px 22px 22px!important;background:#fff!important;border-radius:24px!important;box-shadow:0 14px 36px rgba(11,35,67,.18)!important;color:#0b2343!important;overflow:visible!important}
+#inicio .hero-copy::before{display:none!important;content:none!important}
+#inicio .hero-copy h1{display:block!important;margin:0 0 12px!important;color:#0b2343!important;line-height:1.08!important;text-shadow:none!important}
+#inicio .hero-copy h1 span{display:block!important;font-size:clamp(28px,7.8vw,42px)!important;font-weight:850!important;color:#0b2343!important;letter-spacing:-.8px!important;white-space:nowrap}
+#inicio .hero-copy h1 strong{display:block!important;width:max-content!important;max-width:100%!important;font-size:clamp(32px,9vw,48px)!important;font-weight:950!important;color:#0b2343!important;letter-spacing:-1.2px!important;white-space:nowrap}
+#inicio .hero-copy h1 strong:after{content:""!important;display:block!important;width:96%!important;height:5px!important;margin-top:7px!important;background:#ffc700!important;border-radius:99px!important}
+#inicio .hero-copy>p{margin:0!important;font-size:clamp(15px,4.2vw,18px)!important;line-height:1.55!important;color:#1d3350!important;text-shadow:none!important;font-weight:600}
+#inicio .hero-copy>p b{color:#0b2343!important;font-weight:900!important}
+#inicio .vc-entrada-botoes{display:flex!important;flex-direction:column!important;gap:12px!important;margin-top:22px!important}
+#inicio .vc-entrada-btn{width:100%!important;min-height:62px!important;padding:9px 16px!important;display:flex!important;align-items:center!important;gap:14px!important;border-radius:16px!important;background:#fff!important;border:1.5px solid #dbe4ef!important;color:#0b2343!important;font-size:clamp(12.5px,3.7vw,16.5px)!important;font-weight:900!important;text-align:left!important;text-decoration:none!important;white-space:nowrap!important;overflow:hidden!important}
+#inicio .vc-entrada-btn>span{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
+#inicio .vc-entrada-calcular{min-height:70px!important;background:#ffc700!important;border-color:#ffc700!important;font-size:clamp(15.5px,4.7vw,20px)!important;justify-content:center!important;text-align:center!important}
+#inicio .vc-entrada-calcular>span:first-child{flex:1 1 auto!important;text-align:center!important}
+#inicio .vc-home-chat-ico{flex:0 0 50px!important;width:50px!important;height:50px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:24px!important;background:#e6f0fb!important;color:#0b2343!important}
+#inicio .hero-facts{color:#0b2343!important}
+#inicio .hero-facts span{color:#243b5c!important}
+/* flutuantes nunca cobrem botões/formulário/rodapé/menu na inicial */
+body.screen-inicio #vc-magalu,body.screen-inicio #vc-chat-btn{display:none!important}
+body.vc-hero-visivel #vc-magalu,body.vc-hero-visivel #vc-chat-btn,body.vc-hero-visivel .nb-sticky{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#vc-magalu{bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 24px)!important;z-index:900!important}
+body.vc-com-caderno #vc-magalu{bottom:calc(238px + env(safe-area-inset-bottom,0px))!important}
+#inicio main{padding-bottom:120px!important}
+@media(max-width:380px){
+#inicio .hero-in{padding:0 10px!important;margin-top:-24px!important}
+#inicio .hero-copy{padding:20px 15px 17px!important;border-radius:20px!important}
+#inicio .vc-entrada-btn{gap:9px!important;padding:8px 11px!important;min-height:56px!important;font-size:12px!important}
+#inicio .vc-home-chat-ico{flex-basis:42px!important;width:42px!important;height:42px!important;font-size:20px!important}
+}
