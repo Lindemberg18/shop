@@ -3,8 +3,8 @@
    O cache só serve de reserva offline e para os ícones/manifest.
    Login Google: nunca interceptar /__/auth/* nem guardar a tela de retorno
    do Google como se fosse a página inicial (erro "missing initial state"). */
-const CACHE='vc-pwa-v82-inicial-botoes-flutuantes-20261224';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/v82.css','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png'])).then(()=>self.skipWaiting()))});
+const CACHE='vc-pwa-v83-inicial-completa-20261224';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/v83.css','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const req=e.request;
