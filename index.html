@@ -870,7 +870,7 @@ var dlg=modal.querySelector('.vc-detail-dialog');if(dlg)dlg.classList.add('vc-de
 document.getElementById('vcDetailBody').innerHTML='<div class="vc-detail-texto"><div class="vc-detail-head"><span class="vc-detail-head-icone">'+((id.indexOf('ar-condicionado')>=0||id.indexOf('climatizador')>=0)?'❄️':'🔨')+'</span><h3>'+esc(d.name)+'</h3></div><div class="vc-detail-folha">'
 +'<p class="vc-detail-preco">'+(id==='manutencao-climatizador'?'<strong>Orçamento no chat/mapa</strong><span class="vc-preco-un">visita base R$ 3,00/km conforme o transporte · serviço, não é venda do aparelho</span>':('<strong>'+fmt(Number(d.price)||0)+'</strong><span class="vc-preco-un">/ '+esc(id==='visita-tecnica'?'km':d.unit)+'</span><span class="vc-selo-mao">🔧 Mão de obra</span><span class="vc-preco-nota">material/peça separados</span>'))+'</p>'
 +vcDescricaoCompletaHtml(id)
-+((id==='visita-tecnica'||id==='manutencao-climatizador')?'<button type="button" class="vc-detail-add" id="vcDetailRota">📍 Solicitar visita no mapa</button>':'<div class="vc-detail-qtd"><label for="vcDetailQty">Quantidade ('+esc(d.unit)+')</label><div class="vc-detail-qtd-linha"><button type="button" id="vcDetailMenos" aria-label="Diminuir quantidade">−</button><input id="vcDetailQty" type="number" inputmode="decimal" min="0" step="any" value="'+esc(String((typeof qtyDraft!=='undefined'&&qtyDraft[id])||1))+'"><button type="button" id="vcDetailMais" aria-label="Aumentar quantidade">+</button></div><button type="button" class="vc-detail-add" id="vcDetailAdd">🛒 Adicionar ao Seu Pedido</button><p id="vcDetailMsg" role="status"></p></div>')
++'<div class="vc-detail-qtd"><label for="vcDetailQty">Quantidade ('+esc(d.unit)+')</label><div class="vc-detail-qtd-linha"><button type="button" id="vcDetailMenos" aria-label="Diminuir quantidade">−</button><input id="vcDetailQty" type="number" inputmode="decimal" min="0" step="any" value="'+esc(String((typeof qtyDraft!=='undefined'&&qtyDraft[id])||1))+'"><button type="button" id="vcDetailMais" aria-label="Aumentar quantidade">+</button></div><button type="button" class="vc-detail-add" id="vcDetailAdd">🛒 Adicionar ao Seu Pedido</button><p id="vcDetailMsg" role="status"></p></div>'+((id==='visita-tecnica'||id==='manutencao-climatizador')?'<button type="button" class="vc-detail-add vc101-detail-rota" id="vcDetailRota">📍 Solicitar visita no mapa</button>':'')
 +'<button type="button" class="vc-detail-fechar" data-close-detail><span class="vc-fechar-seta">←</span> Fechar e voltar aos serviços</button></div></div>';
 modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
 var body=document.getElementById('vcDetailBody');if(body)body.scrollTop=0;
@@ -2448,6 +2448,7 @@ abrirMapaFiliais((ctx&&ctx.categoria)||(alvoInfo&&alvoInfo.categoria)||'Pedreiro
 {contextoConversa:ctx,filtroCategoria:(ctx&&ctx.categoria)||(alvoInfo&&alvoInfo.categoria)||'Pedreiro'});
 }
 function vcEscolherProfissionalNoMapa(el,f,cat,cidade,bairro){
+if(vcClienteBloqueadoIndisponivel(f)){alert(vcMsgIndisponivel(f));return}
 var ctx=(el&&el._contextoConversa)||window.__vcConversaAtual||null;
 if(ctx&&me&&!myPro&&!isAdmin()&&vcMesmoProfissionalEscolha(f,ctx)){
 vcVoltarConversaMapa(ctx);return;
@@ -2747,6 +2748,11 @@ vcRotaPainelMostra(el,f,bairro,
 return;
 }
 var seq=(el._rotaPreviaSeq||0)+1;el._rotaPreviaSeq=seq;
+if(vcSemGpsRota(f)&&!(me&&(isAdmin()||myPro))){
+el._rotaPrevia=null;el._rotaEstimada=null;el._rotaCalculando=false;window.__vcRotaPreviaEscolha=null;
+vcRotaPainelMostra(el,f,bairro,'<b>🗺️ Rota até sua casa: —</b><span>Distância, tempo e valor da visita: —. Ative o GPS (cliente e profissional com sinal verde) para calcular a rota.</span>'+vcBotaoPixMapaHtml(el,f,'vc-mf-pagar-pix-rota'));
+return;
+}
 var casa=vcCasaClienteNoMapa(el,bairro);
 if(!casa){
 
@@ -2856,6 +2862,8 @@ var mesmo=!!(ctx&&me&&!myPro&&!isAdmin()&&vcMesmoProfissionalEscolha(f,ctx));
 var ped=mesmo?ctx.ped:null;
 if(ped&&(ped.visitaPaga===true||ped.visitaStatus==='paga'||ped.visitaStatus==='liberada'))
 return{principal:'✅ Visita já paga — ver Pix',pequeno:'Saída liberada; escritório confere o recebimento',desabilitado:false};
+if(vcClienteBloqueadoIndisponivel(f))
+return{principal:'🔴 Indisponível — sem Pix',pequeno:'Escolha um profissional com o sinal verde “Disponível — GPS ligado”',desabilitado:true};
 if(me&&(isAdmin()||myPro))
 return{principal:'💠 Pagar Pix da visita'+valor,pequeno:'Toque para gerar o Pix',desabilitado:false};
 if(mesmo&&ped&&ped.status==='aceito')
@@ -2935,6 +2943,7 @@ d.querySelector('#vc-pix-copiar').onclick=function(){var t=d.querySelector('text
 }
 function vcPagarPixVisitaMapa(el,f,cat,cidade,bairro){
 if(!f)return;
+if(vcClienteBloqueadoIndisponivel(f)){alert(vcMsgIndisponivel(f));return}
 if(me&&(isAdmin()||myPro)){vcAbrePixVisitaDireto(el,f);return}
 vcGuardarIntencaoPixMapa(el,f,cat,cidade,bairro);
 var ctx=(el&&el._contextoConversa)||window.__vcConversaAtual;
@@ -2957,7 +2966,7 @@ var nome=vcNomeLimpo(vcNomePublicoPro(f),'profissional');
 var destino=vcWhatsProfissional(f);
 var rotuloChat=mesmo?('💬 Continuar no chat do site com '+esc(nome))
 :(novo?('💬 Iniciar nova conversa no chat do site com '+esc(nome)):('💬 Falar no chat do site com '+esc(nome)));
-var _dispChat=(typeof vcProDisponivel!=='function'||vcProDisponivel(f)||(me&&(isAdmin()||myPro)));var rotuloChatCurto=!_dispChat?'🔴 Indisponível — sem GPS':(mesmo?'💬 Continuar no chat':(novo?'💬 Nova conversa no chat':'💬 Chat do site'));
+var _dispChat=!vcClienteBloqueadoIndisponivel(f);var rotuloChatCurto=!_dispChat?'🔴 Indisponível — sem GPS':(mesmo?'💬 Continuar no chat':(novo?'💬 Nova conversa no chat':'💬 Chat do site'));
 var rotuloConfirmar='✅ Confirmar '+esc(nome)+' no WhatsApp';
 var destinoTxt=destino.proprio
 ?'WhatsApp do profissional escolhido — mensagem pronta com a rota e a visita'
@@ -2965,8 +2974,9 @@ var destinoTxt=destino.proprio
 return '<div class="vc-escolha-acoes">'
 +vcBotaoPixMapaHtml(f&&el?el:null,f,'vc-mf-pagar-pix-principal')
 +'<div class="vc-escolha-secundarias">'
-+'<button id="vc-mf-confirmar-whats" type="button" aria-label="'+rotuloConfirmar+'" title="'+rotuloConfirmar+' — '+destinoTxt+'">◉ WhatsApp</button>'
-+((f.filial||f.uid)?'<button id="vc-mf-pedir" type="button" aria-label="'+rotuloChat+'" title="'+rotuloChat+'">'+rotuloChatCurto+'</button>':'')
++'<button id="vc-mf-confirmar-whats" type="button"'+(!_dispChat?' disabled aria-disabled="true"':'')+' aria-label="'+(!_dispChat?'WhatsApp bloqueado: profissional indisponível':rotuloConfirmar)+'" title="'+(!_dispChat?'Indisponível não recebe WhatsApp. Escolha o sinal verde.':rotuloConfirmar+' — '+destinoTxt)+'">'+(!_dispChat?'🔴 WhatsApp bloqueado':'◉ WhatsApp')+'</button>'
++((f.filial||f.uid)?'<button id="vc-mf-pedir" type="button"'+(!_dispChat?' disabled aria-disabled="true"':'')+' aria-label="'+(!_dispChat?'Chat bloqueado: profissional indisponível':rotuloChat)+'" title="'+(!_dispChat?'Indisponível não recebe mensagem. Escolha o sinal verde.':rotuloChat)+'">'+rotuloChatCurto+'</button>':'')
++(!_dispChat?'<p class="vc101-aviso-indisponivel" role="alert">🔴 Indisponível agora: não recebe Pix, WhatsApp, chat, orçamento nem pedido. Escolha um profissional com o sinal verde “Disponível — GPS ligado”.</p>':'')
 +'<button id="vc-mf-outros" type="button" aria-label="Ver outros profissionais" title="Ver outros profissionais">⌘ Outros</button>'
 +'</div>'
 +'<div class="vc-v74-calculadora"><span>🧮</span><p><b>Não quer pagar a visita agora?</b><small>Você pode também solicitar gratuitamente pela calculadora</small></p><button id="vc-mf-calculadora-gratis" type="button">Ir para a calculadora grátis →</button></div>'
@@ -2991,7 +3001,7 @@ b.onclick=function(){vcPagarPixVisitaMapa(el,f,cat,cidade,bairro)};
 vcAtualizaBotaoPixMapa(el,f);
 var bcg=el?el.querySelector('#vc-mf-calculadora-gratis'):null;if(bcg)bcg.onclick=function(){vcIrCalculadoraSemPerderRota(el,f,bairro)};
 var bw=el?el.querySelector('#vc-mf-confirmar-whats'):null;
-if(bw)bw.onclick=function(){
+if(bw)bw.onclick=function(){if(bw.disabled||vcClienteBloqueadoIndisponivel(f)){alert(vcMsgIndisponivel(f));return}
 try{localStorage.removeItem('vc-intencao-pix-visita')}catch(e){}
 var url=vcConfirmarWhatsUrl(el,f,cat,bairro);
 var janela=null;
@@ -3348,6 +3358,9 @@ if(!vcGpsRecentePro(p))return['offline','vc-off','indisponível — sem GPS','se
 if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado — indisponível','ocupado'];
 return['online','vc-on','disponível — GPS ligado','disponivel']}
 function vcProDisponivel(p){return statusOf(p)[0]==='online'}
+function vcClienteBloqueadoIndisponivel(f){try{if(me&&(isAdmin()||myPro))return false}catch(e){}return !vcProDisponivel(f||{})}
+try{window.vcPapelAtual=function(){try{return isAdmin()?'admin':(myPro?'profissional':(me?'cliente':'visitante'))}catch(e){return 'visitante'}}}catch(e){}
+function vcSemGpsRota(f){try{if(!clientPosExato||!clientPos)return true}catch(e){return true}return !vcGpsRecentePro(f||{})}
 function vcMsgIndisponivel(p){var st=statusOf(p||{});return '🔴 '+(vcNomeLimpo((p&&p.nome)||'Este profissional','Este profissional'))+' está indisponível agora ('+(st[3]==='sem-gps'?'GPS desligado':st[3]==='ocupado'?'ocupado/trabalhando':'offline')+') e não recebe mensagem, orçamento nem pedido. Escolha um profissional com o sinal verde “Disponível — GPS ligado” no mapa.'}
 function vcConferirDisponivel(p,cb){
 /* Confere o cadastro atual antes de enviar: verde só online+GPS recente. */
@@ -7820,7 +7833,7 @@ h+='</div></div>';
 }
 else if(vcAdminAba==='atividades'){var _verTodas=!!window.__vcAdminVerTodas;var _mostrar=_verTodas?itens:itens.slice(0,10);h='<div class="vc-admin-ativ-topo"><div><h4 class="vc-admin-titulo">Últimas atividades</h4><p>'+itens.length+' pedidos e agendamentos - resumidos, toque em Detalhes</p></div>'+(itens.length>10?'<button type="button" class="vc-admin-ver-todas" data-ver-todas="1">'+(_verTodas?'Ver menos ‹':'Ver todas ›')+'</button>':'')+'</div>'+_avisoAtiv;if(!itens.length)h+='<p>Nenhuma atividade ainda.</p>';_mostrar.forEach(function(v){h+=vcCartaoPedidoAdmin(v)})}
 else if(vcAdminAba==='divulgacao'){h=(typeof vcDivulgacaoHtml==='function'?vcDivulgacaoHtml():'<p>Divulgação carregando…</p>')}
-else{h='<h4 class="vc-admin-titulo">Profissionais <span>'+pros.length+' cadastros • '+on+' online</span></h4>';if(!pros.length)h+='<p>Nenhum profissional cadastrado ainda.</p>';pros.forEach(function(v){h+=vcCartaoProAdmin(v)})}
+else{h='<h4 class="vc-admin-titulo">Profissionais <span>'+pros.length+' cadastros aprovados • '+on+' disponíveis no mapa (online + GPS)</span></h4><p class="vc101-contagem-nota">Cadastro aprovado não é o mesmo que estar no mapa: no mapa só aparece quem está disponível com GPS ligado; os demais ficam vermelhos/indisponíveis.</p>';if(!pros.length)h+='<p>Nenhum profissional cadastrado ainda.</p>';pros.forEach(function(v){h+=vcCartaoProAdmin(v)})}
 var list=$('vc-list');if(!list)return;list.innerHTML=h;if(vcAdminAba==='divulgacao'&&typeof vcLigaDivulgacao==='function')vcLigaDivulgacao();try{vcContagemLiga()}catch(e){}Array.prototype.forEach.call(list.querySelectorAll('[data-ver-todas]'),function(b){b.onclick=function(){window.__vcAdminVerTodas=!window.__vcAdminVerTodas;renderAdmin()}});Array.prototype.forEach.call(list.querySelectorAll('[data-admin-detalhe]'),function(b){b.onclick=function(){var d=document.getElementById(b.getAttribute('data-admin-detalhe'));if(!d)return;var abrir=d.hidden;d.hidden=!abrir;b.setAttribute('aria-expanded',String(abrir));b.textContent=abrir?'Ocultar ▴':'Detalhes ▾'}});Array.prototype.forEach.call(list.querySelectorAll('[data-recarregar-atividades]'),function(b){b.onclick=function(){b.disabled=true;b.textContent='Atualizando…';renderAdmin()}});
 if(vcAdminAba==='creditos'&&!vcTravaAberta('admin'))vcLigaTrava('admin',renderAdmin);
 vcLigaBotaoBloquear('admin',renderAdmin);vcLigaAccordions();
@@ -11568,11 +11581,13 @@ window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 
 <link rel="stylesheet" href="/v85.css"><link rel="stylesheet" href="/v87.css"><link rel="stylesheet" href="/v88.css"><link rel="stylesheet" href="/v89.css"><link rel="stylesheet" href="/v90.css"><link rel="stylesheet" href="/v91.css">
 <link rel="stylesheet" href="/v92.css"><link rel="stylesheet" href="/v95.css"><link rel="stylesheet" href="/v96.css"><link rel="stylesheet" href="/v97.css"><link rel="stylesheet" href="/v98.css">
-<link rel="stylesheet" href="/v99.css?v=20261225"><link rel="stylesheet" href="/v100.css?v=20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
+<link rel="stylesheet" href="/v99.css?v=20261225"><link rel="stylesheet" href="/v100.css?v=20261225">
+<link rel="stylesheet" href="/v101.css?v=20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
 <script src="/v92.js" defer></script>
 <script src="/v93.js" defer></script>
 <script src="/v95.js" defer></script>
 <script src="/v96.js" defer></script><script src="/v97.js" defer></script><script src="/v98.js" defer></script>
 <script src="/v99.js?v=20261225" defer></script><script src="/v100.js?v=20261225" defer></script>
+<script src="/v101.js?v=20261225" defer></script>
 <script id="vc-v85-flutuantes">(function(){function liga(){var alvo=document.querySelector('#inicio .hero-copy');if(!alvo||!('IntersectionObserver' in window))return;new IntersectionObserver(function(es){document.body.classList.toggle('vc-hero-visivel',es[0].isIntersecting)},{threshold:.08}).observe(alvo)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga()})();</script></body>
 </html>
