@@ -2094,6 +2094,60 @@ return true;
 }catch(e){return false}
 };
 }catch(e){}
+/* v93: ponte do botão "Conversar no chat" do painel admin. Fica DENTRO
+   deste fechamento porque me/isAdmin/abrirConversa/vcEnviarMensagem só
+   existem aqui (a v92 procurava em window e nunca achava o admin logado).
+   Só age com administrador logado; não expõe e-mail nem contato. */
+window.vcAdminConversarProfissional=async function(uid){
+  try{
+    if(!me||!isAdmin())return {ok:false,motivo:'nao-admin'};
+    if(!uid)return {ok:false,motivo:'sem-uid'};
+    var snap=await db.ref('profissionais/'+uid).once('value');
+    var p=snap.val()||{};
+    var id='admin-pro-'+uid;
+    var atual=await db.ref('pedidos/'+id).once('value');
+    var ped=atual.val();
+    var criou=false;
+    if(!ped){
+      ped={
+        tipoRegistro:'atendimento-admin',
+        clienteUid:me.uid,
+        clienteNome:'Viana Construção',
+        profissionalUid:uid,
+        profissionalNome:p.nome||'Profissional',
+        categoria:p.categoria||'Pedreiro',
+        cidade:p.cidade||'',
+        bairro:p.bairro||'',
+        status:'aceito',
+        descricao:'Atendimento da administração ao profissional',
+        criadoEm:Date.now(),
+        ultimaAtividadeEm:Date.now()
+      };
+      await db.ref('pedidos/'+id).set(ped);
+      criou=true;
+      var regiao=[p.bairro,p.cidade].filter(Boolean).join('/');
+      var primeiro=String(p.nome||'').trim().split(/\s+/)[0]||'';
+      await vcEnviarMensagem(id,{
+        autorUid:me.uid,
+        autorNome:'Viana Construção',
+        tipo:'texto',
+        texto:'Olá, '+primeiro+'! Aqui é da Viana Construção. '+
+          (p.aprovado?'Seu cadastro foi aprovado. ':'')+
+          'Para aparecer no mapa do site e poder receber pedidos da sua região'+
+          (regiao?' ('+regiao+')':'')+
+          ', entre no seu perfil, fique online/disponível e confirme/atualize sua localização (bairro/cidade). Qualquer dúvida, fala com a gente por aqui.',
+        criadoEm:Date.now()
+      },'admin-boas-vindas');
+    }
+    var chat=document.getElementById('vc-chat');
+    if(chat){chat.style.display='flex';chat.style.visibility='visible';chat.style.opacity='1';chat.style.zIndex='99999';}
+    document.body.classList.add('vc-travado');
+    abrirConversa(id,ped);
+    return {ok:true,id:id,criou:criou};
+  }catch(e){
+    return {ok:false,motivo:'erro'};
+  }
+};
 var me=null,myProfile=null,myPro=null,clientPos=null,clientPosExato=false,clientPosPrecisao=null,currentPedido=null,msgRef=null,heartbeat=null,authReady=false,vcSaindo=false,vcEntrando=false,vcAuthSeq=0;
 var vcPersistencia=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
 function guardarIntencao(){var i={chat:true,cat:($('vc-cat')||{}).value||'',bairro:($('vc-bairro')||{}).value||'',quando:Date.now(),retorno:location.origin+location.pathname+'#chat'};try{localStorage.setItem('vc-intencao',JSON.stringify(i));sessionStorage.setItem('vc-intencao',JSON.stringify(i))}catch(e){}try{if(!vcEhRotaProfissionaisDisponiveis())history.replaceState(null,'',location.pathname+'#chat')}catch(e){}}
@@ -11503,5 +11557,6 @@ window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 <link rel="stylesheet" href="/v85.css"><link rel="stylesheet" href="/v87.css"><link rel="stylesheet" href="/v88.css"><link rel="stylesheet" href="/v89.css"><link rel="stylesheet" href="/v90.css"><link rel="stylesheet" href="/v91.css">
 <link rel="stylesheet" href="/v92.css"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
 <script src="/v92.js" defer></script>
+<script src="/v93.js" defer></script>
 <script id="vc-v85-flutuantes">(function(){function liga(){var alvo=document.querySelector('#inicio .hero-copy');if(!alvo||!('IntersectionObserver' in window))return;new IntersectionObserver(function(es){document.body.classList.toggle('vc-hero-visivel',es[0].isIntersecting)},{threshold:.08}).observe(alvo)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga()})();</script></body>
 </html>
