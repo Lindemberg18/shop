@@ -1,0 +1,6 @@
+/* v122 — ponto automático do profissional novo pelo bairro/cidade
+   do cadastro, mesmo offline (vermelho/indisponível, sem contato).
+   Só garante que o pino offline continua visível no mapa; cor e
+   regra de disponibilidade são as da v100. Sem preço/Pix. */
+#vc-mapa-filiais-tela .vc-pin-pro,
+#vc-mapa-filiais-tela .leaflet-marker-icon{visibility:visible}
