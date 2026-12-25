@@ -1,0 +1,29 @@
+/* v101 — indisponível bloqueado, mapa principal, cartão fecha 10s, perfil direto (25/12/2026). Sem preço/Pix. */
+.vc101-aviso-indisponivel{background:#fee2e2;border:1.5px solid #dc2626;color:#7f1d1d;border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:800;line-height:1.35;margin:8px 0}
+#vc-mapa-filiais-tela .vc-escolha-acoes button:disabled{opacity:.55!important;filter:grayscale(.25);cursor:not-allowed!important}
+.vc101-contagem-nota{font-size:13px;color:#475569;margin:4px 0 10px;line-height:1.4}
+.vc101-detail-rota{margin-top:10px;background:#0b2343!important;color:#ffc400!important}
+/* mapa principal: cabeçalho/busca/filtros/botões finos, folha recolhida menor */
+#vc-mapa-filiais-tela .vc-mp-topo,#vc-mapa-filiais-tela .vc-mp-cabecalho{padding:6px 10px!important;min-height:0!important}
+#vc-mapa-filiais-tela .vc-mp-busca{padding:4px 10px!important}
+#vc-mapa-filiais-tela .vc-mp-busca input{height:36px!important;font-size:14px!important;border-radius:10px!important}
+#vc-mapa-filiais-tela .vc-mp-acoes-topo button,#vc-mapa-filiais-tela .vc-mp-secundarios button{min-height:32px!important;font-size:12.5px!important;padding:4px 8px!important;border-radius:10px!important}
+#vc-mapa-filiais-tela .vc-mp-tr-chip{min-height:30px!important;font-size:12px!important;padding:3px 8px!important}
+#vc-mapa-filiais-tela .vc-escolha-acoes button{min-height:36px!important;font-size:13px!important;padding:5px 8px!important;border-radius:10px!important}
+#vc-mapa-filiais-tela .vc-escolha-acoes .vc-mf-pagar-pix{min-height:42px!important}
+#vc-mapa-filiais-tela #vc-pd-filtro-btn{width:38px!important;height:38px!important;font-size:16px!important}
+#vc-mapa-filiais-tela .vc-mp-sino,#vc-mapa-filiais-tela .vc-mp-foto-topo{width:34px!important;height:34px!important}
+#vc-mapa-filiais-tela #vc-mu-card{max-height:30dvh!important;padding:9px 12px!important}
+#vc-mapa-filiais-tela #vc-mu-card.expandido{max-height:46dvh!important}
+#vc-mapa-filiais-tela #vc-mf-card{max-height:34dvh!important}
+#vc-mapa-filiais-tela .vc-mp-folha{max-height:30dvh!important;padding:8px 12px!important}
+#vc-mapa-filiais-tela .vc-mp-lista{max-height:26dvh!important}
+#vc-mapa-filiais-tela .vc-mp-linha{padding:6px 8px!important}
+#vc-mapa-filiais-tela .vc-pd-aviso{padding:8px 10px!important;font-size:13px!important}
+#vc-mapa-filiais-tela .vc-pd-aviso button{min-height:34px!important;font-size:13px!important}
+/* perfil direto: notificações no fluxo, sem cobrir; um comando */
+#vc-chat #vc-notif-card{position:static!important;max-height:none!important}
+#vc-chat .vc101-oculto{display:none!important}
+/* compositor bloqueado indisponível */
+#vc-chat .vc101-compositor-bloqueado{opacity:.55}
+#vc-chat .vc101-aviso-compositor{background:#fee2e2;border:1.5px solid #dc2626;color:#7f1d1d;border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:800;margin:8px 12px;line-height:1.35}
