@@ -2593,6 +2593,7 @@ return '<div class="vc-gps-explica" style="margin:10px 0;padding:12px;border:2px
 +'<datalist id="vc-mf-bairros">'+opts+'</datalist></div>';
 }
 function vcRotaProntoHtml(el,f,km,tempoMin,estimado,casa){
+if(vcClienteBloqueadoIndisponivel(f))return '<div class="vc-v74-distancia vc103-rota-indisponivel"><span class="vc-v74-distancia-icone">⌖</span><p><small>Rota / distância / tempo:</small><b>—</b></p></div><p class="vc103-visita-indisponivel">Visita técnica: <b>—</b>. Profissional indisponível sem GPS não recebe visita, mensagem nem orçamento.</p>';
 var urg=vcUrgSel(el),trId=vcPodeEscolherTransporte()?vcTransporteAtual().id:vcTransporteDoProfissional(f).id,valor=vcValorVisitaUrgencia(km,urg,trId);
 var noCaderno=(typeof cart!=='undefined'&&cart['visita-tecnica']&&cart['visita-tecnica'].profissionalNome===f.nome);
 return '<div class="vc-v74-distancia"><span class="vc-v74-distancia-icone">⌖</span><p><small>Distância da visita:</small><b>'+vcRotaFmtKm(km)+' - '+vcRotaFmtTempo(tempoMin)+(estimado?' (estimado)':'')+'</b></p><i aria-hidden="true">⌖</i></div>'
@@ -2603,6 +2604,7 @@ return '<div class="vc-v74-distancia"><span class="vc-v74-distancia-icone">⌖</
 +(estimado?'<button id="vc-mf-rota-retry" type="button">↻ Calcular distância de novo</button>':'');
 }
 function vcAcrescentaVisitaCaderno(el,f){
+if(vcClienteBloqueadoIndisponivel(f))return null;
 var r=el&&el._rotaPrevia;if(!r||!(r.km>0))return null;
 var urg=vcUrgSel(el);
 var res=(typeof adicionarVisitaAoCaderno==='function')?adicionarVisitaAoCaderno(r.km,urg,vcTransporteDoProfissional(f).id):null;
@@ -2725,6 +2727,7 @@ var box=el?el.querySelector('#vc-mf-rota-visita'):null;if(!box)return;
 box.innerHTML=html;vcRotaPainelLiga(el,f,bairro);try{vcRotaFixaGarante(el,f,bairro)}catch(e){}
 }
 function vcDesenhaRotaPrevia(el,f,casa,pts){
+if(vcClienteBloqueadoIndisponivel(f)){try{if(el&&el._map&&el._camadaRotaPrevia){el._map.removeLayer(el._camadaRotaPrevia);el._camadaRotaPrevia=null}}catch(e){} return}
 if(!el||!f||!casa||!pts||pts.length<2)return;
 el._rotaPreviaPts=pts;el._rotaPreviaAlvo=(f.uid||f.nome||''); if(!(typeof myPro!=='undefined'&&myPro)&&!(typeof isAdmin==='function'&&isAdmin())){try{if(el._map&&el._camadaRotaPrevia){el._map.removeLayer(el._camadaRotaPrevia);el._camadaRotaPrevia=null}}catch(e){} return}
 if(el._map&&window.L){
@@ -2749,7 +2752,7 @@ vcRotaPainelMostra(el,f,bairro,
 return;
 }
 var seq=(el._rotaPreviaSeq||0)+1;el._rotaPreviaSeq=seq;
-if(vcSemGpsRota(f)&&!(me&&(isAdmin()||myPro))){
+if(vcClienteBloqueadoIndisponivel(f)||vcSemGpsRota(f)){
 el._rotaPrevia=null;el._rotaEstimada=null;el._rotaCalculando=false;window.__vcRotaPreviaEscolha=null;
 vcRotaPainelMostra(el,f,bairro,'<b>🗺️ Rota até sua casa: —</b><span>Distância, tempo e valor da visita: —. Ative o GPS (cliente e profissional com sinal verde) para calcular a rota.</span>'+vcBotaoPixMapaHtml(el,f,'vc-mf-pagar-pix-rota'));
 return;
@@ -10087,7 +10090,7 @@ card.innerHTML='<b style="font-size:17px">Avisos no aparelho</b>'
 +'<p style="margin:6px 0 10px;font-size:14px">Pedido novo, mensagem no chat, visita e pagamento avisam aqui, mesmo com o aplicativo fechado.</p>'
 +'<div id="vc-notif-painel"></div>'
 +'<button type="button" id="vc-notif-btn" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#FFC107;color:#0A2540;border:0;border-radius:12px"></button>';
-corpo.insertBefore(card,corpo.firstChild);
+corpo.appendChild(card);
 var btn=document.getElementById('vc-notif-btn');
 vcPintaBotaoNotif(btn);
 btn.onclick=function(){vcAtivarNotificacoes(btn)};
@@ -10204,7 +10207,7 @@ card.innerHTML='<b style="font-size:17px">Cliente interessado no mapa</b>'
 +'<button type="button" id="vc-interesse-cancelar" style="width:100%;min-height:52px;margin-top:10px;font-size:16px;font-weight:800;background:#fff;color:#b00020;border:2px solid #b00020;border-radius:12px">✕ Cancelar e ficar indisponível</button>';
 var _btnCanc=document.getElementById('vc-interesse-cancelar');
 if(_btnCanc)_btnCanc.onclick=function(){vcCancelarInteressePro(tag,reg)};
-corpo.insertBefore(card,corpo.firstChild);
+corpo.appendChild(card);
 document.getElementById('vc-interesse-conversar').onclick=function(){
 if(!reg.clienteUid){alert('Este cliente ainda não entrou na conta. Assim que ele pedir pelo mapa, a conversa abre aqui.');return}
 var agora=Date.now();var id=db.ref('pedidos').push().key;
@@ -10239,7 +10242,7 @@ card.style.cssText='background:#0A2540;color:#fff;border-radius:16px;padding:14p
 card.innerHTML='<b style="font-size:17px">Você ficou indisponível no mapa</b>'
 +'<p style="margin:6px 0 10px;font-size:14px">'+txt+'</p>'
 +'<button type="button" id="vc-voltar-disponivel" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#FFC107;color:#0A2540;border:0;border-radius:12px">🟢 Voltar a ficar disponível</button>';
-corpo.insertBefore(card,corpo.firstChild);
+corpo.appendChild(card);
 document.getElementById('vc-voltar-disponivel').onclick=function(){
 if(!window.me||!window.myPro)return;
 db.ref('profissionais/'+me.uid).update({statusManual:'disponivel',presenca:true,ultimoVisto:Date.now()}).then(function(){
@@ -10294,7 +10297,7 @@ card.style.cssText='background:#0A2540;color:#fff;border-radius:16px;padding:14p
 card.innerHTML='<b style="font-size:17px">Solicitação cancelada</b>'
 +'<p style="margin:6px 0 10px;font-size:14px">Você cancelou aquela solicitação do mapa e o profissional foi avisado. Nenhuma conversa foi apagada. Quando quiser, escolha outro profissional no mapa.</p>'
 +'<button type="button" id="vc-abrir-mapa-cancelou" style="width:100%;min-height:52px;font-size:16px;font-weight:800;background:#FFC107;color:#0A2540;border:0;border-radius:12px">📍 Ver profissionais no mapa</button>';
-corpo.insertBefore(card,corpo.firstChild);
+corpo.appendChild(card);
 document.getElementById('vc-abrir-mapa-cancelou').onclick=function(){
 if(typeof vcAbrirMapaSemLogin==='function')vcAbrirMapaSemLogin();
 else location.href='/profissionais_disponiveis';
@@ -10594,7 +10597,7 @@ if(!n){if(card)card.remove();return}
 if(!card){
 card=document.createElement('section');card.id='vc-atendimento-card';
 card.style.cssText='background:#0A2A5E;color:#fff;border-radius:16px;padding:14px;margin:0 0 12px';
-corpo.insertBefore(card,corpo.firstChild);
+corpo.appendChild(card);
 }
 card.innerHTML='<b style="font-size:17px">💬 Atendimento do Mestre de obras</b>'
 +'<p style="margin:6px 0 0;font-size:14px">'+n+' conversa(s) esperando resposta. A resposta aprovada do Antônio já foi enviada e o gerente foi avisado. Fechamento, preço fora da tabela e reclamação ficam para o gerente decidir.</p>';
@@ -11082,13 +11085,7 @@ sec.innerHTML='<div class="vc-ag-topo"><div class="vc-ag-linha1">'
 +'<h3>Conversas aguardando</h3><p>🕐 <span class="vc-ag-contagem">carregando pedidos…</span></p></div>'
 +'<div class="vc-ag-lista"><div class="vc-ag-vazio">Carregando pedidos sem aceite…</div></div>'
 +'<p class="vc-ag-rodape">🕐 Se ninguém aceitar em 30 min, o pedido vai para o próximo profissional.</p>';
-if(painel){
-var grade=painel.querySelector('.vc-mestre-grade');
-if(grade&&grade.nextSibling)painel.insertBefore(sec,grade.nextSibling);
-else if(grade)painel.appendChild(sec);
-else painel.appendChild(sec);
-sec.style.margin='14px';
-}else corpo.insertBefore(sec,corpo.firstChild);
+if(painel){painel.appendChild(sec);sec.style.margin='14px';}else corpo.appendChild(sec);
 sec.querySelector('.vc-ag-voltar').onclick=function(){sec.scrollIntoView({behavior:'smooth',block:'start'});window.scrollTo({top:0,behavior:'smooth'})};
 sec.querySelector('.vc-ag-sino').onclick=function(){carrega(sec)};
 carrega(sec);
@@ -11583,12 +11580,12 @@ window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 <link rel="stylesheet" href="/v85.css"><link rel="stylesheet" href="/v87.css"><link rel="stylesheet" href="/v88.css"><link rel="stylesheet" href="/v89.css"><link rel="stylesheet" href="/v90.css"><link rel="stylesheet" href="/v91.css">
 <link rel="stylesheet" href="/v92.css"><link rel="stylesheet" href="/v95.css"><link rel="stylesheet" href="/v96.css"><link rel="stylesheet" href="/v97.css"><link rel="stylesheet" href="/v98.css">
 <link rel="stylesheet" href="/v99.css?v=20261225"><link rel="stylesheet" href="/v100.css?v=20261225">
-<link rel="stylesheet" href="/v101.css?v=20261225"><link rel="stylesheet" href="/v102.css?v=v102-20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
+<link rel="stylesheet" href="/v101.css?v=20261225"><link rel="stylesheet" href="/v102.css?v=v103-20261225"><link rel="stylesheet" href="/v103.css?v=v103-20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
 <script src="/v92.js" defer></script>
 <script src="/v93.js" defer></script>
 <script src="/v95.js" defer></script>
 <script src="/v96.js" defer></script><script src="/v97.js" defer></script><script src="/v98.js" defer></script>
 <script src="/v99.js?v=20261225" defer></script><script src="/v100.js?v=20261225" defer></script>
-<script src="/v101.js?v=20261225" defer></script><script src="/v102.js?v=v102-20261225" defer></script>
+<script src="/v101.js?v=20261225" defer></script><script src="/v102.js?v=v103-20261225" defer></script><script src="/v103.js?v=v103-20261225" defer></script>
 <script id="vc-v85-flutuantes">(function(){function liga(){var alvo=document.querySelector('#inicio .hero-copy');if(!alvo||!('IntersectionObserver' in window))return;new IntersectionObserver(function(es){document.body.classList.toggle('vc-hero-visivel',es[0].isIntersecting)},{threshold:.08}).observe(alvo)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga()})();</script></body>
 </html>
