@@ -1,0 +1,167 @@
+/* v124 — mapa principal do Brasil limpo (gerente 25/12 18:14,
+   imagem): busca branca no topo com Viana, X redondo, zoom e
+   alvo brancos à direita, pinos agrupados com contagem, Você
+   marinho/dourado e barra inferior com contagem real e Ver
+   lista dourado. Todos os cadastrados e os futuros entram no
+   mapa (v122/v123 + escuta ao vivo); qualquer cidade do Brasil
+   pode buscar e solicitar visita técnica pelo fluxo existente.
+   Rota cliente/profissional segue limpa (v118/v119/v121).
+   Sem preço/Pix/regra. */
+#vc-mapa-filiais-tela.v124-brasil{background:#dbe7f3!important}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-topo{
+  position:absolute!important;top:0;left:0;right:0;z-index:1007;
+  background:transparent!important;box-shadow:none!important;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 12px 0!important;
+  pointer-events:none}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-linha,
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-acoes-topo{display:none!important}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-busca{
+  pointer-events:auto;display:flex!important;align-items:center;gap:8px;
+  background:#fff!important;border-radius:20px!important;
+  padding:8px 10px 8px 14px!important;margin:0 68px 0 0!important;
+  box-shadow:0 10px 28px rgba(11,35,67,.28)!important;min-height:64px;
+  box-sizing:border-box}
+#vc-mapa-filiais-tela.v124-brasil .v124-logo{
+  flex:none;text-align:center;line-height:1;color:#0a2540;
+  border-right:1px solid #d7e1ee;padding-right:10px}
+#vc-mapa-filiais-tela.v124-brasil .v124-logo b{
+  display:block;font-size:15px;letter-spacing:.4px}
+#vc-mapa-filiais-tela.v124-brasil .v124-logo small{
+  display:block;font-size:6.5px;letter-spacing:2.4px;color:#b8860b;
+  font-weight:900;margin-top:2px}
+#vc-mapa-filiais-tela.v124-brasil .v124-logo i{
+  font-style:normal;color:#f5b90d;font-weight:950;font-size:17px}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-busca>span{display:none!important}
+#vc-mapa-filiais-tela.v124-brasil #vc-pd-busca-input{
+  flex:1;min-width:0;border:0!important;outline:0!important;
+  background:transparent!important;height:48px!important;
+  font-size:17px!important;color:#0a2540!important;padding:0 2px!important}
+#vc-mapa-filiais-tela.v124-brasil #vc-pd-busca-input::placeholder{color:#7a8799}
+#vc-mapa-filiais-tela.v124-brasil #vc-pd-filtro-btn{
+  flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;
+  border:0;background:#eef3f9;color:#0a2540;font-size:19px;cursor:pointer}
+#vc-mapa-filiais-tela.v124-brasil #vc-pd-filtro-btn.ativo{
+  background:#0a2540;color:#ffc107}
+#vc-mapa-filiais-tela.v124-brasil .v124-fechar{
+  pointer-events:auto;position:absolute;top:calc(12px + env(safe-area-inset-top,0px));
+  right:12px;width:56px;height:56px;min-height:56px;border-radius:50%;
+  border:0;background:#fff;color:#0a2540;font-size:27px;font-weight:900;
+  box-shadow:0 10px 28px rgba(11,35,67,.28);cursor:pointer;z-index:1008}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-mapa-wrap{
+  position:absolute!important;inset:0!important;height:auto!important}
+#vc-mapa-filiais-tela.v124-brasil #vc-mf-map{position:absolute!important;inset:0!important}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-transportes{
+  top:calc(92px + env(safe-area-inset-top,0px))!important;left:12px!important;
+  right:auto!important;max-width:calc(100% - 92px)}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-zoom{
+  top:calc(150px + env(safe-area-inset-top,0px))!important;right:12px!important;
+  display:flex;flex-direction:column;background:#fff;border-radius:18px;
+  overflow:hidden;box-shadow:0 10px 28px rgba(11,35,67,.28);z-index:1006}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-zoom button{
+  width:56px;height:56px;min-height:56px;border:0;background:#fff;
+  color:#0a2540;font-size:30px;font-weight:800;cursor:pointer}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-zoom button+button{
+  border-top:1px solid #e3ebf5}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-bussola{
+  top:calc(282px + env(safe-area-inset-top,0px))!important;right:12px!important;
+  width:56px;height:56px;min-height:56px;border-radius:18px;border:0;
+  background:#fff;color:#0a2540;font-size:25px;font-weight:900;
+  box-shadow:0 10px 28px rgba(11,35,67,.28);cursor:pointer;z-index:1006}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-bussola i{display:none}
+#vc-mapa-filiais-tela.v124-brasil #vc-mf-centrar{
+  right:12px!important;bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  min-height:52px;border-radius:16px;background:#fff;color:#0a2540;border:0;
+  font-weight:900;box-shadow:0 10px 28px rgba(11,35,67,.28);z-index:1006}
+#vc-mapa-filiais-tela.v124-brasil #vc-mf-status{
+  top:calc(92px + env(safe-area-inset-top,0px))!important}
+/* cartão/lista acima da barra inferior, sem cobrir o mapa todo */
+#vc-mapa-filiais-tela.v124-brasil #vc-mu-card{
+  z-index:1005!important}
+#vc-mapa-filiais-tela.v124-brasil:not(.profissional-selecionado) #vc-mu-card{
+  max-height:44dvh!important}
+/* barra inferior da imagem: contagem real + Ver lista */
+#vc-mapa-filiais-tela .v124-barra{
+  position:absolute;left:0;right:0;bottom:0;z-index:1007;
+  display:flex;align-items:center;gap:12px;background:#fff;
+  border-radius:26px 26px 0 0;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -10px 30px rgba(11,35,67,.25);box-sizing:border-box}
+#vc-mapa-filiais-tela.profissional-selecionado .v124-barra,
+#vc-mapa-filiais-tela.v124-lista-aberta .v124-barra{display:none}
+#vc-mapa-filiais-tela .v124-barra-ico{
+  flex:none;width:46px;height:46px;border-radius:50%;
+  background:#fdf6e3;color:#0a2540;display:grid;place-items:center;
+  font-size:22px}
+#vc-mapa-filiais-tela .v124-barra-txt{flex:1;min-width:0;color:#0a2540}
+#vc-mapa-filiais-tela .v124-barra-txt b{
+  display:block;font-size:17px;line-height:1.2;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+#vc-mapa-filiais-tela .v124-barra-txt span{
+  display:block;font-size:13.5px;color:#526176;margin-top:2px}
+#vc-mapa-filiais-tela .v124-barra-disp{
+  flex:none;color:#0a2540;font-weight:800;font-size:14.5px;
+  border-left:1px solid #e3ebf5;padding-left:12px;white-space:nowrap}
+#vc-mapa-filiais-tela .v124-barra-disp i{
+  display:inline-block;width:10px;height:10px;border-radius:50%;
+  background:#22c55e;margin-right:6px;font-style:normal}
+#vc-mapa-filiais-tela .v124-ver-lista{
+  flex:none;min-height:56px;border:0;border-radius:999px;
+  background:linear-gradient(180deg,#f6c453,#e8a90c);color:#0a2540;
+  font-size:17px;font-weight:950;padding:0 22px;cursor:pointer;
+  box-shadow:0 8px 20px rgba(232,169,12,.4)}
+@media(max-width:430px){
+  #vc-mapa-filiais-tela .v124-barra-disp{display:none}
+  #vc-mapa-filiais-tela .v124-ver-lista{padding:0 16px;font-size:16px}
+  #vc-mapa-filiais-tela.v124-brasil .vc-mp-busca{margin-right:64px!important}
+}
+/* clusters com contagem, círculos marinho/dourado da imagem */
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster{
+  width:52px!important;height:52px!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-cap{
+  width:52px!important;height:52px!important;border-radius:50%!important;
+  background:#0a2540!important;border:3px solid #fff!important;
+  box-shadow:0 6px 18px rgba(11,35,67,.4)!important;
+  display:grid!important;place-items:center}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-cap svg,
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-ponto{display:none!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-label{
+  position:absolute!important;inset:0;display:grid!important;
+  place-items:center;background:transparent!important;box-shadow:none!important;
+  padding:0!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-label b{
+  color:#fff!important;font-size:19px!important;font-weight:950}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-label span{display:none!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster.v124-cluster-dourado .vc-mp-pin-cap{
+  background:#e8a90c!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster.v124-cluster-dourado .vc-mp-pin-label b{
+  color:#0a2540!important}
+/* longe (Brasil todo): pino individual vira ponto limpo */
+#vc-mapa-filiais-tela.sem-nomes .vc-mp-pin:not(.v124-cluster) .vc-mp-pin-label{
+  display:none!important}
+#vc-mapa-filiais-tela.sem-nomes .vc-mp-pin:not(.v124-cluster) .vc-mp-pin-cap{
+  width:34px!important;height:34px!important;border-radius:50%!important;
+  background:#0a2540!important;border:2.5px solid #fff!important;
+  box-shadow:0 5px 14px rgba(11,35,67,.4)!important}
+/* Você: pin marinho com anel dourado e etiqueta branca */
+#vc-mapa-filiais-tela .vc-mp-voce b{
+  background:#fff!important;color:#0a2540!important;border-radius:12px!important;
+  padding:6px 14px!important;font-size:16px!important;font-weight:950!important;
+  box-shadow:0 8px 22px rgba(11,35,67,.3)!important}
+#vc-mapa-filiais-tela .vc-mp-cliente{
+  width:44px!important;height:44px!important;border-radius:50% 50% 50% 0!important;
+  transform:rotate(-45deg);background:#0a2540!important;
+  border:4px solid #f5b90d!important;margin:6px auto 0!important;
+  box-shadow:0 10px 24px rgba(11,35,67,.4)!important}
+/* portão GPS: ver o Brasil sem GPS, ativar continua recomendado */
+#vc-gate-gps-cliente .v124-ver-brasil{
+  width:100%;min-height:54px;margin-top:10px;border:2px solid #0a2540;
+  border-radius:14px;background:#fff;color:#0a2540;font-size:16px;
+  font-weight:900;cursor:pointer}
+/* todos os mapas de rota no mesmo padrão limpo */
+#vc-mapa-uber #vc-mu-map path[stroke="#0b5ed7"],
+#vc-mapa-uber #vc-mu-map path[stroke="#0B5ED7"],
+#vc-ag-mapa-box path[stroke="#0b5ed7"],
+#vc-ag-mapa-box path[stroke="#0B5ED7"]{
+  stroke:#f59e0b!important;stroke-width:7!important;stroke-linecap:round!important}
+#vc-ag-mapa-box{border-radius:22px;overflow:hidden;
+  box-shadow:0 10px 28px rgba(11,35,67,.22)}
