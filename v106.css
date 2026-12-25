@@ -70,3 +70,15 @@ body #vc-mapa-filiais-tela .vc-v74-calculadora{
   display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:10px!important}
 body #vc-mapa-filiais-tela .vc-v74-calculadora button{grid-column:1/-1!important;width:100%!important}
 #vc-notif-card p b{margin:0 .16em}
+
+/* mensagem administrativa: campo no painel e balão identificado só como Administração do site */
+#vc-admin-msg-box{background:#fff;border-top:3px solid #ffd400;padding:14px;display:grid;gap:10px}
+#vc-admin-msg-box label{display:grid;gap:3px;color:#0b2343}
+#vc-admin-msg-box label span{font-size:14px;color:#43566b;font-weight:600}
+#vc-admin-msg-texto{width:100%;box-sizing:border-box;min-height:82px;border:2px solid #b9c6d8;border-radius:14px;padding:12px;font:inherit;resize:vertical}
+#vc-admin-msg-enviar{width:100%;min-height:56px;border:0;border-radius:14px;background:#0b2343;color:#ffd400;font-weight:900;font-size:17px}
+#vc-admin-msg-enviar:disabled{opacity:.65}
+#vc-admin-msg-status{margin:0;min-height:20px;font-weight:800;color:#176b35}
+.vc-m.vc-admin-msg{margin:10px auto!important;float:none!important;clear:both;max-width:92%;background:#0b2343!important;color:#fff!important;border:2px solid #ffd400;border-radius:16px;text-align:left}
+.vc-m.vc-admin-msg .vc-nome{color:#ffd400;font-weight:900}
+.vc-m.vc-admin-msg .vc-hora{color:#dbe7f7}
