@@ -1,0 +1,22 @@
+/* v120 — pente fino botões (gerente 25/12 15:49): um botão
+   por função. Repetido some, botão sujo fora da rota do
+   cliente, cada botão na sua rota. Sem preço/Pix/regra. */
+
+/* rota do cliente: já está na rota — sem "Acompanhar rota
+   aqui", sem adicionar visita de novo (Pix fica no menu),
+   sem GPS opcional duplicando o compartilhar rota */
+#vc-mapa-uber.v119-cliente #vc-mu-abrir,
+#vc-mapa-uber.v119-cliente #vc-mu-add-caderno,
+#vc-mapa-uber.v119-cliente #vc-mu-ver-caderno,
+#vc-mapa-uber.v119-cliente #vc-mu-share{display:none!important}
+
+/* chat do cliente: Sair da conta mora no Perfil, não nas
+   ações da conversa */
+.vc-conv-acoes #vc-conv-sair{display:none!important}
+
+/* duplicado marcado pela v120 nunca aparece */
+[data-v120-dup="1"]{display:none!important}
+
+/* botão limpo: área de toque cheia, sem corte lateral */
+#vc-mapa-uber #vc-mu-card button,
+.vc-conv-acoes button{max-width:100%;overflow-wrap:break-word}
