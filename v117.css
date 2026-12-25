@@ -1,0 +1,14 @@
+/* v117 — rota do cliente limpa e fácil (gerente 25/12 14:40).
+   Tela de profissional fora do cliente; mapa aberto de propósito
+   não cobre a navegação inferior; respiro no fim das telas. */
+.v117-fora-cliente{display:none!important}
+/* mapa: folha/cartão acima da navegação, sem cobrir os botões */
+#vc-mapa-filiais-tela{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+#vc-mapa-filiais-tela .vc-mu-card,
+#vc-mapa-filiais-tela #vc-mu-card{max-height:calc(100dvh - 170px)!important}
+/* cliente: ações do perfil em destaque, sem carteira no caminho */
+#vc-cli-tela .vc-cli2-mapa-acoes{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+#vc-cli-tela .vc-cli2-mapa-acoes button{min-height:58px!important;font-size:16px!important;font-weight:900;border-radius:15px}
+#vc-cli-tela .vc-cli2-corpo{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+/* navegação inferior sempre tocável fora de tela cheia do chat */
+body.v117-cliente .bottom,body.v117-cliente .nb-sticky{z-index:10001}
