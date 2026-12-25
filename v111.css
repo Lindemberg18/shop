@@ -1,0 +1,55 @@
+/* v111 — acompanhamento em ordem: 1 informações, 2 confirmação,
+   3 pagamento Pix, 4 rota liberada mapa tela cheia ao vivo.
+   Sem preço/Pix/regra. Nada sobreposto: tudo em fluxo. */
+#vc-mapa-uber.v111{display:flex!important;flex-direction:column!important;background:#eef3f8!important;overflow:hidden!important}
+#vc-mapa-uber.v111 .v91-topo{position:static!important;flex:none}
+#vc-mapa-uber.v111 .v91-cabeca{position:static!important;flex:none;margin:10px 12px 0}
+#vc-mapa-uber.v111 .v91-cabeca-txt b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#vc-mapa-uber.v111 .v91-cabeca-txt span{white-space:normal!important;overflow:visible!important}
+#vc-mapa-uber.v111 #vc-mu-top{position:static!important;flex:none;margin:8px 12px 0;max-width:none!important}
+#vc-mapa-uber.v111 .v91-gps{position:static!important;flex:none;margin:8px 12px 0;max-width:none!important}
+#vc-mapa-uber.v111 .v91-obra{position:static!important;flex:none;margin:8px 12px 0;max-width:none!important;overflow-wrap:break-word}
+#vc-mapa-uber.v111 #vc-mu-map{position:relative!important;inset:auto!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;margin:10px 0 0}
+/* antes da rota liberada: mapa recolhido (só pino do endereço) */
+#vc-mapa-uber.v111:not(.v111-etapa-4) #vc-mu-map{flex:none!important;height:0!important;margin:0!important;visibility:hidden}
+#vc-mapa-uber.v111.v111-endereco:not(.v111-etapa-4) #vc-mu-map{height:210px!important;visibility:visible;margin-top:10px!important}
+#vc-mapa-uber.v111:not(.v111-etapa-4) .vc-centrar{display:none!important}
+#vc-mapa-uber.v111 .vc-centrar{top:auto!important;right:12px!important;bottom:calc(38dvh + 18px)!important;min-width:0!important;height:40px!important;border-radius:12px!important;font-size:14px!important;padding:0 12px!important;z-index:1005}
+#vc-mapa-uber.v111 #vc-mu-card{position:static!important;flex:none;margin:10px;max-height:none;overflow-y:auto;display:flex;flex-direction:column;box-sizing:border-box}
+#vc-mapa-uber.v111.v111-etapa-4 #vc-mu-card{max-height:38dvh}
+#vc-mapa-uber.v111:not(.v111-etapa-4) #vc-mu-card{flex:1 1 auto;min-height:0}
+/* ordem dentro do cartão */
+#vc-mapa-uber.v111 .v111-passos{order:-3}
+#vc-mapa-uber.v111 .v91-resumo{order:-2}
+#vc-mapa-uber.v111 #vc-mu-eta,#vc-mapa-uber.v111 #vc-mu-dist{order:-1;overflow-wrap:break-word;white-space:normal}
+#vc-mapa-uber.v111 .vc-mu-pro{order:0}
+#vc-mapa-uber.v111 #vc-mu-visita{order:1;overflow-wrap:break-word}
+#vc-mapa-uber.v111 #vc-mu-pix{order:2;overflow-wrap:break-word}
+#vc-mapa-uber.v111 .vc-progresso{order:3}
+#vc-mapa-uber.v111 #vc-mu-rota-guia{order:4}
+#vc-mapa-uber.v111 #vc-mu-add-caderno,#vc-mapa-uber.v111 #vc-mu-ver-caderno{order:5}
+#vc-mapa-uber.v111 #vc-mu-acoes,#vc-mapa-uber.v111 #vc-mu-acoes2{order:6}
+#vc-mapa-uber.v111 #vc-mu-cancelar-visita,#vc-mapa-uber.v111 #vc-mu-nova-visita{order:7}
+#vc-mapa-uber.v111 #vc-mu-troca-acoes{order:8}
+#vc-mapa-uber.v111 #vc-mu-link,#vc-mapa-uber.v111 #vc-mu-msg{order:9;overflow-wrap:break-word}
+/* etapas travadas escondem o que ainda não liberou */
+#vc-mapa-uber.v111:not(.v111-etapa-4) .v91-metricas,
+#vc-mapa-uber.v111:not(.v111-etapa-4) .v91-progresso,
+#vc-mapa-uber.v111:not(.v111-etapa-4) #vc-mu-rota-guia,
+#vc-mapa-uber.v111:not(.v111-etapa-4) .vc-progresso,
+#vc-mapa-uber.v111:not(.v111-etapa-4) #vc-mu-acoes,
+#vc-mapa-uber.v111:not(.v111-etapa-4) #vc-mu-acoes2{display:none!important}
+#vc-mapa-uber.v111.v111-etapa-4 #vc-mu-cancelar-visita{display:none!important}
+#vc-mapa-uber.v111 .v91-pro-txt b,#vc-mapa-uber.v111 .v91-pro-txt span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word}
+#vc-mapa-uber.v111 .v91-metricas b{white-space:normal!important;font-size:18px}
+#vc-mapa-uber.v111 button{min-height:44px}
+#vc-mapa-uber.v111 #vc-mu-acoes button,#vc-mapa-uber.v111 #vc-mu-acoes2 button,
+#vc-mapa-uber.v111 #vc-mu-troca-acoes button{min-height:48px!important;font-size:15px!important}
+/* stepper */
+.v111-passos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 12px}
+.v111-passo{border:2px solid #d7e1ee;border-radius:12px;padding:7px 4px;text-align:center;font-size:11.5px;font-weight:800;color:#6b7a90;line-height:1.25;background:#f4f7fb}
+.v111-passo b{display:block;font-size:15px;color:#0a2540}
+.v111-passo.feita{border-color:#16a34a;background:#e6f7ec;color:#116b35}
+.v111-passo.atual{border-color:#ffc107;background:#fff8d6;color:#0a2540}
+.v111-trava{order:2;border:2px dashed #cfdbe8;border-radius:14px;padding:12px;margin-top:10px;color:#455a6b;font-weight:700;font-size:14px;line-height:1.4}
+#vc-mapa-uber.v111.v111-etapa-4 .v111-trava{display:none!important}
