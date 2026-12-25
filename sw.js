@@ -50,4 +50,4 @@ self.addEventListener('notificationclick',e=>{
   }));
 });
 
-/* v124 deploy 25/12 */
+/* v124 deploy mapa Brasil 25/12 */
