@@ -1,0 +1,166 @@
+/* v95 — todas as telas da rota do chat no formato da imagem do gerente
+   (25/12/2026, chat Raimundo): topo claro Viana + Pedreiro em Teresina/PI +
+   Fechar, cartão Viana atendimento rápido + Ouvir, botões grandes Fazer
+   combinado amarelo / Rota para chegar ao cliente marinho, Cancelar visita
+   vermelho, cartão do profissional, banner Confirmado verde, cartão Rota
+   até a casa do cliente com selo e bairro, Ver rota no mapa / Contrato e
+   medição, campo de mensagem e Minhas fotos. Só formato visual: conteúdo,
+   preço e regra intactos, dados reais. */
+body #vc-chat .vc-box:has(#vc-wa-bar){background:#f4f7fb;color:#0a2540}
+/* topo claro igual imagem */
+body #vc-chat .vc-chat-marca{background:#fff!important;min-height:62px;padding:8px 14px;border-bottom:1px solid #e6edf5;box-shadow:0 2px 10px rgba(10,37,64,.05)}
+body #vc-chat .vc-chat-marca:after{display:none}
+body #vc-chat .vc-chat-marca-logo img{width:44px;height:44px;border-radius:10px}
+body #vc-chat .vc-chat-marca-v{width:44px;height:44px;border-color:#d4af37;color:#0a2a5e;background:#fff}
+body #vc-chat .vc-chat-marca-nome b{color:#0a2a5e;font-size:21px;letter-spacing:1.6px}
+body #vc-chat .vc-chat-marca-nome small{color:#b8860b;font-style:normal;font-weight:800;letter-spacing:3.2px;font-size:9.5px;text-transform:uppercase}
+body #vc-chat .v95-topo-centro{flex:1 1 auto;text-align:center;color:#5b6b82;font-size:13.5px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body #vc-chat .vc-chat-marca #vc-close{flex:none;min-height:42px;padding:0 16px;border:0;border-radius:12px;background:#eef1f6;color:#0a2540;font-size:15px;font-weight:800;cursor:pointer}
+/* cartão Viana atendimento rápido */
+body #vc-chat .vc-box:has(#vc-wa-bar)>.vc-row{margin:12px 12px 0;padding:14px 16px;background:#fff;border:1px solid #e6edf5;border-radius:18px;box-shadow:0 4px 16px rgba(10,37,64,.07);align-items:center;gap:12px}
+body #vc-chat .vc-chat-titulo-ico{width:56px;height:56px;background:#0a2a5e;color:#f2c94c;font-family:Georgia,serif;font-weight:900;font-size:26px;overflow:hidden}
+body #vc-chat .vc-chat-titulo-ico img{width:100%;height:100%;object-fit:cover;display:block}
+body #vc-chat .vc-box:has(#vc-wa-bar)>.vc-row h2{font-size:18.5px;color:#0a2a5e;white-space:normal;overflow:visible;text-overflow:clip}
+body #vc-chat .vc-chat-titulo small{font-size:13.5px;color:#5b6b82;white-space:normal;line-height:1.35}
+body #vc-chat .vc-chat-titulo small .v95-atendendo{color:#0a2540;font-weight:700}
+body #vc-chat .vc-chat-titulo small .v95-ponto{color:#22c55e}
+body #vc-chat .vc-chat-audio-topo{width:auto;height:44px;min-height:44px!important;padding:0 16px!important;border-radius:999px!important;background:#fff!important;border:1.5px solid #d7e3ef!important;color:#0a2540!important;font-size:15px!important;font-weight:800}
+/* corpo rolável, barra fixa embaixo */
+body #vc-chat #vc-body:has(#vc-wa-bar){padding:12px 12px 0;gap:12px;background:#f4f7fb;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+body #vc-chat #vc-wa{display:flex;flex-direction:column;gap:12px;flex:none;overflow:visible;background:transparent;border:0;box-shadow:none;margin:0}
+body #vc-chat #vc-msgs{flex:none;overflow:visible;min-height:0;margin:0;padding:4px 2px 8px;background:transparent;background-image:none;border:0;border-radius:0}
+body #vc-chat #vc-msgs .vc-m{background:#fff;border:1px solid #e6edf5;border-radius:16px;border-top-left-radius:5px;box-shadow:0 2px 8px rgba(10,37,64,.06);font-size:15px;padding:10px 13px}
+body #vc-chat #vc-msgs .vc-me{background:#dcf8c6;border-color:#c4ecc0;border-top-left-radius:16px;border-top-right-radius:5px}
+body #vc-chat #vc-msgs .vc-sistema{background:#e8f7ee!important;border:1px solid #b7e4c7!important;border-radius:16px!important}
+/* botões grandes combinado / rota */
+body #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;overflow:visible}
+body #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:100%;min-height:104px;padding:16px 12px;border-radius:18px;font-size:16.5px;line-height:1.25;font-weight:800;text-align:center;white-space:normal;box-shadow:0 6px 18px rgba(10,37,64,.10)}
+body #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes .vc-acao-ico{font-size:34px;line-height:1}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-combinado{background:linear-gradient(180deg,#ffd94d,#ffc107);border:0;color:#0a2540}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-mapa{background:linear-gradient(180deg,#0d3570,#0a2a5e);border:0;color:#fff}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-outro,body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-sair{flex-direction:row;min-height:50px;padding:10px 12px;border-radius:14px;background:#fff;border:1.5px solid #d7e3ef;color:#0a2540;font-size:14.5px;box-shadow:0 3px 10px rgba(10,37,64,.06)}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-outro .vc-acao-ico,body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-sair .vc-acao-ico{font-size:19px}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-sair{color:#b00020}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-cancelar-visita{grid-column:1/-1;flex-direction:row;min-height:40px!important;padding:6px;background:transparent!important;border:0!important;color:#d32f2f!important;font-size:15.5px;font-weight:700;text-decoration:underline;box-shadow:none}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-cancelar-visita .vc-acao-ico{display:none}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-nova-visita{grid-column:1/-1;flex-direction:row;min-height:54px!important;border-radius:16px;background:#e8f7ee!important;border:1.5px solid #8fd0a4!important;color:#087f23!important;font-size:16px}
+/* cartão do profissional */
+body #vc-chat #vc-wa-head{padding:16px;background:#fff;border:1px solid #e6edf5;border-radius:18px;box-shadow:0 4px 16px rgba(10,37,64,.07);gap:14px;align-items:center}
+body #vc-chat #vc-wa-head .vc-mu-ava,body #vc-chat #vc-wa-head img{width:78px;height:78px;border-radius:50%;object-fit:cover;flex:none}
+body #vc-chat #vc-wa-head b{font-size:19px;line-height:1.25;color:#0a2a5e}
+body #vc-chat .vc-chat-pro-meta{font-size:14.5px;color:#5b6b82;margin-top:3px;white-space:normal}
+body #vc-chat #vc-wa-status{display:block;font-size:14px;font-weight:600;color:#5b6b82;margin-top:2px}
+body #vc-chat #vc-wa-status:not(.vc-off){color:#07983d;font-weight:800}
+body #vc-chat .vc-chat-pro-dir{align-self:flex-end}
+body #vc-chat #vc-wa .vc-detalhes{margin:0}
+body #vc-chat #vc-wa .vc-detalhes summary{list-style:none;display:inline-block;padding:10px 16px;background:#eef1f6;border-radius:999px;color:#0a2a5e;font-weight:800;font-size:14.5px;cursor:pointer}
+body #vc-chat #vc-wa .vc-detalhes summary::-webkit-details-marker{display:none}
+body #vc-chat #vc-wa .vc-detalhes[open]{position:absolute;right:12px;top:calc(100% + 6px);z-index:8;width:min(260px,84vw);padding:12px 14px;background:#fff;border:1px solid #d7e3ef;border-radius:16px;box-shadow:0 14px 34px rgba(10,37,64,.20)}
+body #vc-chat #vc-denunciar{min-height:44px;border-radius:12px;background:#fff;border:1.5px solid #ef9a9a;color:#b00020;font-weight:800;padding:0 14px}
+/* banner de estado igual imagem */
+body #vc-chat #vc-status-chip{display:flex;align-items:center;gap:13px;margin:0;padding:15px 18px;border-radius:16px;background:linear-gradient(100deg,#159947,#2fbf71);color:#fff;font-size:16px;font-weight:800;line-height:1.3;box-shadow:0 6px 18px rgba(21,153,71,.28)}
+body #vc-chat #vc-status-chip .v95-check{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2.5px solid #fff;border-radius:50%;font-size:18px;font-weight:900}
+body #vc-chat #vc-status-chip .v95-chip-txt b{display:block;font-size:18px}
+body #vc-chat #vc-status-chip .v95-chip-txt span{display:block;font-weight:600;opacity:.95}
+body #vc-chat #vc-status-chip.aguardando{background:linear-gradient(100deg,#f5a623,#ffc107);color:#4a3200;box-shadow:0 6px 18px rgba(245,166,35,.30)}
+body #vc-chat #vc-status-chip.v95-cancelado{background:linear-gradient(100deg,#c62828,#e53935);box-shadow:0 6px 18px rgba(198,40,40,.28)}
+body #vc-chat #vc-aguardando-confirmacao,body #vc-chat #vc-confirmado-banner{margin:0!important;padding:15px 18px!important;border-radius:16px!important;font-size:15px;line-height:1.45}
+body #vc-chat #vc-confirmado-banner{background:#e8f7ee!important;border:1px solid #b7e4c7!important;color:#102a43}
+body #vc-chat #vc-aguardando-confirmacao{background:#fff8db!important;border:1.5px solid #f0d48a!important;color:#102a43}
+body #vc-chat #vc-voz-aguardando{min-height:54px;border-radius:14px;background:#0a2a5e;color:#fff;border:0;font-weight:800;font-size:16px;width:100%}
+/* cartão rota até a casa do cliente */
+body #vc-chat #vc-mapa-box{margin:0;padding:16px;background:#fff;border:1px solid #e6edf5;border-radius:18px;box-shadow:0 4px 16px rgba(10,37,64,.07)}
+body #vc-chat .vc-chat-rota-ico{width:46px;height:46px;border-radius:13px;background:#fff7ec;border:1.5px solid #f5c98a;color:#e65100;font-size:22px}
+body #vc-chat #vc-mapa-box .vc-chat-rota-tit b{font-size:17.5px;color:#0a2a5e}
+body #vc-chat .vc-chat-rota-status{display:inline-block;margin-top:0;padding:7px 11px;border-radius:11px;background:#fff1e0;color:#e65100;font-size:13px;font-weight:800;line-height:1.3;white-space:normal;text-align:center}
+body #vc-chat .vc-chat-rota-status.ok{background:#e8f7ee;color:#087f23}
+body #vc-chat .vc-chat-rota-agenda{background:#fff3cd;color:#8a5a00;border-radius:11px;padding:7px 11px;font-size:13px;font-weight:900}
+body #vc-chat #vc-mapa-msg{margin:14px 0 0;padding:14px 16px;background:#eef4fb;border-radius:14px;font-size:14.5px;line-height:1.5;color:#43566b;max-height:none;overflow:visible}
+body #vc-chat #vc-mapa-msg .v95-bairro-rot{color:#0a2a5e;font-weight:700}
+body #vc-chat #vc-mapa-msg .v95-bairro-nome{display:block;color:#0a2a5e;font-weight:900;font-size:16px}
+body #vc-chat .vc-chat-rota-acoes{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+body #vc-chat #vc-mapa-box #vc-mapa-abrir,body #vc-chat #vc-chat-contrato-btn{width:100%;min-height:54px!important;margin:0;padding:10px;border-radius:14px;font-size:15.5px!important;font-weight:800;line-height:1.25}
+body #vc-chat #vc-mapa-box #vc-mapa-abrir{background:linear-gradient(180deg,#0d3570,#0a2a5e);color:#fff;border:0}
+body #vc-chat #vc-chat-contrato-btn{background:#fff;color:#0a2540;border:1.5px solid #d7e3ef}
+body #vc-chat #vc-mapa-box>details.vc-card{margin:12px 0 0;padding:14px;border:1px solid #e6edf5;border-radius:14px;background:#f7fafd;max-height:44dvh;overflow-y:auto}
+body #vc-chat #vc-contrato{width:100%;min-height:54px;border-radius:14px;background:linear-gradient(180deg,#ffd94d,#ffc107);border:0;color:#0a2540;font-weight:900;font-size:16px}
+body #vc-chat #vc-mapa-box label{display:block;font-weight:700;color:#0a2a5e;margin:12px 0 6px;font-size:14.5px}
+body #vc-chat #vc-assinado{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #d7e3ef;border-radius:12px;background:#fff}
+/* barra de mensagem igual imagem */
+body #vc-chat #vc-wa-bar{position:sticky;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:10px 2px calc(10px + env(safe-area-inset-bottom,0px));background:#f4f7fb;border-top:1px solid #e6edf5}
+body #vc-chat .vc-chat-campo{order:1;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:1px;background:#fff;border:1.5px solid #d7e3ef;border-radius:999px;padding:4px 8px 4px 6px;box-shadow:0 3px 12px rgba(10,37,64,.07)}
+body #vc-chat #vc-wa-bar textarea{flex:1 1 auto;min-width:0;border:0;border-radius:999px;padding:11px 8px 11px 14px;font-size:16px;background:transparent;resize:none;outline:none}
+body #vc-chat #vc-wa-bar .vc-chat-campo button{width:39px;height:39px;min-height:39px;background:transparent;border:0;color:#0a2a5e;font-size:19px;padding:0;margin:0}
+body #vc-chat #vc-wa-bar #vc-send{order:2;width:54px;height:54px;min-height:54px;border-radius:50%;border:0;background:linear-gradient(180deg,#2fbf71,#16a34a);color:#fff;font-size:23px;box-shadow:0 6px 16px rgba(22,163,74,.38);flex:none;margin:0;padding:0}
+body #vc-chat #vc-wa-bar #vc-minhas-fotos{order:3;width:auto;height:42px;min-height:42px;border-radius:999px;padding:0 16px;background:#eef1f6;border:0;color:#0a2a5e;font-size:14.5px;font-weight:800;margin:0}
+body #vc-chat #vc-preview{flex:none}
+body #vc-chat #vc-preview:empty{display:none}
+/* combinado, minhas fotos e folhas da rota no mesmo formato */
+body #vc-comb-overlay,.vc-minhas-fotos{background:rgba(6,24,48,.55)}
+body #vc-comb-folha,.vc-minhas-fotos-caixa{background:#f4f7fb;border-radius:22px 22px 0 0}
+body #vc-comb-folha .vc-comb-cab{background:#fff;color:#0a2540;border-bottom:1px solid #e6edf5}
+body #vc-comb-folha .vc-comb-cab b{color:#0a2a5e;font-size:21px}
+body #vc-comb-folha .vc-comb-cab p{color:#5b6b82}
+body #vc-comb-folha label{color:#0a2a5e}
+body #vc-comb-folha input,body #vc-comb-folha select,body #vc-comb-folha textarea{border:1.5px solid #d7e3ef;border-radius:14px;padding:13px}
+body #vc-comb-enviar{background:linear-gradient(180deg,#ffd94d,#ffc107);border-radius:16px;min-height:58px;box-shadow:0 6px 18px rgba(255,193,7,.35)}
+body #vc-comb-cancelar{border-radius:16px;border:1.5px solid #d7e3ef;color:#0a2a5e;min-height:54px}
+#vc-msgs .vc-comb-msg{border:1px solid #e6edf5;border-radius:18px;box-shadow:0 4px 16px rgba(10,37,64,.07)}
+body .vc-comb-top{background:linear-gradient(180deg,#0d3570,#0a2a5e)}
+body .vc-comb-acoes button{border-radius:14px;min-height:54px}
+body .vc-comb-acoes .vc-comb-confirmar{background:linear-gradient(180deg,#ffd94d,#ffc107);border:0}
+/* acompanhamento da rota no mesmo padrão visual */
+#vc-mapa-uber .v91-cabeca,#vc-mapa-uber .v91-pro{border-radius:18px;box-shadow:0 10px 28px rgba(11,35,67,.22)}
+#vc-mapa-uber .v91-voltar{border-radius:12px;background:#eef1f6;border:0;color:#0a2a5e}
+#vc-mapa-uber .v91-ligar{background:linear-gradient(180deg,#0d3570,#0a2a5e);border-radius:14px}
+#vc-mapa-uber .v91-mensagem{background:linear-gradient(180deg,#2fbf71,#16a34a);border-radius:14px}
+@media(max-width:420px){
+body #vc-chat .v95-topo-centro{font-size:12px}
+body #vc-chat .vc-chat-marca-nome b{font-size:18px}
+body #vc-chat #vc-wa-head .vc-mu-ava,body #vc-chat #vc-wa-head img{width:68px;height:68px}
+body #vc-chat #vc-wa-head b{font-size:17.5px}
+body #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes button{min-height:96px;font-size:15.5px}
+body #vc-chat .vc-chat-rota-status{font-size:12px;padding:6px 8px}
+body #vc-chat #vc-mapa-box .vc-chat-rota-tit b{font-size:16px}
+}
+
+body #vc-chat .vc-chat-marca{padding:8px 12px;gap:8px}
+body #vc-chat .vc-chat-marca-logo{gap:7px}
+body #vc-chat .vc-chat-marca-logo img,body #vc-chat .vc-chat-marca-v{width:40px;height:40px}
+body #vc-chat .vc-chat-marca-nome b{font-size:18px;letter-spacing:1.2px}
+body #vc-chat .vc-chat-marca #vc-close{padding:0 13px}
+body #vc-chat #vc-body:has(#vc-wa-bar){gap:10px;padding-top:10px}
+body #vc-chat #vc-wa{gap:10px}
+body #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes button{min-height:94px}
+body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-outro,body #vc-chat #vc-body:has(#vc-wa-bar) #vc-conv-sair{grid-column:1/-1;justify-content:center;min-height:46px}
+body #vc-chat .vc-chat-campo{flex:1 1 calc(100% - 66px)}
+body #vc-chat #vc-wa-bar .vc-chat-campo button{width:35px;height:35px;min-height:35px;font-size:17px}
+body #vc-chat #vc-wa-bar #vc-send{width:52px;height:52px;min-height:52px}
+body #vc-chat #vc-status-chip{padding:13px 16px}
+
+body #vc-chat .vc-chat-campo{flex:1 1 0;min-width:0}
+body #vc-chat #vc-mapa-msg{max-height:none!important;overflow:visible!important}
+body #vc-chat .vc-chat-rota-tit{min-width:148px}
+body #vc-chat .vc-chat-rota-status{max-width:126px;flex:none}
+body #vc-chat .v95-topo-centro{font-size:11.5px}
+body #vc-chat .vc-chat-marca-nome b{font-size:16.5px}
+body #vc-chat .vc-box:has(#vc-wa-bar)>.vc-row h2{font-size:17.5px;white-space:nowrap}
+body #vc-chat .vc-chat-titulo-ico{width:50px;height:50px}
+body #vc-chat .vc-chat-audio-topo{padding:0 13px!important}
+body #vc-chat .vc-chat-campo{flex:1 1 calc(100% - 66px);min-width:0}
+body #vc-chat #vc-wa-bar textarea{flex:1 1 0;width:0;min-width:0}
+body #vc-chat #vc-wa-bar #vc-minhas-fotos{margin-right:auto}
+body #vc-chat .vc-chat-marca-logo img,body #vc-chat .vc-chat-marca-v{width:36px;height:36px}
+body #vc-chat .vc-chat-marca-nome b{font-size:15px}
+body #vc-chat .vc-chat-marca-nome small{font-size:8px;letter-spacing:2.2px}
+body #vc-chat .v95-topo-centro{font-size:11px}
+body #vc-chat .vc-chat-marca #vc-close{font-size:13.5px;padding:0 11px;min-height:38px}
+body #vc-chat .vc-chat-campo{flex:0 1 calc(100% - 66px);overflow:hidden}
+body #vc-chat #vc-wa-bar #vc-send{flex:none}
+body #vc-chat .vc-chat-campo{width:calc(100% - 66px);max-width:calc(100% - 66px)}
+body #vc-chat .vc-chat-campo{box-sizing:border-box}
+body #vc-chat #vc-status-chip{align-self:stretch;box-sizing:border-box}
+body #vc-chat #vc-wa-bar .vc-chat-campo button{width:32px;height:32px;min-height:32px;font-size:16px}
+body #vc-chat #vc-wa-bar textarea{font-size:15px}
+body #vc-chat #vc-wa-bar .vc-chat-campo button{width:30px;height:30px;min-height:30px}
+body #vc-chat #vc-wa-bar textarea{font-size:14.5px;padding-left:10px}

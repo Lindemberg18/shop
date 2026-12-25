@@ -1,0 +1,61 @@
+/* v96 — correções da rota conferida 25/12/2026 (ordem gerente/Viana).
+   Sobre a v95 (9 telas do chat). Só apresentação/ergonomia:
+   nenhum preço, regra ou conteúdo muda. Não publicada sem ordem. */
+
+/* 1) Banner "Voltou de onde parou" nunca sobre rodapé/navegação/barra
+      do pedido: v96.js mede as barras e pousa o banner acima delas;
+      aqui fica a reserva mínima e a quebra dos botões no celular. */
+#vc-voltou{bottom:calc(196px + env(safe-area-inset-bottom,0px))!important;
+  flex-wrap:wrap;max-height:38dvh;overflow-y:auto}
+#vc-voltou>span{flex:1 1 170px;min-width:0;overflow-wrap:break-word}
+body.vc-catalogo-aberto #vc-voltou{display:none!important}
+
+/* 2) Splash breve: animação curta, sem segurar a tela. */
+#vc-vc-splash img{animation-duration:.45s!important}
+#vc-vc-splash .vc-splash-nome,#vc-vc-splash .vc-splash-sub{animation-duration:.35s!important;animation-delay:0s!important}
+
+/* 3) Voltar duplicado no perfil/login: fica só o ‹ do topo;
+      o "← Voltar" de baixo some (o do topo chama o mesmo botão). */
+#vc-login-tela #vc-back{display:none!important}
+#vc-dados-tela #vc-d-back{display:none!important}
+
+/* 5) Rótulo Quantidade não sobrepõe a miniatura: controles descem
+      para a largura toda do cartão, abaixo de miniatura/título. */
+@media (max-width:560px){
+  #calcCards .svc{grid-template-areas:'media meta' 'media top'
+    'controls controls' 'resumo resumo' 'foot foot'!important}
+  #calcCards .svc-controls{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important}
+  #calcCards .field label{position:static!important;white-space:normal!important;
+    overflow:visible!important;text-overflow:clip!important;line-height:1.3}
+  #calcCards .vc-svc-media{position:relative;z-index:0}
+}
+@media (max-width:350px){
+  #calcCards .svc{grid-template-areas:'meta' 'top' 'controls' 'resumo' 'foot'!important}
+  #calcCards .svc-controls{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* 6) Instrução do rodapé do Seu Pedido inteira, sem corte pela
+      navegação/barra: reserva no fim e texto quebrando normal. */
+body.screen-caderno{padding-bottom:calc(216px + env(safe-area-inset-bottom,0px))!important}
+#caderno{padding-bottom:28px}
+#caderno .nb-actions p,#caderno .nb-fineprint{white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word;
+  line-height:1.55;max-width:100%}
+#caderno .nb-fineprint{margin-bottom:8px}
+
+/* 7) Catálogo: título do nosso cabeçalho quebra em vez de truncar,
+      loja em largura/altura totais e nenhum flutuante nosso
+      (chat/banner) sobre a foto do produto. Título/botão dentro
+      da loja PicPay são da loja (iframe de outro domínio). */
+#vcCatalogoWebview .vc-cat-shell{width:100%!important;max-width:560px}
+#vcCatalogoWebview .vc-cat-title b,#vcCatalogoWebview .vc-cat-title span{
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#vcCatalogoWebview .vc-cat-frame-wrap{flex:1 1 auto;min-height:0}
+#vcCatFrame{display:block;width:100%;height:100%;border:0}
+body.vc-catalogo-aberto #vc-chat-btn{display:none!important}
+
+/* 8) Pinos: rótulo com largura contida (agrupamento/espalhamento
+      visual é no pintaPins do index, sem mudar localização real). */
+.vc-mp-pin-label{max-width:104px}
+.vc-mp-pin-label b,.vc-mp-pin-label span{white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;line-height:1.2}
