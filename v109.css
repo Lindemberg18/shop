@@ -1,0 +1,36 @@
+/* v109 — defeito prova v107: botão + da quantidade quase todo
+   cortado na borda direita do cartão. Causa: grade fixa do stepper
+   (48px + mínimo 64px + 48px, v107) não cabia na coluna do campo
+   dentro dos controles do cartão no celular. Correção: stepper
+   sempre dentro da largura do cartão — botões 44px, número flexível
+   encolhendo, tudo box-sizing, sem corte lateral. Sem preço/regra. */
+
+#calcCards .svc,#calcCards .svc-controls,#calcCards .field{
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#calcCards .stepper{
+  display:grid!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;gap:6px!important;
+  grid-template-columns:44px minmax(0,1fr) 44px!important}
+#calcCards .stepper button{
+  width:44px!important;min-width:0!important;max-width:44px!important;
+  flex:none!important;box-sizing:border-box!important;padding:0!important}
+#calcCards .stepper input{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  flex:none!important;box-sizing:border-box!important;padding:0 4px!important}
+
+/* Detalhe do serviço: mesma contenção na linha de quantidade. */
+.vc-detail-qtd-linha{
+  display:flex!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;gap:6px!important}
+.vc-detail-qtd-linha button{
+  flex:0 0 44px!important;width:44px!important;min-width:0!important;
+  max-width:44px!important;box-sizing:border-box!important;padding:0!important}
+.vc-detail-qtd-linha input,#vcDetailQty{
+  flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  max-width:100%!important;box-sizing:border-box!important;padding:0 4px!important}
+
+/* Celular estreito: controles em uma coluna, stepper largura toda. */
+@media (max-width:430px){
+  #calcCards .svc:not(.vc-visita-card)>.svc-controls{
+    grid-template-columns:minmax(0,1fr)!important}
+}
