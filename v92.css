@@ -1,0 +1,44 @@
+/* v92 — correções do levantamento de telas (25/12/2026).
+   Só apresentação/ergonomia: nenhum preço, categoria ou desenho aprovado muda. */
+
+/* 1) Inicial só na inicial: hero/passos/módulos vazavam para calculadora,
+      Seu Pedido, catálogo etc. (prova visual 25/12). */
+body:not(.screen-inicio) #inicio header.hero{display:none!important}
+body:not(.screen-inicio) #inicio .steps{display:none!important}
+body:not(.screen-inicio) #inicio main>.sec-head:has(+.steps),
+body:not(.screen-inicio) #inicio main>.sec-head:has(+.modules){display:none!important}
+body.screen-calculadora #inicio .modules,
+body.screen-caderno #inicio .modules,
+body.screen-catalogo #inicio .modules,
+body.screen-projetos #inicio .modules,
+body.screen-casa-completa #inicio .modules{display:none!important}
+
+/* 2) Barra do Seu Pedido não cobre preço/título: reserva no fim da rolagem
+      e rótulo curto sem truncar no meio do nome do serviço. */
+body.vc-com-caderno{padding-bottom:190px!important}
+.nb-sticky .vc-sticky-texto{min-width:0;flex:1}
+.nb-sticky small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#calculadora .svc{scroll-margin-bottom:190px}
+
+/* 3) Espaços colados em rótulos (Material/Traço/Tempo/Visita) */
+.vc-visita-linha p b{margin-right:.35em}
+.vc-mat-lista li b{margin-right:.35em}
+.vc-mat-traco b{margin-right:.35em}
+.vc-tempo-pilula strong{margin-right:.35em}
+.vc89-chip span:first-child{margin-right:.4em}
+.vc89-sec-titulo .vc89-sec-icone{margin-right:.45em}
+.vc-calc-aviso b{margin-right:.35em}
+
+/* 4) Mapa: cartão não trunca categoria e valor não fica vazio */
+.vc-mp-linha-cat,.vc-pd-cat{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.vc-mp-linha-valor small{white-space:normal}
+
+/* 5) Botão de chat do administrador no cartão do profissional */
+.vc-pro-chat{display:block;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:13px;background:#ffc400;color:#0b2343;font-size:16px;font-weight:900;cursor:pointer}
+.vc-pro-chat:disabled{opacity:.65}
+
+/* 6) Agendar inteiro no primeiro enquadramento da inicial */
+#inicio{scroll-margin-top:0}
+@media (max-height:760px){
+  .vc89-cta{min-height:56px}
+}

@@ -3,8 +3,8 @@
    O cache só serve de reserva offline e para os ícones/manifest.
    Login Google: nunca interceptar /__/auth/* nem guardar a tela de retorno
    do Google como se fosse a página inicial (erro "missing initial state"). */
-const CACHE='vc-pwa-v91-acompanhamento-rota-20261224';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/v85.css','/v87.css','/v87.js','/v88.css','/v88.js','/v89.css','/v89.js','/v90.css','/v90.js','/v91.css','/v91.js','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png'])).then(()=>self.skipWaiting()))});
+const CACHE='vc-pwa-v92-levantamento-telas-20261225';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/v85.css','/v87.css','/v87.js','/v88.css','/v88.js','/v89.css','/v89.js','/v90.css','/v90.js','/v91.css','/v91.js','/v92.css','/v92.js','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const req=e.request;
