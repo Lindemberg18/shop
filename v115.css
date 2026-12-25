@@ -1,0 +1,47 @@
+/* v115 — rolagem vertical em todas as telas (gerente 11:12: nenhuma
+   tela rolava descendo). Causa: travas de overlay (body.vc-travado
+   position:fixed+overflow:hidden, body.modal-open, overflow inline
+   do agendamento/financiamento/mapa) ficavam presas depois de fechar
+   a tela, congelando o corpo; e a caixa do chat (v110) tinha
+   overflow:hidden sem área rolável fora da conversa.
+   Correção: corpo sempre rolável; cada overlay rola por dentro;
+   menu inferior não cobre o fim do conteúdo. Sem preço/regra. */
+
+/* Corpo nunca travado: inicial, calculadora, pedido, perfil rolam. */
+html,body{overflow-y:auto!important;overflow-x:hidden!important;
+  position:static!important;height:auto!important;min-height:100dvh;
+  touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
+body.vc-travado,body.modal-open{overflow-y:auto!important;
+  position:static!important;width:auto!important;top:auto!important}
+
+/* Fim do conteúdo livre do menu inferior fixo. */
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+
+/* Chat/cadastro/perfil: caixa rola por dentro; na conversa quem
+   rola é a lista de mensagens, cabeçalho e campo ficam parados. */
+#vc-chat .vc-box{overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  touch-action:pan-y}
+#vc-chat .vc-box:has(#vc-wa){overflow:hidden!important}
+#vc-msgs{overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;touch-action:pan-y;min-height:0!important}
+#vc-chat #vc-body{min-height:0}
+
+/* Mapa: tela e cartão do profissional rolam por dentro. */
+#vc-mapa-filiais-tela{overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  touch-action:pan-y}
+#vc-mapa-filiais-tela #vc-mu-card{overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  touch-action:pan-y}
+
+/* Detalhe do serviço e demais overlays: rolagem interna. */
+.vc-detail-overlay{overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  touch-action:pan-y}
+#vc-tela-notif{overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+  touch-action:pan-y}
+
+/* Abertura/splash saindo nunca segura o toque nem a rolagem. */
+#vc-abertura.vc-splash-saindo,#vc-vc-splash.vc-splash-saindo{
+  pointer-events:none!important}
