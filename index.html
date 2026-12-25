@@ -10049,6 +10049,7 @@ if(window.me&&me.getIdToken){me.getIdToken().then(manda).catch(function(){manda(
 else manda('');
 }catch(e){}
 };
+try{window.vcAtivarNotificacoes=vcAtivarNotificacoes}catch(e){}
 async function vcAtivarNotificacoes(btn){
 try{
 if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
@@ -11580,12 +11581,12 @@ window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 <link rel="stylesheet" href="/v85.css"><link rel="stylesheet" href="/v87.css"><link rel="stylesheet" href="/v88.css"><link rel="stylesheet" href="/v89.css"><link rel="stylesheet" href="/v90.css"><link rel="stylesheet" href="/v91.css">
 <link rel="stylesheet" href="/v92.css"><link rel="stylesheet" href="/v95.css"><link rel="stylesheet" href="/v96.css"><link rel="stylesheet" href="/v97.css"><link rel="stylesheet" href="/v98.css">
 <link rel="stylesheet" href="/v99.css?v=20261225"><link rel="stylesheet" href="/v100.css?v=20261225">
-<link rel="stylesheet" href="/v101.css?v=20261225"><link rel="stylesheet" href="/v102.css?v=v103-20261225"><link rel="stylesheet" href="/v103.css?v=v103-20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
+<link rel="stylesheet" href="/v101.css?v=20261225"><link rel="stylesheet" href="/v102.css?v=v103-20261225"><link rel="stylesheet" href="/v103.css?v=v103-20261225"><link rel="stylesheet" href="/v104.css?v=v104-20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
 <script src="/v92.js" defer></script>
 <script src="/v93.js" defer></script>
 <script src="/v95.js" defer></script>
 <script src="/v96.js" defer></script><script src="/v97.js" defer></script><script src="/v98.js" defer></script>
 <script src="/v99.js?v=20261225" defer></script><script src="/v100.js?v=20261225" defer></script>
-<script src="/v101.js?v=20261225" defer></script><script src="/v102.js?v=v103-20261225" defer></script><script src="/v103.js?v=v103-20261225" defer></script>
+<script src="/v101.js?v=20261225" defer></script><script src="/v102.js?v=v103-20261225" defer></script><script src="/v103.js?v=v103-20261225" defer></script><script src="/v104.js?v=v104-20261225" defer></script>
 <script id="vc-v85-flutuantes">(function(){function liga(){var alvo=document.querySelector('#inicio .hero-copy');if(!alvo||!('IntersectionObserver' in window))return;new IntersectionObserver(function(es){document.body.classList.toggle('vc-hero-visivel',es[0].isIntersecting)},{threshold:.08}).observe(alvo)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga()})();</script></body>
 </html>
