@@ -1,0 +1,16 @@
+/* v114 — Fechar flutuante sem cobrir nada (print 10:45 cadastro:
+   Fechar sobrepunha "Criar conta com Google" no canto superior).
+   Causa: #vc-v65-fechar é fixed no topo direito e o conteúdo do chat
+   começava embaixo dele. Correção: faixa reservada no topo da caixa do
+   chat para o Fechar morar sozinho; nas telas que já têm Fechar próprio
+   no cabeçalho (conversa/rota/orçamento), o flutuante some — um só. */
+body.vc-v65-chat-aberto #vc-chat .vc-box{padding-top:calc(72px + env(safe-area-inset-top,0px))!important}
+body.vc-v65-chat-aberto #vc-chat .vc-box:has(#vc-wa),
+body.vc-v65-chat-aberto #vc-chat .vc-box:has(#vc-wa-bar),
+body.vc-v65-chat-aberto #vc-chat.vc-enviar-orc-aberto .vc-box{padding-top:0!important}
+body:has(#vc-wa) #vc-v65-fechar,
+body:has(#vc-wa-bar) #vc-v65-fechar,
+body:has(#vc-chat.vc-enviar-orc-aberto) #vc-v65-fechar{display:none!important}
+/* Cadastro/login: botão do Google e título sempre abaixo da faixa */
+#vc-chat .v113-cadastro,#vc-chat #vc-login-tela{scroll-margin-top:80px}
+#vc-chat .v113-google{position:relative;z-index:1}
