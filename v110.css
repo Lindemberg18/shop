@@ -1,0 +1,38 @@
+/* v110 — vídeo gerente 09:39 chat Socorro/Mestre: fantasma duplicado
+   piscando ao rolar, dois Fechar, cartão Mestre quebrado, Confirmado
+   duplicado, notificações sobre conversa. Causa fantasma: #vc-wa
+   transparente/overflow visível deixava a página atrás vazar.
+   Sem preço/regra. */
+
+/* Chat opaco tela cheia, página atrás não vaza nem repinta. */
+#vc-chat{background:#f4f7fb!important;isolation:isolate!important;
+  contain:layout paint!important;overscroll-behavior:contain!important}
+#vc-chat .vc-box{background:#f4f7fb!important;max-width:100%!important;
+  height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;
+  box-sizing:border-box!important}
+#vc-wa{background:#f4f7fb!important;overflow:hidden!important;
+  contain:layout paint!important;min-height:0!important}
+#vc-msgs{background-color:#eef3f8!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch}
+body:has(#vc-chat[style*="flex"]){overflow:hidden!important}
+
+/* Um Fechar só no topo da conversa: some o Fechar da tela atrás
+   e qualquer segundo botão Fechar dentro do cabeçalho do chat. */
+#vc-chat #vc-wa-head button + button{display:none!important}
+
+/* Notificações fora da conversa: cartão só no Perfil. */
+#vc-wa #vc-notif-card,#vc-wa .vc-notif-card{display:none!important}
+
+/* Cartão profissional inteiro: nome/categoria quebram, nada cortado. */
+#vc-wa .vc-mu-pro,#vc-wa [class*="profissional-card"],
+#vc-chat .vc-card{min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;overflow:hidden!important}
+#vc-wa .vc-mu-pro b,#vc-wa .vc-mu-pro span,
+#vc-chat .vc-card b,#vc-chat .vc-card span{
+  white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:break-word!important;
+  line-height:1.3!important;max-height:none!important}
+
+/* Confirmado uma vez só: banners repetidos seguintes somem. */
+#vc-wa .vc-confirmado-banner ~ .vc-confirmado-banner,
+#vc-wa [class*="confirmado"] ~ [class*="confirmado-banner"]{display:none!important}
