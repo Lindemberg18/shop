@@ -1,0 +1,14 @@
+/* v113 — cadastro/login simples: campos e botões grandes no celular */
+#vc-login-tela .vc-lg-campo{min-height:60px!important}
+#vc-login-tela .vc-lg-campo input{font-size:18px!important;min-height:56px!important}
+#vc-login-tela button{min-height:56px!important;font-size:17px!important}
+#vc-login-tela .vc-lg-olho{min-height:48px!important;min-width:48px!important}
+.v113-ajuda{font-size:16px;line-height:1.45;margin:6px 0 14px;color:#334155}
+.v113-cadastro input:not([type=checkbox]){min-height:58px!important;font-size:18px!important;width:100%;box-sizing:border-box;padding:14px 48px 14px 14px!important;border-radius:12px}
+.v113-cadastro label{display:block;font-size:17px;margin:14px 0 6px}
+.v113-cadastro .vc-row{display:flex;flex-direction:column;gap:10px}
+.v113-cadastro .vc-row button{min-height:58px!important;font-size:18px!important;width:100%}
+.v113-aceite{display:flex!important;gap:12px;align-items:flex-start;font-size:16px!important;line-height:1.4;background:#f1f5f9;border-radius:12px;padding:14px}
+.v113-aceite input{width:28px!important;height:28px!important;flex:0 0 28px;margin-top:2px}
+.v113-google{width:100%;min-height:58px!important;font-size:18px!important;margin:10px 0}
+.v113-err{font-size:17px!important;line-height:1.4;min-height:24px}
