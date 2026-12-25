@@ -886,7 +886,7 @@ var _menos=document.getElementById('vcDetailMenos'),_mais=document.getElementByI
 if(_menos)_menos.onclick=function(){_q.value=Math.max(0,(Number(String(_q.value).replace(',','.'))||0)-1);_syncQ()};
 if(_mais)_mais.onclick=function(){_q.value=(Number(String(_q.value).replace(',','.'))||0)+1;_syncQ()};}
 if(_add)_add.onclick=function(){var q=Number(String(_q.value).replace(',','.'))||0;if(!(q>0))return;
-qtyDraft[id]=q;priceDraft[id]=Number(d.price)||0;cart[id]={qty:q,price:Number(d.price)||0};
+qtyDraft[id]=q;priceDraft[id]=Number(d.price)||0;cart[id]={qty:q,price:Number(d.price)||0};try{var _qi=document.getElementById('qty-'+id);if(_qi)_qi.value=q;var _si=document.getElementById('sub-'+id);if(_si&&!/combinar/i.test(_si.textContent))_si.textContent=fmt((Number(d.price)||0)*q);if(typeof vcSyncAddBtn==='function')vcSyncAddBtn(id);}catch(e){}
 try{renderCart()}catch(e){}
 if(_msg)_msg.textContent='✓ Adicionado ao Seu Pedido: '+q+' '+d.unit+' de '+d.name+'.';
 _add.textContent='✓ No Seu Pedido';};
@@ -908,7 +908,7 @@ var b=document.getElementById('saveScheduleBtn');if(b)b.textContent='✓ Cronogr
 
 var cart={};
 function vcSalvarPedido(){try{if(!Object.keys(cart).some(function(id){return cart[id]&&cart[id].qty>0})&&!window.__vcEsvaziando){var _salvo=JSON.parse(localStorage.getItem('vc-seu-pedido-v1')||'null');if(_salvo&&Object.keys(_salvo.cart||{}).length&&Date.now()-(window.__vcAbriuEm||0)<8000)return;}var dados={cart:{},cliente:{}};Object.keys(cart).forEach(function(id){var c=cart[id];if(id!=='casa-modelo-70'&&c&&c.qty>0)dados.cart[id]={qty:c.qty,price:c.price,km:(c.km!=null?c.km:null),urgencia:c.urgencia||null,profissionalNome:c.profissionalNome||'',profissionalUid:c.profissionalUid||'',profissionalCategoria:c.profissionalCategoria||'',schedule:(id==='casa-modelo-70'?c.schedule:null)};});['cliNome','cliFone','cliLocal','cliObs'].forEach(function(id){var el=document.getElementById(id);dados.cliente[id]=el?el.value:'';});localStorage.setItem('vc-seu-pedido-v1',JSON.stringify(dados));}catch(e){}}
-function vcRestaurarPedido(){try{var dados=JSON.parse(localStorage.getItem('vc-seu-pedido-v1')||'null');if(!dados)return;Object.keys(dados.cart||{}).forEach(function(id){var c=dados.cart[id];if(id!=='casa-modelo-70'&&c&&Number(c.qty)>0&&itemById(id))cart[id]={qty:Number(c.qty),price:((itemById(id).routePrice||c.km!=null)?(Number(c.price)||0):(Number(itemById(id).price)||0)),km:(c.km!=null?Number(c.km):null),urgencia:c.urgencia||null,profissionalNome:c.profissionalNome||'',profissionalUid:c.profissionalUid||'',profissionalCategoria:c.profissionalCategoria||'',schedule:c.schedule||detailFor(id)};});Object.keys(dados.cliente||{}).forEach(function(id){var el=document.getElementById(id);if(el&&dados.cliente[id])el.value=dados.cliente[id];});}catch(e){}}
+function vcRestaurarPedido(){try{var dados=JSON.parse(localStorage.getItem('vc-seu-pedido-v1')||'null');if(!dados)return;Object.keys(dados.cart||{}).forEach(function(id){var c=dados.cart[id];if(id!=='casa-modelo-70'&&c&&Number(c.qty)>0&&itemById(id))cart[id]={qty:Number(c.qty),price:((itemById(id).routePrice||c.km!=null)?(Number(c.price)||0):(Number(itemById(id).price)||0)),km:(c.km!=null?Number(c.km):null),urgencia:c.urgencia||null,profissionalNome:c.profissionalNome||'',profissionalUid:c.profissionalUid||'',profissionalCategoria:c.profissionalCategoria||'',schedule:c.schedule||detailFor(id)};try{qtyDraft[id]=Number(c.qty)}catch(e){}});Object.keys(dados.cliente||{}).forEach(function(id){var el=document.getElementById(id);if(el&&dados.cliente[id]&&!/teste[-\s]?robo|n[aã]o atende/i.test(dados.cliente[id]))el.value=dados.cliente[id];});}catch(e){}}
 function cartLines(){var lines=[];Object.keys(cart).forEach(function(id){var it=itemById(id);if(it&&cart[id].qty>0)lines.push({id:id,name:it.name+(cart[id].urgencia?' — '+cart[id].urgencia:'')+(cart[id].profissionalNome?' • '+cart[id].profissionalNome:''),unit:it.unit,qty:cart[id].qty,price:cart[id].price,km:(cart[id].km!=null?cart[id].km:null),urgencia:cart[id].urgencia||null,routePrice:!!it.routePrice,sub:cart[id].qty*cart[id].price,schedule:(function(sc){if(sc&&sc.stages)sc.professional=vcEquipeBate(sc.professional,sc.stages);return sc;})(cart[id].schedule||detailFor(id))});});return lines;}
 function cartTotal(){return Math.round(cartLines().reduce(function(a,l){return a+Math.round(l.sub*100)/100;},0)*100)/100;}
 function clientData(){return {nome:document.getElementById('cliNome').value.trim(),fone:document.getElementById('cliFone').value.trim(),local:document.getElementById('cliLocal').value.trim(),obs:document.getElementById('cliObs').value.trim()};}
@@ -4885,7 +4885,7 @@ criarPedido(Object.assign({},f),catPedido,cidade||f.cidade||'Teresina',bairro||'
 function vcRetomarIntencaoMapaPro(){
 if(!me||!myProfile||myPro||isAdmin())return false;
 var o=null;try{o=JSON.parse(localStorage.getItem('vc-intencao-mapa-pro')||'null')}catch(e){}
-if(!o||!o.nome||!o.categoria||Date.now()-(o.quando||0)>86400000)return false;
+if(!o||!o.nome||!o.categoria||Date.now()-(o.quando||0)>1800000){try{localStorage.removeItem('vc-intencao-mapa-pro')}catch(e){}return false;}
 try{localStorage.removeItem('vc-intencao-mapa-pro')}catch(e){}
 if(o.rota)window.__vcRotaPreviaEscolha=o.rota; var el=document.getElementById('vc-mapa-filiais-tela');if(el)el.style.display='none';
 try{document.documentElement.classList.remove('vc-rota-pd')}catch(e){}
@@ -8009,7 +8009,7 @@ var TELAS=['inicio','atendimento','obras','calculadora','caderno','youtube','con
 var restaurando=false, timer=null, ultimoScroll=0;
 function sensivel(el){
 var id=(el.id||'').toLowerCase(), tipo=(el.type||'').toLowerCase();
-return !el.id||tipo==='password'||tipo==='file'||tipo==='hidden'||
+return !el.id||el.id==='calcSearch'||tipo==='password'||tipo==='file'||tipo==='hidden'||
 /pass|senha|pin|pix-copia|token|codigo|otp/.test(id)||
 id.indexOf('price-')===0; 
 }
@@ -8023,12 +8023,12 @@ function coletar(){
 var campos={}, els=document.querySelectorAll('input,textarea,select');
 for(var i=0;i<els.length;i++){var el=els[i];if(sensivel(el))continue;
 if(el.type==='checkbox'||el.type==='radio'){if(el.checked)campos[el.id]={c:1};}
-else if(el.value!==''&&el.value!=null)campos[el.id]={v:String(el.value).slice(0,2000)};}
+else if(el.value!==''&&el.value!=null&&!/teste[-\s]?robo|n[aã]o atende/i.test(el.value))campos[el.id]={v:String(el.value).slice(0,2000)};}
 var chip=document.querySelector('.calc-chip.active');
 var chat=document.getElementById('vc-chat');
 return {v:VERSAO,quando:Date.now(),tela:telaAtual(),scroll:Math.round(window.scrollY||0),
 campos:campos,filtro:chip?chip.getAttribute('data-filter'):null,
-chatAberto:!!(chat&&chat.style.display==='flex')};
+chatAberto:false};
 }
 function salvar(){
 if(restaurando)return;
@@ -8089,10 +8089,7 @@ aplicarCampos(d,false);
 if(!explicito&&d.tela&&d.tela!=='inicio'&&window.__vianaShow){
 window.__vianaShow(d.tela);
 }
-if(!explicito&&d.chatAberto&&Date.now()-d.quando<24*60*60*1000){
-var cb=document.getElementById('vc-chat-btn');
-if(cb)setTimeout(function(){try{cb.click();}catch(e){}},600);
-}
+/* v117: chat/mapa não reabrem sozinhos na abertura; só por toque ou link direto */
 var y=d.scroll||0;
 if(!explicito&&y>0)[100,500,1200].forEach(function(t){
 setTimeout(function(){if(!d.chatAberto)window.scrollTo(0,y);},t);});
@@ -11497,7 +11494,7 @@ b.onclick=function(){if(location.protocol==='http:'||location.protocol==='https:
 mapa.parentNode.insertBefore(b,mapa.nextSibling);
 }catch(e){}
 }
-function intencaoMapaFresca(){try{var o=JSON.parse(localStorage.getItem('vc-intencao-mapa-pro')||'null');return !!(o&&o.nome&&Date.now()-(o.quando||0)<86400000)}catch(e){return false}}
+function intencaoMapaFresca(){try{var o=JSON.parse(localStorage.getItem('vc-intencao-mapa-pro')||'null');return !!(o&&o.nome&&Date.now()-(o.quando||0)<1800000)}catch(e){return false}}
 window.addEventListener('popstate',function(){if(ehRota()&&!document.getElementById('vc-agendamento')&&!intencaoMapaFresca()){if(param('codigo'))telaLink();else telaForm({data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')})}});
 function liga(){
 if(ehRota()&&location.hash==='#chat'&&intencaoMapaFresca())return; 
@@ -11602,13 +11599,13 @@ window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 <link rel="stylesheet" href="/v101.css?v=20261225"><link rel="stylesheet" href="/v102.css?v=v103-20261225"><link rel="stylesheet" href="/v103.css?v=v103-20261225"><link rel="stylesheet" href="/v106.css?v=v106-20261225">
 <link rel="stylesheet" href="/v107.css?v=v107-20261225"><link rel="stylesheet" href="/v108.css?v=v108-20261225"><link rel="stylesheet" href="/v109.css?v=v109-20261225"><link rel="stylesheet" href="/v110.css?v=v110-20261225"><link rel="stylesheet" href="/v111.css?v=v111-20261225"><link rel="stylesheet" href="/v112.css?v=v112-20261225"><link rel="stylesheet" href="/v113.css?v=v113-20261225">
 <link rel="stylesheet" href="/v114.css?v=v114-20261225">
-<link rel="stylesheet" href="/v115.css?v=v115-20261225"><link rel="stylesheet" href="/v116.css?v=v116-20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
+<link rel="stylesheet" href="/v115.css?v=v115-20261225"><link rel="stylesheet" href="/v116.css?v=v116-20261225"><link rel="stylesheet" href="/v117.css?v=v117-20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
 <script src="/v92.js" defer></script>
 <script src="/v93.js" defer></script>
 <script src="/v95.js" defer></script>
 <script src="/v96.js" defer></script><script src="/v97.js" defer></script><script src="/v98.js" defer></script>
 <script src="/v99.js?v=20261225" defer></script><script src="/v100.js?v=20261225" defer></script>
 <script src="/v101.js?v=20261225" defer></script><script src="/v102.js?v=v103-20261225" defer></script><script src="/v103.js?v=v103-20261225" defer></script><script src="/v105.js?v=v105-20261225" defer></script><script src="/v111.js?v=v111-20261225" defer></script><script src="/v112.js?v=v112-20261225" defer></script><script src="/v113.js?v=v113-20261225" defer></script>
-<script src="/v115.js?v=v115-20261225" defer></script><script src="/v116.js?v=v116-20261225" defer></script>
+<script src="/v115.js?v=v115-20261225" defer></script><script src="/v116.js?v=v116-20261225" defer></script><script src="/v117.js?v=v117-20261225" defer></script>
 <script id="vc-v85-flutuantes">(function(){function liga(){var alvo=document.querySelector('#inicio .hero-copy');if(!alvo||!('IntersectionObserver' in window))return;new IntersectionObserver(function(es){document.body.classList.toggle('vc-hero-visivel',es[0].isIntersecting)},{threshold:.08}).observe(alvo)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga()})();</script></body>
 </html>
