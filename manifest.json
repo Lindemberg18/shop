@@ -3,7 +3,7 @@
   "short_name": "Viana Construção",
   "description": "Reforma e construção em Teresina/PI — calculadora de mão de obra, profissionais e chat.",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/?app=rota-visita",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -30,6 +30,17 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "Acompanhar rota da visita",
+      "short_name": "Rota da visita",
+      "url": "/?app=rota-visita#chat",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
     {
       "name": "Calculadora de serviços",
       "short_name": "Calculadora",
