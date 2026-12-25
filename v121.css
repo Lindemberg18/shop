@@ -1,0 +1,25 @@
+/* v121 — botões da rota funcionando (gerente 25/12 17:08):
+   Voltar à conversa, Trocar profissional e Compartilhar rota
+   em tempo real não respondiam.
+   Causa: a v111 forçava #vc-mapa-uber{display:flex!important}
+   mesmo sem a classe .aberto — tocar em Voltar/Trocar tirava a
+   classe, mas a tela continuava por cima, como se nada tivesse
+   acontecido. Fechado tem que sumir de verdade.
+   Sem preço/Pix/regra. */
+#vc-mapa-uber:not(.aberto){display:none!important;
+  visibility:hidden!important;pointer-events:none!important}
+#vc-mapa-uber.aberto{visibility:visible!important}
+/* os três botões recebem o toque, acima do mapa */
+#vc-mapa-uber #vc-mu-card{pointer-events:auto!important}
+#vc-mapa-uber #vc-mu-voltar-conversa,
+#vc-mapa-uber #vc-mu-trocar-profissional,
+#vc-mapa-uber #vc-mu-rota-share{
+  pointer-events:auto!important;cursor:pointer!important;
+  position:relative;z-index:2;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent}
+#vc-mapa-uber #vc-mu-voltar-conversa:active,
+#vc-mapa-uber #vc-mu-trocar-profissional:active,
+#vc-mapa-uber #vc-mu-rota-share:active{filter:brightness(.92)}
+/* retorno do compartilhar sempre visível no cartão */
+#vc-mapa-uber #vc-mu-link{word-break:break-all}
+#vc-mapa-uber #vc-mu-msg{display:block!important}
