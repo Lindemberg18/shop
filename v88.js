@@ -41,21 +41,21 @@ function arrumaChat(){
   var marca=document.querySelector('#vc-chat .vc-chat-marca');
   if(marca){
     var b=marca.querySelector('.vc-chat-marca-nome b');
-    if(b&&txt(b)!=='Viana Construção')b.textContent='Viana Construção';
+    if(b&&txt(b)!=='VIANA')b.textContent='VIANA';
     var small=marca.querySelector('.vc-chat-marca-nome small');
-    if(small&&txt(small)!=='Pedreiro em Teresina/PI')small.textContent='Pedreiro em Teresina/PI';
+    if(small&&txt(small)!=='Construção')small.textContent='Construção';
     var at=marca.querySelector('.vc-chat-atendendo');if(at)at.remove();
   }
   var row=document.querySelector('#vc-chat .vc-box>.vc-row');
   if(row){
     var h2=row.querySelector('h2');
-    if(h2&&txt(h2)!=='Chat Viana Construção')h2.textContent='Chat Viana Construção';
+    if(h2&&txt(h2).indexOf('Viana Construção')!==0)h2.innerHTML='Viana Construção <span style="color:#f5a623" aria-hidden="true">✔</span>';
     var sub=row.querySelector('.vc-chat-titulo small');
-    if(sub&&txt(sub)!=='Atendimento rápido  Seg a Sáb 8h às 18h')sub.textContent='Atendimento rápido  Seg a Sáb 8h às 18h';
+    if(sub&&txt(sub).indexOf('atendimento rápido')<0)sub.innerHTML='<span class="v95-ponto">●</span> <span class="v95-atendendo">atendimento rápido</span><br>Seg a Sáb 8h às 18h';
     var audio=row.querySelector('.vc-chat-audio-topo');
     if(audio){var rot=/⏸/.test(audio.textContent)?'⏸ Ouvir':'🔊 Ouvir';if(txt(audio)!==rot)audio.textContent=rot}
     var close=document.getElementById('vc-close');
-    if(close&&txt(close)!=='Fechar ✕')close.textContent='Fechar ✕';
+    if(close&&txt(close)!=='× Fechar')close.textContent='× Fechar';
   }
 
   /* cartão profissional: categoria única + Detalhes + pill aguardando */
@@ -71,7 +71,7 @@ function arrumaChat(){
       det.innerHTML='Detalhes <span aria-hidden="true">›</span><small>termos e suporte</small>';
     }
     var chip=document.getElementById('vc-status-chip');
-    if(chip&&chip.parentNode!==head)head.appendChild(chip);
+    if(chip&&wa&&head&&chip.parentNode!==wa)wa.insertBefore(chip,head.nextSibling);
     if(chip&&/Aguardando confirmação$/.test(txt(chip)))chip.textContent='⏳ Aguardando confirmação do profissional';
   }
 
@@ -84,7 +84,7 @@ function arrumaChat(){
     if(cliente){
       if(titulo&&txt(titulo)!=='Rota até a casa do cliente')titulo.textContent='Rota até a casa do cliente';
       if(abrir&&txt(abrir)!=='📍 Ver rota no mapa')abrir.textContent='📍 Ver rota no mapa';
-      if(msg&&msg.getAttribute('data-v88')!=='cliente'){
+      if(msg&&msg.getAttribute('data-v88')!=='cliente'&&!(ped&&(ped.status==='cancelado'||ped.visitaStatus==='cancelada'))){
         msg.setAttribute('data-v88','cliente');
         msg.innerHTML='Aqui você vê só a distância e o valor da visita.<br>'
           +'A rota de chegada fica só no perfil do profissional.<br>'

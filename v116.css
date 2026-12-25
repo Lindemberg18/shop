@@ -1,0 +1,128 @@
+/* v116 — tela visita cancelada (gerente 12:53, defeitos no celular):
+   cartão profissional sobreposto/cortado, topo piscando com Fechar
+   duplicado, "Cancelado" duplicado, Fazer combinado em destaque na
+   tela cancelada e histórico antigo parecendo válido.
+   Causa do piscar: camadas antigas (inline/v88/v95) reescreviam topo,
+   chip e status com valores diferentes em loop de observadores;
+   valores alinhados na origem + esta camada por cima.
+   Marinho + dourado, botão grande, nada cortando na lateral.
+   Sem preço/regra. */
+
+/* ===== Topo fixo, limpo, um Fechar só ===== */
+body #vc-chat .vc-box:has(#vc-wa-bar) .vc-chat-marca{
+  position:sticky!important;top:0!important;z-index:30!important;
+  display:flex!important;align-items:center!important;gap:10px!important;
+  box-sizing:border-box!important;max-width:100%!important;
+  background:#fff!important;opacity:1!important;
+  border-bottom:2px solid #d4af37!important;
+  box-shadow:0 2px 10px rgba(10,37,64,.08)!important}
+body #vc-chat .vc-chat-marca-logo{flex:none!important;min-width:0!important}
+body #vc-chat .vc-chat-marca-nome{display:block!important;min-width:0!important;line-height:1.05!important}
+body #vc-chat .vc-chat-marca-nome b{display:block!important;white-space:nowrap!important;
+  overflow:visible!important;text-overflow:clip!important}
+body #vc-chat .vc-chat-marca-nome small{display:block!important;white-space:nowrap!important;
+  overflow:visible!important;text-overflow:clip!important}
+body #vc-chat .v95-topo-centro{flex:1 1 0!important;min-width:0!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  text-align:center!important}
+body #vc-chat .vc-chat-marca #vc-close{flex:none!important;margin-left:auto!important;
+  position:static!important;min-height:44px!important}
+body:has(#vc-wa-bar) #vc-v65-fechar{display:none!important}
+@media(max-width:430px){
+  body #vc-chat .v95-topo-centro{display:none!important}
+}
+
+/* ===== Cartão do profissional: nada sobreposto, nada cortado ===== */
+body #vc-chat #vc-wa-head{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  gap:12px!important;box-sizing:border-box!important;max-width:100%!important;
+  overflow:visible!important;position:relative!important}
+body #vc-chat #vc-wa-head>*{min-width:0!important;position:static!important}
+body #vc-chat #vc-wa-head .vc-mu-ava,
+body #vc-chat #vc-wa-head>span:first-child img{
+  width:64px!important;height:64px!important;flex:none!important;
+  border-radius:50%!important;object-fit:cover!important;overflow:hidden!important}
+body #vc-chat #vc-wa-head .vc-chat-pro-info{
+  flex:1 1 0!important;min-width:0!important;display:block!important}
+body #vc-chat #vc-wa-head .vc-chat-pro-info>b{
+  display:inline!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:break-word!important;line-height:1.25!important}
+body #vc-chat .vc-chat-verificado{display:inline-grid!important;place-items:center!important;
+  width:19px!important;height:19px!important;margin-left:5px!important;border-radius:50%!important;
+  background:#2196f3!important;color:#fff!important;font-size:12px!important;font-weight:900!important;
+  vertical-align:-3px!important;flex:none!important}
+body #vc-chat #vc-wa-head .vc-chat-pro-meta{
+  display:block!important;margin-top:3px!important;white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;
+  line-height:1.3!important;max-width:100%!important}
+body #vc-chat #vc-wa-head #vc-wa-status{
+  display:block!important;margin-top:3px!important;white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;
+  line-height:1.35!important;max-width:100%!important}
+body #vc-chat #vc-wa-head .vc-chat-pro-dir{
+  flex:none!important;align-self:center!important;text-align:right!important}
+body #vc-chat #vc-wa-head .vc-detalhes{margin:0!important;position:static!important}
+body #vc-chat #vc-wa-head .vc-detalhes summary{
+  display:inline-block!important;white-space:nowrap!important}
+body #vc-chat #vc-wa-head .vc-detalhes[open]{
+  position:absolute!important;right:12px!important;top:calc(100% + 6px)!important;z-index:40!important}
+
+/* ===== Estado cancelado: um aviso só ===== */
+body.v116-cancelada #vc-chat #vc-status-chip,
+#vc-chat.v116-cancelada #vc-status-chip{
+  display:flex!important;align-items:center!important;gap:13px!important;
+  box-sizing:border-box!important;max-width:100%!important;margin:0!important;
+  padding:15px 18px!important;border-radius:16px!important;
+  background:linear-gradient(100deg,#b71c1c,#d32f2f)!important;color:#fff!important;
+  font-size:16px!important;font-weight:800!important;line-height:1.35!important;
+  box-shadow:0 6px 18px rgba(183,28,28,.28)!important}
+body.v116-cancelada #vc-chat #vc-status-chip .v95-chip-txt b{font-size:18px!important}
+body.v116-cancelada #vc-chat .v116-cancel-dup{display:none!important}
+body.v116-cancelada #vc-chat #vc-aguardando-confirmacao,
+body.v116-cancelada #vc-chat #vc-confirmado-banner{display:none!important}
+/* Rota/Pix encerrados: cartão da rota fora da tela cancelada */
+body.v116-cancelada #vc-chat #vc-mapa-box{display:none!important}
+
+/* ===== Ações da tela cancelada: nova visita + trocar no destaque ===== */
+body.v116-cancelada #vc-chat #vc-body:has(#vc-wa-bar) .vc-conv-acoes{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:12px!important;box-sizing:border-box!important;max-width:100%!important}
+body.v116-cancelada #vc-chat #vc-conv-combinado,
+body.v116-cancelada #vc-chat #vc-conv-cancelar-visita,
+body.v116-cancelada #vc-chat #vc-conv-mapa{display:none!important}
+body.v116-cancelada #vc-chat #vc-conv-nova-visita{
+  display:flex!important;grid-column:auto!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:100%!important;min-height:96px!important;padding:16px 12px!important;
+  border:0!important;border-radius:18px!important;box-sizing:border-box!important;
+  background:linear-gradient(180deg,#ffd94d,#ffc107)!important;color:#0a2540!important;
+  font-size:17px!important;font-weight:900!important;line-height:1.25!important;
+  text-align:center!important;white-space:normal!important;
+  box-shadow:0 6px 18px rgba(255,193,7,.35)!important}
+body.v116-cancelada #vc-chat #vc-conv-outro{
+  display:flex!important;grid-column:auto!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:100%!important;min-height:96px!important;padding:16px 12px!important;
+  border:0!important;border-radius:18px!important;box-sizing:border-box!important;
+  background:linear-gradient(180deg,#0d3570,#0a2a5e)!important;color:#fff!important;
+  font-size:17px!important;font-weight:900!important;line-height:1.25!important;
+  text-align:center!important;white-space:normal!important;
+  box-shadow:0 6px 18px rgba(10,37,64,.25)!important}
+body.v116-cancelada #vc-chat #vc-conv-sair{
+  grid-column:1/-1!important;min-height:48px!important}
+
+/* ===== Histórico encerrado, separado do estado atual ===== */
+body.v116-cancelada #vc-chat .v116-historico-sep{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  margin:4px 0 2px!important;color:#7a8798!important;
+  font-size:13px!important;font-weight:800!important;text-align:center!important}
+body.v116-cancelada #vc-chat .v116-historico-sep:before,
+body.v116-cancelada #vc-chat .v116-historico-sep:after{
+  content:""!important;flex:1!important;border-top:1.5px dashed #c3cfdd!important}
+body.v116-cancelada #vc-chat #vc-msgs{opacity:.78!important}
+body.v116-cancelada #vc-chat #vc-msgs .v116-msg-encerrada{
+  opacity:.75!important;filter:grayscale(.35)!important}
+body.v116-cancelada #vc-chat #vc-msgs .v116-msg-encerrada:after{
+  content:"histórico encerrado"!important;display:block!important;margin-top:6px!important;
+  font-size:11.5px!important;font-weight:800!important;color:#7a8798!important;
+  text-transform:uppercase!important;letter-spacing:.6px!important}
