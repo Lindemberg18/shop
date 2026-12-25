@@ -1,0 +1,72 @@
+/* v106 — quantidade fora do ícone, progresso sem sobrepor,
+   erro do cadastro só no contexto. Sem preço/regra. */
+
+/* Quantidade: ícone só nas linhas de meta/título; controles ocupam
+   a largura toda abaixo, rótulo inteiro e stepper sem espremer. */
+@media (max-width:700px){
+  #calcCards .svc:not(.vc-visita-card){
+    grid-template-columns:88px minmax(0,1fr)!important;
+    grid-template-areas:'media meta' 'media top' 'controls controls'
+      'resumo resumo' 'foot foot'!important;
+  }
+  #calcCards .svc:not(.vc-visita-card)>.vc-svc-media{
+    grid-area:media!important;align-self:start;position:relative;z-index:0}
+  #calcCards .svc:not(.vc-visita-card)>.svc-card-meta{grid-area:meta!important;min-width:0}
+  #calcCards .svc:not(.vc-visita-card)>.svc-top{grid-area:top!important;min-width:0}
+  #calcCards .svc:not(.vc-visita-card)>.svc-controls{
+    grid-area:controls!important;grid-column:1/-1!important;width:100%;
+    min-width:0;box-sizing:border-box;position:relative;z-index:1;
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important}
+  #calcCards .svc:not(.vc-visita-card)>[id^="resumo-"]{grid-area:resumo!important;min-width:0}
+  #calcCards .svc:not(.vc-visita-card)>.svc-foot{grid-area:foot!important;min-width:0}
+  #calcCards .svc:not(.vc-visita-card)>.vc-expand-btn,
+  #calcCards .svc:not(.vc-visita-card)>.vc-desc-completa,
+  #calcCards .svc:not(.vc-visita-card)>.area-calc{
+    grid-column:1/-1!important;width:100%;min-width:0;box-sizing:border-box}
+  #calcCards .field label{position:static!important;display:block;
+    white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;line-height:1.3}
+  #calcCards .stepper{min-width:0}
+  #calcCards .stepper input{min-width:0;width:100%}
+}
+@media (max-width:380px){
+  #calcCards .svc:not(.vc-visita-card)>.svc-controls{
+    grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* Progresso: abertura breve sem capturar toque; cartão de
+   carregamento do cadastro sem invadir o topo. */
+#vc-abertura{pointer-events:none!important}
+#vc-vc-splash{pointer-events:none!important}
+.vc-load-card{margin-top:14px!important}
+.vc-load-top{padding-bottom:34px!important}
+
+/* Erro vermelho: vazio não ocupa nem aparece; com texto, caixa
+   própria no contexto do formulário. */
+#vc-chat .vc-err:empty{display:none!important;margin:0!important;padding:0!important}
+#vc-chat .vc-err:not(:empty){
+  background:#fdecea;border:1.5px solid #f2b8b5;border-radius:12px;
+  padding:11px 13px;line-height:1.45;overflow-wrap:break-word}
+
+/* Cartão da rota: abre no topo, colunas legíveis, texto horizontal. */
+body #vc-mapa-filiais-tela .vc-escolha-acoes{
+  display:flex!important;flex-direction:column!important;gap:8px!important;width:100%}
+body #vc-mapa-filiais-tela .vc-escolha-acoes>*{
+  width:100%!important;min-width:0!important;box-sizing:border-box}
+body #vc-mapa-filiais-tela .vc-escolha-secundarias{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+body #vc-mapa-filiais-tela .vc-escolha-secundarias>*{min-width:0!important}
+body #vc-mapa-filiais-tela .vc-escolha-secundarias .vc101-aviso-indisponivel,
+body #vc-mapa-filiais-tela .vc-escolha-secundarias .vc102-aviso-indisponivel{grid-column:1/-1!important}
+body #vc-mapa-filiais-tela .vc-mu-rota-chips{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+body #vc-mapa-filiais-tela .vc-mu-rota-chips>*,
+body #vc-mapa-filiais-tela .vc-escolha-acoes button,
+body #vc-mapa-filiais-tela .vc-escolha-acoes p{
+  min-width:0!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:break-word!important;
+  word-break:normal!important;writing-mode:horizontal-tb!important;line-height:1.3!important}
+body #vc-mapa-filiais-tela .vc-v74-calculadora{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:10px!important}
+body #vc-mapa-filiais-tela .vc-v74-calculadora button{grid-column:1/-1!important;width:100%!important}
+#vc-notif-card p b{margin:0 .16em}
