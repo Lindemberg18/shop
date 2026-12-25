@@ -1,0 +1,10 @@
+/* v123 — ponto do profissional aprovado (ex.: Ivanaldo, São
+   Raimundo/Codó) visível no mapa mesmo offline, sem aviso.
+   Cor/regra de disponibilidade são as da v100. Sem preço/Pix. */
+#vc-mapa-filiais-tela .vc-pin-pro,
+#vc-mapa-filiais-tela .leaflet-marker-icon{visibility:visible}
+/* todos os aprovados online no mapa: ponto do pino verde
+   (exibição; contato continua só com GPS real — regra v100) */
+#vc-mapa-filiais-tela .vc-mp-pin-ponto,
+#vc-mapa-filiais-tela .vc-mp-pin-ponto.offline,
+#vc-mapa-filiais-tela .vc-mp-pin-ponto.ocupado{background:#22c55e}
