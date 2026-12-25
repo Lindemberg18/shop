@@ -1,0 +1,108 @@
+/* v89 — Detalhes no design novo do print do gerente (24/12/2026).
+   Visita exata ao print; demais serviços mesmo padrão adaptado. */
+.vc-detail-texto-dialog .vc-detail-body{background:#eef3fa!important;padding:0 0 26px!important}
+.vc-detail-texto.vc-v89{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#10233d}
+/* fechar: círculo branco sobre o topo marinho, igual ao print */
+.vc-detail-texto-dialog .vc-detail-close{position:absolute!important;top:16px!important;right:16px!important;z-index:6;width:46px!important;height:46px!important;min-height:46px;border-radius:50%!important;background:#fff!important;color:#0a2540!important;border:0!important;font-size:22px!important;font-weight:800;box-shadow:0 4px 14px rgba(4,17,35,.25);cursor:pointer}
+/* topo */
+.vc89-head{background:linear-gradient(125deg,#061a33,#0a2540 60%,#103a6b);color:#fff;display:flex;gap:14px;align-items:flex-start;padding:26px 74px 34px 20px;border-radius:0 0 4px 4px}
+.vc89-head-icone{flex:none;width:62px;height:62px;border:2px solid rgba(255,212,0,.85);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;background:rgba(255,255,255,.06)}
+.vc89-head-txt{min-width:0}
+.vc89-head h3{color:#fff!important;font-size:27px!important;line-height:1.18!important;margin:2px 0 6px!important;font-weight:900;letter-spacing:-.3px}
+.vc89-sub{color:#cfe0f2;font-size:14.5px;font-weight:600;margin:0;border-bottom:3px solid #ffd400;display:inline-block;padding-bottom:5px}
+/* folha branca sobreposta */
+.vc89-folha{background:#fff!important;border-radius:24px 24px 0 0!important;margin:-18px 0 0!important;padding:20px 18px 24px!important;position:relative;box-shadow:0 -6px 24px rgba(10,37,64,.12)}
+/* valor + selo */
+.vc89-preco{display:flex!important;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #e3ebf4;padding-bottom:16px;margin:0 0 4px!important}
+.vc89-preco-rotulo{display:block;color:#5a7aa5;font-size:12.5px;font-weight:900;letter-spacing:.14em;margin-bottom:2px}
+.vc89-preco-linha{display:flex;align-items:baseline;gap:7px;margin:0}
+.vc89-preco-linha strong{font-size:42px!important;line-height:1;color:#0a2540!important;letter-spacing:-1px;font-weight:900}
+.vc89-preco .vc-preco-un{font-size:19px;color:#33475e;font-weight:700}
+.vc89-preco-dir{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-top:16px}
+.vc89-preco .vc-selo-mao{background:#ffd400!important;color:#0a2540!important;font-weight:900;font-size:15px;border-radius:11px;padding:9px 15px;white-space:nowrap}
+.vc89-preco .vc-preco-nota{font-size:13px;color:#5a6b80;font-weight:600;text-align:right}
+/* seções */
+.vc89-sec{margin-top:18px}
+.vc89-sec-titulo{display:flex;align-items:center;gap:10px;font-size:20px!important;color:#0a2540;margin:0 0 10px!important;font-weight:900}
+.vc89-sec-icone{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;background:#e8eff8;border-radius:12px;font-size:18px}
+.vc89-desc .vc-desc-texto{margin:0 0 0 50px!important;font-size:16px!important;line-height:1.55!important;color:#21344d}
+.vc89-desc .vc-desc-equipe{margin:8px 0 0 50px!important;color:#33475e;font-size:14.5px}
+.vc89-desc .vc-audio-grande{margin:14px 0 0!important;width:100%;min-height:56px;border-radius:14px!important;background:#ffd400!important;color:#0a2540!important;border:0;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15.5px}
+.vc89-desc .vc-audio-erro{margin:8px 0 0 50px;color:#a51f16;font-weight:700}
+/* como é cobrado */
+.vc89-cobrado{background:#eef4fb;border:1px solid #dbe7f5;border-radius:18px;padding:16px;margin-top:20px}
+.vc89-cobrado-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.vc89-cobrado-topo h4{display:flex;align-items:center;gap:10px;font-size:20px;color:#0a2540;margin:0;font-weight:900}
+.vc89-cobrado-icone{display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:#0a4d8f;color:#fff;border-radius:50%;font-size:17px}
+.vc89-cobrado-selo{background:#fff;border:1px solid #dbe7f5;color:#33475e;font-size:12.5px;font-weight:800;border-radius:999px;padding:6px 11px}
+.vc89-cobrado-linha{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-top:1px dashed #c9d9ec}
+.vc89-cobrado-linha:first-of-type{border-top:0}
+.vc89-cobrado-linha-icone{flex:none;width:38px;height:38px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 8px rgba(10,37,64,.08)}
+.vc89-cobrado-linha p{margin:6px 0 0;font-size:15.5px;line-height:1.45;color:#21344d}
+/* cartões urgência/condições */
+.vc89-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.vc89-card{border-radius:16px;padding:14px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid #dbe7f5;background:#fff;min-width:0}
+.vc89-card-icone{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#e8eff8;color:#0a2540}
+.vc89-card strong{font-size:16.5px;color:#0a2540;line-height:1.2}
+.vc89-card-sub{font-size:13px;color:#5a6b80;font-weight:700;border-bottom:1px solid #e3ebf4;padding-bottom:9px;width:100%}
+.vc89-card-valor{margin-top:9px;width:100%;border-radius:11px;padding:9px 4px;font-weight:900;font-size:15px;line-height:1.25}
+.vc89-card-valor small{display:block;font-size:11.5px;font-weight:800}
+.vc89-card-normal .vc89-card-valor{background:#dff3e4;color:#0b6b3a}
+.vc89-card-urgente{background:#fff8e1;border-color:#ffd400}
+.vc89-card-urgente .vc89-card-icone{background:#ffd400}
+.vc89-card-urgente .vc89-card-valor{background:#ffd400;color:#0a2540;font-size:20px}
+.vc89-card-emergencia{background:#fff1f0;border-color:#f3c1bd}
+.vc89-card-emergencia .vc89-card-icone{background:#fde3e1}
+.vc89-card-emergencia .vc89-card-valor{background:#e5483d;color:#fff;font-size:20px}
+/* o que levar */
+.vc89-levar-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vc89-levar-nota{color:#5a7aa5;font-size:13px;font-weight:800}
+.vc89-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vc89-chip{background:#eef4fb;border:1px solid #dbe7f5;border-radius:13px;padding:11px 6px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px;font-weight:800;color:#21344d;text-align:center;line-height:1.25;min-width:0}
+/* Pix amarelo */
+.vc89-pix{background:linear-gradient(120deg,#ffd400,#ffcf1f);border-radius:18px;padding:18px;margin-top:20px;color:#0a2540}
+.vc89-pix-titulo{display:flex;align-items:center;gap:10px;font-size:20px;margin:0 0 10px;font-weight:900}
+.vc89-pix-icone{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:2.5px solid #0a2540;border-radius:50%;font-size:17px;font-weight:900}
+.vc89-pix-lista{list-style:none;margin:0 0 12px 44px;padding:0}
+.vc89-pix-lista li{position:relative;padding-left:28px;margin:8px 0;font-size:15px;line-height:1.45;font-weight:600}
+.vc89-pix-lista li::before{content:"✓";position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;background:#0a2540;color:#ffd400;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.vc89-pix-equipe{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.55);border-radius:12px;padding:11px 13px;margin:0;font-size:14.5px;line-height:1.4}
+/* material, traço e tempo */
+.vc89-material-banner{background:linear-gradient(120deg,#061a33,#0d3158);color:#fff;border-radius:18px;padding:18px;margin-top:16px;display:flex;gap:14px;align-items:center}
+.vc89-material-icone{flex:none;width:56px;height:56px;border:2px solid rgba(255,212,0,.7);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:27px}
+.vc89-material-banner h4{margin:0 0 4px;font-size:19px;color:#fff}
+.vc89-material-banner p{margin:0;color:#cfe0f2;font-size:14.5px;line-height:1.45}
+.vc89-material-arte{margin-left:auto;font-size:30px;letter-spacing:2px;flex:none}
+.vc89-folha .vc-desc-material.vc89-material{background:linear-gradient(120deg,#061a33,#0d3158)!important;border:0!important;border-radius:18px!important;padding:18px!important;margin-top:16px!important;color:#e8f0fa}
+.vc89-material .vc-sec-titulo{color:#fff!important}
+.vc89-material .vc-mat-nota,.vc89-material .vc-mat-traco{color:#cfe0f2!important;margin-left:0!important}
+.vc89-material .vc-mat-lista{margin-left:0!important}
+.vc89-material .vc-mat-lista li{color:#e8f0fa!important}
+.vc89-material .vc-tempo-pilula{background:rgba(255,255,255,.12)!important}
+.vc89-material .vc-tempo-pilula strong{color:#fff!important}
+.vc89-material .vc-tempo-pilula small{color:#cfe0f2!important}
+/* passo a passo / combinam */
+.vc89-passo .vc-etapas{display:grid;gap:12px}
+.vc89-folha .vc-comp{margin-top:20px}
+.vc89-folha .vc-comp-grade{display:grid;gap:9px}
+.vc89-folha .vc-comp-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#eef4fb!important;border:1px solid #dbe7f5!important;border-radius:14px!important;padding:13px 15px!important;margin:0!important;cursor:pointer}
+.vc89-folha .vc-comp-nome{font-weight:850;color:#0a2540;flex:1;min-width:0}
+.vc89-folha .vc-comp-preco{color:#33475e;font-size:13.5px;font-weight:700;text-align:right}
+.vc89-folha .vc-comp-seta{font-size:20px;color:#0a4d8f;font-weight:900}
+/* ação principal + rodapé + voltar */
+.vc89-cta{width:100%;min-height:62px;margin-top:22px;background:#ffd400;color:#0a2540;border:0;border-radius:16px;font-size:19px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 10px 24px rgba(255,212,0,.35)}
+.vc89-cta-seta{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.vc89-rodape{text-align:center;color:#5a6b80;font-size:13.5px;font-weight:700;margin:14px 0 0}
+.vc89-folha .vc-detail-fechar{width:100%;min-height:54px;margin-top:16px;background:#fff!important;color:#0a2540!important;border:1.5px solid #cbd9ea!important;border-radius:14px;font-size:15.5px;font-weight:850;cursor:pointer}
+@media(max-width:420px){
+  .vc89-head{padding:22px 66px 32px 16px}
+  .vc89-head-icone{width:54px;height:54px;font-size:28px}
+  .vc89-head h3{font-size:24px!important}
+  .vc89-folha{padding:18px 14px 22px!important}
+  .vc89-preco-linha strong{font-size:36px!important}
+  .vc89-desc .vc-desc-texto,.vc89-desc .vc-desc-equipe{margin-left:0!important}
+  .vc89-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vc89-pix-lista{margin-left:0}
+  .vc89-card strong{font-size:15px}
+  .vc89-card-urgente .vc89-card-valor,.vc89-card-emergencia .vc89-card-valor{font-size:18px}
+}
