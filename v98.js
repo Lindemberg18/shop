@@ -42,7 +42,8 @@ var SIN=[
  [/parede|alvenaria|tijolo|bloco|reboco|muro/,'parede alvenaria tijolo bloco reboco muro'],
  [/porta|janela|fechadura|dobradica|portao|grade/,'porta janela fechadura dobradica portao grade'],
  [/banheiro|vaso|pia|box|lavatorio/,'banheiro vaso pia box lavatorio'],
- [/garagem|sapata|coluna|viga|cinta/,'garagem sapata coluna viga cinta estrutura'],
+ [/garagem/,'garagem estrutura sapata coluna viga cinta'],
+ [/sapata|coluna|viga|cinta/,'sapata coluna viga cinta estrutura'],
  [/piscina/,'piscina'],[/grama|jardim/,'grama jardim quintal'],
  [/diaria|pedreiro|servente|ajudante/,'diaria pedreiro servente ajudante equipe']
 ];

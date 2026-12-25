@@ -1,0 +1,54 @@
+/* v100 — disponibilidade GPS verde/vermelho, gate GPS cliente, mapa enxuto (25/12/2026). Sem preço/Pix. */
+/* sinal: verde só disponível; vermelho indisponível (incl. ocupado/sem GPS) */
+.vc-mp2-ponto{background:#22c55e!important}
+.vc-mp2-ponto.offline,.vc-mp2-ponto.ocupado{background:#dc2626!important}
+.vc-mp2-status.online{color:#15803d!important}
+.vc-mp2-status.offline,.vc-mp2-status.ocupado{color:#b91c1c!important}
+#vc-chat .vc-off{color:#b91c1c!important}
+#vc-chat .vc-busy{color:#b91c1c!important}
+#vc-chat .vc-pp-online.off,#vc-chat .vc-pp-online.ocupado{background:#dc2626!important;color:#fff!important}
+.vc-cli2-badge.offline,.vc-cli2-badge.ocupado{background:#fee2e2!important;color:#b91c1c!important}
+.vc-ped-disp.offline,.vc-ped-disp.ocupado{color:#b91c1c!important}
+/* gate GPS do cliente no mapa de busca */
+#vc-mapa-filiais-tela{position:fixed}
+.vc-gate-gps{position:absolute;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(7,26,54,.88);box-sizing:border-box}
+.vc-gate-gps-card{background:#fff;border-radius:22px;padding:24px 20px;max-width:430px;width:100%;box-sizing:border-box;color:#0b2343;box-shadow:0 18px 44px rgba(0,0,0,.4);max-height:92dvh;overflow-y:auto}
+.vc-gate-gps-ico{font-size:42px;text-align:center}
+.vc-gate-gps-card h2{font-size:23px;line-height:1.2;margin:8px 0 12px;text-align:center}
+.vc-gate-gps-card p{font-size:16px;line-height:1.5;margin:10px 0}
+.vc-gate-verde{color:#15803d}.vc-gate-vermelho{color:#b91c1c}
+.vc-gate-privado{background:#fff8e1;border:1.5px solid #f5b90d;border-radius:14px;padding:12px}
+#vc-gate-gps-ativar{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:#0b2343;color:#ffc400;font-weight:900;font-size:17px;margin-top:14px;cursor:pointer}
+#vc-gate-gps-ativar:disabled{opacity:.65}
+.vc-gate-voltar{display:block;width:100%;min-height:50px;border:2px solid #0b2343;border-radius:16px;background:#fff;color:#0b2343;font-weight:900;font-size:16px;margin-top:10px;cursor:pointer}
+#vc-gate-gps-msg{font-size:14.5px;color:#475569;text-align:center;min-height:20px}
+/* detalhe: quantidade + Adicionar inteiros */
+.vc-detail-qtd{margin:16px 0;padding:14px;border:2px solid #0b2343;border-radius:16px;background:#f7faff}
+.vc-detail-qtd label{font-weight:900;color:#0b2343;display:block;margin-bottom:8px}
+.vc-detail-qtd-linha{display:flex;gap:8px;align-items:stretch}
+.vc-detail-qtd-linha button{width:52px;min-height:52px;border-radius:12px;border:2px solid #0b2343;background:#fff;color:#0b2343;font-size:24px;font-weight:900;cursor:pointer}
+.vc-detail-qtd-linha input{flex:1;min-width:0;min-height:52px;border-radius:12px;border:2px solid #0b2343;padding:0 12px;font-size:19px;font-weight:800;text-align:center;box-sizing:border-box}
+.vc-detail-add{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:#ffc400;color:#0b2343;font-weight:900;font-size:17px;margin-top:12px;cursor:pointer}
+.vc-detail-add:disabled{opacity:.5}
+#vcDetailMsg{font-weight:800;color:#15803d;margin:10px 0 0}
+/* mapa: botões menores/afinar, espaço principal é o mapa */
+#vc-mapa-filiais-tela .vc-mp-acoes-topo button{min-height:38px!important;font-size:13.5px!important;padding:6px 10px!important;border-radius:12px!important}
+#vc-mapa-filiais-tela .vc-mp-transportes{gap:6px!important;padding:2px 10px 6px!important}
+#vc-mapa-filiais-tela .vc-mp-tr-chip{min-height:36px!important;font-size:13px!important;padding:5px 10px!important}
+#vc-mapa-filiais-tela .vc-escolha-acoes button{min-height:42px!important;font-size:14px!important;padding:7px 10px!important;border-radius:12px!important}
+#vc-mapa-filiais-tela .vc-mp-secundarios button{min-height:40px!important;font-size:14px!important;padding:6px 12px!important}
+#vc-mapa-filiais-tela .vc-pd-aviso button{min-height:42px!important;font-size:14.5px!important}
+#vc-mapa-filiais-tela .vc-mp-busca input{height:42px!important;font-size:15px!important}
+#vc-mapa-filiais-tela #vc-pd-filtro-btn{width:44px!important;height:44px!important;font-size:19px!important}
+#vc-mapa-filiais-tela .vc-mp-sino,#vc-mapa-filiais-tela .vc-mp-foto-topo{width:40px!important;height:40px!important}
+/* cartão profissional compacto, sem cobrir pinos */
+#vc-mapa-filiais-tela #vc-mu-card{max-height:40dvh!important;padding:12px 14px!important}
+#vc-mapa-filiais-tela #vc-mf-card{max-height:44dvh!important}
+#vc-mapa-filiais-tela .vc-mp-folha{padding:12px 14px!important}
+#vc-mapa-filiais-tela .vc-mp-linha{padding:8px 10px!important}
+#vc-mapa-filiais-tela #vc-mp-busca{min-width:0!important;width:100%;box-sizing:border-box}
+#vc-mapa-filiais-tela .vc-mp-lista-filtros{display:flex;gap:8px;flex-wrap:wrap}
+#vc-mapa-filiais-tela .vc-mp-lista-filtros>*{flex:1 1 140px;min-width:0}
+/* perfil: notificações sem Fechar sobreposto */
+#vc-chat #vc-notif-painel{position:static!important}
+.v100-oculto{display:none!important}
