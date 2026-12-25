@@ -553,7 +553,7 @@ var text=normSearch(x.item.name+' '+(x.item.professional||'')+' '+(x.item.aliase
 return c&&termos.every(function(t){return text.indexOf(t)>-1;});
 });
 if(!termos.length)return lista;
-function nota(x){var nome=normSearch(x.item.name);var prof=normSearch((x.item.professional||'')+' '+(x.item.aliases||'')+' '+(VC_ALIASES_EXTRA[x.item.id]||''));var n=0;termos.forEach(function(t){if(nome===t)n+=0;else if(nome.indexOf(t)===0)n+=1;else if(nome.indexOf(t)>-1)n+=2;else if(prof.indexOf(t)>-1)n+=4;else n+=8;});return n;}
+function nota(x){var nome=normSearch(x.item.name);var idn=normSearch(String(x.item.id||'').replace(/-/g,' '));var prof=normSearch((x.item.professional||'')+' '+(x.item.aliases||'')+' '+(VC_ALIASES_EXTRA[x.item.id]||''));var n=0;termos.forEach(function(t){if(nome===t)n+=0;else if(idn.indexOf(t)===0)n+=0.5;else if(nome.indexOf(t)===0)n+=1;else if(idn.indexOf(t)>-1)n+=1.5;else if(nome.indexOf(t)>-1)n+=2;else if(prof.indexOf(t)>-1)n+=4;else n+=8;});return n;}
 return lista.map(function(x,k){return{x:x,i:k,n:nota(x)}}).sort(function(a,b){return a.n-b.n||a.i-b.i}).map(function(o){return o.x});
 }
 function vcSyncAddBtn(id){
@@ -870,10 +870,24 @@ var dlg=modal.querySelector('.vc-detail-dialog');if(dlg)dlg.classList.add('vc-de
 document.getElementById('vcDetailBody').innerHTML='<div class="vc-detail-texto"><div class="vc-detail-head"><span class="vc-detail-head-icone">'+((id.indexOf('ar-condicionado')>=0||id.indexOf('climatizador')>=0)?'❄️':'🔨')+'</span><h3>'+esc(d.name)+'</h3></div><div class="vc-detail-folha">'
 +'<p class="vc-detail-preco">'+(id==='manutencao-climatizador'?'<strong>Orçamento no chat/mapa</strong><span class="vc-preco-un">visita base R$ 3,00/km conforme o transporte · serviço, não é venda do aparelho</span>':('<strong>'+fmt(Number(d.price)||0)+'</strong><span class="vc-preco-un">/ '+esc(id==='visita-tecnica'?'km':d.unit)+'</span><span class="vc-selo-mao">🔧 Mão de obra</span><span class="vc-preco-nota">material/peça separados</span>'))+'</p>'
 +vcDescricaoCompletaHtml(id)
++((id==='visita-tecnica'||id==='manutencao-climatizador')?'<button type="button" class="vc-detail-add" id="vcDetailRota">📍 Solicitar visita no mapa</button>':'<div class="vc-detail-qtd"><label for="vcDetailQty">Quantidade ('+esc(d.unit)+')</label><div class="vc-detail-qtd-linha"><button type="button" id="vcDetailMenos" aria-label="Diminuir quantidade">−</button><input id="vcDetailQty" type="number" inputmode="decimal" min="0" step="any" value="'+esc(String((typeof qtyDraft!=='undefined'&&qtyDraft[id])||1))+'"><button type="button" id="vcDetailMais" aria-label="Aumentar quantidade">+</button></div><button type="button" class="vc-detail-add" id="vcDetailAdd">🛒 Adicionar ao Seu Pedido</button><p id="vcDetailMsg" role="status"></p></div>')
 +'<button type="button" class="vc-detail-fechar" data-close-detail><span class="vc-fechar-seta">←</span> Fechar e voltar aos serviços</button></div></div>';
 modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
 var body=document.getElementById('vcDetailBody');if(body)body.scrollTop=0;
 var close=modal.querySelector('.vc-detail-close');if(close)close.focus();
+var _q=document.getElementById('vcDetailQty'),_add=document.getElementById('vcDetailAdd'),_msg=document.getElementById('vcDetailMsg');
+function _syncQ(){if(_add)_add.disabled=!(Number(String(_q.value).replace(',','.'))>0)}
+if(_q){_q.addEventListener('input',_syncQ);_syncQ();
+var _menos=document.getElementById('vcDetailMenos'),_mais=document.getElementById('vcDetailMais');
+if(_menos)_menos.onclick=function(){_q.value=Math.max(0,(Number(String(_q.value).replace(',','.'))||0)-1);_syncQ()};
+if(_mais)_mais.onclick=function(){_q.value=(Number(String(_q.value).replace(',','.'))||0)+1;_syncQ()};}
+if(_add)_add.onclick=function(){var q=Number(String(_q.value).replace(',','.'))||0;if(!(q>0))return;
+qtyDraft[id]=q;priceDraft[id]=Number(d.price)||0;cart[id]={qty:q,price:Number(d.price)||0};
+try{renderCart()}catch(e){}
+if(_msg)_msg.textContent='✓ Adicionado ao Seu Pedido: '+q+' '+d.unit+' de '+d.name+'.';
+_add.textContent='✓ No Seu Pedido';};
+var _rota=document.getElementById('vcDetailRota');
+if(_rota)_rota.onclick=function(){closeServiceDetails();abrirMapaFiliais(d.professional||'Pedreiro','Teresina','',null,{todos:true});};
 }
 function closeServiceDetails(){stopServiceSpeech();var m=document.getElementById('serviceDetailModal');if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');}}
 function saveServiceSchedule(id){
@@ -2070,7 +2084,7 @@ categoria:mestre?'Mestre de obras':(x.categoria||'Profissional'),
 categorias:[mestre?'Mestre de obras':(x.categoria||'Profissional')],
 bairro:x.bairro||'',cidade:x.cidade||'Teresina',lat:x.lat,lng:x.lng,foto:x.foto||'',
 filial:mestre?true:!!x.filial,universal:mestre,administrador:mestre,mestre:mestre,
-presenca:!!x.presenca,ultimoVisto:x.ultimoVisto||null,statusManual:x.statusManual||'',transporteVisita:x.transporteVisita||'',rotaVisita:true,rota:(window.__vcAgVisitaAtual||window.__vcRotaPreviaEscolha||null),agendamento:{codigo:ag.codigo||'',data:ag.data||'',hora:ag.hora||'',bairro:ag.bairro||''},localAproximado:true};
+presenca:!!x.presenca,ultimoVisto:x.ultimoVisto||null,statusManual:x.statusManual||'',ultimaLocalizacao:x.ultimaLocalizacao||null,gpsAtualizadoEm:x.gpsAtualizadoEm||null,gpsLigado:x.gpsLigado,gpsConsentimento:x.gpsConsentimento,transporteVisita:x.transporteVisita||'',rotaVisita:true,rota:(window.__vcAgVisitaAtual||window.__vcRotaPreviaEscolha||null),agendamento:{codigo:ag.codigo||'',data:ag.data||'',hora:ag.hora||'',bairro:ag.bairro||''},localAproximado:true};
 var retorno={url:String(location.href||''),codigo:ag.codigo||'',data:ag.data||'',hora:ag.hora||'',bairro:ag.bairro||'',profissional:pro.nome,quando:Date.now()};
 try{localStorage.setItem('vc-agendamento-retorno',JSON.stringify(retorno))}catch(e){}
 try{
@@ -2318,9 +2332,9 @@ return x.length>3?x:'Pedido de orçamento';
 }
 function vcSeloPresenca(p){
 var st=statusOf(p||{});
-if(st[0]==='online')return '<span class="vc-presenca vc-presenca-on"><span class="vc-presenca-ponto"></span>ONLINE • DISPONÍVEL</span>';
-if(st[0]==='ocupado')return '<span class="vc-presenca vc-presenca-ocupado"><span class="vc-presenca-ponto"></span>OCUPADO</span>';
-return '<span class="vc-presenca vc-presenca-off"><span class="vc-presenca-ponto"></span>OFFLINE • INDISPONÍVEL</span>';
+if(st[0]==='online')return '<span class="vc-presenca vc-presenca-on"><span class="vc-presenca-ponto"></span>DISPONÍVEL • GPS LIGADO</span>';
+if(st[0]==='ocupado')return '<span class="vc-presenca vc-presenca-off"><span class="vc-presenca-ponto"></span>OCUPADO • INDISPONÍVEL</span>';
+return '<span class="vc-presenca vc-presenca-off"><span class="vc-presenca-ponto"></span>'+(st[3]==='sem-gps'?'INDISPONÍVEL • SEM GPS':'INDISPONÍVEL • OFFLINE')+'</span>';
 }
 
 function vcOcultosLer(){try{return JSON.parse(localStorage.getItem('vc-ocultos-'+(me?me.uid:'anon'))||'{}')}catch(e){return{}}}
@@ -2345,7 +2359,7 @@ categoria:(ped.filialEscolhida&&ped.filialEscolhida.categoria)||p.categoria||ped
 categorias:(ped.filialEscolhida&&ped.filialEscolhida.categorias)||p.categorias||ped.categorias||[],
 servicos:(filial&&filial.servicos)||p.servicos||'',bairro:bairro,cidade:p.cidade||ped.cidade||'Teresina',
 lat:lat,lng:lng,aproximado:aprox,foto:vcFotoDe(p)||ped.profissionalFoto||'',
-presenca:filial?true:!!p.presenca,ultimoVisto:filial?Date.now():p.ultimoVisto,statusManual:p.statusManual||'disponivel'};
+presenca:filial?true:!!p.presenca,ultimoVisto:filial?Date.now():p.ultimoVisto,statusManual:p.statusManual||'disponivel',ultimaLocalizacao:p.ultimaLocalizacao||null,gpsAtualizadoEm:p.gpsAtualizadoEm||null,gpsLigado:p.gpsLigado,gpsConsentimento:p.gpsConsentimento};
 }
 function vcAttrMapaPro(info){
 return ' class="vc-nome-mapa" data-mapa-pro="'+esc(JSON.stringify(info))+'" role="button" tabindex="0" title="Ver '+esc(info.nome)+' no mapa" aria-label="Ver '+esc(info.nome)+' no mapa"';
@@ -2391,7 +2405,8 @@ var el=document.getElementById('vc-mapa-filiais-tela');if(el)el.style.display='n
 var rota=document.getElementById('vc-mapa-uber');if(rota)rota.classList.remove('aberto');
 try{document.documentElement.classList.remove('vc-rota-pd')}catch(e){}
 }
-function vcCompartilharOrcamentoExistente(id,ped){
+function vcCompartilharOrcamentoExistente(id,ped){ return new Promise(function(resolve){ vcClientePodeEnviar(ped,function(ok){ if(!ok){resolve(false);return} vcCompartilharOrcamentoExistenteOk(id,ped).then(resolve,resolve); }); }); }
+function vcCompartilharOrcamentoExistenteOk(id,ped){
 var o=(typeof vcOrcamentoGuardado==='function')?vcOrcamentoGuardado():null;
 if(!o||!o.itens||!o.itens.length)return Promise.resolve(false);
 try{if(ped&&ped.orcamentoCliente&&JSON.stringify(ped.orcamentoCliente)===JSON.stringify(o)){
@@ -2942,7 +2957,7 @@ var nome=vcNomeLimpo(vcNomePublicoPro(f),'profissional');
 var destino=vcWhatsProfissional(f);
 var rotuloChat=mesmo?('💬 Continuar no chat do site com '+esc(nome))
 :(novo?('💬 Iniciar nova conversa no chat do site com '+esc(nome)):('💬 Falar no chat do site com '+esc(nome)));
-var rotuloChatCurto=mesmo?'💬 Continuar no chat':(novo?'💬 Nova conversa no chat':'💬 Chat do site');
+var _dispChat=(typeof vcProDisponivel!=='function'||vcProDisponivel(f)||(me&&(isAdmin()||myPro)));var rotuloChatCurto=!_dispChat?'🔴 Indisponível — sem GPS':(mesmo?'💬 Continuar no chat':(novo?'💬 Nova conversa no chat':'💬 Chat do site'));
 var rotuloConfirmar='✅ Confirmar '+esc(nome)+' no WhatsApp';
 var destinoTxt=destino.proprio
 ?'WhatsApp do profissional escolhido — mensagem pronta com a rota e a visita'
@@ -2984,7 +2999,7 @@ try{janela=window.open(url,'_blank','noopener')}catch(e){}
 if(!janela)window.location.href=url;
 };
 var bp=el?el.querySelector('#vc-mf-pedir'):null;
-if(bp)bp.onclick=function(){try{localStorage.removeItem('vc-intencao-pix-visita')}catch(e){}vcEscolherProfissionalNoMapa(el,f,cat,cidade,bairro)};
+if(bp)bp.onclick=function(){if(bp.disabled)return;var _rot=bp.textContent;bp.disabled=true;bp.textContent='⏳ Verificando disponibilidade…';try{localStorage.removeItem('vc-intencao-pix-visita')}catch(e){}try{vcEscolherProfissionalNoMapa(el,f,cat,cidade,bairro)}catch(e){alert('Não consegui abrir o chat agora. Confira a internet e toque de novo.')}setTimeout(function(){bp.disabled=false;bp.textContent=_rot},2500)};
 var bo=el?el.querySelector('#vc-mf-outros'):null;
 if(bo)bo.onclick=function(){
 vcRemoveAcoesEscolha(el);
@@ -3317,7 +3332,50 @@ return '<div class="vc-card vc-pro-card vc-conv-card">'
 +'<button class="'+(chamado?'vc-sec ':'')+'vc-pro-acao vc-abrir-conv" data-ped="'+v.id+'">💬 Abrir conversa</button>'
 +vcBtnExcluir('data-del-ped',v.id,'Excluir conversa')+'</div>';
 }
-function statusOf(p){if(typeof vcEhAdministracao==='function'&&vcEhAdministracao(p))return['online','vc-on','online sempre • Mestre de obras'];var online=p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000);if(!online||p.statusManual==='indisponivel')return['offline','vc-off','profissional não está online'];if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado'];return['online','vc-on','online']}
+function vcGpsRecentePro(p,agora){p=p||{};var loc=p.ultimaLocalizacao||p.profissionalUltimaLocalizacao||null;var ts=0,ligado=true,consent=null;
+if(loc&&typeof loc==='object'){ts=Number(loc.atualizadoEm||loc.ultimaAtualizacaoEm||0)||0;if(loc.gpsLigado===false)ligado=false;if(loc.consentimento!=null)consent=loc.consentimento===true}
+if(!ts)ts=Number(p.gpsAtualizadoEm||0)||0;
+if(!ts&&p.ultimaFonte==='ultima')ts=Number(p.ultimaEm||0)||0;
+if(p.gpsLigado===false)ligado=false;
+if(p.gpsConsentimento!=null)consent=p.gpsConsentimento===true;
+var idade=(agora||Date.now())-ts;
+return !!(ligado&&consent!==false&&ts>0&&idade>=-30000&&idade<=120000)}
+function statusOf(p){p=p||{};if(typeof vcEhAdministracao==='function'&&vcEhAdministracao(p))return['online','vc-on','online sempre • Mestre de obras','disponivel'];
+var online=!!(p.presenca&&p.ultimoVisto&&(Date.now()-p.ultimoVisto<90000));
+if(p.statusManual==='indisponivel')return['offline','vc-off','indisponível','manual'];
+if(!online)return['offline','vc-off','indisponível — offline','offline'];
+if(!vcGpsRecentePro(p))return['offline','vc-off','indisponível — sem GPS','sem-gps'];
+if(p.statusManual==='ocupado')return['ocupado','vc-busy','ocupado — indisponível','ocupado'];
+return['online','vc-on','disponível — GPS ligado','disponivel']}
+function vcProDisponivel(p){return statusOf(p)[0]==='online'}
+function vcMsgIndisponivel(p){var st=statusOf(p||{});return '🔴 '+(vcNomeLimpo((p&&p.nome)||'Este profissional','Este profissional'))+' está indisponível agora ('+(st[3]==='sem-gps'?'GPS desligado':st[3]==='ocupado'?'ocupado/trabalhando':'offline')+') e não recebe mensagem, orçamento nem pedido. Escolha um profissional com o sinal verde “Disponível — GPS ligado” no mapa.'}
+function vcConferirDisponivel(p,cb){
+/* Confere o cadastro atual antes de enviar: verde só online+GPS recente. */
+try{
+if(!p||vcEhAdministracao(p)){cb(true,p);return}
+if(p.uid&&!p.filial&&typeof db!=='undefined'){
+db.ref('profissionais/'+p.uid).once('value').then(function(sn){
+var atual=sn.val()||{};var junto=Object.assign({},p,atual,{uid:p.uid});
+cb(vcProDisponivel(junto),junto);
+}).catch(function(){cb(vcProDisponivel(p),p)});
+return;
+}
+cb(vcProDisponivel(p),p);
+}catch(e){cb(vcProDisponivel(p),p)}
+}
+function vcClientePodeEnviar(ped,cb){
+/* Admin (orientação de cadastro) e profissional respondendo não são bloqueados.
+   Cliente só envia para profissional disponível (online+GPS). */
+try{
+if(!me||isAdmin()||myPro){cb(true);return}
+var uid=ped&&ped.profissionalUid;
+if(!uid||uid===ADMIN_UID||(ped&&ped.viaFilial&&!uid)){cb(true);return}
+vcConferirDisponivel({uid:uid,nome:(ped&&ped.profissionalNome)||'Profissional'},function(ok,atual){
+if(!ok)alert(vcMsgIndisponivel(atual));
+cb(ok);
+});
+}catch(e){cb(true)}
+}
 
 function vcCarregaLeaflet(ok,erro){
 if(window.L){ok&&ok();return}
@@ -3507,14 +3565,14 @@ db.ref('usuarios/'+u.uid).once('value').then(function(s){if(seq!==vcAuthSeq||!me
 var vcUltimaLocProEm=0;
 function vcGravaUltimaLocProSePermitido(){
 if(!me||!myPro||!myPro.aprovado||!navigator.geolocation)return;
-if(Date.now()-vcUltimaLocProEm<300000)return;
+if(Date.now()-vcUltimaLocProEm<45000)return;
 function grava(){
 navigator.geolocation.getCurrentPosition(function(pos){
 vcUltimaLocProEm=Date.now();
 var agora=Date.now(),up={ultimaLocalizacao:{lat:pos.coords.latitude,lng:pos.coords.longitude,consentimento:true,fonte:'gps',precisao:Math.round(pos.coords.accuracy||0),gpsLigado:true,atualizadoEm:agora},gpsAtualizadoEm:agora,ultimoVisto:agora};
 Object.assign(myPro,up);
-db.ref('profissionais/'+me.uid).update(up).catch(function(){});
-},function(){},{enableHighAccuracy:false,maximumAge:300000,timeout:15000});
+db.ref('profissionais/'+me.uid).update(up).then(function(){if(typeof vcEspelharMeuPublico==='function')vcEspelharMeuPublico()}).catch(function(){});
+},function(){},{enableHighAccuracy:false,maximumAge:60000,timeout:15000});
 }
 if(navigator.permissions&&navigator.permissions.query){
 navigator.permissions.query({name:'geolocation'}).then(function(st){if(st.state==='granted')grava()}).catch(function(){});
@@ -4753,7 +4811,7 @@ return '<div class="vc-cli2-pro"><div class="vc-cli2-pro-linha">'
 +'<div class="vc-cli2-pro-cat">⛑️ '+esc(cat)+'</div>'
 +'<div class="vc-cli2-pro-meta">'+_aval+'<span>📍 '+esc(_bairroP)+', Teresina/PI</span></div>'
 +(p.servicos?'<div class="vc-cli2-pro-serv">'+esc(p.servicos)+'</div>':'')
-+'</span><span class="vc-cli2-status"><span class="vc-cli2-badge '+st[0]+'">● '+(st[0]==='online'?'Online':(st[0]==='ocupado'?'Ocupado':'Offline'))+'</span>'
++'</span><span class="vc-cli2-status"><span class="vc-cli2-badge '+st[0]+'">● '+(st[0]==='online'?'Disponível':(st[0]==='ocupado'?'Ocupado':'Indisponível'))+'</span>'
 +(_dist?'<span class="vc-cli2-dist">📍 '+_dist+'</span>':'')+'</span></div>'
 +'<button type="button" class="vc-cli2-falar" data-pro="'+esc(p.uid)+'">💬 '+(st[0]==='online'?'Falar com este profissional':'Deixar mensagem aguardando')+'</button>'
 +'<small class="vc-cli2-priv">Localização exata só depois do aceite, com consentimento.</small></div>'}).join('');
@@ -4773,8 +4831,8 @@ if(tentativa<1){listaEl.innerHTML='<p>Carregando profissionais disponíveis… t
 mostra(filiaisDaCategoria(),'A lista do banco demorou, mas os profissionais da Viana já estão aqui embaixo.');
 })}
 function vcMapaPedir(el,f,cat,cidade,bairro){
-if(!me){
-try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:f.uid||'',nome:f.nome,categoria:(cat&&cat!=='Todas'?cat:f.categoria),categorias:f.categorias||[f.categoria],bairro:f.bairro||'',cidade:cidade||f.cidade||'Teresina',lat:f.lat,lng:f.lng,filial:!!f.filial,universal:!!f.universal,servicos:f.servicos||'',foto:(typeof vcFotoDe==='function'?vcFotoDe(f):(f.foto||'')),gpsBase:!!f.gpsBase,localAproximado:f.localAproximado!==false,presenca:!!f.presenca,ultimoVisto:f.ultimoVisto||null,statusManual:f.statusManual||'',pagarPix:!!vcIntencaoPixMapa(),bairroCliente:(vcIntencaoPixMapa()||{}).bairroCliente||bairro||'',quando:Date.now()}))}catch(e){}
+if(!(me&&(isAdmin()||myPro))&&!vcProDisponivel(f)){ vcConferirDisponivel(f,function(ok,atual){ if(ok){vcMapaPedir(el,atual,cat,cidade,bairro);return} var av=el?el.querySelector('#vc-mf-aviso'):null; if(av){av.innerHTML='<div class="vc-pd-aviso">'+esc(vcMsgIndisponivel(atual))+'</div>';av.scrollIntoView({behavior:'smooth',block:'start'})}else alert(vcMsgIndisponivel(atual)); }); return; } if(!me){
+try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:f.uid||'',nome:f.nome,categoria:(cat&&cat!=='Todas'?cat:f.categoria),categorias:f.categorias||[f.categoria],bairro:f.bairro||'',cidade:cidade||f.cidade||'Teresina',lat:f.lat,lng:f.lng,filial:!!f.filial,universal:!!f.universal,servicos:f.servicos||'',foto:(typeof vcFotoDe==='function'?vcFotoDe(f):(f.foto||'')),gpsBase:!!f.gpsBase,localAproximado:f.localAproximado!==false,presenca:!!f.presenca,ultimoVisto:f.ultimoVisto||null,statusManual:f.statusManual||'',gpsAtualizadoEm:f.gpsAtualizadoEm||f.ultimaEm||null,ultimaEm:f.ultimaEm||null,ultimaFonte:f.ultimaFonte||'',gpsLigado:f.gpsLigado,gpsConsentimento:f.gpsConsentimento,pagarPix:!!vcIntencaoPixMapa(),bairroCliente:(vcIntencaoPixMapa()||{}).bairroCliente||bairro||'',quando:Date.now()}))}catch(e){}
 vcMapaEntrarExplicito(false);
 return;
 }
@@ -4920,7 +4978,7 @@ vcPdStatus(el,'Sua localização já está ativada (precisão ±'+(clientPosPrec
 if(el&&el._fluxoRotaAgendamento&&el._alvo)vcGerarRotaPrevia(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'',true);
 return;
 }
-if(!navigator.geolocation){vcPdStatus(el,'GPS não disponível neste aparelho — a rota continua aproximada pelo bairro.');return}
+if(!navigator.geolocation){vcPdStatus(el,'GPS não disponível neste aparelho — sem GPS não dá para entrar no mapa de busca. A calculadora continua aberta sem GPS.');return}
 if(el&&el._gpsPedindo)return;
 if(el)el._gpsPedindo=true;
 vcPdStatus(el,'Pedindo permissão de localização…');
@@ -4933,7 +4991,7 @@ try{
 var la=p&&p.coords&&Number(p.coords.latitude),lo=p&&p.coords&&Number(p.coords.longitude);
 if(!isFinite(la)||!isFinite(lo))throw new Error('gps-invalido');
 clientPos=[la,lo];clientPosExato=true;clientPosPrecisao=Math.round(p.coords.accuracy||0);
-vcPdStatus(el,'Sua localização ativada (precisão ±'+clientPosPrecisao+' m). Endereço exato privado.');
+vcPdStatus(el,'Sua localização ativada (precisão ±'+clientPosPrecisao+' m). Endereço exato privado.');try{var _g=el&&el.querySelector('#vc-gate-gps-cliente');if(_g)_g.remove()}catch(e){}
 if(el&&el._fluxoRotaAgendamento&&el._alvo){
 vcRotaFixaGarante(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'');
 vcGerarRotaPrevia(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'',true);
@@ -4946,11 +5004,39 @@ if(el._alvo)vcSelecionarProfissionalMapa(el,el._alvo,el._catEscolha||el._filtro|
 }catch(e){vcPdStatus(el,'Não consegui usar a localização agora — a rota continua aproximada pelo bairro.')}
 },function(e){
 libera();
-vcPdStatus(el,(e&&e.code===1)?'Localização não permitida — sem problema: a rota continua aproximada pelo seu bairro.':'Não consegui pegar sua localização agora — a rota continua aproximada pelo bairro. Tente de novo.');
+vcPdStatus(el,(e&&e.code===1)?'Localização não permitida — sem GPS você não entra no mapa de busca. Permita a localização para este site e toque de novo; a calculadora continua aberta sem GPS.':'Não consegui pegar sua localização agora — sem GPS você não entra no mapa de busca. Confira a localização do aparelho e tente de novo; a calculadora continua aberta sem GPS.');
 try{if(el&&el._fluxoRotaAgendamento&&el._alvo){vcRotaFixaGarante(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'');vcGerarRotaPrevia(el,el._alvo,el._bairroEscolha||el._bairroClienteMapa||'',true)}}catch(err){}
 },{enableHighAccuracy:false,maximumAge:120000,timeout:8000});
 }catch(e){if(el)el._gpsPedindo=false;vcPdStatus(el,'Não consegui ativar a localização agora — a rota continua aproximada pelo bairro.')}
 }
+function vcGateGpsCliente(el){
+try{
+if(!el)return;
+var antigo=el.querySelector('#vc-gate-gps-cliente');if(antigo)antigo.remove();
+if(el._fluxoRotaAgendamento)return;
+if(me&&(isAdmin()||myPro))return;
+if(clientPosExato&&clientPos)return;
+var g=document.createElement('div');g.id='vc-gate-gps-cliente';g.className='vc-gate-gps';
+g.innerHTML='<div class="vc-gate-gps-card"><div class="vc-gate-gps-ico">📍</div><h2>Ative seu GPS para procurar profissional</h2>'
++'<p>Para entrar no mapa de busca, ligue a localização do seu aparelho. Assim o site mostra quem está <b class="vc-gate-verde">● verde — disponível, com GPS ligado</b>, a distância até você e o valor da visita.</p>'
++'<p>Profissional <b class="vc-gate-vermelho">● vermelho — indisponível, sem GPS</b> não recebe mensagem, orçamento nem pedido.</p>'
++'<p class="vc-gate-privado">🔒 Seu endereço exato fica privado: só entra na confirmação da visita, com seu consentimento. Sem GPS, você não entra no mapa de busca — mas a <b>calculadora continua aberta, sem GPS e sem login</b>.</p>'
++'<button type="button" id="vc-gate-gps-ativar">📍 Ativar meu GPS e entrar no mapa</button>'
++'<button type="button" id="vc-gate-gps-voltar" class="vc-gate-voltar">Voltar para a calculadora</button>'
++'<p id="vc-gate-gps-msg" role="status"></p></div>';
+el.appendChild(g);
+var b=g.querySelector('#vc-gate-gps-ativar'),msg=g.querySelector('#vc-gate-gps-msg');
+b.onclick=function(){b.disabled=true;b.textContent='📍 Pedindo permissão de localização…';msg.textContent='Toque em Permitir quando o aparelho perguntar.';
+vcMpPedeLocalizacao(el,true);
+var tent=0;var iv=setInterval(function(){tent++;
+if(clientPosExato&&clientPos){clearInterval(iv);g.remove();return}
+if(tent>=40){clearInterval(iv);b.disabled=false;b.textContent='📍 Ativar meu GPS e entrar no mapa';
+msg.textContent='GPS ainda não ativado. Confira se a localização do aparelho está ligada e permita a localização para este site nos ajustes do navegador, depois toque de novo. Sem GPS, use a calculadora.';}
+},400);};
+g.querySelector('#vc-gate-gps-voltar').onclick=function(){el.style.display='none';try{document.documentElement.classList.remove('vc-rota-pd')}catch(e){}var c=document.getElementById('calculadora');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});};
+}catch(e){}
+}
+
 function vcPdNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function vcMapaListaAtual(el){
 var filtro=(el&&el._filtro)||'Todas';
@@ -4962,7 +5048,7 @@ var vistos={},lista=[];
 base.concat(extras).forEach(function(f){
 if(!f||f.lat==null||f.lng==null)return;
 var chave=f.uid||f.nome;if(vistos[chave])return;vistos[chave]=1;
-if(vcEhAdministracao(f)||/^mestre de obras$/i.test(String(f.categoria||'').trim())){f=Object.assign({},f,{nome:'Mestre de obras',categoria:'Mestre de obras',administrador:true,mestre:true,universal:true,sempreOnline:true,presenca:true,statusManual:'disponivel',ultimoVisto:Date.now()});lista.push(f);return}
+if(vcEhAdministracao(f)||/^mestre de obras$/i.test(String(f.categoria||'').trim())){if(busca&&'mestre de obras antonio viana administracao'.indexOf(busca)<0)return;if(filtro!=='Todas'&&filtro!=='Mestre de obras'&&filtro!=='Administração')return;f=Object.assign({},f,{nome:'Mestre de obras',categoria:'Mestre de obras',administrador:true,mestre:true,universal:true,sempreOnline:true,presenca:true,statusManual:'disponivel',ultimoVisto:Date.now()});lista.push(f);return}
 var _catsOk=CATS.concat(['Administração','Mestre de obras']);
 if(_catsOk.indexOf(f.categoria)<0&&!/mestre/i.test(String(f.categoria||''))&&!((f.categorias||[]).some(function(c){return _catsOk.indexOf(c)>=0||/mestre/i.test(String(c||''))})))return;
 if(filtro!=='Todas'&&f.categoria!==filtro&&!f.universal)return;
@@ -5050,7 +5136,7 @@ var notaLoc=clientPosExato
 :'<p class="vc-mp-nota"><b>Ative sua localização</b> (botão Centralizar) para a distância aparecer certinha. A do profissional é a última registrada, mesmo offline.</p>';
 box.innerHTML=avisoConversa+'<div class="vc-mp-folha">'
 +'<div class="vc-mp-folha-topo"><h2>Profissionais perto de você</h2><button id="vc-pd-ver-todos" class="vc-mp-ver-todos" type="button">Ver todos &nbsp;&rsaquo;</button></div>'
-+'<p>'+ativos+' profissionais ativos &bull; toque num profissional: a <b>rota até sua casa</b> e o valor da visita aparecem na hora.</p>'+vcLegendaCapacetesHtml()
++'<p>'+lista.length+' profissionais no mapa &bull; '+ativos+' disponíveis (GPS ligado) &bull; toque num profissional: a <b>rota até sua casa</b> e o valor da visita aparecem na hora.</p>'+vcLegendaCapacetesHtml()
 +(linhas?'<div class="vc-mp-linhas" role="group" aria-label="Profissionais perto de você">'+linhas+'</div>':'<p>Nenhum profissional com essa busca/filtro. Limpe a busca ou toque em Todos.</p>')
 +'<button id="vc-pd-ver-mapa" class="vc-mp-ver-mapa" type="button">&#128205; Ver no mapa</button>'
 +secundarios+notaLoc+'</div>';
@@ -5083,7 +5169,7 @@ var c=document.getElementById('vc-mf-card');if(!c)return;
 var cats=['Todas'].concat(CATS);
 c.innerHTML='<button class="vc-pd-fechar-cartao" id="vc-pd-fechar-lista" type="button">&times; Fechar</button>'
 +'<b style="font-size:17px;color:#0b2343">Profissionais ('+lista.length+')</b>'
-+'<div class="vc-mp-lista-filtros"><input id="vc-mp-busca" type="search" placeholder="Buscar nome, profissão ou bairro" aria-label="Buscar profissional" value="'+esc(el._busca||'')+'">'
++'<div class="vc-mp-lista-filtros"><input id="vc-mp-busca" type="search" placeholder="Buscar nome ou bairro" aria-label="Buscar profissional" value="'+esc(el._busca||'')+'">'
 +'<select id="vc-mp-cat" aria-label="Filtrar por profissão">'+cats.map(function(x){return '<option value="'+esc(x)+'"'+(((el._filtro||'Todas')===x)?' selected':'')+'>'+esc(x==='Todas'?'Todas as profissões':x)+'</option>'}).join('')+'</select></div>'
 +'<div class="vc-mp-linhas">'+(lista.length?lista.map(function(f){return vcMpLinhaProHtml(el,f)}).join(''):'<p>Nenhum profissional com esse filtro/busca. Limpe a busca ou escolha Todas as profissões.</p>')+'</div>';
 var bf=c.querySelector('#vc-pd-fechar-lista');if(bf)bf.onclick=function(){c.innerHTML='';if(card)card.classList.remove('expandido')};
@@ -5122,7 +5208,7 @@ areaAtendimento:String(p.areaAtendimento||'').slice(0,200),
 bairro:String(p.bairro||'Centro').slice(0,80),
 cidade:String(p.cidade||'Teresina').slice(0,60),
 foto:(function(){var f=String(vcFotoDe(p)||'');return f.length<=200000?f:''})(),
-presenca:!!p.presenca,
+presenca:!!p.presenca,gpsAtualizadoEm:(Number(p.gpsAtualizadoEm||(p.ultimaLocalizacao&&p.ultimaLocalizacao.atualizadoEm)||0)||null),gpsLigado:!((p.ultimaLocalizacao&&p.ultimaLocalizacao.gpsLigado===false)||p.gpsLigado===false),gpsConsentimento:!!((p.ultimaLocalizacao&&p.ultimaLocalizacao.consentimento===true)||p.gpsConsentimento===true),
 statusManual:(p.statusManual==='ocupado'||p.statusManual==='indisponivel'?p.statusManual:'disponivel'),
 disponibilidade:String(p.disponibilidade||'').slice(0,200),
 transporteVisita:vcTransporteInfo(p.transporteVisita).id,
@@ -5183,7 +5269,7 @@ arr.push({uid:c.key,nome:vcNomeLimpo(pr.nome,pr.categoria||'Profissional'),
 categoria:pr.categoria||'Profissional',categorias:pr.categorias||(pr.categoria?[pr.categoria]:[]),
 servicos:pr.descricaoServicos||pr.servicos||'',descricaoServicos:pr.descricaoServicos||'',
 qualificacoes:pr.qualificacoes||'',especialidade:pr.especialidade||'',crea:pr.crea||'',areaAtendimento:pr.areaAtendimento||'',
-bairro:pr.bairro||'',cidade:pr.cidade||'Teresina',lat:pos[0],lng:pos[1],aproximado:true,ultimaLat:(!me?pos[0]:(ult?Number(ult.lat):(pr.lat!=null?Number(pr.lat):pos[0]))),ultimaLng:(!me?pos[1]:(ult?Number(ult.lng):(pr.lng!=null?Number(pr.lng):pos[1]))),ultimaEm:ult?(ult.atualizadoEm||pr.gpsAtualizadoEm||null):(pr.gpsAtualizadoEm||null),ultimaFonte:ult?'ultima':(pr.gpsBase?'base':'bairro'),gpsBase:!!pr.gpsBase,gpsAtualizadoEm:pr.gpsAtualizadoEm||null,
+bairro:pr.bairro||'',cidade:pr.cidade||'Teresina',lat:pos[0],lng:pos[1],aproximado:true,ultimaLat:(!me?pos[0]:(ult?Number(ult.lat):(pr.lat!=null?Number(pr.lat):pos[0]))),ultimaLng:(!me?pos[1]:(ult?Number(ult.lng):(pr.lng!=null?Number(pr.lng):pos[1]))),ultimaEm:ult?(ult.atualizadoEm||pr.gpsAtualizadoEm||null):(pr.gpsAtualizadoEm||null),ultimaFonte:ult?'ultima':(pr.gpsBase?'base':'bairro'),gpsBase:!!pr.gpsBase,gpsAtualizadoEm:pr.gpsAtualizadoEm||(ult?ult.atualizadoEm:null)||null,gpsLigado:!((ult&&ult.gpsLigado===false)||pr.gpsLigado===false),gpsConsentimento:!!((ult&&ult.consentimento===true)||pr.gpsConsentimento===true),
 foto:vcFotoDe(pr),presenca:!!pr.presenca,statusManual:pr.statusManual||'disponivel',ultimoVisto:pr.ultimoVisto,
 galeria:pr.galeria,videos:pr.videos,disponibilidade:pr.disponibilidade||'',transporteVisita:vcTransporteInfo(pr.transporteVisita).id,avaliacao:(typeof pr.avaliacao==='number'?pr.avaliacao:(typeof pr.nota==='number'?pr.nota:null)),avaliacoes:pr.avaliacoes||null,servicosFeitos:pr.servicosFeitos||pr.servicosConcluidos||pr.totalServicos||null});
 });
@@ -5347,6 +5433,7 @@ if(!_fil.options.length){_fil.innerHTML='<option value="Todas">Todas as profiss�
 _fil.onchange=function(){el._filtro=_fil.value;el._alvo=null;vcMapaAvisoAtualiza(el);if(el._pintaPins)el._pintaPins();else if(el._desenha)el._desenha()}}
 _fil.value=el._filtro||'Todas'}
 el.style.display='flex';
+try{vcGateGpsCliente(el)}catch(e){}
 if(el._fluxoRotaAgendamento&&alvoInfo){
 el._filtro='Todas';el._busca='';el._soOnline=false;el._filtroTransporte='todos';
 var _base=(FILIAIS||[]).concat(el._extras||[]).filter(function(x){return x&&((alvoInfo.uid&&x.uid===alvoInfo.uid)||x.nome===alvoInfo.nome)})[0];
@@ -5377,7 +5464,7 @@ var grupos={},ordemGrupos=[];
 lista.forEach(function(f){
 var pt=null;try{pt=map.latLngToContainerPoint([f.lat,f.lng])}catch(e){}
 var chave=null;
-if(pt){for(var gi=0;gi<ordemGrupos.length;gi++){var g0=grupos[ordemGrupos[gi]][0];var p0=null;try{p0=map.latLngToContainerPoint([g0.lat,g0.lng])}catch(e){}if(p0&&Math.abs(pt.x-p0.x)<112&&Math.abs(pt.y-p0.y)<56){chave=ordemGrupos[gi];break}}}
+if(pt){for(var gi=0;gi<ordemGrupos.length;gi++){var g0=grupos[ordemGrupos[gi]][0];var p0=null;try{p0=map.latLngToContainerPoint([g0.lat,g0.lng])}catch(e){}if(p0&&Math.abs(pt.x-p0.x)<164&&Math.abs(pt.y-p0.y)<68){chave=ordemGrupos[gi];break}}}
 if(!chave){chave='g'+ordemGrupos.length;grupos[chave]=[];ordemGrupos.push(chave)}
 grupos[chave].push(f);
 });
@@ -5399,7 +5486,7 @@ var lo=g.reduce(function(a,f){return a+f.lng},0)/g.length;
 var capG=vcCapaceteDe(g[0]);
 var html='<div class="vc-mp-pin"><div class="vc-mp-pin-cap">'+vcPdIconeCat(g[0].categoria||'Todos')+'<span class="vc-mp-pin-ponto"></span></div><div class="vc-mp-pin-label"><b>'+g.length+' profissionais</b><span>Toque para aproximar</span></div></div>';
 var mkc=L.marker([la,lo],{icon:L.divIcon({className:'',html:html,iconSize:[150,56],iconAnchor:[26,28]})}).addTo(camadaPins);
-mkc.on('click',function(){map.setView([la,lo],Math.min(zoom+3,12))});
+mkc.on('click',function(){map.setView([la,lo],Math.min(Math.max(zoom+3,14),16))});
 }
 });
 if(el._alvo&&el._alvo.lat!=null&&!lista.some(function(f){return f.nome===el._alvo.nome})){
@@ -5452,7 +5539,7 @@ function resumoCaderno(){try{var els=document.querySelectorAll('#caderno [class*
 function vcItemOrcTexto(it){if(it&&(it.rota||it.id==='visita-tecnica'))return it.nome+' — rota de '+vcRotaFmtKm(Number(it.km)||0)+' — '+fmt(it.subtotal);return it.nome+' — '+qtyFmt(it.quantidade)+' '+it.unidade+' — '+fmt(it.subtotal)}
 function vcSincronizaVisitaOrc(orc,p,urg){try{var r=window.__vcRotaPreviaEscolha;if(!orc||!r||!(r.km>0))return orc;if(r.uid&&p&&p.uid&&r.uid!==p.uid)return orc;if(!r.uid&&p&&r.nome&&r.nome!==p.nome)return orc;var km=Math.round(Number(r.km)*10)/10;orc.itens.forEach(function(it){if(it.id==='visita-tecnica'||it.rota){it.km=km;it.rota=true;it.quantidade=1;it.unidade='visita';it.transporte=r.transporte||vcTransporteDoProfissional(p).id;it.preco=vcValorVisitaUrgencia(km,urg||r.urgencia||'Normal',it.transporte);it.subtotal=it.preco;it.transporteNome=vcTransporteInfo(it.transporte).nome;it.valorKmTransporte=vcTransporteInfo(it.transporte).valorKm;it.nome='Visita técnica / orçamento em obra — '+it.transporteNome+' • '+vcUrgenciaNome(urg||r.urgencia||'Normal')+(p&&p.nome?' • '+p.nome:'')}});orc.total=Math.round(orc.itens.reduce(function(a,it){return a+(Number(it.subtotal)||0)},0)*100)/100}catch(e){}return orc}
 function criarPedido(p,cat,cidade,bairro){
-if(!me){try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:p.uid||'',nome:p.nome,categoria:cat,categorias:p.categorias||[p.categoria||cat],bairro:p.bairro||'',cidade:cidade||p.cidade||'Teresina',lat:p.lat,lng:p.lng,filial:!!p.filial,universal:!!p.universal,servicos:p.servicos||'',foto:(typeof vcFotoDe==='function'?vcFotoDe(p):(p.foto||'')),gpsBase:!!p.gpsBase,localAproximado:p.localAproximado!==false,transporteVisita:p.transporteVisita||'',rotaVisita:!!p.rotaVisita,rota:p.rota||window.__vcRotaPreviaEscolha||null,agendamento:p.agendamento||null,pagarPix:!!vcIntencaoPixMapa(),bairroCliente:(vcIntencaoPixMapa()||{}).bairroCliente||bairro||'',quando:Date.now()}))}catch(e){}document.body.classList.add('vc-travado');var _chat=$('vc-chat');if(_chat)_chat.style.display='flex';vcCpSaidaExplicita=true;renderLogin();var _err=$('vc-err');if(_err){_err.style.color='#087f23';_err.textContent=p.rotaVisita?'Entre ou crie sua conta de cliente: depois o mapa abre com a rota deste profissional até você, para a visita técnica.':'Entre ou crie sua conta de cliente: o profissional e o orçamento continuam guardados e o formulário abre direto.'}return}
+if(!(me&&(isAdmin()||myPro))&&!vcProDisponivel(p)){ vcConferirDisponivel(p,function(ok,atual){ if(ok){criarPedido(atual,cat,cidade,bairro);return} alert(vcMsgIndisponivel(atual)); }); return; } if(!me){try{localStorage.setItem('vc-intencao-mapa-pro',JSON.stringify({uid:p.uid||'',nome:p.nome,categoria:cat,categorias:p.categorias||[p.categoria||cat],bairro:p.bairro||'',cidade:cidade||p.cidade||'Teresina',lat:p.lat,lng:p.lng,filial:!!p.filial,universal:!!p.universal,servicos:p.servicos||'',foto:(typeof vcFotoDe==='function'?vcFotoDe(p):(p.foto||'')),gpsBase:!!p.gpsBase,localAproximado:p.localAproximado!==false,presenca:!!p.presenca,ultimoVisto:p.ultimoVisto||null,statusManual:p.statusManual||'',gpsAtualizadoEm:p.gpsAtualizadoEm||p.ultimaEm||null,ultimaEm:p.ultimaEm||null,ultimaFonte:p.ultimaFonte||'',gpsLigado:p.gpsLigado,gpsConsentimento:p.gpsConsentimento,transporteVisita:p.transporteVisita||'',rotaVisita:!!p.rotaVisita,rota:p.rota||window.__vcRotaPreviaEscolha||null,agendamento:p.agendamento||null,pagarPix:!!vcIntencaoPixMapa(),bairroCliente:(vcIntencaoPixMapa()||{}).bairroCliente||bairro||'',quando:Date.now()}))}catch(e){}document.body.classList.add('vc-travado');var _chat=$('vc-chat');if(_chat)_chat.style.display='flex';vcCpSaidaExplicita=true;renderLogin();var _err=$('vc-err');if(_err){_err.style.color='#087f23';_err.textContent=p.rotaVisita?'Entre ou crie sua conta de cliente: depois o mapa abre com a rota deste profissional até você, para a visita técnica.':'Entre ou crie sua conta de cliente: o profissional e o orçamento continuam guardados e o formulário abre direto.'}return}
 if(myPro&&!isAdmin()){document.body.classList.add('vc-travado');var _chat2=$('vc-chat');if(_chat2)_chat2.style.display='flex';renderPro();return}
 var _ctxAtual=window.__vcConversaAtual;
 if(_ctxAtual&&me&&!isAdmin()&&vcMesmoProfissionalEscolha(p,_ctxAtual)&&!(_ctxAtual.ped&&(_ctxAtual.ped.status==='cancelado'||_ctxAtual.ped.visitaStatus==='cancelada'))){
@@ -6757,9 +6844,9 @@ if(ped.status==='aceito'&&ped.visitaStatus!=='cancelada'&&!mu.compartilhando&&(m
 };
 $('vc-contrato').onclick=function(){gerarContrato(id,ped)};
 $('vc-assinado').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2500000){alert('Arquivo grande demais. Envie foto menor ou PDF até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'contrato-assinado',arquivo:r.result,nomeArquivo:f.name,criadoEm:Date.now()});$('vc-assinado-msg').textContent='Via assinada enviada. Acesso só para cliente, profissional e Mestre de obras.'};r.readAsDataURL(f)};
-$('vc-text').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('vc-send').click()}});$('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})};
+$('vc-text').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('vc-send').click()}});$('vc-send').onclick=function(){var t=$('vc-text').value.trim();if(!t)return;vcClientePodeEnviar(ped,function(ok){if(!ok)return;vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'texto',texto:t,criadoEm:Date.now()}).then(function(){$('vc-text').value=''}).catch(function(){alert('Não consegui enviar agora. Confira a internet e tente de novo.')})})};
 var rec=null,chunks=[],t0=0,timer=null;
-$('vc-denunciar').onclick=function(){db.ref('denuncias').push({pedidoId:pedidoId,autorUid:me.uid,criadoEm:Date.now()});alert('Denúncia registrada para o Mestre de obras. Você pode sair desta conversa.')};$('vc-img').onclick=function(){$('vc-img-file').click()};var bmf=$('vc-minhas-fotos');if(bmf)bmf.onclick=function(){vcAbreMinhasFotosChat(id)};$('vc-img-file').onchange=function(){var f=this.files[0];if(!f)return;if(!/^image\//.test(f.type)||f.size>2500000){alert('Imagem inválida: envie foto até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'imagem',imagem:r.result,criadoEm:Date.now()})};r.readAsDataURL(f)};$('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
+$('vc-denunciar').onclick=function(){db.ref('denuncias').push({pedidoId:pedidoId,autorUid:me.uid,criadoEm:Date.now()});alert('Denúncia registrada para o Mestre de obras. Você pode sair desta conversa.')};$('vc-img').onclick=function(){$('vc-img-file').click()};var bmf=$('vc-minhas-fotos');if(bmf)bmf.onclick=function(){vcAbreMinhasFotosChat(id)};$('vc-img-file').onchange=function(){var f=this.files[0];if(!f)return;if(!/^image\//.test(f.type)||f.size>2500000){alert('Imagem inválida: envie foto até 2,5 MB.');return}var r=new FileReader();r.onload=function(){vcClientePodeEnviar(ped,function(ok){if(!ok)return;vcEnviarMensagem(id,{autorUid:me.uid,autorNome:(myProfile&&myProfile.nome)||me.displayName||'Viana Construção',tipo:'imagem',imagem:r.result,criadoEm:Date.now()})})};r.readAsDataURL(f)};$('vc-rec').onclick=function(){if(rec&&rec.state==='recording'){rec.stop();return}
 if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Gravação de áudio não disponível neste aparelho.');
 navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){chunks=[];rec=new MediaRecorder(stream);t0=Date.now();
 rec.ondataavailable=function(e){chunks.push(e.data)};
@@ -6837,7 +6924,7 @@ function vcPerfilProHtml(){
 var foto=vcFotoDe(myPro),gal=vcGaleriaLista(myPro),vids=vcVideosLista(myPro);
 var views=myPro.visualizacoesPerfil||0;
 var ehEngenheiro=/engenheir/i.test(String(myPro.categoria||'')+' '+String(myPro.especialidade||''));
-var _disp=myPro.statusManual==='disponivel'||!myPro.statusManual,_ocup=myPro.statusManual==='ocupado';
+var _gpsOk=(typeof vcGpsRecentePro==='function'&&vcGpsRecentePro(myPro)),_manualDisp=myPro.statusManual==='disponivel'||!myPro.statusManual,_disp=_manualDisp&&_gpsOk,_ocup=myPro.statusManual==='ocupado'&&_gpsOk;
 var _trAtual=myPro.transporteVisita||'bicicleta';
 var _trs=[['a-pe','🚶','a pé','R$ 2,70/km'],['bicicleta','🚲','bicicleta','R$ 3,00/km'],['moto','🏍️','Moto','R$ 3,30/km'],['carro','🚗','carro','R$ 3,60/km']];
 var h='<div class="vc-pp'+(myPro.aprovado?'':' vc-pp-pendente')+'">'
@@ -6851,7 +6938,7 @@ var h='<div class="vc-pp'+(myPro.aprovado?'':' vc-pp-pendente')+'">'
 +'<p class="vc-pp-card-cat">⛑️ '+esc(myPro.categoria||'Profissional')+'</p>'
 +'<p>⌖ '+esc(myPro.bairro||'Teresina')+', '+esc(myPro.cidade||'Teresina')+'/PI</p>'
 +(myPro.areaAtendimento?'<p>🌐 '+esc(myPro.areaAtendimento)+'</p>':'')
-+(myPro.aprovado?'<span class="vc-pp-online'+(_ocup?' ocupado':_disp?'':' off')+'">'+(_disp?'● ONLINE - DISPONÍVEL':_ocup?'● ONLINE - OCUPADO':'● INDISPONÍVEL')+'</span>':'')
++(myPro.aprovado?'<span class="vc-pp-online'+(_ocup?' ocupado':_disp?'':' off')+'">'+(_disp?'● DISPONÍVEL - GPS LIGADO':_ocup?'● OCUPADO - INDISPONÍVEL':(_manualDisp?'● INDISPONÍVEL - LIGUE O GPS':'● INDISPONÍVEL'))+'</span>':'')
 +'<span class="vc-pp-aprovado">' +(myPro.aprovado?'✓ Aprovado - você aparece para os clientes.':'◷ Aguardando aprovação - ainda não aparece para clientes')+'</span>'
 +'</div>'+(myPro.aprovado?'':'<div class="vc-pp-disp-pend"><span class="vc-pp-switch off" aria-hidden="true"></span><small>Ainda não disponível - aguardando aprovação</small></div>')+'</section>'
 +'<div class="vc-pp-metricas">'
@@ -7682,7 +7769,7 @@ return Promise.all(((vcAdminAba==='creditos'||vcAdminAba==='divulgacao')?[]:iten
 if(_seq!==vcAdminRenderSeq)return;
 itens.sort(vcCmpAtividadeAdmin);
 var on=pros.filter(function(v){return statusOf(v.ped)[0]==='online'}).length;
-var cp=$('vc-aba-pro-conta');if(cp)cp.innerHTML='<i></i>'+on+' online';var np=$('vc-admin-num-pro');if(np)np.textContent=pros.length;
+var cp=$('vc-aba-pro-conta');if(cp)cp.innerHTML='<i></i>'+on+' disponíveis (GPS)';var np=$('vc-admin-num-pro');if(np)np.textContent=pros.length;
 var ca=$('vc-aba-ativ-conta');if(ca)ca.textContent='pedidos e agendamentos';var na=$('vc-admin-num-ativ');if(na)na.textContent=itens.length;
 var _pend=creditosPendentes.length+saquesAdmin.length;var cc=$('vc-aba-cred-conta');if(cc)cc.textContent=vcTravaAberta('admin')?(_pend+' pendente'+(_pend===1?'':'s')):'🛡️ protegida';var nc=$('vc-admin-num-cred');if(nc)nc.textContent=vcTravaAberta('admin')?_pend:'';
 var h='';
@@ -9310,7 +9397,7 @@ Array.prototype.forEach.call(box.querySelectorAll('[data-mp-chip]'),function(b){
 var chave=b.getAttribute('data-mp-chip');
 var f=lista.filter(function(x){return (x.uid||x.nome)===chave})[0];if(!f)return;
 var st=statusOf(f),cap=vcCapaceteDe(f),d=vcMpDistancia(f);
-var statusTxt=st[0]==='online'?'● Disponível agora':(st[0]==='ocupado'?'● Ocupado':'● Offline');
+var statusTxt=st[0]==='online'?'● Disponível — GPS ligado':(st[0]==='ocupado'?'● Ocupado — indisponível':(st[3]==='sem-gps'?'● Indisponível — sem GPS':'● Indisponível — offline'));
 var foto=f.foto||f.fotoUrl||'';
 b.classList.add('vc-mp2-card');
 b.innerHTML='<span class="vc-mp2-ava">'+vcCapaceteSvg(cap,'')+(foto?'<img src="'+esc(foto)+'" alt="">':esc(vcIniciais(vcNomePublicoPro(f))))+'</span>'
@@ -11481,11 +11568,11 @@ window.__vcV65={aberto:aberto,fechar:fechar,sincroniza:sincroniza};
 
 <link rel="stylesheet" href="/v85.css"><link rel="stylesheet" href="/v87.css"><link rel="stylesheet" href="/v88.css"><link rel="stylesheet" href="/v89.css"><link rel="stylesheet" href="/v90.css"><link rel="stylesheet" href="/v91.css">
 <link rel="stylesheet" href="/v92.css"><link rel="stylesheet" href="/v95.css"><link rel="stylesheet" href="/v96.css"><link rel="stylesheet" href="/v97.css"><link rel="stylesheet" href="/v98.css">
-<link rel="stylesheet" href="/v99.css?v=20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
+<link rel="stylesheet" href="/v99.css?v=20261225"><link rel="stylesheet" href="/v100.css?v=20261225"><script src="/v87.js" defer></script><script src="/v88.js" defer></script><script src="/v89.js" defer></script><script src="/v90.js" defer></script><script src="/v91.js" defer></script>
 <script src="/v92.js" defer></script>
 <script src="/v93.js" defer></script>
 <script src="/v95.js" defer></script>
 <script src="/v96.js" defer></script><script src="/v97.js" defer></script><script src="/v98.js" defer></script>
-<script src="/v99.js?v=20261225" defer></script>
+<script src="/v99.js?v=20261225" defer></script><script src="/v100.js?v=20261225" defer></script>
 <script id="vc-v85-flutuantes">(function(){function liga(){var alvo=document.querySelector('#inicio .hero-copy');if(!alvo||!('IntersectionObserver' in window))return;new IntersectionObserver(function(es){document.body.classList.toggle('vc-hero-visivel',es[0].isIntersecting)},{threshold:.08}).observe(alvo)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga()})();</script></body>
 </html>
