@@ -1,0 +1,89 @@
+/* v97 — mapeamento das outras rotas fora das 9 telas do chat (25/12/2026).
+   Só apresentação/ergonomia: preço, regra e conteúdo aprovado intactos.
+   Não publicada sem ordem do gerente. */
+
+/* Vazamento: vagas + rodapé da inicial só na inicial */
+body:not(.screen-inicio) #vagas-mestre-responsavel,
+body:not(.screen-inicio) footer.vc-home-rodape{display:none!important}
+
+/* Barra Seu Pedido: rótulo inteiro, sem "3 ITE…" */
+#nbSticky{gap:8px;box-sizing:border-box;max-width:100vw}
+#nbSticky .vc-sticky-texto{flex:1 1 auto;min-width:0}
+#stickyLabel{max-width:none!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;line-height:1.25;font-size:12.5px}
+#nbSticky .vc-sticky-ver{flex:none;white-space:nowrap;padding-left:12px;padding-right:12px}
+#nbSticky .vc-sticky-esvaziar{flex:none;padding-left:10px;padding-right:10px}
+body.screen-caderno #clearCartBtn{display:none!important}
+
+/* Calculadora: cartão expandido/direto abaixo da toolbar sticky */
+#calculadora .svc{scroll-margin-top:224px}
+#calcCards .svc-category{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+
+/* Mapa: bússola fora do rótulo do pino, status sem cobrir Centralizar,
+   contagem do grupo sempre visível, aviso de localização compacto */
+#vc-mapa-filiais-tela.design-novo .vc-pd-bussola{top:auto!important;bottom:148px!important;right:14px!important}
+#vc-mapa-filiais-tela #vc-mf-status{max-width:calc(100% - 196px)!important;box-sizing:border-box}
+#vc-mapa-filiais-tela .vc-mp-pin-label{display:block!important;max-width:124px!important;box-sizing:border-box}
+#vc-mapa-filiais-tela .vc-mp-pin-label b{white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;line-height:1.2}
+#vc-mapa-filiais-tela .vc-mp-pin-label span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#vc-mapa-filiais-tela #vc-mf-aviso{max-height:118px;overflow-y:auto;box-sizing:border-box}
+#vc-mapa-filiais-tela .vc-mp-linha-meio b,#vc-mapa-filiais-tela .vc-mp-linha-meio small,
+#vc-mapa-filiais-tela .vc-mp-chip small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+
+/* Banner retomada não flutua sobre mapa/Detalhes */
+body.vc-sobreposto-aberto #vc-voltou{display:none!important}
+
+/* Agendamento: botão rolagem não cobre menu/CTA do fim */
+#vc-agendamento{padding-bottom:104px!important;box-sizing:border-box}
+#vc-agendamento .vc-ag-rolagem{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+
+/* Login: uma saída só (seta do topo), sem Fechar duplicado */
+#vc-chat .vc-box:has(#vc-login-tela) #vc-close{display:none!important}
+
+/* Chat (ajustes da prova ao vivo, sem mudar o formato v95) */
+body #vc-chat .vc-chat-marca{display:flex;align-items:center;gap:8px;box-sizing:border-box;max-width:100%}
+body #vc-chat .vc-chat-marca-logo{flex:none;min-width:0}
+body #vc-chat .v95-topo-centro{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body #vc-chat .vc-chat-marca #vc-close{flex:none;margin-left:auto}
+body #vc-chat #vc-wa-head{flex-wrap:wrap;overflow:hidden;box-sizing:border-box;max-width:100%}
+body #vc-chat #vc-wa-head>*{min-width:0}
+body #vc-chat #vc-wa-head b{overflow-wrap:break-word;line-height:1.2}
+body #vc-chat .vc-chat-pro-meta,body #vc-chat #vc-wa-status{white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;max-width:100%}
+body #vc-chat .vc-chat-pro-dir{flex:1 1 100%;text-align:right}
+body #vc-chat .vc-chat-campo{box-sizing:border-box;overflow:hidden}
+body #vc-chat #vc-wa-bar textarea{flex:1 1 0;min-width:118px;box-sizing:border-box}
+body #vc-chat #vc-wa-bar .vc-chat-campo button{flex:none;width:29px;height:34px;min-height:34px}
+
+/* Truncamentos fora do chat: título quebra inteiro */
+.vc-cli2-tile strong,.vc-wallet-tile strong,.vc-row h2,
+.vc-mestre-linha .tx b,.vc-sup-linha .tx b,.vc-sup-linha .tx small,
+#vc-agendamento .vc-ag-pro-txt b,#vc-agendamento .vc-ag-pro-txt span{
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}
+
+/* Inicial: reserva dos CTAs injetados, sem empurrar o hero */
+#inicio .vc-hero-acoes,#inicio .hero-actions{min-height:196px}
+@media(max-width:420px){
+  #nbSticky .vc-sticky-icone{display:none}
+  #stickyLabel{font-size:12px}
+  body #vc-chat .v95-topo-centro{font-size:11px}
+  body #vc-chat #vc-wa-head .vc-mu-ava,body #vc-chat #vc-wa-head img{width:60px;height:60px}
+  body #vc-chat #vc-wa-head b{font-size:16.5px}
+}
+
+/* Conta: navegação global não duplica sobre navegação própria/chat */
+body:has(.vc-cli2-nav,.vc-mc-nav,.vc-pp-nav,.vc-admin-menu,#vc-wa-bar) #vc-nav{display:none!important}
+/* Painel profissional: um cabeçalho só, sem corte na rota de cadastro */
+#vc-chat .vc-box:has(.vc-pp)>.vc-row,#vc-chat .vc-box:has(.vc-pp)>#vc-sub,
+#vc-chat .vc-box:has(.vc-pp-cab)>.vc-row,#vc-chat .vc-box:has(.vc-pp-cab)>#vc-sub{display:none!important}
+html.vc-rota-cp #vc-chat .vc-pp,html.vc-rota-cp #vc-chat .vc-pp-cab,
+html.vc-rota-cp #vc-dados-tela{margin-left:0!important;margin-right:0!important}
+/* Listas: prévia com limite, conteúdo inteiro na conversa */
+.vc-mc-preview{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vc-div-meta{grid-template-columns:1fr 1fr!important}
+.vc-div-sessao>*{min-width:0}
+.vc-div-sessao b{white-space:normal!important}
+.vc-admin-stats>*{min-height:0!important}
+@media(max-width:420px){.vc-pp-transportes{grid-template-columns:1fr 1fr!important}}
+#vc-pro-foto-file,#vc-pro-galeria-file{max-width:100%;overflow:hidden;text-overflow:ellipsis}

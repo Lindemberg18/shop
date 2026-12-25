@@ -46,7 +46,7 @@ body.screen-caderno{padding-bottom:calc(216px + env(safe-area-inset-bottom,0px))
 /* 7) Catálogo: título do nosso cabeçalho quebra em vez de truncar,
       loja em largura/altura totais e nenhum flutuante nosso
       (chat/banner) sobre a foto do produto. Título/botão dentro
-      da loja PicPay são da loja (iframe de outro domínio). */
+      externa são externas. */
 #vcCatalogoWebview .vc-cat-shell{width:100%!important;max-width:560px}
 #vcCatalogoWebview .vc-cat-title b,#vcCatalogoWebview .vc-cat-title span{
   white-space:normal!important;overflow:visible!important;text-overflow:clip!important}

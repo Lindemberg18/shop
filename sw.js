@@ -3,8 +3,8 @@
    O cache só serve de reserva offline e para os ícones/manifest.
    Login Google: nunca interceptar /__/auth/* nem guardar a tela de retorno
    do Google como se fosse a página inicial (erro "missing initial state"). */
-const CACHE='vc-pwa-v96-rota-conferida-20261225';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/v85.css','/v87.css','/v87.js','/v88.css','/v88.js','/v89.css','/v89.js','/v90.css','/v90.js','/v91.css','/v91.js','/v92.css','/v92.js','/v93.js','/v95.css','/v95.js','/v96.css','/v96.js','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png'])).then(()=>self.skipWaiting()))});
+const CACHE='vc-pwa-v98-revisao-geral-20261225';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/v85.css','/v87.css','/v87.js','/v88.css','/v88.js','/v89.css','/v89.js','/v90.css','/v90.js','/v91.css','/v91.js','/v92.css','/v92.js','/v93.js','/v95.css','/v95.js','/v96.css','/v96.js','/v97.css','/v97.js','/v98.css','/v98.js','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const req=e.request;
@@ -19,7 +19,7 @@ self.addEventListener('fetch',e=>{
     }).catch(()=>caches.match('/')));
     return;
   }
-  if(/\/(v(?:8[5789]|9[0-6])\.(?:css|js)|manifest\.json|icon-[^/]+\.png)$/.test(url.pathname)){
+  if(/\/(v(?:8[5789]|9[0-8])\.(?:css|js)|manifest\.json|icon-[^/]+\.png)$/.test(url.pathname)){
     e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp));return r;})));
   }
 });

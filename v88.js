@@ -3,7 +3,7 @@
      exibida "Pedreiro" e botão "Ver rota no mapa" também para o
      cliente, abrindo o mapa (onclick existente desenhaMapa).
    - Hero v85 inteiro (sem "Bem-vindo" embutido duplicado) e flutuante
-     Magalu fora da inicial, sem cobrir botões/formulário/rodapé/menu. */
+     Flutuante fora da inicial, sem cobrir botões/formulário/rodapé/menu. */
 (function(){
 'use strict';
 function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
