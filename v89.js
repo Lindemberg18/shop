@@ -37,6 +37,7 @@ function transforma(raiz){
   var etapas=raiz.querySelector('.vc-etapas');
   var comp=raiz.querySelector('.vc-comp');
   var fechar=raiz.querySelector('.vc-detail-fechar');
+  var qtd=raiz.querySelector('.vc-detail-qtd');
 
   raiz.classList.add('vc-v89');
   raiz.innerHTML='';
@@ -68,6 +69,7 @@ function transforma(raiz){
   else if(!aCombinar)precoDir.appendChild(el('span','vc-preco-nota','material/peça separados'));
   preco.appendChild(precoDir);
   folha.appendChild(preco);
+  if(qtd)folha.appendChild(qtd);
 
   /* descrição */
   var secDesc=el('section','vc89-sec vc89-desc');
