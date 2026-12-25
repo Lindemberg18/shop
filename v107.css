@@ -1,0 +1,61 @@
+/* v107 — defeitos da prova v106. Sem preço/regra. */
+
+/* 1) Conversa do painel: mensagens rolam na área delas e o campo
+   administrativo fica inteiro abaixo, rótulo visível, sem a última
+   mensagem cobrir o campo. */
+#vc-wa:has(> #vc-admin-msg-box){
+  display:flex!important;flex-direction:column!important;
+  max-height:min(92dvh,980px)!important;overflow:hidden!important}
+#vc-wa:has(> #vc-admin-msg-box) > #vc-wa-head,
+#vc-wa:has(> #vc-admin-msg-box) > div:not(#vc-msgs):not(#vc-admin-msg-box){
+  flex:0 0 auto!important}
+#vc-wa:has(> #vc-admin-msg-box) > #vc-msgs{
+  flex:1 1 auto!important;min-height:120px!important;max-height:none!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  padding-bottom:18px!important;scroll-padding-bottom:18px!important;
+  position:relative!important;z-index:0!important}
+#vc-wa:has(> #vc-admin-msg-box) > #vc-admin-msg-box{
+  flex:0 0 auto!important;position:relative!important;z-index:2!important;
+  margin-top:0!important;box-shadow:0 -8px 22px rgba(11,35,67,.14)}
+#vc-admin-msg-box label{position:static!important;opacity:1!important;visibility:visible!important}
+#vc-admin-msg-box label b,#vc-admin-msg-box label span{
+  display:block!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;line-height:1.35!important}
+#vc-admin-msg-texto{display:block!important;width:100%!important;min-height:82px!important;
+  opacity:1!important;visibility:visible!important;color:#0b2343!important;
+  background:#fff!important;-webkit-text-fill-color:#0b2343!important}
+
+/* 2) Cartão profissional da lista/mapa: topo com respiro, nome inteiro
+   quebrando linha; título da lista recolhida inteiro, sem corte. */
+body #vc-mapa-filiais-tela #vc-mu-card{
+  scroll-padding-top:18px!important;padding-top:16px!important}
+body #vc-mapa-filiais-tela #vc-mu-card > *:first-child{margin-top:2px!important}
+body #vc-mapa-filiais-tela .vc-mu-pro,
+body #vc-mapa-filiais-tela .vc-mu-pro > div{min-width:0!important;overflow:visible!important}
+body #vc-mapa-filiais-tela .vc-mu-pro b,
+body #vc-mapa-filiais-tela #vc-mu-card h2,
+body #vc-mapa-filiais-tela #vc-mu-card h3,
+body #vc-mapa-filiais-tela #vc-mu-card h4{
+  display:block!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:break-word!important;
+  word-break:normal!important;line-height:1.25!important;max-height:none!important}
+body #vc-mapa-filiais-tela [class*="lista"] > h2,
+body #vc-mapa-filiais-tela [class*="lista"] > h3,
+body #vc-mapa-filiais-tela [class*="recolh"] h2,
+body #vc-mapa-filiais-tela [class*="recolh"] h3,
+body #vc-mapa-filiais-tela .vc-mu-lista-titulo{
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  line-height:1.3!important;max-height:none!important;padding-top:6px!important}
+
+/* 3) Quantidade: o número fica visível entre − e + (não só a unidade
+   do rótulo), no detalhe e nos cartões da calculadora. */
+.vc-detail-qtd-linha input,#vcDetailQty,
+#calcCards .stepper input{
+  flex:1 1 auto!important;min-width:64px!important;width:auto!important;
+  color:#0b2343!important;background:#fff!important;opacity:1!important;
+  visibility:visible!important;-webkit-text-fill-color:#0b2343!important;
+  font-size:20px!important;font-weight:900!important;text-align:center!important;
+  line-height:1.2!important;padding:0 8px!important;box-sizing:border-box!important}
+.vc-detail-qtd-linha button{flex:0 0 52px!important}
+#calcCards .stepper{grid-template-columns:48px minmax(64px,1fr) 48px!important}
+.vc-detail-qtd label{white-space:normal!important;overflow:visible!important}
