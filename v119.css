@@ -1,0 +1,95 @@
+/* v119 — rota do cliente só com 2 abas visíveis (gerente 25/12
+   15:37): 2 Confirmação e 4 Rota ao vivo, no design limpo do
+   print. 1 Informações e 3 Pagamento Pix ficam no menu do
+   cartão, sem perder função. Só cliente. Sem preço/Pix/regra. */
+
+/* stepper de 4 e trava antiga fora: ficam 2 abas + menu */
+#vc-mapa-uber.v119-cliente .v111-passos,
+#vc-mapa-uber.v119-cliente .v111-trava{display:none!important}
+
+/* barra de abas: Confirmação | Rota ao vivo | Menu */
+#vc-mapa-uber.v119-cliente .v119-abas{
+  order:-4;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;
+  margin:2px 0 12px}
+#vc-mapa-uber.v119-cliente .v119-aba,
+#vc-mapa-uber.v119-cliente .v119-menu-btn{
+  min-height:54px;border-radius:16px;border:2px solid #d7e1ee;
+  background:#f4f7fb;color:#455a6b;font-size:14.5px;font-weight:800;
+  line-height:1.2;padding:8px 10px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px}
+#vc-mapa-uber.v119-cliente .v119-aba b{
+  display:grid;place-items:center;width:26px;height:26px;flex:none;
+  border-radius:50%;background:#d7e1ee;color:#0a2540;font-size:14px}
+#vc-mapa-uber.v119-cliente .v119-aba.atual{
+  border-color:#ffc107;background:#fff8d6;color:#0a2540}
+#vc-mapa-uber.v119-cliente .v119-aba.atual b{background:#ffc107}
+#vc-mapa-uber.v119-cliente .v119-aba.feita{
+  border-color:#16a34a;background:#e6f7ec;color:#116b35}
+#vc-mapa-uber.v119-cliente .v119-aba.feita b{background:#16a34a;color:#fff}
+#vc-mapa-uber.v119-cliente .v119-aba.travada{opacity:.75}
+#vc-mapa-uber.v119-cliente .v119-menu-btn{
+  background:#0a2540;border-color:#0a2540;color:#fff;white-space:nowrap}
+#vc-mapa-uber.v119-cliente .v119-menu-btn.destaque{
+  background:#ffc107;border-color:#ffc107;color:#0a2540}
+
+/* painel do menu: Informações e Pagamento Pix */
+#vc-mapa-uber.v119-cliente .v119-menu-painel{
+  order:-3;display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+#vc-mapa-uber.v119-cliente .v119-menu-painel[hidden]{display:none!important}
+#vc-mapa-uber.v119-cliente .v119-menu-item{
+  min-height:60px;border-radius:16px;border:2px solid #d7e1ee;
+  background:#fff;color:#0a2540;text-align:left;padding:10px 14px;
+  cursor:pointer;display:flex;flex-direction:column;gap:2px}
+#vc-mapa-uber.v119-cliente .v119-menu-item b{font-size:16px}
+#vc-mapa-uber.v119-cliente .v119-menu-item span{
+  font-size:13.5px;color:#455a6b;font-weight:700;line-height:1.35}
+#vc-mapa-uber.v119-cliente .v119-voltar{
+  order:-3;align-self:flex-start;min-height:48px;border-radius:14px;
+  border:2px solid #0a2540;background:#fff;color:#0a2540;
+  font-size:15px;font-weight:900;padding:8px 18px;margin:0 0 12px;
+  cursor:pointer}
+#vc-mapa-uber.v119-cliente .v119-voltar[hidden]{display:none!important}
+
+/* vista padrão (Confirmação/Rota): Pix só pelo menu */
+#vc-mapa-uber.v119-cliente:not(.v119-ver-pix) #vc-mu-pix{display:none!important}
+/* sem Pix aberto, mapa do pino de endereço não cobre a tela */
+#vc-mapa-uber.v119-cliente.v111-endereco:not(.v111-etapa-4):not(.v119-ver-pix) #vc-mu-map{
+  height:0!important;visibility:hidden!important;margin-top:0!important}
+
+/* menu → Informações: profissional, bairro/cidade, valor */
+#vc-mapa-uber.v119-cliente.v119-ver-info .v91-obra{
+  display:block!important;position:static!important;flex:none;
+  margin:8px 12px 0;max-width:none!important;overflow-wrap:break-word}
+#vc-mapa-uber.v119-cliente.v119-ver-info.v111-etapa-4 .v91-obra{
+  margin-top:84px;position:relative;z-index:1005;background:#fff;
+  border-radius:16px;padding:12px 14px;box-shadow:0 8px 22px rgba(11,35,67,.25)}
+#vc-mapa-uber.v119-cliente.v119-ver-info #vc-mu-acoes,
+#vc-mapa-uber.v119-cliente.v119-ver-info #vc-mu-acoes2,
+#vc-mapa-uber.v119-cliente.v119-ver-info #vc-mu-cancelar-visita,
+#vc-mapa-uber.v119-cliente.v119-ver-info #vc-mu-nova-visita,
+#vc-mapa-uber.v119-cliente.v119-ver-info #vc-mu-troca-acoes,
+#vc-mapa-uber.v119-cliente.v119-ver-info #vc-mu-rota-guia,
+#vc-mapa-uber.v119-cliente.v119-ver-info .vc-progresso{display:none!important}
+
+/* menu → Pagamento Pix: endereço, agenda, QR/copia, já paguei */
+#vc-mapa-uber.v118-cliente.v119-cliente.v119-ver-pix #vc-mu-pix{
+  display:block!important;order:2;overflow-wrap:break-word}
+#vc-mapa-uber.v119-cliente.v119-ver-pix .v91-resumo,
+#vc-mapa-uber.v119-cliente.v119-ver-pix #vc-mu-eta,
+#vc-mapa-uber.v119-cliente.v119-ver-pix #vc-mu-dist,
+#vc-mapa-uber.v119-cliente.v119-ver-pix .vc-mu-pro,
+#vc-mapa-uber.v119-cliente.v119-ver-pix #vc-mu-acoes,
+#vc-mapa-uber.v119-cliente.v119-ver-pix #vc-mu-acoes2,
+#vc-mapa-uber.v119-cliente.v119-ver-pix #vc-mu-cancelar-visita,
+#vc-mapa-uber.v119-cliente.v119-ver-pix #vc-mu-nova-visita,
+#vc-mapa-uber.v119-cliente.v119-ver-pix #vc-mu-troca-acoes,
+#vc-mapa-uber.v119-cliente.v119-ver-pix #vc-mu-rota-guia,
+#vc-mapa-uber.v119-cliente.v119-ver-pix .vc-progresso{display:none!important}
+/* Pix aberto antes da rota: cartão rolável em fluxo, mapa do
+   pino só quando o formulário de endereço pede */
+#vc-mapa-uber.v119-cliente.v119-ver-pix:not(.v111-etapa-4) #vc-mu-card{
+  flex:1 1 auto;min-height:0;overflow-y:auto}
+@media(max-width:430px){
+  #vc-mapa-uber.v119-cliente .v119-aba,
+  #vc-mapa-uber.v119-cliente .v119-menu-btn{font-size:13.5px;padding:8px 6px}
+}
