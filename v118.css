@@ -1,0 +1,146 @@
+/* v118 — rota limpa do cliente igual ao print do gerente
+   (25/12 14:57): mapa tela cheia, rota dourada, X branco,
+   Centralizar/seguir branco, cartão inferior limpo.
+   Design antigo/sujo fora da rota do cliente: sem topo marinho,
+   sem sino, sem cartão Voltar/título, sem selo GPS, sem Sua obra,
+   sem Ligar/Mensagem, sem rótulo Progresso.
+   Acompanhamento só do cliente: profissional/admin não veem
+   resumo/pill/etapas do acompanhamento; profissional fica com
+   a rota própria dele (mapa, destino, tempo, compartilhar GPS),
+   sem duplicar. Sem preço/Pix/regra. */
+
+/* ===== cliente: acompanhamento limpo ===== */
+#vc-mapa-uber.v118-cliente{background:#dbe7f3!important}
+#vc-mapa-uber.v118-cliente .v91-topo,
+#vc-mapa-uber.v118-cliente .v91-cabeca,
+#vc-mapa-uber.v118-cliente .v91-gps,
+#vc-mapa-uber.v118-cliente .v91-obra,
+#vc-mapa-uber.v118-cliente .v91-acoes,
+#vc-mapa-uber.v118-cliente .v91-progresso-topo{display:none!important}
+/* mapa tela cheia atrás do cartão (etapa 4 / rota liberada) */
+#vc-mapa-uber.v118-cliente.v111-etapa-4 #vc-mu-map{
+  position:absolute!important;inset:0!important;height:auto!important;
+  min-height:0!important;margin:0!important;visibility:visible!important}
+/* rota dourada igual ao print */
+#vc-mapa-uber.v118-cliente #vc-mu-map path[stroke="#0b3d91"],
+#vc-mapa-uber.v118-cliente #vc-mu-map path[stroke="#0b5ed7"],
+#vc-mapa-uber.v118-cliente #vc-mu-map path[stroke="#0B3D91"],
+#vc-mapa-uber.v118-cliente #vc-mu-map path[stroke="#0B5ED7"]{
+  stroke:#f59e0b!important;stroke-width:7!important;stroke-linecap:round!important}
+/* X branco redondo no canto, um fechar só */
+#vc-mapa-uber.v118-cliente #vc-mu-top{
+  position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px))!important;
+  left:14px!important;right:auto!important;z-index:1006!important;
+  background:transparent!important;box-shadow:none!important;
+  margin:0!important;padding:0!important;max-width:none!important}
+#vc-mapa-uber.v118-cliente #vc-mu-titulo,
+#vc-mapa-uber.v118-cliente #vc-mu-status{display:none!important}
+#vc-mapa-uber.v118-cliente #vc-mu-fechar{
+  display:grid!important;place-items:center;width:56px;height:56px;
+  min-height:56px;border-radius:50%;background:#fff!important;
+  color:#0a2540!important;font-size:26px;font-weight:900;padding:0!important;
+  box-shadow:0 8px 22px rgba(11,35,67,.30);cursor:pointer}
+/* Centralizar/seguir: cartão branco à direita, como no print */
+#vc-mapa-uber.v118-cliente .vc-centrar{
+  top:auto!important;right:14px!important;
+  bottom:calc(min(38dvh,430px) + 22px)!important;z-index:1005!important;
+  width:auto!important;min-width:104px!important;height:auto!important;
+  min-height:74px;border-radius:18px!important;background:#fff!important;
+  color:#0a2540!important;border:0!important;padding:10px 14px!important;
+  display:flex!important;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;font-size:22px!important;font-weight:900;
+  box-shadow:0 10px 26px rgba(11,35,67,.30)!important}
+#vc-mapa-uber.v118-cliente .vc-centrar span{
+  font-size:14.5px!important;line-height:1.2;text-align:center;font-weight:800}
+#vc-mapa-uber.v118-cliente .vc-centrar.ativo{background:#fff!important}
+/* cartão inferior limpo, colado embaixo, cantos de cima redondos */
+#vc-mapa-uber.v118-cliente.v111-etapa-4 #vc-mu-card{
+  position:absolute!important;left:0!important;right:0!important;
+  bottom:0!important;margin:0!important;z-index:1004;
+  max-height:42dvh;border-radius:28px 28px 0 0!important;
+  padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px))!important;
+  box-shadow:0 -10px 30px rgba(11,35,67,.28)!important;background:#fff!important}
+/* na rota liberada, sem stepper nem duplicações do cartão antigo */
+#vc-mapa-uber.v118-cliente.v111-etapa-4 .v111-passos,
+#vc-mapa-uber.v118-cliente.v111-etapa-4 .v111-trava,
+#vc-mapa-uber.v118-cliente.v111-etapa-4 #vc-mu-eta,
+#vc-mapa-uber.v118-cliente.v111-etapa-4 #vc-mu-dist,
+#vc-mapa-uber.v118-cliente.v111-etapa-4 .vc-mu-pro,
+#vc-mapa-uber.v118-cliente.v111-etapa-4 .vc-progresso,
+#vc-mapa-uber.v118-cliente.v111-etapa-4 #vc-mu-rota-guia,
+#vc-mapa-uber.v118-cliente.v111-etapa-4 #vc-mu-visita,
+#vc-mapa-uber.v118-cliente.v111-etapa-4 #vc-mu-pix{display:none!important}
+#vc-mapa-uber.v118-cliente .v91-resumo{border-bottom:0!important;padding-bottom:0!important;margin-bottom:0!important}
+#vc-mapa-uber.v118-cliente .v91-ava{
+  width:68px;height:68px;border:4px solid #ffe9a8;outline:2px solid #ffc107}
+#vc-mapa-uber.v118-cliente .v91-pro-txt b{font-size:21px}
+#vc-mapa-uber.v118-cliente .v91-mestre{
+  background:#e6f7ec;color:#116b35;border-radius:14px;
+  padding:9px 12px;font-size:13px;max-width:42%}
+#vc-mapa-uber.v118-cliente .v91-metricas{margin-top:16px}
+#vc-mapa-uber.v118-cliente .v91-metricas b{font-size:23px}
+#vc-mapa-uber.v118-cliente .v91-progresso{margin-top:16px}
+#vc-mapa-uber.v118-cliente .v91-trilho{height:10px;background:#e4ecf5}
+#vc-mapa-uber.v118-cliente .v91-barra{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+/* estado + visita numa faixa só, como no print */
+#vc-mapa-uber.v118-cliente .v91-estado{
+  margin-top:14px;background:#fdf6e3;border-radius:14px;
+  padding:12px 14px;color:#0a2540;font-size:15px;font-weight:800;line-height:1.4}
+#vc-mapa-uber.v118-cliente .v91-estado:empty{display:none}
+/* etapas 1-3 do cliente: mesmo topo limpo, cartão em fluxo */
+#vc-mapa-uber.v118-cliente:not(.v111-etapa-4) #vc-mu-card{
+  margin:76px 10px 10px!important;border-radius:24px!important}
+
+/* ===== profissional/admin: sem acompanhamento do cliente ===== */
+#vc-mapa-uber.v118-pro .v91-topo,
+#vc-mapa-uber.v118-pro .v91-cabeca,
+#vc-mapa-uber.v118-pro .v91-gps,
+#vc-mapa-uber.v118-pro .v91-obra,
+#vc-mapa-uber.v118-pro .v91-resumo,
+#vc-mapa-uber.v118-pro .v111-passos,
+#vc-mapa-uber.v118-pro .v111-trava,
+#vc-mapa-uber.v118-pro #vc-mu-abrir{display:none!important}
+/* rota própria do profissional, limpa e sem duplicar */
+#vc-mapa-uber.v118-pro #vc-mu-map{
+  position:absolute!important;inset:0!important;height:auto!important;
+  min-height:0!important;margin:0!important;visibility:visible!important}
+#vc-mapa-uber.v118-pro #vc-mu-top{
+  position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px))!important;
+  left:14px!important;right:auto!important;z-index:1006!important;
+  background:transparent!important;box-shadow:none!important;
+  margin:0!important;padding:0!important;max-width:none!important}
+#vc-mapa-uber.v118-pro #vc-mu-titulo,
+#vc-mapa-uber.v118-pro #vc-mu-status{display:none!important}
+#vc-mapa-uber.v118-pro #vc-mu-fechar{
+  display:grid!important;place-items:center;width:56px;height:56px;
+  min-height:56px;border-radius:50%;background:#fff!important;
+  color:#0a2540!important;font-size:26px;font-weight:900;padding:0!important;
+  box-shadow:0 8px 22px rgba(11,35,67,.30);cursor:pointer}
+#vc-mapa-uber.v118-pro .vc-centrar{
+  top:auto!important;right:14px!important;
+  bottom:calc(min(42dvh,470px) + 22px)!important;z-index:1005!important;
+  width:auto!important;min-width:104px!important;height:auto!important;
+  min-height:74px;border-radius:18px!important;background:#fff!important;
+  color:#0a2540!important;border:0!important;padding:10px 14px!important;
+  display:flex!important;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;font-size:22px!important;font-weight:900;
+  box-shadow:0 10px 26px rgba(11,35,67,.30)!important}
+#vc-mapa-uber.v118-pro .vc-centrar span{
+  font-size:14.5px!important;line-height:1.2;text-align:center;font-weight:800}
+#vc-mapa-uber.v118-pro #vc-mu-card{
+  position:absolute!important;left:0!important;right:0!important;
+  bottom:0!important;margin:0!important;z-index:1004;
+  max-height:46dvh;border-radius:28px 28px 0 0!important;
+  padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px))!important;
+  box-shadow:0 -10px 30px rgba(11,35,67,.28)!important;background:#fff!important}
+/* admin: tela de rota sem pill/resumo de acompanhamento */
+.vc-admin-rota-tela .v91-resumo,
+.vc-admin-rota-tela .v91-mestre,
+.vc-admin-rota-tela .v111-passos{display:none!important}
+@media(max-width:430px){
+  #vc-mapa-uber.v118-cliente .v91-metricas b{font-size:20px}
+  #vc-mapa-uber.v118-cliente .v91-pro-txt b{font-size:19px}
+  #vc-mapa-uber.v118-cliente .v91-mestre{font-size:12px;max-width:40%}
+  #vc-mapa-uber.v118-cliente.v111-etapa-4 #vc-mu-card{max-height:46dvh}
+  #vc-mapa-uber.v118-cliente .vc-centrar{bottom:calc(46dvh + 18px)!important}
+}
