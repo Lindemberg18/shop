@@ -1,0 +1,76 @@
+/* v145 — supervisão 07:58-08:02 + v139-v144. Nada cobrindo,
+   cortado ou duplicado; lista clicável; Fechar no topo. */
+#vc-selo-versao{position:fixed;left:8px;bottom:calc(86px + env(safe-area-inset-bottom,0px));
+  z-index:2147483000;background:rgba(10,37,64,.88);color:#ffd34d;font:800 11px/1 system-ui;
+  padding:5px 8px;border-radius:999px;pointer-events:none;letter-spacing:.04em}
+html,body{overflow-x:clip!important;max-width:100%}
+@media(min-width:1024px){
+  .page{max-width:1600px!important;width:100%!important;margin:0 auto!important}
+  main,#inicio main,#calculadora main,section.page{width:min(100%,1360px)!important;max-width:1360px!important;margin-left:auto!important;margin-right:auto!important}
+  #calculadora .grid,#calculadora .cards,#calculadora .lista-servicos{max-width:1360px!important}
+}
+/* ajuda/termos: coluna legível, textos com respiro */
+.v143-ajuda,.v144-termos,[class*="ajuda"],[class*="termos"]{max-width:min(980px,100%)!important}
+.v143-ajuda p,.v144-termos p,.v143-ajuda li,.v144-termos li{line-height:1.65!important;margin:0 0 12px!important;overflow-wrap:break-word!important}
+/* aviso rascunho nunca sobre faixa/menu */
+[class*="rascunho"],.vc-toast,.toast{max-width:min(520px,calc(100vw - 24px))!important;box-sizing:border-box!important}
+body.v145-caderno [class*="rascunho"]{display:none!important}
+/* Fechar no topo do Pedido, primeira tela */
+#v138-fechar-pedido{position:sticky!important;top:0!important;z-index:60!important;width:100%!important;box-sizing:border-box!important}
+#vc-chat.v145-chat-largo{width:min(720px,100vw)!important;max-width:100vw!important}
+/* calculadora */
+#calculadora input[type="search"],#calculadora input[placeholder*="uscar"]{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.chips,#calculadora .chips{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;max-width:100%!important}
+.nb-sticky{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(1156px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}
+/* mapa: lista visível clicável, itens inteiros */
+#vc-mapa-filiais-tela #vc-mu-card{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;
+  width:min(560px,calc(100vw - 24px))!important;max-width:560px!important;max-height:64dvh!important;
+  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important}
+#vc-mapa-filiais-tela .vc-mp-linhas{max-height:calc(64dvh - 170px)!important;min-height:180px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;display:block!important}
+#vc-mapa-filiais-tela .v140-legenda{font-size:12px!important;margin:2px 0 6px!important;gap:8px!important}
+#vc-mapa-filiais-tela .v139-ordenar{margin:4px 0!important}
+#vc-mapa-filiais-tela .v139-ordenar button{min-height:38px!important;padding:6px 11px!important}
+.v138-linha-wrap{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;width:100%!important;box-sizing:border-box!important}
+.v138-linha-wrap .vc-mp-linha-pro{flex:1 1 auto!important;min-width:0!important}
+.v138-conversar{flex:0 0 auto!important;position:relative!important;z-index:5!important;pointer-events:auto!important;min-width:118px!important}
+.v139-linha-acoes{flex-wrap:wrap!important;margin:2px 0 8px!important}
+.v139-linha-acoes button{min-height:44px!important;padding:9px 13px!important}
+#vc-mapa-filiais-tela .vc-mp-busca{margin-right:62px!important;max-width:calc(100% - 62px)!important;min-width:0!important}
+#vc-mapa-filiais-tela #vc-pd-busca-input{min-width:0!important;width:100%!important}
+/* cluster número legível */
+#vc-mapa-filiais-tela .vc-mp-pin.v145-cluster .vc-mp-pin-label,
+#vc-mapa-filiais-tela .marker-cluster{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;
+  border-radius:50%!important;background:#ffc107!important;border:3px solid #0a2540!important;color:#0a2540!important;
+  font-weight:950!important;font-size:20px!important;visibility:visible!important;opacity:1!important;padding:0!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v145-cluster .vc-mp-pin-label span{display:none!important}
+/* GPS pequeno, fechar sem sobrepor, texto inteiro */
+#vc-mapa-filiais-tela #vc-gate-gps-cliente{pointer-events:none!important;align-items:flex-start!important;justify-content:flex-end!important;padding:132px 10px 0!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente .vc-gate-gps-card{pointer-events:auto!important;width:min(310px,calc(100vw - 20px))!important;
+  max-width:310px!important;max-height:30dvh!important;overflow-y:auto!important;padding:12px 52px 12px 14px!important;box-sizing:border-box!important;overflow-wrap:break-word!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente button{white-space:normal!important;overflow-wrap:break-word!important}
+.v145-gps-fechar{position:absolute!important;top:8px!important;right:8px!important;width:42px!important;height:42px!important;min-height:42px!important;
+  border-radius:50%!important;border:2px solid #0a2540!important;background:#fff!important;color:#0a2540!important;font-weight:950!important;cursor:pointer!important;z-index:2!important}
+/* perfil: selo legível, painel inteiro, Fechar preso */
+.vc-presenca-off{background:#b42318!important;color:#fff!important;font-weight:950!important}
+.vc-presenca-on{background:#0f7a34!important;color:#fff!important;font-weight:950!important}
+#vc-mapa-filiais-tela #vc-mf-card{max-width:min(560px,calc(100vw - 24px))!important;max-height:78dvh!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important}
+.v138-fechar-card{position:sticky!important;top:0!important;z-index:6!important}
+/* cadastro: permissões compactas, bairro inteiro */
+.v136-permissoes{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;width:100%!important}
+.v136-permissoes button{height:52px!important;min-height:50px!important;max-height:54px!important;width:100%!important;font-size:14px!important;padding:8px!important;white-space:normal!important}
+.v125-lista,.vc-cp-sugestoes,[class*="sugest"]{position:static!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:hidden!important}
+.v125-lista button,.v125-lista li,[class*="sugest"] button,[class*="sugest"] li{width:100%!important;min-height:46px!important;padding:11px 13px!important;
+  font-size:15px!important;white-space:normal!important;text-align:left!important;overflow-wrap:break-word!important;box-sizing:border-box!important}
+/* agendamento campos inteiros, imagem vazia some */
+#vc-agendamento input,#vc-agendamento select,#vc-agendamento textarea{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#vc-agendamento img[src=""],#vc-agendamento img:not([src]){display:none!important}
+/* login rótulos e links */
+#vc-login-tela label{display:block!important;font-weight:850!important;color:#0a2540!important;margin:10px 0 5px!important}
+.v145-link-profissional{display:block!important;text-align:center!important;padding:13px!important;font-weight:950!important;color:#0a2540!important}
+/* código inválido / código no Pedidos */
+.v145-codigo-box{margin:12px 0;padding:14px;border:1.5px solid #dbe6f2;border-radius:16px;background:#f7fbff}
+.v145-codigo-box input{width:100%;min-height:50px;border:1.5px solid #b9cadd;border-radius:13px;padding:12px 14px;font-size:16px;text-transform:uppercase;box-sizing:border-box}
+.v145-codigo-box button{min-height:50px;margin-top:9px;padding:11px 16px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffd34d,#f0a500);color:#0a2540;font-weight:950;cursor:pointer}
+.v145-erro-codigo{color:#b42318;font-weight:900;line-height:1.5}
+.v145-video{aspect-ratio:16/9;width:100%;border:0;border-radius:16px;background:#0a2540}
