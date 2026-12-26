@@ -1,0 +1,11 @@
+/* v146 — nada cobrindo/cortado: rascunho, GPS, ajuda/termos, perfil */
+[class*="rascunho"],.vc-toast,.toast{position:fixed!important;left:12px!important;right:12px!important;
+  bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;top:auto!important;z-index:80!important;
+  max-width:520px!important;margin:0 auto!important;box-sizing:border-box!important;overflow-wrap:break-word!important}
+[class*="gps"] [class*="card"],[id*="gps"] [class*="card"]{max-width:min(340px,calc(100vw - 20px))!important;
+  box-sizing:border-box!important;overflow-wrap:break-word!important;padding-right:52px!important}
+.v143-ajuda *, .v144-termos *,[class*="ajuda"] *,[class*="termos"] *{max-width:100%!important;box-sizing:border-box!important}
+.v143-ajuda,.v144-termos{width:min(980px,100%)!important;margin-left:auto!important;margin-right:auto!important;padding:0 14px!important}
+#vc-mapa-filiais-tela .vc-mp-linha-pro{min-height:56px!important;width:100%!important;text-align:left!important}
+.v146-entrar,.v146-visita{min-height:44px;padding:9px 14px;border:0;border-radius:11px;
+  background:linear-gradient(180deg,#ffd34d,#f0a500);color:#0a2540;font-weight:950;cursor:pointer;margin-top:6px}
