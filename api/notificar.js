@@ -108,7 +108,7 @@ const TEXTOS = {
   'solicitacao-cancelada': { titulo: 'Solicitação cancelada', corpo: 'Uma solicitação foi cancelada no aplicativo da Viana Construção.' },
   'pedido-aceito': { titulo: 'Profissional confirmado', corpo: 'O profissional aceitou seu pedido. Abra o aplicativo para ver a rota e a visita.' },
   'profissional-trocado': { titulo: 'Pedido passado ao próximo profissional', corpo: 'Como ninguém aceitou em 30 minutos, o pedido foi para o próximo profissional disponível. Abra o aplicativo para acompanhar.' },
-  'agendamento-novo': { titulo: '🗓️ Novo agendamento pelo site', corpo: 'Chegou um agendamento pelo link. Toque para abrir o painel e confirmar.' },
+  'agendamento-novo': { titulo: '🗓️ Novo agendamento confirmado', corpo: 'Chegou um agendamento confirmado pelo link. Toque para abrir o painel.' },
   'agendamento-retroativo': { titulo: '🗓️ Agendamento registrado no histórico', corpo: 'Um agendamento anterior entrou no histórico do painel.' },
   'teste': { titulo: 'Notificações ativadas', corpo: 'Pronto: o aplicativo da Viana Construção vai avisar você aqui.' }
 };
@@ -201,6 +201,52 @@ async function cidadeDaSolicitacao(b, tok) {
   return 'Teresina';
 }
 
+/* Dia inteiro ocupado (gerente 26/12/2026 05:47): um agendamento
+   confirmado ocupa o dia; outro agendamento no mesmo dia e recusado
+   no servidor. Cancelado libera; concluido/passado nao bloqueia dia
+   futuro. So datas saem daqui — nunca nome/WhatsApp/endereco. */
+async function diasAgendamentoOcupados(tok) {
+  const dias = {};
+  const hojeSP = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+  for (const caminho of ['/pedidos.json', '/notificacoesPainel/' + ADMIN_UID + '.json']) {
+    const r = await jfetch(DB + caminho + '?auth=' + tok).catch(() => null);
+    const obj = (r && r.json && typeof r.json === 'object' && !r.json.error) ? r.json : {};
+    for (const reg of Object.values(obj)) {
+      if (!reg || reg.tipoRegistro !== 'agendamento') continue;
+      const d = String(reg.agendamentoData || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < hojeSP) continue;
+      if (['cancelado', 'concluido', 'finalizado'].includes(reg.status)) continue;
+      dias[d] = String(reg.agendamentoCodigo || '');
+    }
+  }
+  if ('2027-01-05' >= hojeSP && !dias['2027-01-05']) dias['2027-01-05'] = 'VC-BZVAH4';
+  return dias;
+}
+async function travarDiaAgendamento(tok, data, codigo) {
+  /* Trava atomica por dia (ETag condicional do Realtime Database):
+     duas pessoas ao mesmo tempo nao furam. Se a regra do banco nao
+     deixar a trava, a conferencia nos registros continua valendo. */
+  try {
+    const url = DB + '/agendaDias/' + data + '.json?auth=' + tok;
+    const r = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+    const etag = r.headers.get('etag');
+    const atual = await r.json().catch(() => null);
+    if (atual && atual.codigo && atual.codigo !== codigo) {
+      const ocupados = await diasAgendamentoOcupados(tok);
+      if (ocupados[data] && ocupados[data] !== codigo) return false;
+      /* trava de agendamento cancelado: dia livre, sobrescreve */
+    }
+    if (!etag) return true;
+    const w = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'if-match': etag },
+      body: JSON.stringify({ codigo, criadoEm: Date.now() })
+    });
+    if (w.status === 412) return false;
+    return true;
+  } catch (e) { return true; }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   /* Status publico do agendamento (v49): a pagina /agendamento?codigo=...
@@ -210,6 +256,14 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') {
     try {
       const q = req.query || {};
+      if (String(q.tipo || '') === 'dias-agendamento') {
+        let tokDias = null;
+        try { tokDias = await tokenRobo(); } catch (e) { tokDias = null; }
+        if (!tokDias) { res.status(502).json({ ok: false, erro: 'dias-indisponivel' }); return; }
+        const ocupados = await diasAgendamentoOcupados(tokDias);
+        res.status(200).json({ ok: true, dias: Object.keys(ocupados).sort() });
+        return;
+      }
       if (String(q.tipo || '') !== 'status-agendamento') { res.status(405).json({ ok: false }); return; }
       const codigo = String(q.codigo || '').trim().toUpperCase();
       if (!/^VC-[A-Z0-9]{6}$/.test(codigo)) { res.status(400).json({ ok: false, erro: 'codigo-invalido' }); return; }
@@ -231,8 +285,8 @@ module.exports = async (req, res) => {
         res.status(200).json({ ok: true, encontrado: true, codigo, status: 'confirmado', data: '2027-01-05', hora: '08:00' }); return;
       }
       if (!leituraOk) { res.status(502).json({ ok: false, erro: 'status-indisponivel' }); return; }
-      if (!reg) { res.status(200).json({ ok: true, encontrado: false, codigo, status: 'aguardando-confirmacao' }); return; }
-      const status = reg.status === 'confirmado' ? 'confirmado' : (reg.status === 'cancelado' ? 'cancelado' : 'aguardando-confirmacao');
+      if (!reg) { res.status(200).json({ ok: true, encontrado: false, codigo, status: 'nao-encontrado' }); return; }
+      const status = reg.status === 'cancelado' ? 'cancelado' : ((reg.status === 'concluido' || reg.status === 'finalizado') ? 'concluido' : 'confirmado');
       res.status(200).json({ ok: true, encontrado: true, codigo, status,
         data: /^\d{4}-\d{2}-\d{2}$/.test(String(reg.agendamentoData || '')) ? reg.agendamentoData : '',
         hora: /^\d{2}:\d{2}$/.test(String(reg.agendamentoHora || '')) ? reg.agendamentoHora : '' });
@@ -307,14 +361,21 @@ module.exports = async (req, res) => {
          so codigo, dia, hora, nome, WhatsApp, bairro e status. */
       const ag = (b.agendamento && typeof b.agendamento === 'object') ? b.agendamento : {};
       const limpo = (v, max) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
-      const codigo = limpo(ag.codigo, 20).replace(/[^A-Za-z0-9-]/g, '');
+      const codigo = limpo(ag.codigo, 20).toUpperCase();
       const data = /^\d{4}-\d{2}-\d{2}$/.test(String(ag.data || '')) ? String(ag.data) : '';
       const hora = /^\d{2}:\d{2}$/.test(String(ag.hora || '')) ? String(ag.hora) : '';
-      if (!codigo || !data || !hora) { res.status(400).json({ ok: false }); return; }
+      const nomeAg = limpo(ag.nome, 80), bairroAg = limpo(ag.bairro, 60);
+      const whatsDig = String(ag.whats || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      let dataReal = false, quandoAg = 0;
+      if (data) { const p = data.split('-').map(Number); const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2])); dataReal = dt.getUTCFullYear() === p[0] && dt.getUTCMonth() === p[1] - 1 && dt.getUTCDate() === p[2]; quandoAg = Date.parse(data + 'T' + hora + ':00-03:00'); }
+      const grade = /^(0[7-9]|1[0-8]):(00|30)$/.test(hora) && hora <= '18:30';
+      if (!/^VC-[A-Z0-9]{6}$/.test(codigo) || !dataReal || !grade || !nomeAg || nomeAg.length < 3 || !bairroAg
+        || whatsDig.length < 10 || whatsDig.length > 11 || Number(whatsDig.slice(0, 2)) < 11
+        || !quandoAg || quandoAg <= Date.now()) { res.status(400).json({ ok: false, erro: 'agendamento-invalido' }); return; }
       const registro = {
-        tipoRegistro: 'agendamento', status: 'aguardando-confirmacao',
-        clienteNome: limpo(ag.nome, 80), clienteWhats: limpo(ag.whats, 30),
-        bairro: limpo(ag.bairro, 60), cidade: 'Teresina',
+        tipoRegistro: 'agendamento', status: 'confirmado',
+        clienteNome: nomeAg, clienteWhats: limpo(ag.whats, 30),
+        bairro: bairroAg, cidade: 'Teresina',
         categoria: 'Agendamento', descricao: limpo(ag.obs, 300),
         profissionalNome: limpo(ag.profissional, 80),
         agendamentoCodigo: codigo, agendamentoData: data, agendamentoHora: hora,
@@ -324,11 +385,18 @@ module.exports = async (req, res) => {
          do gerente: registro existente vence nesses campos. Grava nas
          duas fontes (pedidos + espelho no painel); o historico mescla
          sem duplicar pelo codigo. */
+      const ocupados = await diasAgendamentoOcupados(tok);
+      if (ocupados[data] && ocupados[data] !== codigo) {
+        res.status(409).json({ ok: false, erro: 'dia-agendado', data }); return;
+      }
+      if (!(await travarDiaAgendamento(tok, data, codigo))) {
+        res.status(409).json({ ok: false, erro: 'dia-agendado', data }); return;
+      }
       const existente = await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok).catch(() => null);
       const ant = (existente && existente.json && !existente.json.error) ? existente.json : null;
       if (ant) {
         if (ant.criadoEm) registro.criadoEm = ant.criadoEm;
-        if (ant.status) registro.status = ant.status;
+        if (ant.status === 'cancelado' || ant.status === 'concluido' || ant.status === 'finalizado') registro.status = ant.status;
         if (!registro.clienteWhats && ant.clienteWhats) registro.clienteWhats = ant.clienteWhats;
       }
       const grav = await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok, {

@@ -29,6 +29,14 @@ function limpaFantasma(){
   if(!rotaCp())return;
   document.documentElement.classList.add('v125-cp');
   var body=$('vc-body');if(!body)return;
+  /* v127: painel do profissional/admin/cliente aberto nao e
+     fantasma — a v125 escondia tudo menos o titulo e o Sair */
+  if(body.querySelector('.vc-pp-cab,.vc-pp-nav,.vc-pro-secao,.vc-mestre-cabeca,.vc-admin-tela,#vc-list,.vc-cli2-hero,#vc-cli-tela,#vc-ped-tela')){
+    Array.prototype.forEach.call(body.children,function(el){
+      el.classList.remove('v125-oculto');el.removeAttribute('aria-hidden');
+    });
+    return;
+  }
   var tela=body.querySelector('.vc-cpl-tela,.vc-cp-tela,#vc-login-tela,.v113-cadastro')
     ||body.firstElementChild;
   Array.prototype.forEach.call(body.children,function(el){
@@ -73,15 +81,21 @@ function restauraRascunho(){
     var d=JSON.parse(localStorage.getItem(CHAVE)||'null');
     if(!d||Date.now()-(d.quando||0)>7*86400000)return;
     CAMPOS.forEach(function(id){
-      var el=$(id);if(!el||!d[id])return;
-      if(el.readOnly)return;
-      var padrao=(id==='vc-cp-cat'&&el.value==='Pedreiro')
-        ||(id==='vc-cp-cidade'&&el.value==='Teresina');
-      if(!el.value||padrao)el.value=d[id];
+      var el=$(id);if(!el||d[id]===undefined||d[id]==='')return;
+      if(el.readOnly||el.dataset.v126restaurado)return;
+      el.dataset.v126restaurado='1';
+      if(el.tagName==='SELECT'){
+        var valida=Array.prototype.some.call(el.options,function(o){
+          return o.value===d[id]||o.textContent===d[id]});
+        if(valida)el.value=d[id];
+      }else el.value=d[id];
     });
     var ac=$('vc-cp-aceite');
-    if(ac&&d.aceite&&!ac.checked){ac.checked=true;
-      ac.dispatchEvent(new Event('change',{bubbles:true}))}
+    if(ac&&!ac.dataset.v126restaurado){
+      ac.dataset.v126restaurado='1';
+      if(ac.checked!==!!d.aceite){ac.checked=!!d.aceite;
+        ac.dispatchEvent(new Event('change',{bubbles:true}))}
+    }
   }catch(e){}
 }
 function limpaRascunho(){try{localStorage.removeItem(CHAVE)}catch(e){}}
@@ -101,7 +115,7 @@ function listaTocavel(inp,itens,opcoes){
   seta.type='button';seta.className='v125-seta';seta.textContent='▾';
   seta.setAttribute('aria-label','Abrir lista de '+((opcoes&&opcoes.rotulo)||'opções'));
   campo.appendChild(seta);
-  var ativa=-1;
+  var ativa=-1,escolhidaEm=0;
   function filtrados(){
     var q=semAcento(inp.value.trim());
     var todos=itens.slice();
@@ -128,14 +142,21 @@ function listaTocavel(inp,itens,opcoes){
   function abre(){pinta();lista.classList.add('aberta')}
   function fecha(){lista.classList.remove('aberta')}
   function escolhe(x){
+    escolhidaEm=Date.now();
     inp.value=x;fecha();
     inp.dispatchEvent(new Event('input',{bubbles:true}));
     inp.dispatchEvent(new Event('change',{bubbles:true}));
-    salvaRascunho();
+    fecha();salvaRascunho();
+    try{inp.focus({preventScroll:true})}catch(e){try{inp.focus()}catch(e2){}}
+    fecha();
   }
-  inp.addEventListener('focus',abre);
-  inp.addEventListener('click',abre);
-  inp.addEventListener('input',function(){abre();salvaRascunho()});
+  function recemEscolhida(){return Date.now()-escolhidaEm<400}
+  inp.addEventListener('focus',function(){if(!recemEscolhida())abre()});
+  inp.addEventListener('click',function(ev){if(!recemEscolhida()||ev.isTrusted)abre()});
+  inp.addEventListener('input',function(){
+    if(recemEscolhida())fecha();else abre();
+    salvaRascunho();
+  });
   inp.addEventListener('keydown',function(ev){
     var botoes=lista.querySelectorAll('button');
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
@@ -156,6 +177,12 @@ function listaTocavel(inp,itens,opcoes){
   document.addEventListener('click',function(ev){
     if(!campo.contains(ev.target))fecha();
   });
+  document.addEventListener('mousedown',function(ev){
+    if(!campo.contains(ev.target))fecha();
+  },true);
+  document.addEventListener('touchstart',function(ev){
+    if(!campo.contains(ev.target))fecha();
+  },{capture:true,passive:true});
 }
 
 /* ---------- WhatsApp com máscara ---------- */
@@ -204,7 +231,11 @@ function icones(){
   });
   var tr=$('vc-cp-transporte');
   if(tr)Array.prototype.forEach.call(tr.options,function(o){
-    o.textContent=o.textContent.replace(/^\S+\s+/,'');
+    if(o.dataset.v126transporte)return;
+    o.dataset.v126transporte='1';
+    o.textContent=o.textContent
+      .replace(/^[^A-Za-zÀ-ÿ0-9]+\s+/,'')
+      .replace(' — visita R$ ',' — R$ ');
   });
 }
 
@@ -232,7 +263,7 @@ function erroJunto(){
       var p=document.createElement('p');
       p.className='v125-erro-campo';p.setAttribute('role','alert');
       p.textContent=msg;
-      campo.parentNode.insertBefore(p,campo.nextSibling);
+      (campo.querySelector('.vc-cp-campo-txt')||campo).appendChild(p);
       try{campo.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
       break;
     }
@@ -258,10 +289,19 @@ function google(){
         var gisVisivel=gis&&gis.offsetParent!==null
           &&gis.getBoundingClientRect().height>40;
         if(gisVisivel)return;
-        if(!/Abrindo o Google/.test(b.textContent||''))return;
         var err=$('vc-err');
+        if($('vc-google-redirect')){
+          if(/Abrindo o Google/.test(b.textContent||''))
+            b.innerHTML='<span class="vc-cp-g">G</span>&nbsp; Continuar com Google';
+          b.disabled=false;b.style.opacity='1';
+          if(err)err.style.color='#0b2343';
+          return;
+        }
+        if(!/Abrindo o Google/.test(b.textContent||''))return;
         if(err&&!$('vc-google-redirect')){
-          b.textContent='Continuar com Google';
+          b.innerHTML='<span class="vc-cp-g">G</span>&nbsp; Continuar com Google';
+          b.disabled=false;b.style.opacity='1';
+          err.style.color='#0b2343';
           err.innerHTML='O cartão do Google não abriu neste navegador. '
             +'Toque abaixo para continuar nesta página, ou entre com e-mail e senha. '
             +'<button type="button" id="vc-google-redirect" '
@@ -354,7 +394,7 @@ function cidadeDica(){
   var campo=inp.closest('.vc-cp-campo');
   if(!campo||!campo.parentNode)return;
   var p=document.createElement('p');p.className='v125-dica';p.hidden=true;
-  campo.parentNode.insertBefore(p,campo.nextSibling);
+  (campo.querySelector('.vc-cp-campo-txt')||campo).appendChild(p);
   function confere(){
     var v=inp.value.trim();
     var conhecida=CIDADES.some(function(c){return semAcento(c)===semAcento(v)});

@@ -59,7 +59,7 @@ function barra(el){
   var txtTotal=lista.length+(lista.length===1
     ?' profissional':' profissionais');
   if(total&&total.textContent!==txtTotal)total.textContent=txtTotal;
-  var txtSub=window.clientPosExato?'perto de você':'no mapa do Brasil';
+  var txtSub=(el._filtro&&el._filtro!=='Todas')?'com esse filtro, no mapa do Brasil':(window.clientPosExato?'perto de você':'no mapa do Brasil');
   if(sub&&sub.textContent!==txtSub)sub.textContent=txtSub;
   var txtDisp=disp+(disp===1?' disponível agora':' disponíveis agora');
   if(d&&d.textContent!==txtDisp)d.textContent=txtDisp;
@@ -93,7 +93,7 @@ function topo(el){
   if(busca&&!busca.querySelector('.v124-logo')){
     var logo=document.createElement('span');
     logo.className='v124-logo';
-    logo.innerHTML='<i>V</i><b>VIANA</b><small>CONSTRUÇÃO</small>';
+    logo.innerHTML='<b>VIANA</b><small>CONSTRUÇÃO</small>';
     busca.insertBefore(logo,busca.firstChild);
   }
   var inp=el.querySelector('#vc-pd-busca-input');
@@ -237,11 +237,15 @@ function envolverAbrir(){
     var el=tela();
     if(el){
       topo(el);barra(el);clusters(el);escutar(el);
-      if(!alvoInfo&&!(opts&&opts.fluxoRotaAgendamento)
-        &&!el.__v124VistaBrasil){
-        el.__v124VistaBrasil=true;
-        setTimeout(function(){verBrasil(el,false)},350);
-        setTimeout(function(){verBrasil(el,false)},1400);
+      if(!alvoInfo&&!(opts&&opts.fluxoRotaAgendamento)){
+        el.__v124VistaBrasil=true;el._vista=null;
+        [350,1400,3200].forEach(function(t){
+          setTimeout(function(){
+            if(el.style.display!=='none'&&!el._alvo
+              &&!el.classList.contains('profissional-selecionado'))
+              verBrasil(el,true);
+          },t);
+        });
       }
     }
     return r;

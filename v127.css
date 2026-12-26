@@ -1,0 +1,72 @@
+/* v127 — cadastro logado + agendamento + mapa Brasil (26/12/2026).
+   Sem preço/Pix/contrato/regra comercial. */
+/* cadastro: logo numa linha, e-mail inteiro, painel com respiro */
+.vc-cpl-logo b,.vc-cp-logo b,.vc-orc-logo,.v124-logo b{white-space:nowrap!important;word-break:normal!important}
+.vc-cpl-logo,.vc-cp-logo{min-width:0}
+.vc-cpl-email{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:8px}
+.vc-cpl-email>*{min-width:0}
+.vc-cpl-email b,.vc-cpl-email span{flex:1 1 190px;overflow-wrap:anywhere;word-break:break-word}
+.vc-cpl-email button{flex:none;margin-left:auto}
+#vc-chat .vc-pp-cab{scroll-margin-top:8px}
+#vc-body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+/* mapa Brasil: painel sem cobrir mapa/cartão, cluster legível */
+#vc-mapa-filiais-tela.v124-brasil #vc-mu-card{
+  left:12px!important;right:auto!important;
+  width:min(520px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important;
+  bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  max-height:46dvh!important;overflow-y:auto!important;box-sizing:border-box}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-label b{
+  color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.65)!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster.v124-cluster-dourado .vc-mp-pin-label b{
+  color:#0a2540!important;text-shadow:none!important}
+#vc-mapa-filiais-tela .vc-mp-folha,#vc-mapa-filiais-tela .vc-mp-linhas{
+  max-width:100%!important;box-sizing:border-box;overflow-x:hidden!important}
+#vc-mapa-filiais-tela .vc-mp-folha h2,#vc-mapa-filiais-tela .vc-mp-folha p{
+  overflow-wrap:break-word;white-space:normal!important}
+#vc-mf-aviso{box-sizing:border-box;max-width:100%;overflow-wrap:break-word}
+.v124-barra-txt b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+/* agendamento: desktop largo, mapa sem estourar, ações antes da dobra */
+#vc-agendamento{background:#eef2f8!important}
+#vc-agendamento .vc-ag-caixa{max-width:1060px!important;margin:0 auto;padding:0 14px 120px;box-sizing:border-box}
+#vc-agendamento .vc-ag-card{box-sizing:border-box;max-width:100%}
+#vc-agendamento .vc-ag-mapa{width:100%!important;margin-left:0!important;max-width:100%!important;box-sizing:border-box}
+#vc-agendamento #vc-ag-mapa-box{height:min(52dvh,520px)!important;min-height:340px!important}
+#vc-agendamento .vc-ag-pro-lista{max-height:none!important;overflow:visible!important}
+#vc-agendamento .vc-ag-logo{width:auto!important;height:auto!important;border-radius:14px!important;padding:8px 12px!important;font-size:17px!important;letter-spacing:.6px;white-space:nowrap}
+#vc-agendamento .vc-ag-logo small{display:block;font-size:8px;letter-spacing:2.6px;color:#f5b90d}
+#vc-agendamento .vc-ag-resumo{grid-template-columns:1fr!important}
+@media(min-width:760px){
+  #vc-agendamento .vc-ag-resumo{grid-template-columns:1fr 1fr!important}
+  #vc-agendamento .vc-ag-grade{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+}
+#vc-agendamento .vc-ag-dado b{overflow-wrap:anywhere}
+#vc-agendamento .vc-ag-btn{min-height:56px}
+#vc-agendamento .vc-ag-compartilhar{width:auto!important;min-width:150px;padding:0 16px;font-weight:900}
+#vc-agendamento #vc-ag-copiar-codigo{min-height:48px;padding:8px 14px;font-weight:900;white-space:nowrap}
+.vc-ag-selo-confirmado{background:#e7f6ec!important;color:#0b5c40!important;border-color:#12805c!important}
+.vc-ag-selo-cancelado{background:#fdecec!important;color:#8a1f1f!important;border-color:#c62828!important}
+.vc-ag-status-nota{margin:8px 0 0;color:#43536b;font-weight:700}
+.vc-ag-erro-campo{color:#b3261e;font-weight:800;margin:6px 0 0}
+.vc-ag-cal{grid-column:1/-1;background:#fff;border:1.5px solid #d7e1ee;border-radius:18px;padding:12px;margin:4px 0 14px;box-sizing:border-box}
+.vc-ag-cal-nota{margin:0 0 8px;color:#43536b;font-weight:700;font-size:14px}
+.vc-ag-cal-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.vc-ag-cal-topo b{color:#0a2540;text-transform:capitalize}
+.vc-ag-cal-topo button{width:48px;height:48px;border-radius:12px;border:1.5px solid #d7e1ee;background:#eef3f9;color:#0a2540;font-size:24px;font-weight:900;cursor:pointer}
+.vc-ag-cal-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.vc-ag-cal-sem{text-align:center;font-weight:900;color:#7a8799;font-size:13px}
+.vc-ag-cal-dia{min-height:48px;border-radius:12px;border:1.5px solid #d7e1ee;background:#fff;color:#0a2540;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px}
+.vc-ag-cal-dia small{font-size:9px;font-weight:900;color:#8a1f1f}
+.vc-ag-cal-dia.sel{background:#0a2540;color:#ffc107;border-color:#0a2540}
+.vc-ag-cal-dia.ocupado{background:#fdecec;color:#8a1f1f;cursor:not-allowed;text-decoration:line-through}
+.vc-ag-cal-dia[disabled]{opacity:.55;cursor:not-allowed}
+.vc-ag-menu{padding-bottom:env(safe-area-inset-bottom,0px)}
+/* home: hero sem deformar, seta redonda, menu sem cobrir título */
+#inicio .vc-hero-foto{object-fit:cover!important;object-position:center 35%}
+#inicio .vc-entrada-calcular .vc-home-seta{flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:50%!important;aspect-ratio:1}
+body{scroll-padding-bottom:110px}
+main,section{scroll-margin-bottom:110px}
+#vc-voltou{pointer-events:none!important}
+#vc-voltou button{pointer-events:auto!important}
+@media(min-width:900px){
+  .vc-ag-menu{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(720px,calc(100% - 24px));border-radius:20px 20px 0 0}
+}

@@ -1,0 +1,28 @@
+/* v126 — rota /cadastro_de_profissionais: 7 defeitos provados ao vivo
+   na v125 deslogada (26/12/2026). Preparada, aguardando publicação
+   agrupada. Sem preço, Pix, contrato ou regra comercial. */
+
+/* --- Sem tela branca: fundo marinho desde o primeiro desenho --- */
+html.v126-cp,html.v126-cp body{background:#0a2242!important}
+
+/* --- Dica/erro sempre dentro do próprio campo, nas duas colunas --- */
+.vc-cp-campo-txt .v125-dica,
+.vc-cp-campo-txt .v125-erro-campo,
+.vc-cp-campo-txt .v126-erro-campo{
+  display:block;width:auto;margin:8px 0 2px}
+.v126-erro-campo{padding:10px 12px;border-radius:12px;
+  background:#fdecec;border:1.5px solid #e5a3a3;color:#8f1d1d;
+  font-size:15.5px;font-weight:700;line-height:1.4}
+.v126-campo-erro{outline:3px solid rgba(198,40,40,.45)!important;
+  border-color:#c62828!important}
+
+/* --- Google: um estado só, sem vermelho contraditório --- */
+#vc-err:has(#vc-google-redirect){color:#0b2343!important}
+#vc-cp-google:not(:disabled),#vc-google:not(:disabled){opacity:1!important}
+
+/* --- Transporte fechado: nome + R$/km legível, um ícone só --- */
+#vc-cp-transporte{font-size:16px!important;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+
+/* --- Overlay fantasma removido pela v126 --- */
+.v126-oculto{display:none!important;pointer-events:none!important}

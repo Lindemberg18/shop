@@ -170,7 +170,7 @@ function envolverAviso(){
         function(p){
           p.innerHTML=String(p.innerHTML).replace(
             /(\d+) profissionais com ponto no mapa([^<]*)(\d+) disponíveis \(GPS ligado\)/,
-            '$1 profissionais com ponto no mapa$2$1 online no mapa');
+            '$1 profissionais com ponto no mapa$2$3 disponíveis (GPS ligado)');
         });
       }
     }catch(e){}
