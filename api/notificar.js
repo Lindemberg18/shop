@@ -220,7 +220,12 @@ function chaveProfissionalAg(uid, nome) {
 async function horariosAgendamentoOcupados(tok) {
   const ocupados = {};
   const hojeSP = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
-  for (const caminho of ['/pedidos.json', '/notificacoesPainel/' + ADMIN_UID + '.json']) {
+  const pub = tok ? await jfetch(DB + '/agendamentosPublicos/' + codigo + '.json?auth=' + tok).catch(() => null) : null;
+      if (pub && pub.status < 300 && !(pub.json && pub.json.error)) {
+        leituraOk = true;
+        if (pub.json && pub.json.agendamentoCodigo === codigo) reg = pub.json;
+      }
+      for (const caminho of reg ? [] : ['/pedidos.json', '/notificacoesPainel/' + ADMIN_UID + '.json']) {
     const r = await jfetch(DB + caminho + '?auth=' + tok).catch(() => null);
     const obj = (r && r.json && typeof r.json === 'object' && !r.json.error) ? r.json : {};
     for (const reg of Object.values(obj)) {
@@ -429,6 +434,10 @@ module.exports = async (req, res) => {
       if ((!grav || grav.status >= 300) && (!espelho || espelho.status >= 300)) {
         res.status(502).json({ ok: false, erro: 'agendamento-nao-gravado' }); return;
       }
+      await jfetch(DB + '/agendamentosPublicos/' + codigo + '.json?auth=' + tok, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipoRegistro: 'agendamento', status: registro.status, agendamentoCodigo: codigo, agendamentoData: data, agendamentoHora: hora })
+      }).catch(() => null);
     }
     if (tipo === 'agendamento-retroativo') {
       /* Allan VC-BZVAH4 agendou 23/12/2026 07:46, antes de o servidor
