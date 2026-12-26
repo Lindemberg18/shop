@@ -1,0 +1,28 @@
+/* v135 — pontos 7 a 10 do dia (26/12/2026): código inválido
+   celular sem fantasma, visita indisponível sem distância/valor,
+   Fechar inteiro, capacetes sem sobreposição ilegível, flutuante
+   sem cobrir, últimos profissionais no mapa, notificação/GPS.
+   Sem preço/Pix/contrato/regra. */
+#vc-agendamento .vc-ag-rota-fechar,#vc-mapa-filiais-tela #vc-mf-fechar,
+#vc-mapa-filiais-tela .vc-mp-folha button,#vc-agendamento button{
+  white-space:nowrap!important;word-break:normal!important;flex:none!important}
+#vc-agendamento .vc-ag-rota-fechar{min-width:104px!important}
+#vc-agendamento .vc-ag-rolagem{
+  width:48px!important;height:48px!important;font-size:24px!important;
+  right:12px!important;left:auto!important;
+  bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  opacity:.92!important;z-index:60!important}
+#vc-mapa-filiais-tela .vc-mp-pin{transition:margin .2s ease}
+@media(max-width:640px){
+  #vc-mapa-filiais-tela .vc-mp-pin .vc-mp-pin-cap{
+    width:38px!important;height:38px!important}
+  #vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-cap{
+    width:50px!important;height:50px!important}
+  .vc-cp-grade,.vc-cpl-grade{grid-template-columns:1fr!important}
+}
+.v135-estado{margin:8px 0 0!important;font-size:14.5px!important;line-height:1.45!important;
+  font-weight:700!important;color:#0b2343!important;background:#eef3f9!important;
+  border-radius:12px!important;padding:10px 12px!important}
+.v135-estado.erro{background:#fdecec!important;color:#8b1a1a!important}
+.v135-estado.ok{background:#e6f7ec!important;color:#0b6b35!important}
+#vc-agendamento .v135-invalido{max-width:720px;margin:18px auto 34px;padding:0 16px}
