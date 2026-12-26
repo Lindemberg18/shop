@@ -1,0 +1,9 @@
+.v143-box{margin:14px 0;padding:16px;border:1.5px solid #dbe6f2;border-radius:18px;background:#f7fbff;color:#243a55;box-sizing:border-box;max-width:100%}
+.v143-box h3{margin:0 0 8px;color:#0a2540;font-size:19px}
+.v143-box p,.v143-box li{font-size:14.5px;line-height:1.5}
+.v143-busca{width:100%;box-sizing:border-box;border:1.5px solid #b9cadd;border-radius:12px;padding:12px;font-size:15px;margin:6px 0 10px}
+.v143-topicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.v143-topicos button{min-height:54px;border-radius:14px;border:1.5px solid #0a2540;background:#fff;color:#0a2540;font-weight:900;font-size:14.5px;padding:10px;text-align:left}
+.v143-topicos button.dourado{background:#ffc107;border-color:#ffc107}
+.v143-faq details{background:#fff;border:1px solid #dbe6f2;border-radius:12px;padding:10px 12px;margin:8px 0}
+.v143-faq summary{font-weight:900;color:#0a2540;cursor:pointer}
