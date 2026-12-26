@@ -11603,7 +11603,7 @@ fetch('/api/notificar?tipo=status-agendamento&codigo='+encodeURIComponent(codigo
 }
 function telaLink(){
 var d={codigo:String(param('codigo')||'').trim().toUpperCase(),data:param('data'),hora:param('hora'),bairro:param('bairro'),profissional:param('profissional')};
-if(!/^VC-[A-Z0-9]{6}$/.test(d.codigo)){telaInvalido(d.codigo);return}
+if(!/^VC-[A-Z0-9]{6}$/.test(d.codigo)||!agDataInfo(d.data).ok&&!d.data||!/^(0[7-9]|1[0-8]):(00|30)$/.test(d.hora||'')){telaInvalido(d.codigo);return}
 agAtual=null;
 var html=topo('Agendamento','Conferindo o status no escritório…',false)
 +'<div class="vc-ag-caixa"><div class="vc-ag-card">'
