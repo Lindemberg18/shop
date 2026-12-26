@@ -69,3 +69,23 @@
     padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
   #vc-mapa-filiais-tela #vc-gate-gps-cliente .vc-gate-gps-card{max-height:40dvh!important}
 }
+/* v132 — prova logada celular: design tela inteira */
+.vc-cpl-tela{min-height:100dvh;background:linear-gradient(170deg,#0e2f5c,#0a2242 55%,#071a36)!important}
+.vc-cpl-logo{display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:2px;white-space:nowrap!important}
+.vc-cpl-logo b{display:inline-flex!important;flex-direction:row!important;white-space:nowrap!important;line-height:1!important}
+.vc-cpl-corpo{background:transparent!important}
+.vc-cpl-card,.vc-cpl-check{color:#fff!important}
+#vc-body{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))!important}
+#vc-chat .vc-pp-card,#vc-chat .vc-pp-secao,#vc-chat .vc-pro-secao{color:#0b2343!important}
+#vc-chat .vc-pp-card *{color:inherit}
+#vc-mapa-filiais-tela.v124-brasil #vc-mu-card{width:min(440px,calc(100% - 24px))!important;max-height:40dvh!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-label b{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster.v124-cluster-dourado .vc-mp-pin-label b{color:#0a2540!important;text-shadow:none}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-busca{max-width:calc(100% - 68px)!important;box-sizing:border-box!important}
+#vc-agendamento .vc-ag-dupla{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#vc-agendamento .vc-ag-mini input,#vc-agendamento .vc-ag-mini select{width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:15px!important;padding:12px 6px!important}
+#vc-agendamento .vc-ag-rolagem{left:auto!important;right:14px!important;bottom:calc(104px + env(safe-area-inset-bottom))!important;width:52px!important;height:52px!important;font-size:26px!important}
+.v125-toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;top:auto!important;max-width:calc(100% - 24px)!important;pointer-events:none!important}
+#inicio .vc-entrada-calcular .vc-home-seta{display:grid!important;place-items:center;flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;border-radius:50%!important;aspect-ratio:1/1!important;background:rgba(10,37,64,.14)}
+#calculadora .busca,#calculadora input[type="search"]{max-width:100%!important;box-sizing:border-box!important}
+main,section{overflow-x:clip}

@@ -70,7 +70,7 @@ function varre(){
   try{
     contadorUnico();limpaTextoGoogle();loginOcultoAg();
     var el=$('vc-mapa-filiais-tela');
-    if(el&&el.style.display!=='none'&&vistaTentativas<8){
+    if(el&&el.style.display!=='none'&&vistaTentativas<20){
       vistaTentativas++;vistaBrasil();
     }
     if(!el||el.style.display==='none')vistaTentativas=0;
@@ -89,5 +89,25 @@ function liga(){
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',liga);
 else liga();
+/* painel profissional na rota do cadastro: Voltar/Escape volta ao cadastro */
+document.addEventListener('click',function(e){
+  var p=String(location.pathname||'').replace(/\/+$/,'');
+  if(p!=='/cadastro_de_profissionais')return;
+  var b=e.target.closest&&e.target.closest('#vc-chat button,#vc-chat a');
+  if(!b)return;
+  var t=(b.textContent||'').trim();
+  var painel=document.querySelector('#vc-body .vc-pp-cab,#vc-body .vc-pro-secao');
+  if(painel&&/^(‹|←)?\s*voltar$/i.test(t)){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    location.href='/cadastro_de_profissionais';
+  }
+},true);
+document.addEventListener('keydown',function(e){
+  var p=String(location.pathname||'').replace(/\/+$/,'');
+  if(e.key==='Escape'&&p==='/cadastro_de_profissionais'
+    &&document.querySelector('#vc-body .vc-pp-cab,#vc-body .vc-pro-secao')){
+    e.preventDefault();location.href='/cadastro_de_profissionais';
+  }
+},true);
 window.__vcV129={varre:varre,vistaBrasil:vistaBrasil};
 })();

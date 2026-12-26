@@ -7,14 +7,14 @@ function rotaAg(){return location.pathname.replace(/\/+$/,'')==='/agendamento'||
 /* saindo do agendamento para mapa/login: lembrar a origem */
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('#vc-agendamento .vc-ag-menu a,#vc-agendamento a[href*="#chat"],#vc-agendamento a[href*="profissionais_disponiveis"]');
-  if(a&&rotaAg()){try{sessionStorage.setItem('vc-origem-rota','/agendamento')}catch(x){}}
+  if(a&&rotaAg()){try{sessionStorage.setItem('vc-origem-rota','/agendamento|'+Date.now())}catch(x){}}
 },true);
 /* fechar mapa/login volta para o agendamento de onde veio */
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#vc-mf-fechar,.v124-fechar,#vc-back,.vc-lg-voltar-topo');
   if(!b)return;
   var origem=null;try{origem=sessionStorage.getItem('vc-origem-rota')}catch(x){}
-  if(origem==='/agendamento'&&!rotaAg()){
+  var _partes=String(origem||'').split('|');if(_partes[0]==='/agendamento'&&Date.now()-Number(_partes[1]||0)<600000&&!rotaAg()){
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
     try{sessionStorage.removeItem('vc-origem-rota')}catch(x){}
     location.href='/agendamento';
