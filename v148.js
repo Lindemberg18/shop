@@ -9,7 +9,7 @@ document.documentElement.setAttribute('data-vc-versao','v148');
 function $(id){return document.getElementById(id)}
 function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function visivel(el){if(!el)return false;var s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&el.getClientRects().length>0}
-function selo(){
+function selo(){if(document.documentElement.getAttribute('data-vc-versao')!=='v148')return;
   var todos=document.querySelectorAll('#vc-selo-versao');
   for(var i=1;i<todos.length;i++)todos[i].remove();
   var s=todos[0];
