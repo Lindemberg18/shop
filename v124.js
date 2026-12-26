@@ -76,7 +76,7 @@ function clusters(el){
     el.querySelectorAll('.vc-mp-pin:not(.v124-cluster)'),
     function(pin){
       var b=pin.querySelector('.vc-mp-pin-label b');
-      var m=b&&/^(\d+)\s+profissionais$/.exec(
+      var m=b&&/^(\d+)\s+profissionais/i.exec(
         String(b.textContent||'').trim());
       if(!m)return;
       pin.classList.add('v124-cluster');
@@ -138,7 +138,7 @@ function topo(el){
     ver.type='button';ver.className='v124-ver-brasil';
     ver.textContent='🗺️ Ver o mapa do Brasil sem GPS';
     ver.onclick=function(){
-      gate.remove();verBrasil(el,true);
+      gate.remove();setTimeout(function(){verBrasil(el,true)},60);setTimeout(function(){verBrasil(el,true)},700);
     };
     card.appendChild(ver);
   }
@@ -160,8 +160,11 @@ function verBrasil(el,forcar){
     ||el._fluxoRotaAgendamento))return;
   el._enquadrouInicial=true;
   try{
+    var tam=el._map.getSize();
+    var padX=Math.max(18,Math.round((tam.x-tam.y*1.02)/2));
+    el._map.invalidateSize();
     el._map.fitBounds(window.L.latLngBounds(BRASIL),
-      {paddingTopLeft:[18,110],paddingBottomRight:[18,120]});
+      {paddingTopLeft:[padX,110],paddingBottomRight:[padX,120]});
   }catch(e){}
 }
 /* busca por cidade de qualquer lugar do Brasil: aproxima o

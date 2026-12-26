@@ -116,14 +116,13 @@ function listaTocavel(inp,itens,opcoes){
   seta.setAttribute('aria-label','Abrir lista de '+((opcoes&&opcoes.rotulo)||'opções'));
   campo.appendChild(seta);
   var ativa=-1,escolhidaEm=0;
-  function filtrados(){
+  function filtrados(todos){
     var q=semAcento(inp.value.trim());
-    var todos=itens.slice();
-    if(!q||todos.some(function(x){return semAcento(x)===q}))return todos;
-    return todos.filter(function(x){return semAcento(x).indexOf(q)>=0});
+    if(todos||!q)return itens.slice();
+    return itens.filter(function(x){return semAcento(x).indexOf(q)>=0});
   }
-  function pinta(){
-    var fs=filtrados();ativa=-1;
+  function pinta(todos){
+    var fs=filtrados(todos);ativa=-1;
     if(!fs.length){
       lista.innerHTML='<div class="v125-lista-vazia">Nenhuma opção com esse nome. '
         +((opcoes&&opcoes.livre)?'Pode digitar como é na sua cidade e continuar.'
@@ -139,7 +138,7 @@ function listaTocavel(inp,itens,opcoes){
       lista.appendChild(b);
     });
   }
-  function abre(){pinta();lista.classList.add('aberta')}
+  function abre(todos){pinta(todos);lista.classList.add('aberta')}
   function fecha(){lista.classList.remove('aberta')}
   function escolhe(x){
     escolhidaEm=Date.now();
@@ -151,8 +150,8 @@ function listaTocavel(inp,itens,opcoes){
     fecha();
   }
   function recemEscolhida(){return Date.now()-escolhidaEm<400}
-  inp.addEventListener('focus',function(){if(!recemEscolhida())abre()});
-  inp.addEventListener('click',function(ev){if(!recemEscolhida()||ev.isTrusted)abre()});
+  inp.addEventListener('focus',function(){if(!recemEscolhida())abre(true)});
+  inp.addEventListener('click',function(ev){if(!recemEscolhida())abre(true)});
   inp.addEventListener('input',function(){
     if(recemEscolhida())fecha();else abre();
     salvaRascunho();
@@ -172,7 +171,7 @@ function listaTocavel(inp,itens,opcoes){
   });
   seta.addEventListener('click',function(ev){
     ev.preventDefault();ev.stopPropagation();
-    if(lista.classList.contains('aberta'))fecha();else{inp.focus();abre()}
+    if(lista.classList.contains('aberta'))fecha();else{inp.focus();abre(true)}
   });
   document.addEventListener('click',function(ev){
     if(!campo.contains(ev.target))fecha();
@@ -398,11 +397,14 @@ function cidadeDica(){
   function confere(){
     var v=inp.value.trim();
     var conhecida=CIDADES.some(function(c){return semAcento(c)===semAcento(v)});
+    p.hidden=false;
     if(v&&!conhecida){
-      p.hidden=false;
       p.textContent='Cidade fora da lista de sugestões: confira a escrita. '
         +'É a cidade e o bairro que colocam você no mapa; a equipe confere na triagem.';
-    }else p.hidden=true;
+    }else{
+      p.textContent='Digite e toque numa sugestão. Cidade fora da lista pode '
+        +'digitar como é aí: é a cidade e o bairro que colocam você no mapa.';
+    }
     salvaRascunho();
   }
   inp.addEventListener('input',confere);

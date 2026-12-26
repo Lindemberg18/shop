@@ -282,12 +282,16 @@ module.exports = async (req, res) => {
       if (!/^VC-[A-Z0-9]{6}$/.test(codigo)) { res.status(400).json({ ok: false, erro: 'codigo-invalido' }); return; }
       let reg = null, leituraOk = false, tok = null;
       try { tok = await tokenRobo(); } catch (e) { tok = null; }
-      for (const caminho of ['/pedidos/agendamento-' + codigo + '.json', '/notificacoesPainel/' + ADMIN_UID + '/agendamento-' + codigo + '.json']) {
+      /* Leitura pela lista (mesma fonte dos horarios ocupados):
+         a leitura do filho isolado pode ser negada pela regra do
+         banco e o link valido/inexistente caia em indisponivel. */
+      for (const caminho of ['/pedidos.json', '/notificacoesPainel/' + ADMIN_UID + '.json']) {
         if (!tok) break;
         const r = await jfetch(DB + caminho + '?auth=' + tok).catch(() => null);
-        if (r && r.status < 300 && !(r.json && r.json.error)) {
+        if (r && r.status < 300 && r.json && typeof r.json === 'object' && !r.json.error) {
           leituraOk = true;
-          if (r.json && r.json.tipoRegistro === 'agendamento' && r.json.agendamentoCodigo === codigo) { reg = r.json; break; }
+          const achado = Object.values(r.json).find(v => v && v.tipoRegistro === 'agendamento' && v.agendamentoCodigo === codigo);
+          if (achado) { reg = achado; break; }
         }
       }
       /* Reserva do retroativo Allan: confirmado pelo gerente em
