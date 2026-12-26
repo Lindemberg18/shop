@@ -1,0 +1,31 @@
+/* v137 — visão permanente do gerente (áudio 26/12 06:49):
+   simplificar para o cliente fechar contrato, entrar em
+   contato com o profissional e escolher no mapa. Caminho
+   curto, botão óbvio, lista utilizável. Sem remover função,
+   preço/Pix/contrato, sem liberar contato indisponível. */
+/* contato óbvio direto, sem caçar */
+#vc-chat-btn{display:inline-flex!important;align-items:center!important;gap:8px!important;
+  min-height:56px!important;padding:13px 20px!important;font-size:16.5px!important;
+  background:#ffc107!important;color:#0a2540!important;font-weight:950!important;
+  border:2px solid #0a2540!important;border-radius:999px!important;z-index:60!important;
+  box-shadow:0 12px 30px rgba(11,35,67,.38)!important}
+body.v137-mapa-aberto #vc-chat-btn,
+body.v137-rota-profissional #vc-chat-btn{display:none!important}
+/* fechar contrato: barra do pedido óbvia e inteira */
+.nb-sticky.show{display:flex!important;z-index:55!important}
+.nb-sticky a,.nb-sticky button{min-height:52px!important;padding:13px 20px!important;
+  font-size:16px!important;font-weight:950!important;border-radius:12px!important;white-space:nowrap!important}
+/* adicionar serviço óbvio */
+.add-btn{min-height:54px!important;font-size:16px!important;font-weight:900!important}
+/* mapa: escolher em poucos passos */
+#vc-mapa-filiais-tela .v124-ver-lista{min-height:54px!important;font-size:16.5px!important;font-weight:950!important}
+#vc-mapa-filiais-tela .vc-mp-linha{display:flex!important;align-items:center!important;gap:12px!important;
+  padding:13px 4px!important;border-top:1px solid #e6edf5!important}
+#vc-mapa-filiais-tela .vc-mp-linha .v137-linha-txt{flex:1!important;min-width:0!important}
+.v137-conversar{flex:0 0 auto!important;min-height:52px!important;padding:12px 18px!important;
+  background:#149a44!important;color:#fff!important;border:0!important;border-radius:12px!important;
+  font-size:15.5px!important;font-weight:950!important;cursor:pointer!important;white-space:nowrap!important}
+.v137-indisponivel{flex:0 0 auto!important;font-size:13.5px!important;font-weight:800!important;color:#7a8aa0!important;white-space:nowrap!important}
+/* cartão do profissional: ação principal grande no fim, sem caçar */
+#vc-mapa-filiais-tela #vc-mf-card button,
+#vc-ag-rota button{min-height:52px!important}
