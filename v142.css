@@ -1,0 +1,20 @@
+.v142-box{margin:14px 0;padding:16px;border:1.5px solid #dbe6f2;border-radius:18px;background:#f7fbff;color:#243a55;box-sizing:border-box;max-width:100%}
+.v142-box h3{margin:0 0 8px;color:#0a2540;font-size:19px}
+.v142-box p,.v142-box li{font-size:14.5px;line-height:1.5}
+.v142-box ul{margin:6px 0;padding-left:20px}
+.v142-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.v142-acoes button{flex:1 1 150px;min-height:52px;border-radius:14px;border:1.5px solid #0a2540;background:#fff;color:#0a2540;font-weight:900;font-size:15px;padding:10px}
+.v142-acoes button.dourado{background:#ffc107;border-color:#ffc107}
+.v142-modelos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px}
+.v142-modelo{background:#fff;border:1.5px solid #dbe6f2;border-radius:16px;padding:14px}
+.v142-modelo b{color:#0a2540}
+.v142-cat{display:inline-block;margin:4px 6px 0 0;padding:3px 9px;border-radius:999px;background:#e8f0fb;color:#0a2540;font-size:12px;font-weight:800}
+.v142-mao{background:#fff3c4}
+#calculadora>.calc-audio{margin:0 0 12px}
+.v142-chips-rotulo{font-weight:900;color:#0a2540;margin:10px 0 2px;font-size:14px}
+.v142-estrelas{display:flex;gap:6px;margin:8px 0}
+.v142-estrelas button{width:48px;height:48px;font-size:26px;border-radius:12px;border:1.5px solid #b9cadd;background:#fff;color:#b9cadd}
+.v142-estrelas button.ativa{color:#f5a400;border-color:#f5a400;background:#fff8e1}
+.v142-box textarea,.v142-box input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid #b9cadd;border-radius:12px;padding:11px;font-size:15px;margin:6px 0}
+.v142-alerta{background:#fff3cd;border-color:#f5a400}
+@media(max-width:560px){.v142-acoes button{flex-basis:100%}}
