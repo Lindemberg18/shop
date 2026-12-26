@@ -1,0 +1,117 @@
+/* v125 — rota /cadastro_de_profissionais: botões + design (26/12/2026).
+   Uma tela por vez, sem fantasma na rolagem, padrão marinho/dourado/
+   branco. Sem preço, Pix, contrato ou regra comercial. */
+
+/* --- Uma tela por vez: a rota termina no cartão dela --- */
+html.v125-cp,html.v125-cp body{background:#0a2242!important}
+html.v125-cp body{overflow:hidden!important;height:100dvh!important;
+  position:static!important;width:100%!important}
+html.v125-cp body>*{display:none!important}
+html.v125-cp body>#vc-chat{display:flex!important;position:fixed!important;
+  inset:0!important;height:100dvh!important;max-height:100dvh!important;
+  background:#f4f7fb!important;z-index:9999!important}
+html.v125-cp body>#vc-cp-confirmar-sair,
+html.v125-cp body>iframe[src*="accounts.google.com"]{display:block!important}
+html.v125-cp #vc-chat .vc-box{padding:0!important;margin:0 auto!important;
+  width:100%!important;max-width:640px!important;height:100dvh!important;
+  max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  background:#f4f7fb!important;box-sizing:border-box!important}
+html.v125-cp #vc-chat .vc-box>.vc-row,
+html.v125-cp #vc-sub{display:none!important}
+html.v125-cp #vc-body{min-height:100%!important}
+.v125-oculto{display:none!important;pointer-events:none!important}
+
+/* --- Topo sem faixa branca, um logo só --- */
+.vc-cpl-tela,.vc-cp-tela{margin:0!important}
+.vc-cpl-topo{margin:0!important;border-radius:0 0 34px 34px}
+.vc-cpl-logo b i{display:none!important}
+.vc-cpl-logo .v125-v{color:#f5b90d}
+.vc-cpl-corpo{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}
+
+/* --- Cartão logado: marinho/dourado/branco, verde só no selo --- */
+.vc-cpl-check{background:linear-gradient(150deg,#123a6d,#0a2242)!important;
+  border:3px solid #f5b90d!important}
+.vc-cpl-pill{background:#eef3fa!important;color:#0b2343!important;
+  border:1.5px solid #d7e1ef!important}
+.vc-cpl-principal{background:linear-gradient(90deg,#ffc400,#f5b90d)!important;
+  color:#0b2343!important;box-shadow:0 12px 26px rgba(245,185,13,.35)!important}
+.vc-cpl-ok b{color:#0b7a43!important}
+.vc-cpl-selo{background:#e7f6ee!important;color:#0b5c40!important;
+  border:1.5px solid #bfe6d2!important}
+.vc-cpl-selo.aguardando{background:#fff6dd!important;color:#7a5b00!important;
+  border-color:#f0d98c!important}
+
+/* --- E-mail legível: quebra só no @, nunca corta --- */
+.vc-cpl-email{display:flex!important;align-items:center!important;gap:10px!important;
+  min-width:0!important}
+.vc-cpl-email-txt{flex:1 1 auto!important;min-width:0!important;
+  font-size:clamp(15px,4.4vw,18px)!important;line-height:1.35!important;
+  overflow-wrap:normal!important;word-break:normal!important;
+  white-space:normal!important;text-align:left!important}
+.vc-cpl-email-txt .v125-arroba{white-space:nowrap}
+.vc-cpl-ver{flex:0 0 auto!important;min-height:48px!important}
+
+/* --- Formulário deslogado --- */
+.vc-cp-corpo{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))!important}
+.vc-cp-campo{position:relative}
+.vc-cp-campo input,.vc-cp-campo select{min-width:0!important}
+.v125-lista{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;
+  background:#fff;border:2px solid #0b2343;border-radius:16px;
+  box-shadow:0 18px 40px rgba(11,35,67,.28);max-height:320px;overflow-y:auto;
+  padding:6px;display:none}
+.v125-lista.aberta{display:block}
+.v125-lista button{display:flex;width:100%;min-height:52px;align-items:center;
+  gap:10px;background:#fff;border:0;border-radius:12px;padding:10px 12px;
+  font-size:17px;font-weight:700;color:#0b2343;text-align:left;cursor:pointer}
+.v125-lista button.ativa,.v125-lista button:hover{background:#fff3c4}
+.v125-lista .v125-lista-vazia{padding:14px;font-size:16px;color:#43536b}
+.v125-seta{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;border:0;border-radius:50%;background:#eef3fa;
+  color:#0b2343;font-size:20px;font-weight:900;cursor:pointer;z-index:2}
+.v125-dica{margin:6px 2px 0;font-size:14.5px;line-height:1.4;color:#43536b}
+.v125-erro-campo{margin:8px 2px 0;padding:10px 12px;border-radius:12px;
+  background:#fdecec;border:1.5px solid #e5a3a3;color:#8f1d1d;
+  font-size:15.5px;font-weight:700;line-height:1.4}
+.v125-campo-erro{outline:3px solid rgba(198,40,40,.45)!important;
+  border-color:#c62828!important}
+/* um olho só por campo de senha */
+.vc-cp-campo .v112-olho{display:none!important}
+.vc-cp-olho{min-width:48px!important;min-height:48px!important;
+  font-size:20px!important;background:transparent!important;border:0!important;
+  cursor:pointer}
+/* erro geral sem caixa vermelha contraditória */
+#vc-err{background:transparent!important;border:0!important;
+  box-shadow:none!important}
+#vc-google-redirect{background:linear-gradient(90deg,#ffc400,#f5b90d)!important;
+  color:#0b2343!important;border:0!important;border-radius:14px!important;
+  font-size:17px!important;font-weight:900!important;cursor:pointer}
+#vc-cp-google:disabled{opacity:.75}
+
+/* --- Painel: contador visível, respiro no fim, cartão legível --- */
+#vc-chat .vc-mestre-card b,#vc-chat .vc-dash-mini b,
+#vc-chat .vc-admin-card b{color:#0a2a5e!important;opacity:1!important}
+#vc-chat .vc-mestre-linha,#vc-chat .vc-mestre-secao{
+  color:#0b2343!important;background:#fff!important}
+#vc-chat .vc-box:has(.vc-mestre-cabeca),
+#vc-chat .vc-box:has(.vc-admin-tela),
+#vc-chat .vc-box:has(#vc-list){
+  padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
+
+/* --- Aviso de login não cobre ação --- */
+.v125-toast{position:fixed!important;left:16px!important;right:16px!important;
+  bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;top:auto!important;
+  z-index:100000!important;pointer-events:none!important;
+  max-width:520px!important;margin:0 auto!important;text-align:center!important}
+
+/* --- Desktop: aproveitar a tela larga, sem coluna estreita --- */
+@media(min-width:900px){
+  html.v125-cp #vc-chat .vc-box{max-width:980px!important}
+  .vc-cp-corpo{max-width:880px!important;margin:0 auto!important;width:100%}
+  .vc-cpl-corpo{max-width:760px!important;margin:0 auto!important;width:100%}
+  .vc-cpl-topo{border-radius:0 0 40px 40px}
+}
+@media(max-width:560px){
+  .vc-cpl-email{gap:8px!important}
+  .vc-cpl-email-ico{display:none!important}
+}
