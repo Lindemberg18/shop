@@ -1,0 +1,13 @@
+.v144-box{margin:14px 0;padding:16px;border:1.5px solid #dbe6f2;border-radius:18px;background:#f7fbff;color:#243a55;box-sizing:border-box;max-width:100%}
+.v144-box h3{margin:0 0 8px;color:#0a2540;font-size:19px}
+.v144-box p,.v144-box li{font-size:14.5px;line-height:1.55}
+.v144-box ul{margin:6px 0;padding-left:20px}
+.v144-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.v144-acoes button{flex:1 1 160px;min-height:52px;border-radius:14px;border:1.5px solid #0a2540;background:#fff;color:#0a2540;font-weight:900;font-size:15px;padding:10px}
+.v144-acoes button.dourado{background:#ffc107;border-color:#ffc107}
+.v144-offline{position:fixed;left:12px;right:12px;bottom:86px;z-index:2147482000;background:#0a2540;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.v144-offline b{color:#ffc107}
+.v144-offline button{margin-top:10px;min-height:48px;width:100%;border:0;border-radius:12px;background:#ffc107;color:#0a2540;font-weight:900;font-size:15px}
+.v144-instalar{position:fixed;left:12px;right:12px;bottom:86px;z-index:2147482000;background:#fff;color:#243a55;border:1.5px solid #dbe6f2;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.v144-instalar button{min-height:48px;border-radius:12px;border:1.5px solid #0a2540;background:#fff;color:#0a2540;font-weight:900;padding:10px 14px;margin:8px 6px 0 0}
+.v144-instalar button.dourado{background:#ffc107;border-color:#ffc107}
