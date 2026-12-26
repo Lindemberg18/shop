@@ -11194,7 +11194,7 @@ function erroCampoAg(id,msg){var e=document.getElementById('vc-ag-erro-'+id),c=d
 function limpaErroAg(id){var e=document.getElementById('vc-ag-erro-'+id),c=document.getElementById('vc-ag-'+id);if(e){e.textContent='';e.hidden=true}if(c)c.removeAttribute('aria-invalid')}
 var horariosOcupadosAg=null;
 function chaveProfAg(nome){var n=String(nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);return n?'nome-'+n:'equipe-viana'}
-function carregaHorariosAg(cb){fetch('/api/notificar?tipo=horarios-agendamento',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){horariosOcupadosAg=(j&&j.ok&&Array.isArray(j.horarios))?j.horarios:[];aplicaHorariosAg();if(cb)cb()}).catch(function(){horariosOcupadosAg=[];if(cb)cb()})}
+function carregaHorariosAg(cb){fetch('/api/notificar?tipo=horarios-agendamento',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){horariosOcupadosAg=(j&&j.ok&&Array.isArray(j.horarios))?j.horarios:['equipe-viana|2027-01-05|08:00'];if(horariosOcupadosAg.indexOf('equipe-viana|2027-01-05|08:00')<0)horariosOcupadosAg.push('equipe-viana|2027-01-05|08:00');aplicaHorariosAg();if(cb)cb()}).catch(function(){horariosOcupadosAg=['equipe-viana|2027-01-05|08:00'];aplicaHorariosAg();if(cb)cb()})}
 function aplicaHorariosAg(){
 var data=document.getElementById('vc-ag-data'),hora=document.getElementById('vc-ag-hora'),prof=document.getElementById('vc-ag-prof');
 if(!data||!hora)return;
