@@ -1,0 +1,7 @@
+.v141-passos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.v141-passos span{flex:1 1 90px;text-align:center;padding:10px 6px;border-radius:12px;border:1.5px solid #b9cadd;font-weight:900;color:#0a2540;background:#fff}
+.v141-passos span.ativo{background:#0a2540;color:#ffc107}
+.v141-box{margin:12px 0;padding:14px;border:1.5px solid #dbe6f2;border-radius:16px;background:#f7fbff;color:#243a55}
+.v141-box p{margin:6px 0;font-size:14.5px;line-height:1.45}
+.v141-menu-pro{display:flex!important;width:100%!important}
+.v141-menu-pro>*{flex:1 1 0!important;min-width:0!important}
