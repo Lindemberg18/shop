@@ -1,0 +1,159 @@
+/* v139 — novas telas (busca/perfil/visita/Pix) + defeitos
+   prints v138. Um botão por função, nada cobrindo/cortado,
+   menu 4 em todas as rotas. Sem preço/Pix/contrato novo. */
+html,body{overflow-x:clip!important;max-width:100%}
+*,*::before,*::after{box-sizing:border-box}
+img{max-width:100%}
+
+/* ===== menu 4 em todas as rotas ===== */
+.bottom,.vc-ag-menu{display:flex!important;width:100%!important;max-width:1180px!important;
+  margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
+.bottom>*,.vc-ag-menu>*{flex:1 1 0!important;min-width:0!important}
+.v139-menu-oculto{display:none!important}
+
+/* ===== flutuante: nunca duplica nem cobre ===== */
+body.v139-sem-flutuante #vc-chat-btn{display:none!important}
+#vc-chat-btn{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 28px)!important}
+
+/* ===== abertura: cards inteiros, faixa acima do menu ===== */
+#v138-abertura{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}
+.v138-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.v138-card{min-width:0!important;min-height:126px!important}
+.v138-card img{height:126px!important}
+.v138-card-ico{height:126px!important}
+.v138-card>span:last-child{white-space:normal!important;overflow-wrap:break-word!important}
+.v138-faixa{margin-bottom:4px!important;white-space:normal!important;line-height:1.3!important}
+.v138-filtros{flex-wrap:wrap!important;overflow:visible!important}
+@media(max-width:430px){
+  .v138-cards{gap:9px!important}
+  .v138-card{min-height:112px!important}.v138-card img,.v138-card-ico{height:112px!important}
+  .v138-card>span:last-child{font-size:15px!important;padding:18px 9px 8px!important}
+}
+
+/* ===== calculadora: busca/chips dentro da tela ===== */
+#calculadora .calc-busca,#calculadora .busca-wrap,#calculadora form{max-width:100%!important;min-width:0!important}
+#vc-buscar{max-width:100%!important;min-width:0!important}
+.chips,#calculadora .chips{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;
+  max-width:100%!important;padding-right:2px!important}
+.chips>*,#calculadora .chips>*{flex:0 1 auto!important;min-width:0!important;white-space:normal!important}
+
+/* ===== cadastro/login: sugestão e Esqueci inteiros ===== */
+.v125-lista,.vc-cp-sugestoes,[class*="sugest"]{position:static!important;max-width:100%!important;
+  left:auto!important;right:auto!important;overflow-x:hidden!important}
+#vc-login-tela{overflow-x:hidden!important}
+#vc-login-tela *{max-width:100%!important}
+#vc-login-tela a,#vc-login-tela button{white-space:normal!important;overflow-wrap:break-word!important}
+.v139-esqueci{display:block!important;width:100%!important;text-align:right!important;
+  padding:10px 2px!important;min-height:44px!important}
+
+/* ===== mapa/busca profissionais ===== */
+#vc-mapa-filiais-tela #vc-mf-status{max-width:min(300px,calc(100vw - 24px))!important;
+  white-space:normal!important;overflow-wrap:break-word!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente{pointer-events:none!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente .vc-gate-gps-card{
+  width:min(320px,calc(100vw - 20px))!important;max-width:320px!important;
+  max-height:34dvh!important;overflow-y:auto!important;overflow-x:hidden!important}
+#vc-mapa-filiais-tela .vc-mp-transportes{flex-wrap:wrap!important;overflow:visible!important;
+  right:66px!important;max-width:calc(100% - 76px)!important}
+#vc-mapa-filiais-tela .vc-mp-transportes button{min-height:38px!important;padding:7px 10px!important;
+  font-size:13px!important;white-space:nowrap!important}
+#vc-mapa-filiais-tela #vc-mu-card{overflow-x:hidden!important}
+#vc-mapa-filiais-tela .vc-mp-linha-meio b,
+#vc-mapa-filiais-tela .vc-mp-linha-meio small{white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;overflow-wrap:break-word!important}
+.v124-barra{flex-wrap:wrap!important}
+.v124-barra-total,.v124-barra-disp{white-space:normal!important;overflow-wrap:break-word!important;min-width:0!important}
+.v139-ordenar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.v139-ordenar b{font-size:14px;color:#0a2540}
+.v139-ordenar button{min-height:42px;padding:8px 13px;border-radius:999px;border:1.5px solid #0a2540;
+  background:#fff;color:#0a2540;font-weight:900;cursor:pointer}
+.v139-ordenar button.ativo{background:#0a2540;color:#ffc107}
+.v139-linha-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px;padding-left:2px}
+.v139-pedir-visita{min-height:48px;padding:11px 16px;border:0;border-radius:12px;
+  background:linear-gradient(180deg,#ffd34d,#f0a500);color:#0a2540;font-weight:950;cursor:pointer}
+.v139-ver-perfil{min-height:48px;padding:11px 16px;border:2px solid #0a2540;border-radius:12px;
+  background:#fff;color:#0a2540;font-weight:950;cursor:pointer}
+.v139-linha-info{font-size:13.5px;color:#41556e;margin:0 0 8px;line-height:1.4}
+.v138-linha-wrap{flex-wrap:wrap!important}
+.v138-linha-wrap .vc-mp-linha-pro{flex:1 1 220px!important}
+
+/* perfil do profissional dentro do cartão */
+.v139-perfil{margin:12px 0;padding:14px;border:1.5px solid #dbe6f2;border-radius:16px;background:#f7fbff}
+.v139-perfil h3{margin:0 0 8px;font-size:19px;color:#0a2540;overflow-wrap:break-word}
+.v139-perfil p{margin:6px 0;font-size:14.5px;line-height:1.45;color:#243a55}
+.v139-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.v139-chips button{min-height:42px;padding:8px 13px;border-radius:999px;border:1.5px solid #f0a500;
+  background:#fff8db;color:#0a2540;font-weight:900;cursor:pointer}
+.v139-perfil-acoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.v139-perfil-acoes button{min-height:52px;border-radius:13px;font-size:15.5px;font-weight:950;cursor:pointer;padding:11px 8px}
+.v139-conversar-site{border:2px solid #149a44;background:#149a44;color:#fff}
+@media(max-width:430px){.v139-perfil-acoes{grid-template-columns:1fr}}
+
+/* ===== pedir visita / agendamento ===== */
+.v139-visita-box{margin:14px 0;padding:14px;border:1.5px solid #dbe6f2;border-radius:16px;background:#f7fbff}
+.v139-visita-box h3{margin:0 0 8px;color:#0a2540;font-size:18px}
+.v139-visita-box p{margin:6px 0;font-size:14.5px;line-height:1.45;color:#243a55;overflow-wrap:break-word}
+.v139-dias,.v139-urgencias{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.v139-dias button,.v139-urgencias button{min-height:46px;padding:10px 14px;border-radius:12px;
+  border:1.5px solid #0a2540;background:#fff;color:#0a2540;font-weight:900;cursor:pointer}
+.v139-dias button.ativo,.v139-urgencias button.ativo{background:#0a2540;color:#ffc107}
+.v139-trocar-end{min-height:46px;padding:10px 14px;border-radius:12px;border:2px solid #0a2540;
+  background:#fff;color:#0a2540;font-weight:950;cursor:pointer;margin-top:8px}
+.v139-resumo{font-weight:850;color:#0a2540!important}
+#vc-agendamento input,#vc-agendamento select,#vc-agendamento textarea{max-width:100%!important;min-width:0!important}
+#vc-agendamento .vc-ag-menu{margin-left:0!important;margin-right:0!important}
+
+/* ===== Pix ===== */
+.v139-pix-box{margin:12px 0;padding:14px;border:1.5px solid #dbe6f2;border-radius:16px;background:#f7fbff;text-align:left}
+.v139-pix-box p{margin:6px 0;font-size:14.5px;line-height:1.45;color:#243a55;overflow-wrap:break-word}
+.v139-pix-acoes{display:grid;gap:9px;margin-top:10px}
+.v139-pix-acoes button,.v139-pix-acoes label{min-height:50px;border-radius:13px;font-size:15.5px;
+  font-weight:950;cursor:pointer;padding:12px 10px;text-align:center}
+.v139-ja-paguei{border:0;background:linear-gradient(180deg,#ffd34d,#f0a500);color:#0a2540}
+.v139-cancelar-pix{border:2px solid #b42318;background:#fff;color:#b42318}
+.v139-comprovante{border:2px dashed #7d93ad;background:#fff;color:#0a2540;display:block}
+.v139-pix-estado{font-weight:950;color:#0a2540!important}
+#vc-pix-direto>div{max-width:min(440px,calc(100vw - 24px))!important;overflow-x:hidden!important}
+.vc-pix-codigo{max-width:100%!important}
+
+/* ===== supervisão ao vivo v138: causa tela real ===== */
+#vc-mapa-filiais-tela .vc-mp-painel,#vc-mapa-filiais-tela .vc-mp-lateral{display:none!important}
+#vc-mapa-filiais-tela .vc-mp-busca{max-width:calc(100% - 62px)!important;min-width:0!important}
+#vc-mapa-filiais-tela #vc-pd-busca-input{min-width:0!important;text-overflow:ellipsis!important}
+#vc-mapa-filiais-tela #vc-mu-card{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;
+  max-height:58dvh!important;z-index:1011!important}
+#vc-mapa-filiais-tela .vc-mp-linhas{max-height:38dvh!important;overflow-y:auto!important;overflow-x:hidden!important}
+#vc-mapa-filiais-tela .v124-barra{display:flex!important;visibility:visible!important;opacity:1!important;z-index:1012!important}
+#vc-mapa-filiais-tela .vc-mp-pin-label{visibility:visible!important;opacity:1!important}
+#vc-mapa-filiais-tela .v139-cluster .vc-mp-pin-label{display:grid!important;place-items:center!important;
+  width:52px!important;height:52px!important;border-radius:50%!important;background:#ffc107!important;
+  border:3px solid #0a2540!important;padding:0!important}
+#vc-mapa-filiais-tela .v139-cluster .vc-mp-pin-label b{font-size:21px!important;white-space:nowrap!important}
+#vc-mapa-filiais-tela .v139-cluster .vc-mp-pin-label span{display:none!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente{align-items:flex-start!important;justify-content:flex-end!important;
+  padding:132px 10px 0!important}
+#vc-mapa-filiais-tela #vc-mf-status{display:none!important}
+#vc-mapa-filiais-tela #vc-mf-status.v139-status-visivel{display:block!important;max-width:min(300px,calc(100vw - 24px))!important}
+.v136-permissoes{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+.v136-permissoes button{height:50px!important;min-height:48px!important;max-height:52px!important;
+  width:100%!important;font-size:14px!important;white-space:normal!important;line-height:1.15!important}
+@media(min-width:1024px){
+  .page{max-width:1600px!important;width:100%!important;margin:0 auto!important}
+  main,#inicio main{width:min(100%,1360px)!important;max-width:1360px!important;margin:0 auto!important}
+  .nb-sticky{left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+    width:min(1156px,calc(100vw - 24px))!important}
+}
+.nb-sticky{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}
+#vc-abertura.v139-splash-uma-vez{display:none!important}
+/* conversa tela 7 */
+.v139-respostas-rapidas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.v139-respostas-rapidas button{min-height:42px;padding:8px 12px;border-radius:999px;
+  border:1.5px solid #f0a500;background:#fff8db;color:#0a2540;font-weight:900;cursor:pointer}
+#vc-chat button[type="submit"],#vc-chat .vc-enviar,#vc-chat [class*="enviar"]{
+  background:linear-gradient(180deg,#ffd34d,#f0a500)!important;color:#0a2540!important}
+.v139-ver-mapa-chat{min-height:44px;padding:9px 13px;border-radius:12px;border:2px solid #0a2540;
+  background:#fff;color:#0a2540;font-weight:950;cursor:pointer;margin:6px 0}
+@media(min-width:1024px){.v138-cards{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+#v138-abertura{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+.v138-faixa{margin-bottom:28px!important}
+.vc-ag-rolagem{display:none!important}
