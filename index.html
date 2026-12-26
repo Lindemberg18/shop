@@ -11188,8 +11188,23 @@ function agMascaraWhats(v){var d=String(v||'').replace(/\D/g,'');if(d.length>11&
 function agErroCampo(id,msg){var e=document.getElementById('vc-ag-erro-'+id),i=document.getElementById('vc-ag-'+id);if(e){e.textContent=msg||'';e.hidden=!msg}if(i)i.setAttribute('aria-invalid',msg?'true':'false');return !msg}
 function erroCampoAg(id,msg){var e=document.getElementById('vc-ag-erro-'+id),c=document.getElementById('vc-ag-'+id);if(e){e.textContent=msg;e.hidden=false}if(c){c.setAttribute('aria-invalid','true');try{c.focus();c.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}}
 function limpaErroAg(id){var e=document.getElementById('vc-ag-erro-'+id),c=document.getElementById('vc-ag-'+id);if(e){e.textContent='';e.hidden=true}if(c)c.removeAttribute('aria-invalid')}
-var diasOcupadosAg=null;
-function carregaDiasAg(cb){fetch('/api/notificar?tipo=dias-agendamento',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){diasOcupadosAg=(j&&j.ok&&Array.isArray(j.dias))?j.dias:[];if(cb)cb()}).catch(function(){diasOcupadosAg=[];if(cb)cb()})}
+var horariosOcupadosAg=null;
+function chaveProfAg(nome){var n=String(nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);return n?'nome-'+n:'equipe-viana'}
+function carregaHorariosAg(cb){fetch('/api/notificar?tipo=horarios-agendamento',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){horariosOcupadosAg=(j&&j.ok&&Array.isArray(j.horarios))?j.horarios:[];aplicaHorariosAg();if(cb)cb()}).catch(function(){horariosOcupadosAg=[];if(cb)cb()})}
+function aplicaHorariosAg(){
+var data=document.getElementById('vc-ag-data'),hora=document.getElementById('vc-ag-hora'),prof=document.getElementById('vc-ag-prof');
+if(!data||!hora||!horariosOcupadosAg)return;
+var chave=chaveProfAg(prof?prof.value:'')+'|'+data.value+'|';
+Array.prototype.forEach.call(hora.options,function(o){
+var ocupado=!!data.value&&horariosOcupadosAg.indexOf(chave+o.value)>=0;
+o.disabled=ocupado;
+o.textContent=o.value+(ocupado?' — já agendado com esse profissional':'');
+});
+if(hora.selectedOptions&&hora.selectedOptions[0]&&hora.selectedOptions[0].disabled){
+var livre=Array.prototype.filter.call(hora.options,function(o){return !o.disabled})[0];
+if(livre)hora.value=livre.value;
+}
+}
 function ligaCalendarioAg(){
 var grade=document.getElementById('vc-ag-cal-grade'),mesEl=document.getElementById('vc-ag-cal-mes'),campoData=document.getElementById('vc-ag-data');
 if(!grade||!campoData)return;
@@ -11202,7 +11217,7 @@ mesEl.textContent=MESES[mes]+' de '+ano;
 var primeiro=new Date(ano,mes,1).getDay(),total=new Date(ano,mes+1,0).getDate(),hoje=hojeISO(),html='';
 ['D','S','T','Q','Q','S','S'].forEach(function(d){html+='<span class="vc-ag-cal-sem">'+d+'</span>'});
 for(var i=0;i<primeiro;i++)html+='<span></span>';
-for(var d=1;d<=total;d++){var v=iso(ano,mes,d),ocupado=diasOcupadosAg&&diasOcupadosAg.indexOf(v)>=0,passado=v<hoje,sel=campoData.value===v;
+for(var d=1;d<=total;d++){var v=iso(ano,mes,d),ocupado=false,passado=v<hoje,sel=campoData.value===v;
 html+='<button type="button" class="vc-ag-cal-dia'+(sel?' sel':'')+(ocupado?' ocupado':'')+'" data-dia="'+v+'"'+((ocupado||passado)?' disabled aria-disabled="true"':'')+' aria-label="'+d+' de '+MESES[mes]+(ocupado?' — dia já agendado, indisponível':passado?' — dia passado':'')+'">'+d+(ocupado?'<small>agendado</small>':'')+'</button>'}
 grade.innerHTML=html;
 Array.prototype.forEach.call(grade.querySelectorAll('[data-dia]:not([disabled])'),function(b){b.onclick=function(){campoData.value=b.getAttribute('data-dia');campoData.dispatchEvent(new Event('change',{bubbles:true}));pinta()}});
@@ -11210,12 +11225,13 @@ Array.prototype.forEach.call(grade.querySelectorAll('[data-dia]:not([disabled])'
 document.getElementById('vc-ag-cal-ant').onclick=function(){mes--;if(mes<0){mes=11;ano--}pinta()};
 document.getElementById('vc-ag-cal-prox').onclick=function(){mes++;if(mes>11){mes=0;ano++}pinta()};
 campoData.addEventListener('change',function(){if(campoData.value){var p=campoData.value.split('-');ano=Number(p[0]);mes=Number(p[1])-1}validaDataHoraAg();pinta()});
-pinta();carregaDiasAg(pinta);
+pinta();carregaHorariosAg();
 }
 function validaDataHoraAg(){
 var data=document.getElementById('vc-ag-data'),hora=document.getElementById('vc-ag-hora');
 if(!data||!hora)return true;
-if(data.value&&diasOcupadosAg&&diasOcupadosAg.indexOf(data.value)>=0){erroCampoAg('data','Dia já agendado — escolha outro dia.');return false}
+var profEl=document.getElementById('vc-ag-prof');
+if(data.value&&hora.value&&horariosOcupadosAg&&horariosOcupadosAg.indexOf(chaveProfAg(profEl?profEl.value:'')+'|'+data.value+'|'+hora.value)>=0){erroCampoAg('hora','Esse horário já está agendado com esse profissional — escolha outro horário ou outro profissional.');return false}
 var quando=data.value&&hora.value?Date.parse(data.value+'T'+hora.value+':00-03:00'):0;
 if(data.value&&(data.value<hojeISO()||(quando&&quando<=Date.now()))){erroCampoAg('data','Essa data/hora já passou. Escolha um dia e horário futuros.');return false}
 limpaErroAg('data');return true;
@@ -11229,7 +11245,7 @@ var html=topo('Agendar horário','Escolha o dia e a hora.<br>Sem precisar de con
 +'<div class="vc-ag-caixa vc-ag-form"><div class="vc-ag-card">'
 +'<div class="vc-ag-dupla">'
 +'<div class="vc-ag-mini"><label for="vc-ag-data">'+ico('cal')+'Data</label><input type="date" id="vc-ag-data" min="'+hojeISO()+'" value="'+esc(pre.data||'')+'"><p class="vc-ag-erro-campo" id="vc-ag-erro-data" hidden></p></div>'
-+'<div class="vc-ag-cal" id="vc-ag-cal"><p class="vc-ag-cal-nota">Dia com agendamento confirmado fica indisponível — escolha outro dia.</p><div class="vc-ag-cal-topo"><button type="button" id="vc-ag-cal-ant" aria-label="Mês anterior">‹</button><b id="vc-ag-cal-mes">Calendário</b><button type="button" id="vc-ag-cal-prox" aria-label="Próximo mês">›</button></div><div class="vc-ag-cal-grade" id="vc-ag-cal-grade" role="group" aria-label="Dias do mês"></div></div>'
++'<div class="vc-ag-cal" id="vc-ag-cal"><p class="vc-ag-cal-nota">Horário já agendado com o profissional escolhido fica indisponível. Outro profissional ou outro horário continua livre.</p><div class="vc-ag-cal-topo"><button type="button" id="vc-ag-cal-ant" aria-label="Mês anterior">‹</button><b id="vc-ag-cal-mes">Calendário</b><button type="button" id="vc-ag-cal-prox" aria-label="Próximo mês">›</button></div><div class="vc-ag-cal-grade" id="vc-ag-cal-grade" role="group" aria-label="Dias do mês"></div></div>'
 +'<div class="vc-ag-mini"><label for="vc-ag-hora">'+ico('rel')+'Horário</label><select id="vc-ag-hora">'+opcoesHora(pre.hora||'')+'</select><p class="vc-ag-erro-campo" id="vc-ag-erro-hora" hidden></p></div>'
 +'</div>'
 +entrada('pes','vc-ag-nome','Seu nome','<input id="vc-ag-nome" autocomplete="name" maxlength="80" placeholder="Nome completo" value="'+esc(pre.nome||'')+'">')
@@ -11248,7 +11264,7 @@ var html=topo('Agendar horário','Escolha o dia e a hora.<br>Sem precisar de con
 +'</div>'+rodape()
 +menuAg()
 +'</div>';
-monta(html);ligaCalendarioAg();
+monta(html);ligaCalendarioAg();['vc-ag-prof','vc-ag-data','vc-ag-hora'].forEach(function(id){var el=document.getElementById(id);if(el){el.addEventListener('input',aplicaHorariosAg);el.addEventListener('change',aplicaHorariosAg)}});
 var _agCodigoTentativa='';
 function agColeta(){return{data:document.getElementById('vc-ag-data').value,hora:document.getElementById('vc-ag-hora').value,nome:document.getElementById('vc-ag-nome').value.trim(),whats:document.getElementById('vc-ag-whats').value.trim(),bairro:document.getElementById('vc-ag-bairro').value.trim(),endereco:document.getElementById('vc-ag-endereco').value.trim(),profissional:document.getElementById('vc-ag-prof').value.trim(),obs:document.getElementById('vc-ag-obs').value.trim()}}
 ['data','hora','nome','whats','bairro','endereco','prof','obs'].forEach(function(k){var el=document.getElementById('vc-ag-'+k);if(!el)return;el.addEventListener('input',function(){if(k==='whats'){var m=agMascaraWhats(el.value);if(el.value!==m)el.value=m}agErroCampo(k==='prof'?'prof':k,'');agRascunhoSalva(agColeta())});el.addEventListener('change',function(){agRascunhoSalva(agColeta())})});
@@ -11263,7 +11279,7 @@ var grade=/^(0[7-9]|1[0-8]):(00|30)$/.test(d.hora)&&d.hora<='18:30';
 var quando=0;
 try{var fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});var utc=Date.UTC(+mData[1],+mData[2]-1,+mData[3],+d.hora.slice(0,2),+d.hora.slice(3,5),0);for(var i=0;i<2;i++){var pt={};fmt.formatToParts(new Date(utc)).forEach(function(x){pt[x.type]=x.value});utc+=Date.UTC(+mData[1],+mData[2]-1,+mData[3],+d.hora.slice(0,2),+d.hora.slice(3,5),0)-Date.UTC(+pt.year,+pt.month-1,+pt.day,(+pt.hour)%24,+pt.minute,+pt.second)}quando=utc}catch(e){quando=Date.parse(d.data+'T'+d.hora+':00-03:00')}
 var erros={data:!d.data?'Escolha a data do agendamento.':(!dataReal?'Essa data não existe. Confira o dia.':''),hora:!d.hora?'Escolha o horário do agendamento.':(!grade?'Escolha um horário da grade, de 07:00 a 18:30.':''),nome:d.nome.replace(/[^A-Za-zÀ-ÿ ]/g,'').trim().length<3?'Informe seu nome.':'',whats:(dig.length<10||dig.length>11||+dig.slice(0,2)<11)?'Informe um WhatsApp válido com DDD, ex.: (86) 99999-9999.':'',bairro:!d.bairro?'Informe o bairro da obra.':''};
-if(!erros.data&&diasOcupadosAg&&diasOcupadosAg.indexOf(d.data)>=0)erros.data='Dia já agendado — escolha outro dia.';
+if(!erros.data&&!erros.hora&&horariosOcupadosAg&&horariosOcupadosAg.indexOf(chaveProfAg(d.profissional)+'|'+d.data+'|'+d.hora)>=0)erros.hora='Esse horário já está agendado com esse profissional — escolha outro horário ou outro profissional.';
 if(!erros.data&&!erros.hora&&quando&&quando<=Date.now())erros.hora='Esse horário já passou. Escolha um horário futuro.';
 var primeiro='';['data','hora','nome','whats','bairro'].forEach(function(k){agErroCampo(k,erros[k]);if(erros[k]&&!primeiro)primeiro=k});
 var erro=document.getElementById('vc-ag-erro');
@@ -11277,7 +11293,7 @@ var ctrl=null,timer=null;try{ctrl=new AbortController();timer=setTimeout(functio
 var r=await fetch('/api/notificar',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl?ctrl.signal:undefined,body:JSON.stringify({tipo:'agendamento-novo',paraUid:'BYVAnmMkwNbp9gM8vXpiVDY3ZBv1',tag:'agendamento-'+d.codigo,url:'/#chat',agendamento:{codigo:d.codigo,data:d.data,hora:d.hora,nome:d.nome,whats:d.whats,bairro:d.bairro,profissional:d.profissional,obs:d.obs}})});
 if(timer)clearTimeout(timer);
 var j=null;try{j=await r.json()}catch(e){}
-if(r.status===409){carregaDiasAg(function(){ligaCalendarioAg()});agErroCampo('data','Dia já agendado — escolha outro dia. O que você preencheu continua aqui.');var _e=document.getElementById('vc-ag-erro');_e.textContent='Dia já agendado — escolha outro dia.';_e.style.display='block';var _el=document.getElementById('vc-ag-data');if(_el){_el.focus();_el.scrollIntoView({behavior:'smooth',block:'center'})}btn.disabled=false;btn.innerHTML=rotulo;return}
+if(r.status===409){carregaHorariosAg();agErroCampo('hora','Esse horário já está agendado com esse profissional — escolha outro horário ou outro profissional. O que você preencheu continua aqui.');var _e=document.getElementById('vc-ag-erro');_e.textContent='Esse horário já está agendado com esse profissional — escolha outro horário ou outro profissional.';_e.style.display='block';var _el=document.getElementById('vc-ag-hora');if(_el){_el.focus();_el.scrollIntoView({behavior:'smooth',block:'center'})}btn.disabled=false;btn.innerHTML=rotulo;return}
 if(!r.ok||!j||j.ok!==true)throw new Error('agendamento');
 try{localStorage.removeItem(AG_RASCUNHO)}catch(e){}
 agRascunhoSalva({data:d.data,hora:d.hora,bairro:d.bairro,profissional:d.profissional});

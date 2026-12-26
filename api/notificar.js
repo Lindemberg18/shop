@@ -201,40 +201,53 @@ async function cidadeDaSolicitacao(b, tok) {
   return 'Teresina';
 }
 
-/* Dia inteiro ocupado (gerente 26/12/2026 05:47): um agendamento
-   confirmado ocupa o dia; outro agendamento no mesmo dia e recusado
-   no servidor. Cancelado libera; concluido/passado nao bloqueia dia
-   futuro. So datas saem daqui — nunca nome/WhatsApp/endereco. */
-async function diasAgendamentoOcupados(tok) {
-  const dias = {};
+/* Horario ocupado (gerente 26/12/2026 05:52): o bloqueio e SO
+   mesmo profissional + mesma data + mesmo horario. Outro
+   profissional no mesmo dia/hora continua livre; o mesmo
+   profissional em outro horario do dia continua livre. Sem
+   profissional escolhido, bloqueia so o horario da agenda sem
+   profissional/equipe Viana, sem barrar profissional nomeado.
+   Cancelado libera; concluido/passado nao bloqueia futuro. So
+   profissional/data/hora saem daqui — nunca nome/WhatsApp/
+   endereco de quem agendou. */
+function chaveProfissionalAg(uid, nome) {
+  const u = String(uid || '').trim();
+  if (u) return 'uid-' + u.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  const n = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  return n ? 'nome-' + n : 'equipe-viana';
+}
+async function horariosAgendamentoOcupados(tok) {
+  const ocupados = {};
   const hojeSP = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
   for (const caminho of ['/pedidos.json', '/notificacoesPainel/' + ADMIN_UID + '.json']) {
     const r = await jfetch(DB + caminho + '?auth=' + tok).catch(() => null);
     const obj = (r && r.json && typeof r.json === 'object' && !r.json.error) ? r.json : {};
     for (const reg of Object.values(obj)) {
       if (!reg || reg.tipoRegistro !== 'agendamento') continue;
-      const d = String(reg.agendamentoData || '');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < hojeSP) continue;
+      const d = String(reg.agendamentoData || ''), h = String(reg.agendamentoHora || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.test(h) || d < hojeSP) continue;
       if (['cancelado', 'concluido', 'finalizado'].includes(reg.status)) continue;
-      dias[d] = String(reg.agendamentoCodigo || '');
+      const chave = chaveProfissionalAg(reg.profissionalUid, reg.profissionalNome) + '|' + d + '|' + h;
+      ocupados[chave] = String(reg.agendamentoCodigo || '');
     }
   }
-  if ('2027-01-05' >= hojeSP && !dias['2027-01-05']) dias['2027-01-05'] = 'VC-BZVAH4';
-  return dias;
+  const allan = 'equipe-viana|2027-01-05|08:00';
+  if ('2027-01-05' >= hojeSP && !ocupados[allan]) ocupados[allan] = 'VC-BZVAH4';
+  return ocupados;
 }
-async function travarDiaAgendamento(tok, data, codigo) {
-  /* Trava atomica por dia (ETag condicional do Realtime Database):
+async function travarHorarioAgendamento(tok, chave, codigo) {
+  /* Trava atomica por profissional+data+hora (ETag condicional):
      duas pessoas ao mesmo tempo nao furam. Se a regra do banco nao
      deixar a trava, a conferencia nos registros continua valendo. */
   try {
-    const url = DB + '/agendaDias/' + data + '.json?auth=' + tok;
+    const url = DB + '/agendaHorarios/' + encodeURIComponent(chave) + '.json?auth=' + tok;
     const r = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
     const etag = r.headers.get('etag');
     const atual = await r.json().catch(() => null);
     if (atual && atual.codigo && atual.codigo !== codigo) {
-      const ocupados = await diasAgendamentoOcupados(tok);
-      if (ocupados[data] && ocupados[data] !== codigo) return false;
-      /* trava de agendamento cancelado: dia livre, sobrescreve */
+      const ocupados = await horariosAgendamentoOcupados(tok);
+      if (ocupados[chave] && ocupados[chave] !== codigo) return false;
     }
     if (!etag) return true;
     const w = await fetch(url, {
@@ -256,12 +269,12 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') {
     try {
       const q = req.query || {};
-      if (String(q.tipo || '') === 'dias-agendamento') {
-        let tokDias = null;
-        try { tokDias = await tokenRobo(); } catch (e) { tokDias = null; }
-        if (!tokDias) { res.status(502).json({ ok: false, erro: 'dias-indisponivel' }); return; }
-        const ocupados = await diasAgendamentoOcupados(tokDias);
-        res.status(200).json({ ok: true, dias: Object.keys(ocupados).sort() });
+      if (String(q.tipo || '') === 'horarios-agendamento') {
+        let tokHor = null;
+        try { tokHor = await tokenRobo(); } catch (e) { tokHor = null; }
+        if (!tokHor) { res.status(502).json({ ok: false, erro: 'horarios-indisponivel' }); return; }
+        const ocupados = await horariosAgendamentoOcupados(tokHor);
+        res.status(200).json({ ok: true, horarios: Object.keys(ocupados).sort() });
         return;
       }
       if (String(q.tipo || '') !== 'status-agendamento') { res.status(405).json({ ok: false }); return; }
@@ -378,6 +391,7 @@ module.exports = async (req, res) => {
         bairro: bairroAg, cidade: 'Teresina',
         categoria: 'Agendamento', descricao: limpo(ag.obs, 300),
         profissionalNome: limpo(ag.profissional, 80),
+        profissionalUid: limpo(ag.profissionalUid, 64).replace(/[^A-Za-z0-9_-]/g, ''),
         agendamentoCodigo: codigo, agendamentoData: data, agendamentoHora: hora,
         criadoEm: Date.now(), atualizadoEm: Date.now()
       };
@@ -385,12 +399,13 @@ module.exports = async (req, res) => {
          do gerente: registro existente vence nesses campos. Grava nas
          duas fontes (pedidos + espelho no painel); o historico mescla
          sem duplicar pelo codigo. */
-      const ocupados = await diasAgendamentoOcupados(tok);
-      if (ocupados[data] && ocupados[data] !== codigo) {
-        res.status(409).json({ ok: false, erro: 'dia-agendado', data }); return;
+      const chaveHorario = chaveProfissionalAg(ag.profissionalUid, ag.profissional) + '|' + data + '|' + hora;
+      const ocupados = await horariosAgendamentoOcupados(tok);
+      if (ocupados[chaveHorario] && ocupados[chaveHorario] !== codigo) {
+        res.status(409).json({ ok: false, erro: 'horario-agendado', data, hora }); return;
       }
-      if (!(await travarDiaAgendamento(tok, data, codigo))) {
-        res.status(409).json({ ok: false, erro: 'dia-agendado', data }); return;
+      if (!(await travarHorarioAgendamento(tok, chaveHorario, codigo))) {
+        res.status(409).json({ ok: false, erro: 'horario-agendado', data, hora }); return;
       }
       const existente = await jfetch(DB + '/pedidos/agendamento-' + codigo + '.json?auth=' + tok).catch(() => null);
       const ant = (existente && existente.json && !existente.json.error) ? existente.json : null;
