@@ -1,0 +1,18 @@
+/* v140 — telas 8-11: Meus pedidos, detalhe, Seu Pedido, mapa */
+.v140-box{margin:12px 0;padding:14px;border:1.5px solid #dbe6f2;border-radius:16px;background:#f7fbff;color:#243a55}
+.v140-box h3{margin:0 0 8px;color:#0a2540;font-size:18px}
+.v140-box p{margin:6px 0;font-size:14.5px;line-height:1.45;overflow-wrap:break-word}
+.v140-busca{width:100%;min-height:50px;border:1.5px solid #b9cadd;border-radius:13px;padding:12px 14px;font-size:16px}
+.v140-abas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.v140-abas button{min-height:44px;padding:9px 13px;border-radius:999px;border:1.5px solid #0a2540;background:#fff;color:#0a2540;font-weight:900;cursor:pointer}
+.v140-abas button.ativo{background:#0a2540;color:#ffc107}
+.v140-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.v140-acoes button{min-height:48px;padding:11px 15px;border-radius:12px;border:2px solid #0a2540;background:#fff;color:#0a2540;font-weight:950;cursor:pointer}
+.v140-acoes .v140-dourado{border:0;background:linear-gradient(180deg,#ffd34d,#f0a500)}
+.v140-acoes .v140-verde{border-color:#149a44;background:#149a44;color:#fff}
+.v140-legenda{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:850;color:#0a2540}
+.v140-legenda i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.v140-verde-ponto{background:#149a44}.v140-azul-ponto{background:#1565c0}
+#vc-mapa-filiais-tela .vc-mp-zoom button,#vc-mapa-filiais-tela .vc-centrar,
+#vc-mapa-filiais-tela .vc-mp-bussola{width:46px!important;height:46px!important;min-height:46px!important}
+.v140-x{width:46px;height:46px;min-height:46px;border-radius:50%;border:2px solid #0a2540;background:#fff;color:#0a2540;font-size:20px;font-weight:950;cursor:pointer}
