@@ -9,7 +9,7 @@ document.documentElement.setAttribute('data-vc-versao',V);
 function $(id){return document.getElementById(id)}
 function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function vis(el){if(!el)return false;var s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&el.getClientRects().length>0}
-function selo(){
+function selo(){return;/* v156: selo unico, nao disputar */
   document.documentElement.setAttribute('data-vc-versao',V);
   var todos=document.querySelectorAll('#vc-selo-versao');
   var atual=null;
