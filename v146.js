@@ -8,7 +8,7 @@ function $(id){return document.getElementById(id)}
 function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
 function visivel(el){if(!el)return false;var s=getComputedStyle(el);return s.display!=='none'&&s.visibility!=='hidden'&&el.getClientRects().length>0}
 
-function selo(){var s=$('vc-selo-versao');if(!s){s=document.createElement('div');s.id='vc-selo-versao';document.body.appendChild(s)}
+function selo(){if(document.documentElement.getAttribute('data-vc-versao')&&document.documentElement.getAttribute('data-vc-versao')!=='v146')return;var s=$('vc-selo-versao');if(!s){s=document.createElement('div');s.id='vc-selo-versao';document.body.appendChild(s)}
   s.textContent='v146';s.setAttribute('aria-label','Versão v146')}
 
 /* busca com sinônimo de profissão: eletricista acha elétrica/ponto etc. */
@@ -20,7 +20,7 @@ var SIN={eletricista:['eletric','ponto','tomada','quadro','disjuntor','fiacao','
   gesseiro:['gesso','forro','drywall'],
   marceneiro:['porta','janela','esquadria','madeira'],
   climatizador:['climatizador','ar-condicionado','ar condicionado']};
-function buscaSinonimo(){
+function buscaSinonimo(){return;/* v148: filtro real unico, sem esconder div */
   var inp=document.querySelector('#calculadora input[type="search"],#calculadora input[placeholder*="uscar"],input[placeholder*="serviço"],input[placeholder*="servico"]');
   if(!inp||inp.__v146)return;inp.__v146=true;
   inp.addEventListener('input',function(){

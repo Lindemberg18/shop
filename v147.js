@@ -11,7 +11,7 @@ function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\
 function visivel(el){if(!el)return false;var s=getComputedStyle(el);
   return s.display!=='none'&&s.visibility!=='hidden'&&el.getClientRects().length>0}
 
-function selo(){var s=$('vc-selo-versao');
+function selo(){if(document.documentElement.getAttribute('data-vc-versao')&&document.documentElement.getAttribute('data-vc-versao')!=='v147')return;var s=$('vc-selo-versao');
   if(!s){s=document.createElement('div');s.id='vc-selo-versao';document.body.appendChild(s)}
   s.textContent='v147';s.setAttribute('aria-label','Versão v147')}
 

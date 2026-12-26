@@ -9,7 +9,7 @@ function visivel(el){if(!el)return false;var s=getComputedStyle(el);return s.dis
 function moeda(v){return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 
 /* selo de versão visível para a prova/reconferência */
-function selo(){if($('vc-selo-versao'))return;var s=document.createElement('div');
+function selo(){if(document.documentElement.getAttribute('data-vc-versao')&&document.documentElement.getAttribute('data-vc-versao')!=='v145')return;if($('vc-selo-versao'))return;var s=document.createElement('div');
   s.id='vc-selo-versao';s.textContent='v145';s.setAttribute('aria-label','Versão v145');
   document.body.appendChild(s)}
 
