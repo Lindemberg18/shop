@@ -1,0 +1,128 @@
+/* v134 — defeitos provados ao vivo na v133 (26/12/2026):
+   desktop largo, logo numa linha, menu alinhado, mapa Brasil
+   visível sem painel gigante, GPS pequeno fechável, topo sem
+   sobreposição. Sem preço/Pix/contrato/regra. */
+html,body{overflow-x:clip!important;max-width:100%}
+/* logo VIANA CONSTRUÇÃO numa linha, com espaço, nas telas tocadas */
+.vc-cpl-logo,.vc-cp-logo,.vc-ag-marca,.v124-logo{
+  display:flex!important;flex-direction:row!important;align-items:baseline!important;
+  gap:8px!important;white-space:nowrap!important;flex-wrap:nowrap!important}
+.vc-cpl-logo b,.vc-cp-logo b,.vc-ag-marca b,.v124-logo b{
+  display:inline-flex!important;flex-direction:row!important;white-space:nowrap!important}
+.vc-cpl-logo small,.vc-cp-logo small,.vc-ag-marca small,.v124-logo small{
+  display:inline-block!important;white-space:nowrap!important}
+.vc-ag-marca{gap:8px!important}
+.vc-ag-marca b::after{content:"";margin-right:0}
+/* sugestão cadastro sem rolagem horizontal, sem cobrir de forma inutilizável */
+.v125-lista{left:0!important;right:0!important;max-width:100%!important;
+  box-sizing:border-box!important;overflow-x:hidden!important;z-index:80!important}
+.v125-lista button{white-space:normal!important;overflow-wrap:break-word}
+.vc-cp-campo{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+/* ===== MAPA: painel gigante some, mapa é a tela ===== */
+#vc-mapa-filiais-tela{overflow:hidden!important}
+#vc-mapa-filiais-tela #vc-mf-map,
+#vc-mapa-filiais-tela .vc-mp-mapa-wrap{position:absolute!important;inset:0!important}
+/* portão/aviso GPS: folha pequena inferior, fechável, mapa visível atrás */
+#vc-mapa-filiais-tela #vc-gate-gps-cliente{
+  background:transparent!important;align-items:flex-end!important;
+  justify-content:center!important;pointer-events:none!important;
+  padding:10px 10px calc(92px + env(safe-area-inset-bottom,0px))!important;
+  z-index:1009!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente .vc-gate-gps-card{
+  pointer-events:auto!important;width:min(480px,100%)!important;max-width:480px!important;
+  max-height:38dvh!important;overflow-y:auto!important;overflow-x:hidden!important;
+  padding:14px 16px!important;border-radius:18px!important;position:relative!important;
+  box-shadow:0 12px 32px rgba(11,35,67,.35)!important;box-sizing:border-box!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente .vc-gate-gps-ico{font-size:24px!important;line-height:1!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente .vc-gate-gps-card h2{
+  font-size:18px!important;margin:2px 34px 6px 0!important;line-height:1.25!important}
+#vc-mapa-filiais-tela #vc-gate-gps-cliente .vc-gate-gps-card p{
+  font-size:14px!important;margin:5px 0!important;line-height:1.4!important}
+#vc-mapa-filiais-tela .v134-gps-fechar{
+  position:absolute!important;top:8px!important;right:8px!important;width:38px!important;height:38px!important;
+  min-height:38px!important;border:0!important;border-radius:50%!important;background:#eef3f9!important;
+  color:#0a2540!important;font-size:18px!important;font-weight:900!important;cursor:pointer!important;z-index:2!important}
+/* status localização: aviso pequeno, nunca painel gigante */
+#vc-mapa-filiais-tela #vc-mf-status{
+  top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  left:10px!important;right:auto!important;max-width:min(420px,calc(100% - 20px))!important;
+  max-height:22dvh!important;overflow-y:auto!important;box-sizing:border-box!important;
+  padding:10px 12px!important;font-size:13.5px!important;line-height:1.4!important;
+  border-radius:14px!important;z-index:1006!important}
+/* topo: busca inteira, X ao lado sem sobrepor */
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-topo{
+  padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0!important;box-sizing:border-box!important}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-busca{
+  margin:0 62px 0 0!important;min-height:56px!important;max-width:calc(100% - 62px)!important}
+#vc-mapa-filiais-tela.v124-brasil .v124-fechar{
+  top:calc(10px + env(safe-area-inset-top,0px))!important;right:10px!important;
+  width:52px!important;height:52px!important;min-height:52px!important;font-size:24px!important}
+#vc-mapa-filiais-tela.v124-brasil #vc-pd-busca-input{min-width:0!important}
+/* filtros transporte: uma linha rolável, sem quebrar feio nem sobrepor */
+#vc-mapa-filiais-tela .vc-mp-transportes{
+  top:calc(76px + env(safe-area-inset-top,0px))!important;left:10px!important;right:10px!important;
+  max-width:calc(100% - 20px)!important;display:flex!important;flex-wrap:nowrap!important;
+  overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;
+  scrollbar-width:none!important;-webkit-overflow-scrolling:touch;box-sizing:border-box!important;
+  padding:2px!important;z-index:1005!important}
+#vc-mapa-filiais-tela .vc-mp-transportes::-webkit-scrollbar{display:none}
+#vc-mapa-filiais-tela .vc-mp-transportes button,
+#vc-mapa-filiais-tela .vc-mp-tr-chip{flex:0 0 auto!important;white-space:nowrap!important}
+/* controles proporcionais, sem esconder cluster/cartão */
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-zoom{
+  top:calc(128px + env(safe-area-inset-top,0px))!important;right:10px!important;border-radius:14px!important}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-zoom button{
+  width:44px!important;height:44px!important;min-height:44px!important;font-size:24px!important}
+#vc-mapa-filiais-tela.v124-brasil .vc-mp-bussola{
+  top:calc(226px + env(safe-area-inset-top,0px))!important;right:10px!important;
+  width:44px!important;height:44px!important;min-height:44px!important;font-size:20px!important;border-radius:14px!important}
+#vc-mapa-filiais-tela.v124-brasil #vc-mf-centrar{
+  right:10px!important;bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  min-height:44px!important;padding:0 14px!important;font-size:14px!important;z-index:1005!important}
+/* título/lista/cartão inteiros, roláveis, sem painel vazio gigante */
+#vc-mapa-filiais-tela .vc-mp-folha h2{white-space:normal!important;overflow-wrap:break-word!important}
+#vc-mapa-filiais-tela #vc-mu-card,#vc-mapa-filiais-tela #vc-mf-card{
+  left:10px!important;right:10px!important;width:auto!important;max-width:560px!important;
+  max-height:48dvh!important;overflow-y:auto!important;overflow-x:hidden!important;
+  box-sizing:border-box!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+#vc-mapa-filiais-tela.v124-lista-aberta #vc-mu-card{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  max-height:62dvh!important}
+#vc-mapa-filiais-tela .v124-barra{z-index:1010!important}
+#vc-mapa-filiais-tela .v124-barra-disp{display:block!important}
+@media(max-width:430px){
+  #vc-mapa-filiais-tela .v124-barra{gap:8px!important;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))!important}
+  #vc-mapa-filiais-tela .v124-barra-ico{width:40px!important;height:40px!important;font-size:19px!important}
+  #vc-mapa-filiais-tela .v124-barra-txt b{font-size:15px!important;white-space:normal!important}
+  #vc-mapa-filiais-tela .v124-barra-disp{font-size:12.5px!important;padding-left:8px!important}
+  #vc-mapa-filiais-tela .v124-ver-lista{min-height:48px!important;padding:0 14px!important;font-size:15px!important}
+  #vc-mapa-filiais-tela #vc-gate-gps-cliente .vc-gate-gps-card{max-height:36dvh!important}
+}
+/* cluster número legível sempre */
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-label{
+  display:grid!important;visibility:visible!important;opacity:1!important;inset:0!important;place-items:center!important}
+#vc-mapa-filiais-tela .vc-mp-pin.v124-cluster .vc-mp-pin-label b{
+  display:block!important;font-size:20px!important;font-weight:950!important;line-height:1!important}
+/* ===== desktop largo usado ===== */
+@media(min-width:1024px){
+  #vc-agendamento .vc-ag-cab,#vc-agendamento .vc-ag-voltar-wrap,
+  #vc-agendamento .vc-ag-caixa{max-width:1180px!important}
+  #vc-agendamento .vc-ag-card{padding:26px 30px!important}
+  html.v125-cp #vc-chat .vc-box{max-width:1180px!important}
+  .vc-cpl-corpo,.vc-cp-corpo{max-width:920px!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important}
+  main,section#inicio,section#calculadora{max-width:1440px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
+  #vc-mapa-filiais-tela #vc-mu-card,#vc-mapa-filiais-tela #vc-mf-card{right:auto!important;width:520px!important}
+  #vc-mapa-filiais-tela #vc-gate-gps-cliente{justify-content:flex-end!important;padding-right:24px!important}
+}
+/* menu inferior alinhado à largura, sem desalinhar esquerda */
+.bottom,.vc-ag-menu{left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important;
+  box-sizing:border-box!important;max-width:1180px!important;width:100%!important}
+#vc-agendamento .vc-ag-menu{margin:22px 0 -34px!important;width:100%!important}
+/* barra flutuante do pedido inteira dentro da tela */
+[class*="flutuante"],[id*="flutuante"],.vc-barra-pedido{
+  max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}
+#calculadora .chips,#calculadora [class*="chips"]{
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+  max-width:100%!important;box-sizing:border-box!important;scrollbar-width:none!important}
+#calculadora .chips::-webkit-scrollbar{display:none}
+#calculadora .chips>*{flex:0 0 auto!important}

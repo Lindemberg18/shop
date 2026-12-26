@@ -6,7 +6,7 @@ document.documentElement.setAttribute('data-vc-versao','v125');
 var CATS=['Pedreiro','Pintor','Eletricista','Encanador / Bombeiro hidráulico',
  'Azulejista','Gesseiro','Carpinteiro','Telhador','Calheiro',
  'Armador de ferragens','Vidraceiro','Servente / Ajudante',
- 'Engenheiro civil','Manutenção de climatizadores'];
+ 'Engenheiro civil','Manutenção de climatizadores','Técnico de climatizadores','Mecânico de climatizadores','Soldador','Serralheiro','Marceneiro','Impermeabilizador','Desentupidor','Jardineiro','Piscineiro'];
 var CIDADES=['Teresina','Timon','Parnaíba','Picos','Floriano','Campo Maior',
  'Piripiri','Altos','Barras','União','José de Freitas','São Luís',
  'São José de Ribamar','Paço do Lumiar','Caxias','Codó','Imperatriz',
